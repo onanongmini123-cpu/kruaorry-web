@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { navigateAfterAuthChange } from "@/lib/authNavigation";
 import { Mail, KeyRound, Eye, EyeOff, CheckCircle2, User } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
+import { CheckEmailGuide } from "@/components/auth/CheckEmailGuide";
 import { Button, Input, IconButton } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -84,6 +85,9 @@ function LoginForm() {
   const [notice, setNotice] = useState<string | null>(null);
   const [resetting, setResetting] = useState(false);
   const [confirmationHelpOpen, setConfirmationHelpOpen] = useState(hasConfirmationError);
+  // True right after a sign-up that is waiting for the e-mail link: the help box
+  // then leads with "check your e-mail" instead of "didn't get it?".
+  const [justSignedUp, setJustSignedUp] = useState(false);
   const [resendState, setResendState] = useState(INITIAL_SIGNUP_CONFIRMATION_RESEND_STATE);
   const resendController = useMemo(
     () => createSignupConfirmationResendController(setResendState),
@@ -185,6 +189,7 @@ function LoginForm() {
           setNotice(SIGNUP_PENDING_MESSAGE);
           setMode("signin");
           setConfirmationHelpOpen(true);
+          setJustSignedUp(true);
           resendController.startCooldown(SIGNUP_CONFIRMATION_COOLDOWN_SECONDS);
           setPassword("");
           setConfirmPassword("");
@@ -311,6 +316,7 @@ function LoginForm() {
                 setPasswordLengthError(null);
                 setPasswordConfirmationError(null);
                 setConfirmationHelpOpen(false);
+                setJustSignedUp(false);
               }}
               style={{ color: "var(--purple-600)", fontWeight: "var(--fw-semibold)", background: "none", border: "none", cursor: "pointer", padding: 0 }}
             >
@@ -426,8 +432,11 @@ function LoginForm() {
 
           {confirmationHelpOpen && (
             <div style={{ marginTop: "var(--sp-5)", padding: "var(--sp-4)", border: "1px solid var(--border-subtle)", borderRadius: "var(--r-md)", background: "var(--surface-brand-wash)" }}>
-              <p style={{ fontSize: "var(--fs-14)", fontWeight: "var(--fw-semibold)" }}>ยังไม่ได้รับอีเมลยืนยัน?</p>
-              <p style={{ margin: "var(--sp-2) 0 var(--sp-4)", fontSize: "var(--fs-13)", color: "var(--text-muted)" }}>
+              <p style={{ fontSize: "var(--fs-14)", fontWeight: "var(--fw-semibold)" }}>
+                {justSignedUp ? "📬 เช็กอีเมลของคุณ เพื่อยืนยันก่อนเข้าสู่ระบบ" : "ยังไม่ได้รับอีเมลยืนยัน?"}
+              </p>
+              <CheckEmailGuide email={email} />
+              <p style={{ margin: "0 0 var(--sp-4)", fontSize: "var(--fs-13)", color: "var(--text-muted)" }}>
                 กรอกอีเมลด้านบน แล้วลองส่งใหม่ได้โดยไม่ต้องสมัครซ้ำ
               </p>
               <Button
