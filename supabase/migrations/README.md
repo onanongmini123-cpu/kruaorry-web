@@ -663,3 +663,19 @@ daily targets, best day and completed-day streak use Asia/Bangkok. Rollback:
 (goal data and goal audit history are lost); verification:
 `supabase/verification/067-verify.sql` (8 checks); SQL test:
 `npm run test:owner-goals-sql`. Stage and verify before separate production approval.
+
+Status on 2026-11-29: `065`, `066` and `067` are applied on production (065 by
+Claude via MCP, verification 7/7; 066 and 067 by Codex with `supabase db push`,
+verification 8/8 each). The next free number is `068`.
+
+Migration `20261018090000_068_admin_unconfirmed_emails.sql` is **not applied on
+production**. It adds one read-only, staff-only function,
+`admin_unconfirmed_member_ids()` (checks `public.is_admin()` first; returns only
+`user_id` and `signed_up_at` for accounts whose `email_confirmed_at` is null;
+anon cannot execute). The admin member list uses it to show an
+"ยังไม่ยืนยันอีเมล" badge, a resend-link button and a warning in the plan-change
+confirmation. No table or data is changed. Rollback:
+`supabase/rollbacks/20261018090000_068_admin_unconfirmed_emails.rollback.sql`
+(nothing is lost; the admin page then shows no badge); verification:
+`supabase/verification/068-verify.sql` (4 checks); SQL test:
+`npm run test:admin-unconfirmed-emails-sql`.

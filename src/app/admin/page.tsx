@@ -32,6 +32,7 @@ import {
   type TusUploadHandle,
 } from "@/lib/resourceFile";
 import { applySelfRoleChange } from "@/lib/memberRole";
+import { resendSignupConfirmation } from "@/lib/signupEmailConfirmation";
 import {
   adminMembershipApplicationStatusLabel,
   canOfferAdminPlan,
@@ -304,6 +305,8 @@ export default function AdminConsolePage() {
   const [view, setView] = useState<View>("dash");
   const [resources, setResources] = useState<AdminResource[]>([]);
   const [members, setMembers] = useState<AdminMemberListItem[]>([]);
+  // Accounts whose e-mail is not confirmed (068). null = unknown (function missing or failed).
+  const [unconfirmedMemberIds, setUnconfirmedMemberIds] = useState<ReadonlySet<string> | null>(null);
   const [requests, setRequests] = useState<AdminRequest[]>([]);
   const [upgradeRequests, setUpgradeRequests] = useState<AdminUpgradeRequest[]>([]);
   const [upgradeSearch, setUpgradeSearch] = useState("");
@@ -771,6 +774,7 @@ export default function AdminConsolePage() {
       supabase.from("featured_resources").select("resource_id, position").order("position", { ascending: true }),
       supabase.from("plan_benefit_catalog").select("plan_id, feature_id, feature_name, feature_description, value_type, limit_value, sort_order").order("sort_order", { ascending: true }).order("feature_id", { ascending: true }),
     ]);
+    const unconfirmedPromise = supabase.rpc("admin_unconfirmed_member_ids");
     const readinessPromise = fetchMembershipSchemaReadiness(supabase);
     const lineSlipReadinessPromise = fetchMembershipLineSlipWorkflowReadiness(supabase);
     const overviewInsightsPromise = fetchAdminOverviewInsights(supabase);
@@ -792,6 +796,17 @@ export default function AdminConsolePage() {
     setMemberDirectoryAvailable(!memberError);
     setResources((resourceRows as unknown as AdminResource[] | null) ?? []);
     setMembers((memberRows as AdminMemberListItem[]) ?? []);
+    try {
+      const { data: unconfirmedRows, error: unconfirmedError } = await unconfirmedPromise;
+      if (unconfirmedError) {
+        console.error("Failed to load e-mail confirmation status (code=" + (unconfirmedError.code || "unknown") + ")");
+        setUnconfirmedMemberIds(null);
+      } else {
+        setUnconfirmedMemberIds(new Set(((unconfirmedRows ?? []) as { user_id: string }[]).map((row) => row.user_id)));
+      }
+    } catch {
+      setUnconfirmedMemberIds(null);
+    }
     if (premiumFeatureError) console.error("Failed to load premium plan capabilities (code=" + (premiumFeatureError.code || "unknown") + ")");
     setPremiumPlanIds(premiumFeatureError
       ? null
@@ -1947,7 +1962,8 @@ export default function AdminConsolePage() {
     const currentName = plans.find((plan) => plan.id === currentPlan)?.name ?? currentPlan;
     const nextName = plans.find((plan) => plan.id === nextPlan && canOfferAdminPlan(plan, currentPlan))?.name;
     if (!nextName) return;
-    if (!window.confirm(memberPlanChangeConfirmation(currentName, nextName, subscription))) return;
+    const emailUnconfirmed = unconfirmedMemberIds?.has(id) ?? false;
+    if (!window.confirm(memberPlanChangeConfirmation(currentName, nextName, subscription, emailUnconfirmed))) return;
     setChangingPlanId(id);
     try {
       const { error } = await supabase.rpc("set_member_plan", { p_user_id: id, p_plan_id: nextPlan, p_reason: "admin_members_table" });
@@ -2955,6 +2971,12 @@ export default function AdminConsolePage() {
           {view === "members" && (
             <AdminMembersPanel
               members={members}
+              unconfirmedMemberIds={unconfirmedMemberIds}
+              onResendConfirmation={(email) => resendSignupConfirmation(
+                (credentials) => supabase.auth.resend(credentials),
+                email,
+                window.location.origin,
+              )}
               subscriptions={subscriptions}
               subscriptionsByUser={subscriptionsByUser}
               plans={plans}

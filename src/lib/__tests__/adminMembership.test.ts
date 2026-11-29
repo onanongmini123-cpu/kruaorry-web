@@ -155,3 +155,12 @@ describe("admin plan change confirmation", () => {
     expect(message).toContain("สิทธิ์ Founder ราคาปีแรก 299 บาทจะสิ้นสุดและไม่สามารถกู้คืนได้");
   });
 });
+
+describe("plan change on an account that has not confirmed its e-mail", () => {
+  it("puts the sign-in warning first only when the account is unconfirmed", () => {
+    const warned = memberPlanChangeConfirmation("ฟรี", "Teacher Pro", null, true);
+    expect(warned).toContain("ยังไม่ยืนยันอีเมล");
+    expect(warned.indexOf("ยังไม่ยืนยันอีเมล")).toBeLessThan(warned.indexOf("การเปลี่ยนแพ็กจะยกเลิก"));
+    expect(memberPlanChangeConfirmation("ฟรี", "Teacher Pro", null)).not.toContain("ยังไม่ยืนยันอีเมล");
+  });
+});

@@ -98,12 +98,17 @@ export function canRenewMember(subscription: AdminSubscription | null, now = Dat
   return isMembershipRenewalDue(subscription.status, subscription.current_period_end, now);
 }
 
+export const UNCONFIRMED_EMAIL_PLAN_WARNING =
+  "⚠️ บัญชีนี้ยังไม่ยืนยันอีเมล จึงยังเข้าสู่ระบบไม่ได้ — หลังเปลี่ยนแพ็ก ให้แจ้งสมาชิกกดลิงก์ยืนยันในอีเมลจาก KruAorry (ดูในโฟลเดอร์ขยะด้วย) หรือกด \"ส่งลิงก์ยืนยันอีกครั้ง\" ในรายชื่อสมาชิก";
+
 export function memberPlanChangeConfirmation(
   currentPlanName: string,
   nextPlanName: string,
   subscription: AdminSubscription | null,
+  emailUnconfirmed = false,
 ): string {
   const warnings = ["การเปลี่ยนแพ็กจะยกเลิกสิทธิ์แพ็กเดิมที่ยังมีผลทันที (ถ้ามี)"];
+  if (emailUnconfirmed) warnings.unshift(UNCONFIRMED_EMAIL_PLAN_WARNING);
   if (subscription?.source === "legacy" || subscription?.billing_interval === "one_time") {
     warnings.push("สิทธิ์เดิม/ตลอดชีพอาจกู้คืนไม่ได้");
   }
