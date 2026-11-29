@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ShieldCheck, Users } from "lucide-react";
+import { MailWarning, ShieldCheck, Users } from "lucide-react";
 import { Badge, Button, EmptyState, SearchField, Select } from "@/components/ui";
 import {
   canOfferAdminPlan,
@@ -25,9 +25,13 @@ import {
   type MemberFilter,
   type MemberSort,
 } from "./memberList";
+import type { ResendSignupConfirmationResult } from "@/lib/signupEmailConfirmation";
 
 interface AdminMembersPanelProps {
   members: AdminMemberListItem[];
+  /** Accounts that have not confirmed their e-mail (cannot sign in yet). null = unknown. */
+  unconfirmedMemberIds?: ReadonlySet<string> | null;
+  onResendConfirmation?: (email: string) => Promise<ResendSignupConfirmationResult>;
   subscriptions: AdminSubscription[] | null;
   subscriptionsByUser: ReadonlyMap<string, AdminSubscription>;
   plans: AdminPlan[];
@@ -78,8 +82,18 @@ function roleChangeWarning(role: AdminMemberRole): string {
   return "บัญชีนี้จะออกจากหลังบ้านและกลับไปใช้สิทธิ์สมาชิกทั่วไป";
 }
 
+type ResendState = "sending" | "sent" | "invalid";
+
+const RESEND_STATE_TEXT: Record<ResendState, string> = {
+  sending: "กำลังส่ง…",
+  sent: "ส่งลิงก์แล้ว (ถ้าไม่เห็น ให้ดูในโฟลเดอร์ขยะ)",
+  invalid: "ส่งไม่ได้ — อีเมลนี้อาจพิมพ์ผิด",
+};
+
 export function AdminMembersPanel({
   members,
+  unconfirmedMemberIds = null,
+  onResendConfirmation,
   subscriptions,
   subscriptionsByUser,
   plans,
@@ -96,6 +110,7 @@ export function AdminMembersPanel({
   onRoleChange,
 }: AdminMembersPanelProps) {
   const [filter, setFilter] = useState<MemberFilter>("all");
+  const [resendState, setResendState] = useState<Record<string, ResendState>>({});
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<MemberSort>("newest");
   const [roleTarget, setRoleTarget] = useState<AdminMemberListItem | null>(null);
@@ -257,6 +272,16 @@ export function AdminMembersPanel({
 
       <p className="kru-admin-member-count" role="status">แสดง {visibleMembers.length} จาก {selectedTotal} คน</p>
 
+      {unconfirmedMemberIds && unconfirmedMemberIds.size > 0 && (
+        <p className="kru-admin-member-unconfirmed-note">
+          <MailWarning size={16} aria-hidden="true" />
+          <span>
+            มี <strong>{unconfirmedMemberIds.size}</strong> บัญชีที่ยังไม่ยืนยันอีเมล — บัญชีเหล่านี้ยังเข้าสู่ระบบไม่ได้
+            จนกว่าจะกดลิงก์ในอีเมล ก่อนเปิดสิทธิ์ Pro ให้ใคร ให้ดูป้าย &quot;ยังไม่ยืนยันอีเมล&quot; ใต้ชื่อก่อน
+          </span>
+        </p>
+      )}
+
       {members.length === 0 ? (
         <EmptyState icon={Users} title="ยังไม่มีสมาชิก" description="รายชื่อจะแสดงเมื่อมีผู้สมัครใช้งาน" />
       ) : visibleMembers.length === 0 ? (
@@ -305,6 +330,30 @@ export function AdminMembersPanel({
                     <td data-label="ครู">
                       <div className="kru-admin-member-name">{member.full_name || "(ยังไม่ระบุชื่อ)"}</div>
                       <div className="kru-admin-member-email">{member.email}</div>
+                      {unconfirmedMemberIds?.has(member.id) && (
+                        <div className="kru-admin-member-unconfirmed">
+                          <Badge tone="warning" icon={MailWarning}>ยังไม่ยืนยันอีเมล</Badge>
+                          {onResendConfirmation && (
+                            resendState[member.id] ? (
+                              <small role="status">{RESEND_STATE_TEXT[resendState[member.id]]}</small>
+                            ) : (
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="soft"
+                                onClick={() => {
+                                  setResendState((state) => ({ ...state, [member.id]: "sending" }));
+                                  void onResendConfirmation(member.email).then((result) => {
+                                    setResendState((state) => ({ ...state, [member.id]: result.outcome === "invalid" ? "invalid" : "sent" }));
+                                  });
+                                }}
+                              >
+                                ส่งลิงก์ยืนยันอีกครั้ง
+                              </Button>
+                            )
+                          )}
+                        </div>
+                      )}
                     </td>
                     <td data-label="แพ็กและสถานะ">
                       <div className="kru-admin-member-plan">
@@ -443,6 +492,10 @@ export function AdminMembersPanel({
         .kru-admin-member-table td { padding: var(--sp-4) var(--sp-5); }
         .kru-admin-member-name { font-weight: var(--fw-medium); color: var(--text-strong); }
         .kru-admin-member-email { margin-top: 3px; color: var(--text-muted); font-size: var(--fs-13); overflow-wrap: anywhere; }
+        .kru-admin-member-unconfirmed { margin-top: var(--sp-2); display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+        .kru-admin-member-unconfirmed small { color: var(--text-muted); font-size: var(--fs-13); }
+        .kru-admin-member-unconfirmed-note { display: flex; align-items: flex-start; gap: var(--sp-2); margin: 0 0 var(--sp-3); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md); background: var(--status-warning-bg); color: var(--status-warning-fg); font-size: var(--fs-14); }
+        .kru-admin-member-unconfirmed-note svg { flex: 0 0 auto; margin-top: 3px; }
         .kru-admin-member-plan, .kru-admin-member-role { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
         .kru-admin-member-plan > span:last-child { color: var(--text-muted); font-size: var(--fs-13); }
         .kru-admin-member-plan > span.is-warning { color: var(--status-warning-fg); font-weight: var(--fw-semibold); }
