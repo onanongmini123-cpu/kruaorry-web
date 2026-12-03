@@ -7,11 +7,14 @@ function isMissingSchema(error: { code?: string; message?: string } | null): boo
   return error.code === "42P01" || error.code === "PGRST205" || error.code === "PGRST202" || error.code === "42883";
 }
 
-export type LiveQuizResult<T> = { ok: true; value: T } | { ok: false; missing: boolean; message: string };
+/** Failures carry a code; the page words them in the teacher's language. */
+export type LiveQuizFailure = { ok: false; missing: boolean; code: "missing" | "limit" | "failed" };
+export type LiveQuizResult<T> = { ok: true; value: T } | LiveQuizFailure;
 
-function failure(error: { code?: string; message?: string } | null, message: string): { ok: false; missing: boolean; message: string } {
-  if (error) console.error(`live quiz: ${message}`, error.code ?? "", error.message ?? "");
-  return { ok: false, missing: isMissingSchema(error), message };
+function failure(error: { code?: string; message?: string } | null, what: string): LiveQuizFailure {
+  if (error) console.error(`live quiz: ${what} failed`, error.code ?? "", error.message ?? "");
+  const missing = isMissingSchema(error);
+  return { ok: false, missing, code: missing ? "missing" : error?.code === "54000" ? "limit" : "failed" };
 }
 
 interface SetRow {
@@ -34,7 +37,7 @@ export async function listLiveQuizSets(supabase: SupabaseClient): Promise<LiveQu
     .select("id, title, questions, updated_at")
     .order("updated_at", { ascending: false })
     .limit(200);
-  if (error) return failure(error, "โหลดชุดคำถามไม่สำเร็จ");
+  if (error) return failure(error, "list sets");
   return { ok: true, value: ((data ?? []) as SetRow[]).map(toSet) };
 }
 
@@ -47,16 +50,13 @@ export async function saveLiveQuizSet(
     ? supabase.from("live_quiz_sets").update(row).eq("id", input.id).select("id, title, questions, updated_at").single()
     : supabase.from("live_quiz_sets").insert(row).select("id, title, questions, updated_at").single();
   const { data, error } = await query;
-  if (error) {
-    if (error.code === "54000") return failure(error, "บันทึกได้สูงสุด 200 ชุด ลบชุดเก่าก่อนนะคะ");
-    return failure(error, "บันทึกไม่สำเร็จ ลองอีกครั้งนะคะ");
-  }
+  if (error) return failure(error, "save set");
   return { ok: true, value: toSet(data as SetRow) };
 }
 
 export async function deleteLiveQuizSet(supabase: SupabaseClient, id: string): Promise<LiveQuizResult<null>> {
   const { error } = await supabase.from("live_quiz_sets").delete().eq("id", id);
-  if (error) return failure(error, "ลบไม่สำเร็จ ลองอีกครั้งนะคะ");
+  if (error) return failure(error, "delete set");
   return { ok: true, value: null };
 }
 
@@ -70,7 +70,7 @@ export interface OpenedRoom {
 export async function openLiveQuizRoom(supabase: SupabaseClient, setId: string): Promise<LiveQuizResult<OpenedRoom>> {
   const { data, error } = await supabase.rpc("live_quiz_open_room", { p_set_id: setId });
   const row = Array.isArray(data) ? data[0] : data;
-  if (error || !row || !isRoomPin(row.pin)) return failure(error, "เปิดห้องไม่สำเร็จ ลองอีกครั้งนะคะ");
+  if (error || !row || !isRoomPin(row.pin)) return failure(error, "open room");
   return {
     ok: true,
     value: { roomId: row.room_id, pin: row.pin, maxPlayers: Number(row.max_players), expiresAt: row.expires_at },

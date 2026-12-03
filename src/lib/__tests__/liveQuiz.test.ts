@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  SAMPLE_SET,
+  SAMPLE_SETS,
   answerPoints,
   choiceCounts,
   cleanQuestion,
@@ -21,6 +21,7 @@ import {
   uniqueNickname,
   type PlayerRecord,
 } from "../liveQuiz";
+import { choiceLetter, defaultLiveLang, formatNumber, isLiveLang, LIVE_TEXT } from "../liveQuizText";
 
 const player = (name: string, score: number, correctCount = 0, answers: PlayerRecord["answers"] = []): PlayerRecord => ({
   pid: randomId(), tag: randomId(), name, score, correctCount, answers,
@@ -39,11 +40,18 @@ describe("live quiz questions", () => {
     expect(questionProblem(cleanQuestion({ text: "x", choices: ["a", "b", ""], answer: 2, seconds: 20 }))).toBe("ยังไม่ได้เลือกคำตอบที่ถูก");
     expect(setProblem(" ", [])).toBe("ตั้งชื่อชุดคำถามก่อนนะคะ");
     expect(setProblem("ชุด", [])).toBe("เพิ่มคำถามอย่างน้อย 1 ข้อ");
-    expect(setProblem("ชุด", [SAMPLE_SET.questions[0], { text: "", choices: ["a", "b"], answer: 0, seconds: 20 }])).toBe("ข้อ 2: ยังไม่ได้พิมพ์คำถาม");
+    expect(setProblem("ชุด", [SAMPLE_SETS.th.questions[0], { text: "", choices: ["a", "b"], answer: 0, seconds: 20 }])).toBe("ข้อ 2: ยังไม่ได้พิมพ์คำถาม");
   });
 
-  it("ships a sample set that passes its own checks", () => {
-    expect(setProblem(SAMPLE_SET.title, SAMPLE_SET.questions)).toBeNull();
+  it("ships a Thai and an English sample set that pass their own checks", () => {
+    expect(setProblem(SAMPLE_SETS.th.title, SAMPLE_SETS.th.questions)).toBeNull();
+    expect(setProblem(SAMPLE_SETS.en.title, SAMPLE_SETS.en.questions, "en")).toBeNull();
+  });
+
+  it("explains problems in English for foreign teachers", () => {
+    expect(questionProblem({ text: "", choices: ["a", "b"], answer: 0, seconds: 20 }, "en")).toBe("The question is empty");
+    expect(setProblem("Set", [SAMPLE_SETS.en.questions[0], { text: "x", choices: ["a"], answer: 0, seconds: 20 }], "en"))
+      .toBe("Question 2: Add at least 2 choices");
   });
 
   it("reads saved rows defensively", () => {
@@ -78,6 +86,11 @@ describe("paste from a spreadsheet", () => {
     expect(result.questions).toEqual([{ text: "เลขคู่", choices: ["1", "2", "3", "4"], answer: 1, seconds: 20 }]);
     const byText = parsePastedQuestions("10+10\t5\t10\t20\t20");
     expect(byText.questions[0]).toMatchObject({ choices: ["5", "10", "20"], answer: 2 });
+  });
+
+  it("reports unreadable rows in the teacher's language", () => {
+    const result = parsePastedQuestions("bad\ta\tb\t9", 20, "en");
+    expect(result.errors[0].message).toBe('Couldn\'t read the answer "9" (use 1–4, A–D or the answer text)');
   });
 
   it("reports rows it cannot read, with the row number", () => {
@@ -127,6 +140,8 @@ describe("players", () => {
     expect(readSnapshot({ v: 1, phase: "lobby", roster: [], refused: [] })).not.toBeNull();
     expect(readSnapshot({ v: 2, phase: "lobby", roster: [], refused: [] })).toBeNull();
     expect(readSnapshot({ v: 1, phase: "hacked", roster: [], refused: [] })).toBeNull();
+    expect(readSnapshot({ v: 1, phase: "lobby", lang: "en", roster: [], refused: [] })?.lang).toBe("en");
+    expect(readSnapshot({ v: 1, phase: "lobby", lang: "fr", roster: [], refused: [] })).toBeNull();
   });
 });
 
@@ -153,9 +168,31 @@ describe("scoring", () => {
   });
 });
 
+describe("language", () => {
+  it("labels answers ก ข ค ง in Thai and A B C D in English", () => {
+    expect([0, 1, 2, 3].map((i) => choiceLetter(i, "th")).join("")).toBe("กขคง");
+    expect([0, 1, 2, 3].map((i) => choiceLetter(i, "en")).join("")).toBe("ABCD");
+  });
+
+  it("starts in Thai unless the browser prefers another language", () => {
+    expect(defaultLiveLang(["th-TH", "en-US"])).toBe("th");
+    expect(defaultLiveLang(["en-GB"])).toBe("en");
+    expect(defaultLiveLang(["zh-CN"])).toBe("en");
+    expect(defaultLiveLang(undefined)).toBe("th");
+    expect(isLiveLang("en")).toBe(true);
+    expect(isLiveLang("EN")).toBe(false);
+  });
+
+  it("has every piece of wording in both languages", () => {
+    expect(Object.keys(LIVE_TEXT.en).sort()).toEqual(Object.keys(LIVE_TEXT.th).sort());
+    expect(LIVE_TEXT.en.howToSteps).toHaveLength(LIVE_TEXT.th.howToSteps.length);
+    expect(formatNumber(1242, "en")).toBe("1,242");
+  });
+});
+
 describe("results file", () => {
   it("is a UTF-8 CSV with a BOM, ranked, and safe against formula injection", () => {
-    const questions = [SAMPLE_SET.questions[0]];
+    const questions = [SAMPLE_SETS.th.questions[0]];
     const csv = resultsCsv("ชุด", questions, [
       player("=HYPERLINK(\"x\")", 1000, 1, [{ choice: 1, points: 1000, ms: 1 }]),
       player("มิว", 0, 0, [null]),
@@ -165,5 +202,13 @@ describe("results file", () => {
     expect(lines[1]).toBe("อันดับ,ชื่อเล่น,คะแนน,ตอบถูก,ข้อ 1");
     expect(lines[2]).toBe("1,\"'=HYPERLINK(\"\"x\"\")\",1000,1/1,✓ 12");
     expect(lines[3]).toBe("2,มิว,0,0/1,ไม่ตอบ");
+  });
+
+  it("can be written in English", () => {
+    const csv = resultsCsv("Set", [SAMPLE_SETS.en.questions[0]], [player("Mew", 0, 0, [null])], "en");
+    const lines = csv.trim().split("\r\n");
+    expect(csv.startsWith("\ufeffQuestion set: Set")).toBe(true);
+    expect(lines[1]).toBe("Rank,Nickname,Score,Correct,Question 1");
+    expect(lines[2]).toBe("1,Mew,0,0/1,No answer");
   });
 });

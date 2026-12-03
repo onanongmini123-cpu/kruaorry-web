@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
+import { Mascot } from "@/components/Mascot";
+import { LiveLangToggle } from "@/components/LiveLangToggle";
 import { createClient } from "@/lib/supabase/client";
 import {
-  CHOICE_STYLES,
+  CHOICE_COLORS,
   LIVE_QUIZ_LIMITS,
   inboxTopic,
   isPlayerId,
@@ -17,6 +19,8 @@ import {
   type HostSnapshot,
 } from "@/lib/liveQuiz";
 import { isLiveQuizRoomOpen } from "@/lib/liveQuizData";
+import { choiceLetter, formatNumber, liveText, type LiveLang, type LiveText } from "@/lib/liveQuizText";
+import { useLiveLang } from "@/lib/useLiveLang";
 import "./play.css";
 
 const SESSION_KEY = "kruaorry.liveQuiz.player";
@@ -68,23 +72,18 @@ const subscribeNothing = () => () => undefined;
 export default function PlayPage() {
   // The game reads the address bar and session storage, so it renders in the browser only.
   const inBrowser = useSyncExternalStore(subscribeNothing, () => true, () => false);
-  if (!inBrowser) {
-    return (
-      <main className="kru-play" aria-busy="true">
-        <header className="kru-play__top"><span className="kru-play__brand">⚡ เกมแข่งสด</span></header>
-      </main>
-    );
-  }
+  if (!inBrowser) return <main className="kru-play" aria-busy="true" />;
   return <PlayGame />;
 }
 
 function PlayGame() {
   const supabase = useMemo(() => createClient(), []);
+  const [deviceLang, setDeviceLang] = useLiveLang();
   const [arrival] = useState(arrivalStep);
   const [step, setStep] = useState<Step>(arrival.step);
   const [pinInput, setPinInput] = useState(arrival.pin);
   const [nameInput, setNameInput] = useState("");
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<"codeInvalid" | "codeNotFound" | "nameMissing" | null>(null);
   const [checking, setChecking] = useState(false);
   const [state, setState] = useState<HostSnapshot | null>(null);
   const [deadline, setDeadline] = useState(0);
@@ -95,6 +94,10 @@ function PlayGame() {
 
   const inbox = useRef<RealtimeChannel | null>(null);
   const currentQuestion = useRef(-1);
+
+  // Inside a room the phone speaks the teacher's language.
+  const lang: LiveLang = (step.kind === "in" && state?.lang) || deviceLang;
+  const t = liveText(lang);
 
   const seat = step.kind === "joining" || step.kind === "in" || step.kind === "refused" || step.kind === "lost" ? step.seat : null;
 
@@ -173,14 +176,14 @@ function PlayGame() {
     event.preventDefault();
     const pin = pinFromInput(pinInput);
     if (!isRoomPin(pin)) {
-      setMessage("รหัสห้องมี 6 หลัก ดูจากจอของคุณครูนะ");
+      setMessage("codeInvalid");
       return;
     }
     setChecking(true);
     const open = await isLiveQuizRoomOpen(supabase, pin);
     setChecking(false);
     if (open === false) {
-      setMessage("ไม่พบห้องนี้ ตรวจรหัสอีกครั้งนะ");
+      setMessage("codeNotFound");
       return;
     }
     setMessage(null);
@@ -192,7 +195,7 @@ function PlayGame() {
     if (step.kind !== "name") return;
     const name = normalizeNickname(nameInput);
     if (!name) {
-      setMessage("พิมพ์ชื่อเล่นก่อนนะ");
+      setMessage("nameMissing");
       return;
     }
     setMessage(null);
@@ -224,16 +227,19 @@ function PlayGame() {
   };
 
   return (
-    <main className="kru-play" data-phase={state?.phase ?? step.kind}>
+    <main className="kru-play" lang={lang} data-phase={state?.phase ?? step.kind}>
       <header className="kru-play__top">
-        <span className="kru-play__brand">⚡ เกมแข่งสด</span>
-        {seat && step.kind === "in" && <span className="kru-play__me">{seat.name}</span>}
+        <span className="kru-play__brand"><Mascot size={30} decorative /> KruAorry · {t.brand}</span>
+        {seat && step.kind === "in"
+          ? <span className="kru-play__me">{seat.name}</span>
+          : <LiveLangToggle lang={deviceLang} onChange={setDeviceLang} />}
       </header>
 
       {step.kind === "pin" && (
         <form className="kru-play__card" onSubmit={submitPin}>
-          <h1>ใส่รหัสห้อง</h1>
-          <p className="kru-play__sub">ดูรหัส 6 หลักจากจอของคุณครู</p>
+          <Mascot size={72} decorative />
+          <h1>{t.enterCode}</h1>
+          <p className="kru-play__sub">{t.codeHint}</p>
           <input
             className="kru-play__input kru-play__input--pin"
             inputMode="numeric"
@@ -241,65 +247,69 @@ function PlayGame() {
             pattern="[0-9 ]*"
             maxLength={7}
             placeholder="123 456"
-            aria-label="รหัสห้อง 6 หลัก"
+            aria-label={t.codeLabel}
             value={pinInput}
             onChange={(event) => setPinInput(event.target.value)}
           />
-          {message && <p className="kru-play__msg" role="alert">{message}</p>}
-          <button type="submit" className="kru-play__go" disabled={checking}>{checking ? "กำลังตรวจ…" : "ต่อไป"}</button>
+          {message && <p className="kru-play__msg" role="alert">{t[message]}</p>}
+          <button type="submit" className="kru-play__go" disabled={checking}>{checking ? t.checking : t.continue}</button>
         </form>
       )}
 
       {step.kind === "name" && (
         <form className="kru-play__card" onSubmit={submitName}>
-          <p className="kru-play__sub">ห้อง {step.pin}</p>
-          <h1>ชื่อเล่นของหนู</h1>
+          <p className="kru-play__chip">{t.roomN(step.pin)}</p>
+          <h1>{t.yourName}</h1>
           <input
             className="kru-play__input"
             autoComplete="nickname"
             maxLength={LIVE_QUIZ_LIMITS.nicknameMax + 8}
-            placeholder="เช่น น้องมิว"
-            aria-label="ชื่อเล่น"
+            placeholder={t.namePlaceholder}
+            aria-label={t.nickname}
             value={nameInput}
             onChange={(event) => setNameInput(event.target.value)}
             autoFocus
           />
-          {message && <p className="kru-play__msg" role="alert">{message}</p>}
-          <button type="submit" className="kru-play__go">เข้าร่วม!</button>
-          <button type="button" className="kru-play__link" onClick={leave}>เปลี่ยนรหัสห้อง</button>
+          {message && <p className="kru-play__msg" role="alert">{t[message]}</p>}
+          <button type="submit" className="kru-play__go">{t.join}</button>
+          <button type="button" className="kru-play__link" onClick={leave}>{t.changeCode}</button>
         </form>
       )}
 
       {step.kind === "joining" && (
         <section className="kru-play__card" aria-busy="true">
           <div className="kru-play__spinner" aria-hidden="true" />
-          <p role="status">กำลังเข้าห้อง {step.seat.pin}…</p>
+          <p role="status">{t.joining(step.seat.pin)}</p>
         </section>
       )}
 
       {step.kind === "lost" && (
         <section className="kru-play__card">
-          <h1>เข้าห้องไม่ได้ 😢</h1>
-          <p className="kru-play__sub">คุณครูอาจยังไม่ได้เปิดหน้าจอเกม หรืออินเทอร์เน็ตไม่เสถียร</p>
-          <button type="button" className="kru-play__go" onClick={() => { setStep({ kind: "joining", seat: { ...step.seat } }); setConnectKey((key) => key + 1); }}>ลองอีกครั้ง</button>
-          <button type="button" className="kru-play__link" onClick={leave}>ใส่รหัสใหม่</button>
+          <h1>{t.lostTitle}</h1>
+          <p className="kru-play__sub">{t.lostHint}</p>
+          <button type="button" className="kru-play__go" onClick={() => { setStep({ kind: "joining", seat: { ...step.seat } }); setConnectKey((key) => key + 1); }}>{t.retry}</button>
+          <button type="button" className="kru-play__link" onClick={leave}>{t.newCode}</button>
         </section>
       )}
 
       {step.kind === "refused" && (
         <section className="kru-play__card">
-          <h1>เข้าห้องนี้ไม่ได้</h1>
-          <p className="kru-play__sub">ห้องอาจเต็มแล้ว หรือคุณครูให้ออกจากห้อง บอกคุณครูนะ</p>
-          <button type="button" className="kru-play__go" onClick={leave}>กลับ</button>
+          <h1>{t.refusedTitle}</h1>
+          <p className="kru-play__sub">{t.refusedHint}</p>
+          <button type="button" className="kru-play__go" onClick={leave}>{t.back}</button>
         </section>
       )}
 
-      {step.kind === "in" && <InRoom state={state} seat={step.seat} deadline={deadline} now={now} picked={picked} sendError={sendError} onAnswer={answer} onLeave={leave} />}
+      {step.kind === "in" && (
+        <InRoom t={t} lang={lang} state={state} seat={step.seat} deadline={deadline} now={now} picked={picked} sendError={sendError} onAnswer={answer} onLeave={leave} />
+      )}
     </main>
   );
 }
 
 function InRoom({
+  t,
+  lang,
   state,
   seat,
   deadline,
@@ -309,6 +319,8 @@ function InRoom({
   onAnswer,
   onLeave,
 }: {
+  t: LiveText;
+  lang: LiveLang;
   state: HostSnapshot | null;
   seat: Seat;
   deadline: number;
@@ -321,11 +333,11 @@ function InRoom({
   if (!state || state.phase === "lobby") {
     return (
       <section className="kru-play__card">
-        <p className="kru-play__big" aria-hidden="true">🎉</p>
-        <h1>เข้าห้องแล้ว!</h1>
+        <Mascot size={88} decorative />
+        <h1>{t.inRoom}</h1>
         <p className="kru-play__name">{seat.name}</p>
-        <p className="kru-play__sub">เห็นชื่อตัวเองบนจอไหม? รอคุณครูเริ่มเกมนะ</p>
-        {state && <p className="kru-play__sub">ในห้องตอนนี้ {state.roster.length} คน</p>}
+        <p className="kru-play__sub">{t.seeName}</p>
+        {state && <p className="kru-play__chip">{t.inRoomCount(state.roster.length)}</p>}
       </section>
     );
   }
@@ -333,8 +345,8 @@ function InRoom({
   if (state.phase === "closed") {
     return (
       <section className="kru-play__card">
-        <h1>คุณครูปิดห้องแล้ว</h1>
-        <button type="button" className="kru-play__go" onClick={onLeave}>เข้าห้องใหม่</button>
+        <h1>{t.closedTitle}</h1>
+        <button type="button" className="kru-play__go" onClick={onLeave}>{t.joinAnother}</button>
       </section>
     );
   }
@@ -344,46 +356,54 @@ function InRoom({
   if (state.phase === "question" && state.question) {
     const question = state.question;
     const left = Math.max(0, Math.ceil((deadline - now) / 1000));
+    const share = question.seconds > 0 ? Math.min(1, Math.max(0, (deadline - now) / (question.seconds * 1000))) : 0;
     const mine = picked && picked.i === question.i ? picked.c : null;
     if (mine !== null) {
+      const palette = CHOICE_COLORS[mine];
       return (
         <section className="kru-play__card">
-          <p className="kru-play__big" aria-hidden="true" style={{ color: CHOICE_STYLES[mine].color }}>{CHOICE_STYLES[mine].symbol}</p>
-          <h1>ส่งคำตอบแล้ว!</h1>
-          <p className="kru-play__sub">รอเพื่อน ๆ … เหลือ {left} วินาที</p>
-          {sendError && <p className="kru-play__msg" role="alert">ส่งไม่สำเร็จ ตรวจอินเทอร์เน็ตนะ</p>}
+          <span className="kru-play__bigletter" style={{ ["--choice" as string]: palette.color, ["--choice-soft" as string]: palette.soft }} aria-hidden="true">
+            {choiceLetter(mine, lang)}
+          </span>
+          <h1>{t.sent}</h1>
+          <p className="kru-play__sub">{t.waitOthers(left)}</p>
+          {sendError && <p className="kru-play__msg" role="alert">{t.sendFailed}</p>}
         </section>
       );
     }
     if (left === 0) {
       return (
         <section className="kru-play__card">
-          <p className="kru-play__big" aria-hidden="true">⏰</p>
-          <h1>หมดเวลา!</h1>
-          <p className="kru-play__sub">รอดูเฉลยบนจอนะ</p>
+          <p className="kru-play__emoji" aria-hidden="true">⏰</p>
+          <h1>{t.timeUp}</h1>
+          <p className="kru-play__sub">{t.watchScreen}</p>
         </section>
       );
     }
     return (
       <section className="kru-play__question">
         <div className="kru-play__qmeta">
-          <span>ข้อ {question.i + 1}/{state.total}</span>
-          <span className="kru-play__timer">{left}</span>
+          <span className="kru-play__chip">{t.questionOf(question.i + 1, state.total)}</span>
+          <span className="kru-play__timer" aria-label={t.secondsLeft(left)}>{left}</span>
         </div>
+        <div className="kru-play__bar" aria-hidden="true"><span style={{ width: `${share * 100}%` }} /></div>
         <p className="kru-play__qtext">{question.text}</p>
-        <div className="kru-play__choices" data-count={question.choices.length}>
-          {question.choices.map((choice, index) => (
-            <button
-              key={index}
-              type="button"
-              className="kru-play__choice"
-              style={{ ["--choice" as string]: CHOICE_STYLES[index].color }}
-              onClick={() => onAnswer(index)}
-            >
-              <span className="kru-play__symbol" aria-hidden="true">{CHOICE_STYLES[index].symbol}</span>
-              <span>{choice}</span>
-            </button>
-          ))}
+        <div className="kru-play__choices">
+          {question.choices.map((choice, index) => {
+            const palette = CHOICE_COLORS[index];
+            return (
+              <button
+                key={index}
+                type="button"
+                className="kru-play__choice"
+                style={{ ["--choice" as string]: palette.color, ["--choice-soft" as string]: palette.soft }}
+                onClick={() => onAnswer(index)}
+              >
+                <span className="kru-play__letter" aria-hidden="true">{choiceLetter(index, lang)}</span>
+                <span className="kru-play__choicetext">{choice}</span>
+              </button>
+            );
+          })}
         </div>
       </section>
     );
@@ -393,15 +413,11 @@ function InRoom({
     const correct = line?.[3] ?? -1;
     return (
       <section className="kru-play__card" data-result={correct === 1 ? "right" : correct === 0 ? "wrong" : "none"}>
-        <p className="kru-play__big" aria-hidden="true">{correct === 1 ? "✅" : correct === 0 ? "❌" : "⏰"}</p>
-        <h1>{correct === 1 ? "ถูกต้อง!" : correct === 0 ? "ยังไม่ถูกนะ" : "ไม่ได้ตอบ"}</h1>
-        {correct === 1 && <p className="kru-play__points">+{line?.[2].toLocaleString("th-TH")}</p>}
-        {correct !== 1 && <p className="kru-play__sub">ดูเฉลยบนจอคุณครูนะ</p>}
-        {line && (
-          <p className="kru-play__sub">
-            คะแนนรวม <b>{line[0].toLocaleString("th-TH")}</b> · อันดับที่ <b>{line[1]}</b> จาก {state.roster.length}
-          </p>
-        )}
+        <p className="kru-play__emoji" aria-hidden="true">{correct === 1 ? "🌟" : correct === 0 ? "💪" : "⏰"}</p>
+        <h1>{correct === 1 ? t.right : correct === 0 ? t.wrong : t.noAnswer}</h1>
+        {correct === 1 && line && <p className="kru-play__points">+{formatNumber(line[2], lang)}</p>}
+        {correct !== 1 && <p className="kru-play__sub">{t.checkScreen}</p>}
+        {line && <p className="kru-play__chip">{t.total(formatNumber(line[0], lang), line[1], state.roster.length)}</p>}
       </section>
     );
   }
@@ -410,11 +426,11 @@ function InRoom({
     const rank = line?.[1] ?? null;
     return (
       <section className="kru-play__card">
-        <p className="kru-play__big" aria-hidden="true">{rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : "🎉"}</p>
-        <h1>{rank ? `อันดับที่ ${rank}` : "จบเกมแล้ว"}</h1>
-        {line && <p className="kru-play__points">{line[0].toLocaleString("th-TH")} คะแนน</p>}
-        <p className="kru-play__sub">เก่งมาก! ขอบคุณที่ร่วมเล่นนะ</p>
-        <button type="button" className="kru-play__link" onClick={onLeave}>เข้าห้องใหม่</button>
+        <p className="kru-play__emoji" aria-hidden="true">{rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : "⭐"}</p>
+        <h1>{rank ? t.finalPlace(rank) : t.gameOver}</h1>
+        {line && <p className="kru-play__points">{t.points(formatNumber(line[0], lang))}</p>}
+        <p className="kru-play__sub">{t.thanks}</p>
+        <button type="button" className="kru-play__link" onClick={onLeave}>{t.joinAnother}</button>
       </section>
     );
   }

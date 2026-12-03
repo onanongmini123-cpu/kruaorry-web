@@ -1,7 +1,9 @@
+import { liveText, type LiveLang } from "@/lib/liveQuizText";
+
 /**
  * Live quiz ("เกมแข่งสด"): a teacher shows questions on the classroom screen and
  * students answer from their phones. Everything here is pure so it can be tested
- * without a browser or a database.
+ * without a browser or a database. Wording is Thai or English (src/lib/liveQuizText.ts).
  *
  * Transport (see src/app/app/live and src/app/play): Supabase Realtime Broadcast.
  *   - ROOM topic  (host -> phones): the host sends one full `state` snapshot on every change.
@@ -44,11 +46,12 @@ export interface LiveQuizSet {
   updatedAt: string;
 }
 
-export const CHOICE_STYLES = Object.freeze([
-  { symbol: "★", label: "ดาว", color: "#7d5cee" },
-  { symbol: "●", label: "วงกลม", color: "#e04f86" },
-  { symbol: "▲", label: "สามเหลี่ยม", color: "#2f70d2" },
-  { symbol: "■", label: "สี่เหลี่ยม", color: "#c77d12" },
+/** KruAorry palette for the answer cards; the letter (ก-ง / A-D) is the label, colour only helps. */
+export const CHOICE_COLORS = Object.freeze([
+  { color: "#6f50d9", soft: "#f1ecff" },
+  { color: "#d64e80", soft: "#ffeef5" },
+  { color: "#2f70d2", soft: "#eaf2ff" },
+  { color: "#b7791f", soft: "#fff5e3" },
 ]);
 
 // ---------------------------------------------------------------------------------------
@@ -86,33 +89,35 @@ export function cleanQuestion(question: LiveQuestion): LiveQuestion {
   };
 }
 
-/** A short Thai message for the first thing wrong with a (cleaned) question, or null. */
-export function questionProblem(question: LiveQuestion): string | null {
+/** A short message for the first thing wrong with a (cleaned) question, or null. */
+export function questionProblem(question: LiveQuestion, lang: LiveLang = "th"): string | null {
+  const t = liveText(lang);
   const { textMax, choiceMax, choicesMin, choicesMax, secondsMin, secondsMax } = LIVE_QUIZ_LIMITS;
-  if (!question.text.trim()) return "ยังไม่ได้พิมพ์คำถาม";
-  if (Array.from(question.text.trim()).length > textMax) return `คำถามยาวเกิน ${textMax} ตัวอักษร`;
+  if (!question.text.trim()) return t.pNoText;
+  if (Array.from(question.text.trim()).length > textMax) return t.pTextLong(textMax);
   const choices = question.choices.map((choice) => choice.trim()).filter(Boolean);
-  if (choices.length < choicesMin) return "ต้องมีตัวเลือกอย่างน้อย 2 ข้อ";
-  if (question.choices.length > choicesMax) return "ตัวเลือกได้มากสุด 4 ข้อ";
-  if (choices.some((choice) => Array.from(choice).length > choiceMax)) return `ตัวเลือกยาวเกิน ${choiceMax} ตัวอักษร`;
+  if (choices.length < choicesMin) return t.pFewChoices;
+  if (question.choices.length > choicesMax) return t.pManyChoices;
+  if (choices.some((choice) => Array.from(choice).length > choiceMax)) return t.pChoiceLong(choiceMax);
   if (!Number.isInteger(question.answer) || question.answer < 0 || !question.choices[question.answer]?.trim()) {
-    return "ยังไม่ได้เลือกคำตอบที่ถูก";
+    return t.pNoAnswer;
   }
   if (!Number.isInteger(question.seconds) || question.seconds < secondsMin || question.seconds > secondsMax) {
-    return `เวลาต้องอยู่ระหว่าง ${secondsMin}-${secondsMax} วินาที`;
+    return t.pSeconds(secondsMin, secondsMax);
   }
   return null;
 }
 
 /** First problem with a whole set, with the question number, or null. */
-export function setProblem(title: string, questions: readonly LiveQuestion[]): string | null {
-  if (!title.trim()) return "ตั้งชื่อชุดคำถามก่อนนะคะ";
-  if (Array.from(title.trim()).length > LIVE_QUIZ_LIMITS.titleMax) return `ชื่อชุดยาวเกิน ${LIVE_QUIZ_LIMITS.titleMax} ตัวอักษร`;
-  if (questions.length === 0) return "เพิ่มคำถามอย่างน้อย 1 ข้อ";
-  if (questions.length > LIVE_QUIZ_LIMITS.questionsMax) return `คำถามได้มากสุด ${LIVE_QUIZ_LIMITS.questionsMax} ข้อ`;
+export function setProblem(title: string, questions: readonly LiveQuestion[], lang: LiveLang = "th"): string | null {
+  const t = liveText(lang);
+  if (!title.trim()) return t.pNoTitle;
+  if (Array.from(title.trim()).length > LIVE_QUIZ_LIMITS.titleMax) return t.pTitleLong(LIVE_QUIZ_LIMITS.titleMax);
+  if (questions.length === 0) return t.pNoQuestions;
+  if (questions.length > LIVE_QUIZ_LIMITS.questionsMax) return t.pManyQuestions(LIVE_QUIZ_LIMITS.questionsMax);
   for (let index = 0; index < questions.length; index += 1) {
-    const problem = questionProblem(cleanQuestion(questions[index]));
-    if (problem) return `ข้อ ${index + 1}: ${problem}`;
+    const problem = questionProblem(cleanQuestion(questions[index]), lang);
+    if (problem) return t.pInQuestion(index + 1, problem);
   }
   return null;
 }
@@ -204,7 +209,8 @@ function looksLikeHeader(cells: readonly string[]): boolean {
   return first.includes("คำถาม") || first === "question" || first === "questions";
 }
 
-export function parsePastedQuestions(text: string, defaultSeconds = DEFAULT_SECONDS): PasteResult {
+export function parsePastedQuestions(text: string, defaultSeconds = DEFAULT_SECONDS, lang: LiveLang = "th"): PasteResult {
+  const t = liveText(lang);
   const questions: LiveQuestion[] = [];
   const errors: PasteResult["errors"] = [];
   const rows = splitSpreadsheetRows(text);
@@ -212,7 +218,7 @@ export function parsePastedQuestions(text: string, defaultSeconds = DEFAULT_SECO
     const rowNumber = index + 1;
     if (index === 0 && looksLikeHeader(cells)) return;
     if (cells.length < 4) {
-      errors.push({ row: rowNumber, message: "ต้องมี คำถาม + ตัวเลือกอย่างน้อย 2 ช่อง + เฉลย" });
+      errors.push({ row: rowNumber, message: t.pPasteShort });
       return;
     }
     // Without the time column the answer is last; with it, the answer is second to last.
@@ -227,17 +233,17 @@ export function parsePastedQuestions(text: string, defaultSeconds = DEFAULT_SECO
     const answerCell = hasTime ? cells[cells.length - 2] : cells[cells.length - 1];
     const choiceCells = cells.slice(1, hasTime ? cells.length - 2 : cells.length - 1);
     if (choiceCells.length > LIVE_QUIZ_LIMITS.choicesMax) {
-      errors.push({ row: rowNumber, message: "ตัวเลือกได้มากสุด 4 ช่อง" });
+      errors.push({ row: rowNumber, message: t.pPasteManyChoices });
       return;
     }
     const answer = answerIndex(answerCell, choiceCells);
     if (answer < 0 || answer >= choiceCells.length || !choiceCells[answer]?.trim()) {
-      errors.push({ row: rowNumber, message: `อ่านเฉลย "${answerCell}" ไม่ได้ (ใส่ 1-4 หรือข้อความของคำตอบ)` });
+      errors.push({ row: rowNumber, message: t.pPasteAnswer(answerCell) });
       return;
     }
     const seconds = hasTime ? clampSeconds(Number(cells[cells.length - 1])) : clampSeconds(defaultSeconds);
     const question = cleanQuestion({ text: cells[0], choices: choiceCells, answer, seconds });
-    const problem = questionProblem(question);
+    const problem = questionProblem(question, lang);
     if (problem) {
       errors.push({ row: rowNumber, message: problem });
       return;
@@ -363,6 +369,8 @@ export type ScoreLine = [number, number, number, 1 | 0 | -1];
 export interface HostSnapshot {
   v: 1;
   phase: LivePhase;
+  /** The teacher's language; phones show their screens in it. */
+  lang?: LiveLang;
   title: string;
   total: number;
   max: number;
@@ -402,6 +410,7 @@ export function readSnapshot(payload: unknown): HostSnapshot | null {
   const row = payload as Partial<HostSnapshot>;
   if (row.v !== 1 || typeof row.phase !== "string" || !Array.isArray(row.roster) || !Array.isArray(row.refused)) return null;
   if (!["lobby", "question", "reveal", "end", "closed"].includes(row.phase)) return null;
+  if (row.lang !== undefined && row.lang !== "th" && row.lang !== "en") return null;
   return row as HostSnapshot;
 }
 
@@ -416,9 +425,15 @@ function csvCell(value: string | number): string {
 }
 
 /** UTF-8 CSV (with BOM so Excel shows Thai) of every player's rank, score and answers. */
-export function resultsCsv(title: string, questions: readonly LiveQuestion[], players: readonly PlayerRecord[]): string {
-  const header = ["อันดับ", "ชื่อเล่น", "คะแนน", "ตอบถูก", ...questions.map((_, index) => `ข้อ ${index + 1}`)];
-  const lines = [[`ชุดคำถาม: ${title}`], header];
+export function resultsCsv(
+  title: string,
+  questions: readonly LiveQuestion[],
+  players: readonly PlayerRecord[],
+  lang: LiveLang = "th",
+): string {
+  const t = liveText(lang);
+  const header = [t.colRank, t.csvNickname, t.colScore, t.colCorrect, ...questions.map((_, index) => t.questionN(index + 1))];
+  const lines = [[t.csvSet(title)], header];
   for (const player of rankPlayers(players)) {
     lines.push([
       String(player.rank),
@@ -427,7 +442,7 @@ export function resultsCsv(title: string, questions: readonly LiveQuestion[], pl
       `${player.correctCount}/${questions.length}`,
       ...questions.map((question, index) => {
         const answer = player.answers[index];
-        if (!answer) return "ไม่ตอบ";
+        if (!answer) return t.csvNoAnswer;
         return `${answer.choice === question.answer ? "✓" : "✗"} ${question.choices[answer.choice] ?? ""}`.trim();
       }),
     ]);
@@ -435,13 +450,25 @@ export function resultsCsv(title: string, questions: readonly LiveQuestion[], pl
   return `﻿${lines.map((line) => line.map(csvCell).join(",")).join("\r\n")}\r\n`;
 }
 
-export const SAMPLE_SET: { title: string; questions: LiveQuestion[] } = Object.freeze({
-  title: "ชุดตัวอย่าง: ทดลองเล่น",
-  questions: [
-    { text: "5 + 7 = ?", choices: ["11", "12", "13", "14"], answer: 1, seconds: 20 },
-    { text: "\"cat\" แปลว่าอะไร", choices: ["หมา", "แมว", "นก", "ปลา"], answer: 1, seconds: 20 },
-    { text: "ข้อใดเป็นสัตว์เลี้ยงลูกด้วยนม", choices: ["ไก่", "ปลาทอง", "ช้าง", "กบ"], answer: 2, seconds: 20 },
-    { text: "ประเทศไทยมีกี่จังหวัด (รวมกรุงเทพฯ)", choices: ["75", "76", "77", "78"], answer: 2, seconds: 30 },
-    { text: "Which one is a fruit?", choices: ["carrot", "banana", "potato"], answer: 1, seconds: 20 },
-  ],
-}) as { title: string; questions: LiveQuestion[] };
+export const SAMPLE_SETS: Readonly<Record<LiveLang, { title: string; questions: LiveQuestion[] }>> = Object.freeze({
+  th: {
+    title: "ชุดตัวอย่าง: ทดลองเล่น",
+    questions: [
+      { text: "5 + 7 = ?", choices: ["11", "12", "13", "14"], answer: 1, seconds: 20 },
+      { text: "\"cat\" แปลว่าอะไร", choices: ["หมา", "แมว", "นก", "ปลา"], answer: 1, seconds: 20 },
+      { text: "ข้อใดเป็นสัตว์เลี้ยงลูกด้วยนม", choices: ["ไก่", "ปลาทอง", "ช้าง", "กบ"], answer: 2, seconds: 20 },
+      { text: "ประเทศไทยมีกี่จังหวัด (รวมกรุงเทพฯ)", choices: ["75", "76", "77", "78"], answer: 2, seconds: 30 },
+      { text: "Which one is a fruit?", choices: ["carrot", "banana", "potato"], answer: 1, seconds: 20 },
+    ],
+  },
+  en: {
+    title: "Sample set: try it out",
+    questions: [
+      { text: "5 + 7 = ?", choices: ["11", "12", "13", "14"], answer: 1, seconds: 20 },
+      { text: "Which animal can fly?", choices: ["dog", "fish", "bird", "cat"], answer: 2, seconds: 20 },
+      { text: "Which one is a fruit?", choices: ["carrot", "banana", "potato"], answer: 1, seconds: 20 },
+      { text: "How many days are in a week?", choices: ["5", "6", "7", "8"], answer: 2, seconds: 20 },
+      { text: "What is the capital of Thailand?", choices: ["Chiang Mai", "Bangkok", "Phuket"], answer: 1, seconds: 30 },
+    ],
+  },
+});

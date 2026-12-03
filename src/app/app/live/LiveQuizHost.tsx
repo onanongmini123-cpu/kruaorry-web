@@ -3,11 +3,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import QRCode from "qrcode";
-import { ArrowLeft, Download, Maximize2, Play, RotateCcw, SkipForward, Trophy, Users, X } from "lucide-react";
+import { ArrowLeft, Check, Download, Maximize2, Play, RotateCcw, SkipForward, Star, Users, X } from "lucide-react";
 import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js";
+import { Mascot } from "@/components/Mascot";
+import { LiveLangToggle } from "@/components/LiveLangToggle";
 import { Button } from "@/components/ui";
 import {
-  CHOICE_STYLES,
+  CHOICE_COLORS,
   answerPoints,
   choiceCounts,
   inboxTopic,
@@ -24,6 +26,7 @@ import {
   type ScoreLine,
 } from "@/lib/liveQuiz";
 import { closeLiveQuizRoom, openLiveQuizRoom, type OpenedRoom } from "@/lib/liveQuizData";
+import { choiceLetter, formatNumber, liveText, type LiveLang } from "@/lib/liveQuizText";
 
 /** Late answers within this margin still count (network delay after the buzzer). */
 const ANSWER_GRACE_MS = 1500;
@@ -35,17 +38,22 @@ type Connection = "connecting" | "ready" | "error";
 export function LiveQuizHost({
   supabase,
   set,
+  lang,
+  onLangChange,
   onExit,
   onPlayAgain,
 }: {
   supabase: SupabaseClient;
   set: LiveQuizSet;
+  lang: LiveLang;
+  onLangChange: (lang: LiveLang) => void;
   onExit: () => void;
   onPlayAgain: () => void;
 }) {
+  const t = liveText(lang);
   const questions = set.questions;
   const [room, setRoom] = useState<OpenedRoom | null>(null);
-  const [openError, setOpenError] = useState<string | null>(null);
+  const [openFailed, setOpenFailed] = useState<"missing" | "failed" | null>(null);
   const [connection, setConnection] = useState<Connection>("connecting");
   const [phase, setPhase] = useState<LivePhase>("lobby");
   const [questionIndex, setQuestionIndex] = useState(0);
@@ -77,6 +85,7 @@ export function LiveQuizHost({
     const base: HostSnapshot = {
       v: 1,
       phase: phaseRef.current,
+      lang,
       title: set.title,
       total: questions.length,
       max: roomRef.current?.maxPlayers ?? 0,
@@ -109,13 +118,18 @@ export function LiveQuizHost({
       base.podium = rankPlayers(list).slice(0, 3).map((player) => [player.name, player.score]);
     }
     return base;
-  }, [questions, set.title]);
+  }, [lang, questions, set.title]);
 
   const broadcast = useCallback(() => {
     const channel = roomChannel.current;
     if (!channel) return;
     void channel.send({ type: "broadcast", event: "state", payload: snapshot() });
   }, [snapshot]);
+
+  // Phones follow the teacher's language, also when it is switched mid-game.
+  useEffect(() => {
+    broadcast();
+  }, [broadcast]);
 
   const scheduleRoster = useCallback(() => {
     if (rosterTimer.current) return;
@@ -229,7 +243,7 @@ export function LiveQuizHost({
         return;
       }
       if (!opened.ok) {
-        setOpenError(opened.missing ? "ระบบเกมแข่งสดยังไม่เปิดใช้งาน" : opened.message);
+        setOpenFailed(opened.missing ? "missing" : "failed");
         return;
       }
       roomRef.current = opened.value;
@@ -335,11 +349,7 @@ export function LiveQuizHost({
 
   // During a game the first tap only asks; a second tap within 4 seconds leaves.
   const requestExit = () => {
-    if (phase !== "question" && phase !== "reveal") {
-      onExit();
-      return;
-    }
-    if (confirmExit) {
+    if ((phase !== "question" && phase !== "reveal") || confirmExit) {
       onExit();
       return;
     }
@@ -354,23 +364,24 @@ export function LiveQuizHost({
   };
 
   const downloadResults = () => {
-    const csv = resultsCsv(set.title, questions, Array.from(players.current.values()));
-    const safeTitle = set.title.replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 60) || "เกมแข่งสด";
+    const csv = resultsCsv(set.title, questions, Array.from(players.current.values()), lang);
+    const safeTitle = set.title.replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 60) || "quiz";
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = `ผลเกมแข่งสด - ${safeTitle}.csv`;
+    link.download = `${t.fileName} - ${safeTitle}.csv`;
     document.body.appendChild(link);
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  if (openError) {
+  if (openFailed) {
     return (
       <section className="kru-live-stage kru-live-stage--center">
-        <p className="kru-live-error" role="alert">{openError}</p>
-        <Button variant="secondary" icon={ArrowLeft} onClick={onExit}>กลับ</Button>
+        <Mascot size={88} decorative />
+        <p className="kru-live-error" role="alert">{openFailed === "missing" ? t.missing : t.openError}</p>
+        <Button variant="secondary" icon={ArrowLeft} onClick={onExit}>{t.back}</Button>
       </section>
     );
   }
@@ -378,7 +389,8 @@ export function LiveQuizHost({
   if (!room) {
     return (
       <section className="kru-live-stage kru-live-stage--center" aria-busy="true">
-        <p role="status">กำลังเปิดห้อง…</p>
+        <Mascot size={88} decorative />
+        <p role="status">{t.opening}</p>
       </section>
     );
   }
@@ -388,23 +400,30 @@ export function LiveQuizHost({
   const question = questions[questionIndex];
   const answeredCount = list.filter((player) => player.answers[questionIndex]).length;
   const displayHost = typeof window === "undefined" ? "kruaorry.com" : window.location.host.replace(/^www\./, "");
+  const counts = question ? choiceCounts(list, questionIndex, question.choices.length) : [];
+  const most = Math.max(1, ...counts);
+  const secondsLeft = Math.ceil(remainingMs / 1000);
+  const timeShare = question ? Math.min(1, remainingMs / (question.seconds * 1000)) : 0;
+  const connectionLabel = connection === "ready" ? t.connected : connection === "error" ? t.connectFailed : t.connecting;
 
   return (
     <section className="kru-live-stage" data-phase={phase}>
       <header className="kru-live-bar">
         <div className="kru-live-bar__left">
-          <button type="button" className="kru-live-bar__btn" onClick={requestExit} aria-label="ออกจากเกม">
+          <button type="button" className="kru-live-bar__btn" onClick={requestExit} aria-label={t.leave}>
             <X size={20} aria-hidden="true" />
           </button>
+          <Mascot size={36} decorative />
           {confirmExit
-            ? <span className="kru-live-bar__title" role="alert">แตะ ✕ อีกครั้งเพื่อจบเกม (นักเรียนจะออกจากห้อง)</span>
+            ? <span className="kru-live-bar__title kru-live-bar__title--warn" role="alert">{t.leaveConfirm}</span>
             : <span className="kru-live-bar__title">{set.title}</span>}
         </div>
         <div className="kru-live-bar__right">
-          {phase !== "lobby" && <span className="kru-live-bar__pin">รหัส {room.pin}</span>}
-          <span className="kru-live-bar__count"><Users size={18} aria-hidden="true" /> {list.length}/{room.maxPlayers}</span>
-          <span className="kru-live-bar__dot" data-state={connection} title={connection === "ready" ? "เชื่อมต่อแล้ว" : connection === "error" ? "เชื่อมต่อไม่ได้" : "กำลังเชื่อมต่อ"} />
-          <button type="button" className="kru-live-bar__btn" onClick={fullscreen} aria-label="เต็มจอ">
+          {phase !== "lobby" && <span className="kru-live-chip">{t.codeChip(room.pin)}</span>}
+          <span className="kru-live-chip"><Users size={16} aria-hidden="true" /> {list.length}/{room.maxPlayers}</span>
+          <span className="kru-live-bar__dot" data-state={connection} role="img" aria-label={connectionLabel} title={connectionLabel} />
+          <LiveLangToggle lang={lang} onChange={onLangChange} />
+          <button type="button" className="kru-live-bar__btn" onClick={fullscreen} aria-label={t.fullScreen}>
             <Maximize2 size={18} aria-hidden="true" />
           </button>
         </div>
@@ -413,129 +432,145 @@ export function LiveQuizHost({
       {phase === "lobby" && (
         <div className="kru-live-lobby">
           <div className="kru-live-join">
-            <p className="kru-live-join__step">ให้นักเรียนเปิด <b>{displayHost}/play</b> หรือสแกน QR</p>
-            <p className="kru-live-join__label">รหัสห้อง</p>
-            <p className="kru-live-join__pin" aria-label={`รหัสห้อง ${room.pin.split("").join(" ")}`}>{room.pin.slice(0, 3)} {room.pin.slice(3)}</p>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            {qrDataUrl && <img className="kru-live-join__qr" src={qrDataUrl} alt="QR code สำหรับเข้าห้อง" width={220} height={220} />}
-            {connection === "error" && <p className="kru-live-error">เชื่อมต่อระบบเรียลไทม์ไม่ได้ ลองรีเฟรชหน้านะคะ</p>}
+            <p className="kru-live-join__step">{t.joinAt}</p>
+            <p className="kru-live-join__url">{displayHost}/play</p>
+            <p className="kru-live-join__label">{t.roomCode}</p>
+            <p className="kru-live-join__pin" aria-label={`${t.roomCode} ${room.pin.split("").join(" ")}`}>{room.pin.slice(0, 3)} {room.pin.slice(3)}</p>
+            {qrDataUrl && (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className="kru-live-join__qr" src={qrDataUrl} alt={t.qrAlt} width={200} height={200} />
+                <p className="kru-live-hint">{t.orScan}</p>
+              </>
+            )}
+            {connection === "error" && <p className="kru-live-error">{t.connectError}</p>}
           </div>
           <div className="kru-live-roster">
             <div className="kru-live-roster__head">
-              <h2>นักเรียนในห้อง {list.length}/{room.maxPlayers} คน</h2>
+              <h2>{t.playersIn(list.length, room.maxPlayers)}</h2>
               <Button size="lg" icon={Play} onClick={() => startQuestion(0)} disabled={list.length === 0 || connection !== "ready"}>
-                เริ่มเกม
+                {t.start}
               </Button>
             </div>
             {list.length === 0 ? (
-              <p className="kru-live-roster__empty">รอนักเรียนเข้าห้อง…</p>
+              <div className="kru-live-roster__empty">
+                <Mascot size={72} decorative />
+                <p className="kru-live-bubble">{t.mascotLobby}</p>
+              </div>
             ) : (
               <ul className="kru-live-roster__list">
-                {list.map((player) => (
-                  <li key={player.pid}>
+                {list.map((player, index) => (
+                  <li key={player.pid} style={{ ["--choice" as string]: CHOICE_COLORS[index % CHOICE_COLORS.length].color }}>
                     <span>{player.name}</span>
-                    <button type="button" onClick={() => removePlayer(player.pid)} aria-label={`ให้ ${player.name} ออกจากห้อง`}>
+                    <button type="button" onClick={() => removePlayer(player.pid)} aria-label={t.removePlayer(player.name)}>
                       <X size={14} aria-hidden="true" />
                     </button>
                   </li>
                 ))}
               </ul>
             )}
+            {list.length === 0 && <p className="kru-live-hint">{t.waitingPlayers}</p>}
             {room.maxPlayers <= 10 && (
               <p className="kru-live-upsell">
-                บัญชีฟรีเล่นได้ {room.maxPlayers} คนต่อห้อง · <Link href="/membership">สมาชิก Teacher เล่นได้ 60 คน</Link>
+                {t.freeLimit(room.maxPlayers)} · <Link href="/membership">{t.upsell}</Link>
               </p>
             )}
-            {list.length >= room.maxPlayers && <p className="kru-live-hint">ห้องเต็มแล้ว นักเรียนคนต่อไปจะเข้าไม่ได้</p>}
-            <p className="kru-live-hint">แตะ × ที่ชื่อเพื่อให้นักเรียนออกจากห้อง (เช่น ชื่อไม่เหมาะสม)</p>
+            {list.length >= room.maxPlayers && <p className="kru-live-hint">{t.roomFull}</p>}
+            <p className="kru-live-hint">{t.removeHint}</p>
           </div>
         </div>
       )}
 
-      {phase === "question" && question && (
-        <div className="kru-live-question">
+      {(phase === "question" || phase === "reveal") && question && (
+        <div className="kru-live-question" data-phase={phase}>
           <div className="kru-live-question__meta">
-            <span>ข้อ {questionIndex + 1}/{questions.length}</span>
-            <span className="kru-live-timer" aria-live="off">{Math.ceil(remainingMs / 1000)}</span>
-            <span>ตอบแล้ว {answeredCount}/{list.length}</span>
+            <span className="kru-live-chip">{t.questionOf(questionIndex + 1, questions.length)}</span>
+            <span className="kru-live-chip">{t.answered(answeredCount, list.length)}</span>
           </div>
+          {phase === "question" && (
+            <div className="kru-live-timer" role="timer" aria-label={t.secondsLeft(secondsLeft)}>
+              <div className="kru-live-timer__track">
+                <div className="kru-live-timer__fill" style={{ width: `${timeShare * 100}%` }}>
+                  <span className="kru-live-timer__pencil" aria-hidden="true">✏️</span>
+                </div>
+              </div>
+              <span className="kru-live-timer__number">{secondsLeft}</span>
+            </div>
+          )}
           <h1 className="kru-live-question__text">{question.text}</h1>
-          <ul className="kru-live-answers" data-count={question.choices.length}>
-            {question.choices.map((choice, index) => (
-              <li key={index} style={{ ["--choice" as string]: CHOICE_STYLES[index].color }}>
-                <span aria-hidden="true">{CHOICE_STYLES[index].symbol}</span> {choice}
-              </li>
-            ))}
-          </ul>
-          <div className="kru-live-question__foot">
-            <Button variant="secondary" icon={SkipForward} onClick={reveal}>เฉลยเลย</Button>
-          </div>
-        </div>
-      )}
-
-      {phase === "reveal" && question && (
-        <div className="kru-live-reveal">
-          <div className="kru-live-question__meta">
-            <span>ข้อ {questionIndex + 1}/{questions.length}</span>
-            <span>ตอบแล้ว {answeredCount}/{list.length}</span>
-          </div>
-          <h1 className="kru-live-question__text">{question.text}</h1>
-          <ul className="kru-live-answers kru-live-answers--reveal" data-count={question.choices.length}>
+          <ul className="kru-live-answers" data-phase={phase}>
             {question.choices.map((choice, index) => {
-              const counts = choiceCounts(list, questionIndex, question.choices.length);
-              const most = Math.max(1, ...counts);
+              const palette = CHOICE_COLORS[index];
+              const isCorrect = index === question.answer;
               return (
-                <li key={index} data-correct={index === question.answer ? "true" : "false"} style={{ ["--choice" as string]: CHOICE_STYLES[index].color }}>
-                  <span className="kru-live-answers__label">
-                    <span aria-hidden="true">{index === question.answer ? "✓" : CHOICE_STYLES[index].symbol}</span> {choice}
+                <li
+                  key={index}
+                  data-correct={phase === "reveal" ? String(isCorrect) : undefined}
+                  style={{ ["--choice" as string]: palette.color, ["--choice-soft" as string]: palette.soft }}
+                >
+                  <span className="kru-live-answers__letter" aria-hidden="true">
+                    {phase === "reveal" && isCorrect ? <Check size={28} strokeWidth={3} /> : choiceLetter(index, lang)}
                   </span>
-                  <span className="kru-live-answers__bar" style={{ width: `${(counts[index] / most) * 100}%` }} />
-                  <span className="kru-live-answers__count">{counts[index]} คน</span>
+                  <span className="kru-live-answers__text">{choice}</span>
+                  {phase === "reveal" && (
+                    <>
+                      <span className="kru-live-answers__count">{t.people(counts[index])}</span>
+                      <span className="kru-live-answers__bar" style={{ width: `${(counts[index] / most) * 100}%` }} />
+                    </>
+                  )}
                 </li>
               );
             })}
           </ul>
-          <div className="kru-live-top">
-            <h2>อันดับตอนนี้</h2>
-            <ol>
-              {ranked.slice(0, 5).map((player) => (
-                <li key={player.pid}>
-                  <span className="kru-live-top__rank">{player.rank}</span>
-                  <span className="kru-live-top__name">{player.name}</span>
-                  <span className="kru-live-top__score">{player.score.toLocaleString("th-TH")}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
+          {phase === "reveal" && (
+            <div className="kru-live-board">
+              <h2><Star size={20} aria-hidden="true" /> {t.standings}</h2>
+              <ol>
+                {ranked.slice(0, 5).map((player) => (
+                  <li key={player.pid}>
+                    <span className="kru-live-board__rank">{player.rank}</span>
+                    <span className="kru-live-board__name">{player.name}</span>
+                    <span className="kru-live-board__score">{formatNumber(player.score, lang)}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
           <div className="kru-live-question__foot">
-            <Button size="lg" icon={questionIndex + 1 < questions.length ? Play : Trophy} onClick={next}>
-              {questionIndex + 1 < questions.length ? "ข้อต่อไป" : "ดูผลสรุป"}
-            </Button>
+            {phase === "question" ? (
+              <Button variant="secondary" icon={SkipForward} onClick={reveal}>{t.revealNow}</Button>
+            ) : (
+              <Button size="lg" icon={questionIndex + 1 < questions.length ? Play : Star} onClick={next}>
+                {questionIndex + 1 < questions.length ? t.next : t.results}
+              </Button>
+            )}
           </div>
         </div>
       )}
 
       {phase === "end" && (
         <div className="kru-live-end">
-          <h1>🏆 สรุปผล</h1>
-          <ol className="kru-live-podium">
-            {[1, 0, 2].map((place) => {
-              const player = ranked[place];
-              if (!player) return <li key={place} className="kru-live-podium__empty" />;
-              return (
-                <li key={place} data-place={place + 1}>
-                  <span className="kru-live-podium__medal" aria-hidden="true">{["🥇", "🥈", "🥉"][place]}</span>
-                  <span className="kru-live-podium__name">{player.name}</span>
-                  <span className="kru-live-podium__score">{player.score.toLocaleString("th-TH")} คะแนน</span>
-                  <span className="kru-live-podium__block">{place + 1}</span>
-                </li>
-              );
-            })}
+          <div className="kru-live-end__head">
+            <Mascot size={72} decorative />
+            <div>
+              <h1>⭐ {t.endTitle}</h1>
+              <p>{t.endSubtitle}</p>
+            </div>
+          </div>
+          <ol className="kru-live-awards">
+            {ranked.slice(0, 3).map((player, index) => (
+              <li key={player.pid} data-place={index + 1}>
+                <span className="kru-live-awards__ribbon" aria-hidden="true">{["🥇", "🥈", "🥉"][index]}</span>
+                <span className="kru-live-awards__place">{t.place(player.rank)}</span>
+                <span className="kru-live-awards__name">{player.name}</span>
+                <span className="kru-live-awards__score">{t.points(formatNumber(player.score, lang))}</span>
+              </li>
+            ))}
           </ol>
           <div className="kru-live-end__table">
             <table>
               <thead>
-                <tr><th>อันดับ</th><th>ชื่อ</th><th>ตอบถูก</th><th>คะแนน</th></tr>
+                <tr><th>{t.colRank}</th><th>{t.colName}</th><th>{t.colCorrect}</th><th>{t.colScore}</th></tr>
               </thead>
               <tbody>
                 {ranked.map((player) => (
@@ -543,16 +578,16 @@ export function LiveQuizHost({
                     <td>{player.rank}</td>
                     <td>{player.name}</td>
                     <td>{player.correctCount}/{questions.length}</td>
-                    <td>{player.score.toLocaleString("th-TH")}</td>
+                    <td>{formatNumber(player.score, lang)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
           <div className="kru-live-end__actions">
-            <Button icon={Download} variant="secondary" onClick={downloadResults} disabled={list.length === 0}>ดาวน์โหลดผล (เปิดใน Excel)</Button>
-            <Button icon={RotateCcw} variant="secondary" onClick={onPlayAgain}>เล่นชุดนี้อีกรอบ</Button>
-            <Button icon={ArrowLeft} variant="ghost" onClick={onExit}>กลับไปที่ชุดคำถาม</Button>
+            <Button icon={Download} variant="secondary" onClick={downloadResults} disabled={list.length === 0}>{t.download}</Button>
+            <Button icon={RotateCcw} variant="secondary" onClick={onPlayAgain}>{t.playAgain}</Button>
+            <Button icon={ArrowLeft} variant="ghost" onClick={onExit}>{t.backToSets}</Button>
           </div>
         </div>
       )}

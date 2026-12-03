@@ -3,7 +3,7 @@
 -- plan is changed.
 --
 -- WHY
---   Owner request (3 Dec 2026): a Kahoot-style whole-class game on kruaorry.com. Free
+--   Owner request (3 Dec 2026): a whole-class live quiz on kruaorry.com, in Thai or English. Free
 --   teachers may try it with up to 10 students per room; paid plans get 60.
 --
 -- HOW THE GAME TRAVELS
