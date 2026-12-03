@@ -12,11 +12,13 @@
 --   Students do not sign in and get no account.
 --
 -- WHAT THIS ADDS
---   features / plan_features: 'live_quiz.max_players' (integer). free = 10, every other plan
---     = 60. Shown on the plan cards like the favourites limit.
+--   features / plan_features (shown on the plan cards like the favourites limit):
+--     'live_quiz.max_players' (integer): free = 10, every other plan = 60.
+--     'live_quiz.max_sets' (integer): free = 5, every other plan = unlimited (null).
 --   public.live_quiz_sets: a teacher's own saved question sets. Row level security: a
---     signed-in member can read and write only rows where owner_id = auth.uid(). At most
---     200 sets per member. The question list is checked by public.live_quiz_questions_ok().
+--     signed-in member can read and write only rows where owner_id = auth.uid(). The number
+--     of sets follows 'live_quiz.max_sets' for the member's plan (staff and "unlimited" are
+--     still capped at 200). The question list is checked by public.live_quiz_questions_ok().
 --   public.live_quiz_rooms: one row per game a teacher opens (6-digit PIN, player cap,
 --     open/close time, final player count). No direct access for anyone; only the three
 --     functions below touch it.
@@ -53,8 +55,30 @@ on conflict (id) do update set
   value_type = excluded.value_type,
   sort_order = excluded.sort_order;
 
+insert into public.features (id, name, description, value_type, sort_order)
+values (
+  'live_quiz.max_sets',
+  'ชุดคำถามที่สร้างเองได้',
+  'สร้างชุดคำถามครั้งเดียว เล่นได้หลายแบบ: แข่งสด วงล้อ บัตรคำ จับคู่ กล่องปริศนา',
+  'integer',
+  24
+)
+on conflict (id) do update set
+  name = excluded.name,
+  description = excluded.description,
+  value_type = excluded.value_type,
+  sort_order = excluded.sort_order;
+
 insert into public.plan_features (plan_id, feature_id, enabled, limit_value)
 select p.id, 'live_quiz.max_players', true, case when p.id = 'free' then 10 else 60 end
+from public.plans p
+on conflict (plan_id, feature_id) do update set
+  enabled = excluded.enabled,
+  limit_value = excluded.limit_value,
+  updated_at = now();
+
+insert into public.plan_features (plan_id, feature_id, enabled, limit_value)
+select p.id, 'live_quiz.max_sets', true, case when p.id = 'free' then 5 else null end
 from public.plans p
 on conflict (plan_id, feature_id) do update set
   enabled = excluded.enabled,
@@ -183,12 +207,28 @@ language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  v_limit integer;
+  v_found boolean;
 begin
   if tg_op = 'INSERT' then
     -- Serialise one member's inserts so two tabs cannot both pass the cap.
     perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('live_quiz_sets:' || new.owner_id::text, 0));
-    if (select count(*) from public.live_quiz_sets s where s.owner_id = new.owner_id) >= 200 then
-      raise exception 'A member can keep at most 200 live quiz sets' using errcode = '54000';
+    -- The insert policy makes owner_id the signed-in member, so the caller's plan is the owner's plan.
+    if coalesce(public.is_admin(), false) then
+      v_limit := 200;
+    else
+      select true, pf.limit_value::integer
+        into v_found, v_limit
+      from public.plan_features pf
+      where pf.plan_id = public.current_user_plan_id()
+        and pf.feature_id = 'live_quiz.max_sets'
+        and pf.enabled = true;
+      -- No row: the free amount. Null limit ("unlimited"): the hard cap.
+      v_limit := case when v_found then least(coalesce(v_limit, 200), 200) else 5 end;
+    end if;
+    if (select count(*) from public.live_quiz_sets s where s.owner_id = new.owner_id) >= v_limit then
+      raise exception 'Live quiz set limit reached (%)', v_limit using errcode = '54000';
     end if;
     new.created_at := pg_catalog.now();
   else

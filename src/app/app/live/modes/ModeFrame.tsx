@@ -1,0 +1,99 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { ArrowLeft, Maximize2 } from "lucide-react";
+import { Mascot } from "@/components/Mascot";
+import { LiveLangToggle } from "@/components/LiveLangToggle";
+import { choiceLetter, liveText, type LiveLang } from "@/lib/liveQuizText";
+import "./modes.css";
+
+/** Shared top bar for the on-screen modes (no phones, nothing stored). */
+export function ModeFrame({
+  title,
+  modeName,
+  lang,
+  onLangChange,
+  onBack,
+  status,
+  children,
+}: {
+  title: string;
+  modeName: string;
+  lang: LiveLang;
+  onLangChange: (lang: LiveLang) => void;
+  onBack: () => void;
+  status?: ReactNode;
+  children: ReactNode;
+}) {
+  const t = liveText(lang);
+  const fullscreen = () => {
+    const element = document.documentElement;
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else if (element.requestFullscreen) void element.requestFullscreen().catch(() => undefined);
+  };
+  return (
+    <section className="kru-live-stage kru-mode">
+      <header className="kru-live-bar">
+        <div className="kru-live-bar__left">
+          <button type="button" className="kru-live-bar__btn" onClick={onBack} aria-label={t.backToModes}>
+            <ArrowLeft size={20} aria-hidden="true" />
+          </button>
+          <Mascot size={36} decorative />
+          <span className="kru-live-bar__title">{title}</span>
+          <span className="kru-live-chip">{modeName}</span>
+        </div>
+        <div className="kru-live-bar__right">
+          {status}
+          <LiveLangToggle lang={lang} onChange={onLangChange} />
+          <button type="button" className="kru-live-bar__btn" onClick={fullscreen} aria-label={t.fullScreen}>
+            <Maximize2 size={18} aria-hidden="true" />
+          </button>
+        </div>
+      </header>
+      <div className="kru-mode__body">{children}</div>
+    </section>
+  );
+}
+
+/** A question shown big, with lettered choices; the correct one lights up once revealed. */
+export function QuestionCard({
+  lang,
+  label,
+  text,
+  choices,
+  answer,
+  revealed,
+  onReveal,
+  onClose,
+}: {
+  lang: LiveLang;
+  label: string;
+  text: string;
+  choices: readonly string[];
+  answer: number;
+  revealed: boolean;
+  onReveal: () => void;
+  onClose: () => void;
+}) {
+  const t = liveText(lang);
+  return (
+    <div className="kru-mode-overlay" role="dialog" aria-modal="true" aria-label={label}>
+      <div className="kru-mode-qcard">
+        <span className="kru-live-chip">{label}</span>
+        <h2 className="kru-mode-qcard__text">{text}</h2>
+        <ul className="kru-mode-qcard__choices">
+          {choices.map((choice, index) => (
+            <li key={index} data-correct={revealed ? String(index === answer) : undefined}>
+              <span className="kru-mode-qcard__letter">{revealed && index === answer ? "✓" : choiceLetter(index, lang)}</span>
+              <span>{choice}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="kru-mode-qcard__actions">
+          {!revealed && <button type="button" className="kru-mode-btn kru-mode-btn--primary" onClick={onReveal}>{t.showAnswer}</button>}
+          <button type="button" className="kru-mode-btn" onClick={onClose} autoFocus={revealed}>{t.close}</button>
+        </div>
+      </div>
+    </div>
+  );
+}

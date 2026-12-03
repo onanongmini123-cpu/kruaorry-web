@@ -30,6 +30,7 @@ export const DEFAULT_SECONDS = 20;
 /** Used when the plan capability cannot be read (the server decides the real cap). */
 export const FALLBACK_MAX_PLAYERS = 10;
 export const LIVE_QUIZ_FEATURE_ID = "live_quiz.max_players";
+export const LIVE_QUIZ_SETS_FEATURE_ID = "live_quiz.max_sets";
 
 export interface LiveQuestion {
   text: string;

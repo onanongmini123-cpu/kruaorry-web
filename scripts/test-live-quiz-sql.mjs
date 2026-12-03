@@ -117,15 +117,22 @@ const [renamed] = await as(freeTeacher, () => rows(db,
 assert.equal(renamed.title, "บวกเลข ป.1 (ใหม่)");
 assert.ok(new Date(renamed.created_at).getFullYear() > 2000, "created_at cannot be rewritten");
 
-// 200-set cap per member.
+// Set limits follow the plan: free 5, paid "unlimited" (hard cap 200).
+const catalogSets = await asAnon(() => rows(db, "select plan_id, limit_value from public.plan_benefit_catalog where feature_id = 'live_quiz.max_sets' order by plan_id"));
+for (const row of catalogSets) assert.equal(row.limit_value === null ? null : Number(row.limit_value), row.plan_id === "free" ? 5 : null, `max_sets for ${row.plan_id}`);
+for (let n = 1; n <= 5; n += 1) await insertSet(stranger, `ชุดฟรี ${n}`, good);
+await fails(insertSet(stranger, "ชุดฟรี 6", good), /limit reached \(5\)/, "a free member keeps at most 5 sets");
+await as(stranger, () => rows(db, "delete from public.live_quiz_sets where title = 'ชุดฟรี 1'"));
+await insertSet(stranger, "ชุดฟรี แทนที่", good);
+
 await db.exec("set session_replication_role = replica");
 await db.query(
-  "insert into public.live_quiz_sets (owner_id, title, questions) select $1, 'ชุด ' || g, $2::jsonb from generate_series(1, 199) g",
-  [stranger, JSON.stringify(good)],
+  "insert into public.live_quiz_sets (owner_id, title, questions) select $1, 'ชุด ' || g, $2::jsonb from generate_series(1, 198) g",
+  [proTeacher, JSON.stringify(good)],
 );
 await db.exec("set session_replication_role = origin");
-await insertSet(stranger, "ชุดที่ 200", good);
-await fails(insertSet(stranger, "ชุดที่ 201", good), /at most 200/, "201st set refused");
+await insertSet(proTeacher, "ชุดที่ 200", good);
+await fails(insertSet(proTeacher, "ชุดที่ 201", good), /limit reached \(200\)/, "unlimited plans still stop at 200");
 
 // --- Rooms ---------------------------------------------------------------------------
 const openRoom = (uid, setId, options) => as(uid, () => rows(db, "select * from public.live_quiz_open_room($1)", [setId]), options);
@@ -184,7 +191,7 @@ const history = await rows(db, "select set_id from public.live_quiz_rooms where 
 assert.equal(history[0].set_id, null, "room history survives deleting the set");
 
 // Rollback: everything gone, verification false (not an error), other plan features untouched, forward again works.
-const otherFeaturesBefore = await rows(db, "select count(*)::int as n from public.plan_features where feature_id <> 'live_quiz.max_players'");
+const otherFeaturesBefore = await rows(db, "select count(*)::int as n from public.plan_features where feature_id not like 'live_quiz.%'");
 await db.exec(rollback);
 for (const check of await checks()) assert.equal(check.ok, false, `after rollback: ${check.check_name}`);
 const otherFeaturesAfter = await rows(db, "select count(*)::int as n from public.plan_features");

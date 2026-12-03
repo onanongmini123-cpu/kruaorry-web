@@ -319,6 +319,7 @@
 }
 .kru-live-upsell { margin: 0; padding: var(--sp-4) var(--sp-5); border-radius: var(--r-md); background: var(--amber-50); color: var(--amber-700); }
 .kru-live-upsell a { font-weight: var(--fw-semibold); }
+.kru-live-upsell--light { margin: 0; }
 
 .kru-live-question, .kru-live-end {
   flex: 1;

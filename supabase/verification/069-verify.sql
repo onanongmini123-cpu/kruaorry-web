@@ -11,6 +11,15 @@ from (
     ), false) as ok
 
   union all
+  select 7, 'plan capability live_quiz.max_sets: free 5, every other plan unlimited',
+    coalesce((
+      select bool_and(pf.enabled and (case when p.id = 'free' then pf.limit_value = 5 else pf.limit_value is null end))
+        and count(pf.plan_id) = count(*)
+      from public.plans p
+      left join public.plan_features pf on pf.plan_id = p.id and pf.feature_id = 'live_quiz.max_sets'
+    ), false)
+
+  union all
   select 2, 'live_quiz_sets has RLS on and four owner-only policies',
     coalesce((
       select c.relrowsecurity

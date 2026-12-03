@@ -9,20 +9,45 @@ import { Button } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
 import { fetchEntitlementsResult } from "@/lib/data";
 import { entitlementLimit } from "@/lib/entitlement";
-import { FALLBACK_MAX_PLAYERS, LIVE_QUIZ_FEATURE_ID, SAMPLE_SETS, type LiveQuizSet } from "@/lib/liveQuiz";
+import { FALLBACK_MAX_PLAYERS, LIVE_QUIZ_FEATURE_ID, LIVE_QUIZ_SETS_FEATURE_ID, SAMPLE_SETS, type LiveQuizSet } from "@/lib/liveQuiz";
 import { deleteLiveQuizSet, listLiveQuizSets, saveLiveQuizSet } from "@/lib/liveQuizData";
-import { liveText } from "@/lib/liveQuizText";
+import { PLAY_MODES, type PlayMode } from "@/lib/liveQuizModes";
+import { liveText, type LiveText } from "@/lib/liveQuizText";
 import { useLiveLang } from "@/lib/useLiveLang";
 import { LiveQuizEditor, draftFromSet, type LiveQuizDraft } from "./LiveQuizEditor";
 import { LiveQuizHost } from "./LiveQuizHost";
+import { BoxesMode } from "./modes/BoxesMode";
+import { CardsMode } from "./modes/CardsMode";
+import { MatchMode } from "./modes/MatchMode";
+import { WheelMode } from "./modes/WheelMode";
 import "./live.css";
+import "./modes/modes.css";
 
 export const dynamic = "force-dynamic";
 
 type Screen =
   | { kind: "list" }
   | { kind: "edit"; draft: LiveQuizDraft }
-  | { kind: "game"; set: LiveQuizSet; round: number };
+  | { kind: "modes"; set: LiveQuizSet }
+  | { kind: "play"; set: LiveQuizSet; mode: PlayMode; round: number };
+
+const MODE_ICON: Record<PlayMode, string> = { live: "⚡", wheel: "🎡", cards: "🃏", match: "🔗", boxes: "🎁" };
+
+function modeCopy(mode: PlayMode, t: LiveText): { name: string; desc: string } {
+  switch (mode) {
+    case "live": return { name: t.modeLive, desc: t.modeLiveDesc };
+    case "wheel": return { name: t.modeWheel, desc: t.modeWheelDesc };
+    case "cards": return { name: t.modeCards, desc: t.modeCardsDesc };
+    case "match": return { name: t.modeMatch, desc: t.modeMatchDesc };
+    case "boxes": return { name: t.modeBoxes, desc: t.modeBoxesDesc };
+  }
+}
+
+/** Free plans keep a few sets; null means no limit is shown (paid plans, or the limit is unknown). */
+function setLimitFrom(features: Record<string, { enabled: boolean; limit: number | null }> | undefined): number | null {
+  const grant = features?.[LIVE_QUIZ_SETS_FEATURE_ID];
+  return grant?.enabled ? grant.limit : null;
+}
 
 export default function LiveQuizPage() {
   const supabase = useMemo(() => createClient(), []);
@@ -31,6 +56,7 @@ export default function LiveQuizPage() {
   const [status, setStatus] = useState<"loading" | "ready" | "missing" | "error">("loading");
   const [sets, setSets] = useState<LiveQuizSet[]>([]);
   const [maxPlayers, setMaxPlayers] = useState<number>(FALLBACK_MAX_PLAYERS);
+  const [setLimit, setSetLimit] = useState<number | null>(null);
   const [screen, setScreen] = useState<Screen>({ kind: "list" });
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -47,6 +73,7 @@ export default function LiveQuizPage() {
       if (!active) return;
       const limit = entitlementLimit(entitlements.entitlements, LIVE_QUIZ_FEATURE_ID);
       if (limit !== null) setMaxPlayers(limit);
+      setSetLimit(setLimitFrom(entitlements.entitlements?.features));
       if (!list.ok) {
         setStatus(list.missing ? "missing" : "error");
         return;
@@ -63,11 +90,14 @@ export default function LiveQuizPage() {
     const result = await saveLiveQuizSet(supabase, { id: null, title: sample.title, questions: sample.questions });
     setBusyId(null);
     if (!result.ok) {
-      setNotice(result.code === "limit" ? t.setLimit : t.saveError);
+      setNotice(result.code === "limit" ? (setLimit !== null ? t.setLimitReached(setLimit) : t.setLimit) : t.saveError);
       return;
     }
     setSets((current) => [result.value, ...current]);
   };
+
+  const atLimit = setLimit !== null && sets.length >= setLimit;
+  const backToList = () => setScreen({ kind: "list" });
 
   const remove = async (id: string) => {
     setBusyId(id);
@@ -81,18 +111,26 @@ export default function LiveQuizPage() {
     setSets((current) => current.filter((set) => set.id !== id));
   };
 
-  if (screen.kind === "game") {
+  if (screen.kind === "play") {
+    const toModes = () => setScreen({ kind: "modes", set: screen.set });
+    const common = { set: screen.set, lang, onLangChange: setLang, onBack: toModes };
     return (
       <main className="kru-live kru-live--game" lang={lang}>
-        <LiveQuizHost
-          key={screen.round}
-          supabase={supabase}
-          set={screen.set}
-          lang={lang}
-          onLangChange={setLang}
-          onExit={() => setScreen({ kind: "list" })}
-          onPlayAgain={() => setScreen({ kind: "game", set: screen.set, round: screen.round + 1 })}
-        />
+        {screen.mode === "live" && (
+          <LiveQuizHost
+            key={screen.round}
+            supabase={supabase}
+            set={screen.set}
+            lang={lang}
+            onLangChange={setLang}
+            onExit={toModes}
+            onPlayAgain={() => setScreen({ kind: "play", set: screen.set, mode: "live", round: screen.round + 1 })}
+          />
+        )}
+        {screen.mode === "wheel" && <WheelMode {...common} />}
+        {screen.mode === "cards" && <CardsMode {...common} />}
+        {screen.mode === "match" && <MatchMode {...common} />}
+        {screen.mode === "boxes" && <BoxesMode {...common} />}
       </main>
     );
   }
@@ -109,27 +147,58 @@ export default function LiveQuizPage() {
         </div>
       </header>
       <main className="kru-live">
-        {screen.kind === "edit" ? (
+        {screen.kind === "edit" && (
           <LiveQuizEditor
             supabase={supabase}
             lang={lang}
             initial={screen.draft}
-            onCancel={() => setScreen({ kind: "list" })}
+            limitMessage={setLimit !== null ? t.setLimitReached(setLimit) : null}
+            onCancel={backToList}
             onSaved={(saved) => {
               setSets((current) => [saved, ...current.filter((set) => set.id !== saved.id)]);
-              setScreen({ kind: "list" });
+              setScreen({ kind: "modes", set: saved });
             }}
           />
-        ) : (
+        )}
+        {screen.kind === "modes" && (
+          <section className="kru-live-modes" aria-labelledby="live-modes-title">
+            <div className="kru-live-modes__head">
+              <h1 id="live-modes-title">{t.playTitle(screen.set.title)}</h1>
+              <Button variant="ghost" onClick={backToList}>{t.backToSets}</Button>
+            </div>
+            <ul className="kru-live-modes__grid">
+              {PLAY_MODES.map((mode) => {
+                const copy = modeCopy(mode, t);
+                return (
+                  <li key={mode}>
+                    <button
+                      type="button"
+                      className="kru-live-mode"
+                      data-phones={mode === "live" ? "true" : "false"}
+                      onClick={() => setScreen({ kind: "play", set: screen.set, mode, round: 0 })}
+                    >
+                      <span className="kru-live-mode__icon" aria-hidden="true">{MODE_ICON[mode]}</span>
+                      <span className="kru-live-mode__name">{copy.name}</span>
+                      <span className="kru-live-mode__desc">{copy.desc}</span>
+                      <span className="kru-live-mode__tag">{mode === "live" ? t.withPhones : t.onScreen}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+        {screen.kind === "list" && (
           <section className="kru-live-home" aria-labelledby="live-home-title">
             <div className="kru-live-hero">
               <span className="kru-live-hero__icon" aria-hidden="true"><Zap size={26} /></span>
               <div>
-                <h1 id="live-home-title">{t.title}</h1>
-                <p>{t.intro} <b>kruaorry.com/play</b></p>
+                <h1 id="live-home-title">{t.hubTitle}</h1>
+                <p>{t.hubIntro}</p>
                 <p className="kru-live-hint">
                   <b>{t.capacity(maxPlayers)}</b>
-                  {maxPlayers <= FALLBACK_MAX_PLAYERS && <> · <Link href="/membership">{t.upsell}</Link></>}
+                  {setLimit !== null && <> · <b>{t.setsUsed(Math.min(sets.length, setLimit), setLimit)}</b></>}
+                  {(maxPlayers <= FALLBACK_MAX_PLAYERS || setLimit !== null) && <> · <Link href="/membership">{setLimit !== null ? t.unlimitedUpsell : t.upsell}</Link></>}
                 </p>
               </div>
             </div>
@@ -147,11 +216,16 @@ export default function LiveQuizPage() {
             {status === "ready" && (
               <>
                 <div className="kru-live-home__actions">
-                  <Button icon={Plus} onClick={() => setScreen({ kind: "edit", draft: draftFromSet(null) })}>{t.newSet}</Button>
+                  <Button icon={Plus} onClick={() => setScreen({ kind: "edit", draft: draftFromSet(null) })} disabled={atLimit}>{t.newSet}</Button>
                   {sets.length === 0 && (
-                    <Button variant="secondary" icon={Sparkles} onClick={addSample} loading={busyId === "sample"}>{t.trySample}</Button>
+                    <Button variant="secondary" icon={Sparkles} onClick={addSample} loading={busyId === "sample"} disabled={atLimit}>{t.trySample}</Button>
                   )}
                 </div>
+                {atLimit && setLimit !== null && (
+                  <p className="kru-live-upsell kru-live-upsell--light">
+                    {t.setLimitReached(setLimit)} <Link href="/membership">{t.unlimitedUpsell}</Link>
+                  </p>
+                )}
 
                 {sets.length === 0 ? (
                   <p className="kru-live-empty">{t.empty}</p>
@@ -164,8 +238,8 @@ export default function LiveQuizPage() {
                           <p>{t.setMeta(set.questions.length, dateFormat.format(new Date(set.updatedAt)))}</p>
                         </div>
                         <div className="kru-live-set__actions">
-                          <Button icon={Play} onClick={() => setScreen({ kind: "game", set, round: 0 })} disabled={set.questions.length === 0}>
-                            {t.start}
+                          <Button icon={Play} onClick={() => setScreen({ kind: "modes", set })} disabled={set.questions.length === 0}>
+                            {t.play}
                           </Button>
                           <Button variant="secondary" icon={Pencil} onClick={() => setScreen({ kind: "edit", draft: draftFromSet(set) })}>
                             {t.edit}

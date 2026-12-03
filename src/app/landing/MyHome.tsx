@@ -17,7 +17,7 @@ const FAVORITES_SHOWN = 12;
 const QUICK_ACTIONS = [
   { icon: FolderOpen, label: "คลังสื่อทั้งหมด", href: "/resources" },
   { icon: Gamepad2, label: "เกม", href: resourceDiscoveryHref("/resources", { query: "เกม" }) },
-  { icon: Zap, label: "เกมแข่งสด", href: "/app/live" },
+  { icon: Zap, label: "สร้างเกมเอง", href: "/app/live" },
   { icon: Heart, label: "รายการโปรด", href: "/app?view=favorites" },
   { icon: UserRound, label: "บัญชีของฉัน", href: "/app?view=account" },
 ] as const;

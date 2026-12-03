@@ -86,7 +86,7 @@ const NAV_GROUPS: SideNavGroup[] = [
     // Desktop sidebar only: the mobile tab bar shows the first group.
     label: "เครื่องมือในห้องเรียน",
     items: [
-      { key: "live", label: "เกมแข่งสด", icon: Zap },
+      { key: "live", label: "สร้างเกมเอง", icon: Zap },
     ],
   },
 ];

@@ -14,7 +14,7 @@ drop table if exists public.live_quiz_rooms;
 drop table if exists public.live_quiz_sets;
 drop function if exists public.live_quiz_sets_guard();
 drop function if exists public.live_quiz_questions_ok(jsonb);
-delete from public.plan_features where feature_id = 'live_quiz.max_players';
-delete from public.features where id = 'live_quiz.max_players';
+delete from public.plan_features where feature_id in ('live_quiz.max_players', 'live_quiz.max_sets');
+delete from public.features where id in ('live_quiz.max_players', 'live_quiz.max_sets');
 
 commit;

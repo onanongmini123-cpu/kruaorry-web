@@ -42,12 +42,15 @@ export function LiveQuizEditor({
   supabase,
   lang,
   initial,
+  limitMessage,
   onCancel,
   onSaved,
 }: {
   supabase: SupabaseClient;
   lang: LiveLang;
   initial: LiveQuizDraft;
+  /** Shown when the plan's set limit stops a new set (free accounts). */
+  limitMessage: string | null;
   onCancel: () => void;
   onSaved: (set: LiveQuizSet) => void;
 }) {
@@ -109,7 +112,7 @@ export function LiveQuizEditor({
     const result = await saveLiveQuizSet(supabase, { id: initial.id, title, questions: questions.map(cleanQuestion) });
     setSaving(false);
     if (!result.ok) {
-      setSaveError(result.code === "missing" ? t.missing : result.code === "limit" ? t.setLimit : t.saveError);
+      setSaveError(result.code === "missing" ? t.missing : result.code === "limit" ? (limitMessage ?? t.setLimit) : t.saveError);
       return;
     }
     onSaved(result.value);
