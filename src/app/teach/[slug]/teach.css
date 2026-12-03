@@ -1,0 +1,117 @@
+/* ชุดพร้อมสอน — a teacher's page: warm white, lavender actions, a little yellow. Reads fast on a phone. */
+
+.kru-teach { width: 100%; min-height: 100vh; background: #fffaf3; color: var(--ink-900); }
+.kru-teach__main { max-width: var(--container-max, 1120px); margin: 0 auto; padding: var(--sp-6) var(--sp-5) var(--sp-13); display: grid; gap: var(--sp-8); }
+.kru-teach__back { justify-self: start; min-height: var(--tap-min, 44px); display: inline-flex; align-items: center; gap: 6px; color: var(--text-link); }
+
+.kru-teach__hero { display: grid; gap: var(--sp-4); padding: var(--sp-7) var(--sp-6); border-radius: var(--r-card, 20px); background: #ffffff; border: 1px solid #efe6d6; position: relative; overflow: hidden; }
+.kru-teach__hero::after { content: ""; position: absolute; right: -36px; top: -36px; width: 120px; height: 120px; border-radius: 50%; background: #ffe58f; opacity: 0.55; }
+.kru-teach__eyebrow { margin: 0; justify-self: start; padding: var(--sp-1) var(--sp-4); border-radius: var(--r-pill); background: #fff3c4; color: #7a5a00; font-weight: var(--fw-semibold); font-size: var(--fs-14); position: relative; z-index: 1; }
+.kru-teach__hero h1 { margin: 0; font-size: clamp(26px, 4vw, 40px); line-height: var(--lh-snug); color: var(--purple-900); position: relative; z-index: 1; }
+.kru-teach__lead { margin: 0; max-width: 62ch; color: var(--text-body); font-size: var(--fs-18); line-height: 1.7; }
+.kru-teach__facts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-6); color: var(--text-body); }
+.kru-teach__facts li { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.kru-teach__facts svg { color: var(--purple-600); }
+.kru-teach__jump { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-4); margin-top: var(--sp-2); }
+.kru-teach__textlink { min-height: var(--tap-min, 44px); display: inline-flex; align-items: center; color: var(--text-link); text-decoration: underline; }
+
+.kru-teach__section { display: grid; gap: var(--sp-5); scroll-margin-top: 80px; }
+.kru-teach__heading h2, .kru-teach__card h2 { margin: 0; font-size: var(--fs-24); color: var(--purple-900); }
+.kru-teach__heading p { margin: var(--sp-1) 0 0; color: var(--text-muted); }
+.kru-teach__card { padding: var(--sp-6); }
+.kru-teach__card h2 { margin-bottom: var(--sp-4); font-size: var(--fs-20); }
+
+.kru-teach__columns { display: grid; gap: var(--sp-6); align-items: start; }
+.kru-teach__side { display: grid; gap: var(--sp-6); }
+.kru-teach__list { margin: 0; padding-left: 1.2em; display: grid; gap: var(--sp-2); line-height: 1.65; list-style: disc; }
+.kru-teach__list li::marker { color: var(--purple-400); }
+
+.kru-teach__steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-5); counter-reset: step; }
+.kru-teach__steps li { display: grid; grid-template-columns: 76px 1fr; gap: var(--sp-4); align-items: start; }
+.kru-teach__minutes { display: grid; place-items: center; min-height: 40px; padding: 0 var(--sp-2); border-radius: 12px; background: var(--purple-50); color: var(--purple-800); font-weight: var(--fw-bold); font-size: var(--fs-14); white-space: nowrap; }
+.kru-teach__steps h3 { margin: 0; font-size: var(--fs-18); }
+.kru-teach__steps p { margin: var(--sp-1) 0 0; color: var(--text-body); line-height: 1.65; }
+.kru-teach__tools { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.kru-teach__tools span { padding: 2px var(--sp-3); border-radius: var(--r-pill); background: #fff7df; border: 1px solid #f3e3b0; color: #6b5100; font-size: var(--fs-13); }
+
+.kru-teach__sheet-head { display: flex; flex-wrap: wrap; gap: var(--sp-4); align-items: flex-start; justify-content: space-between; }
+.kru-teach__sheet-head h2 { margin-bottom: var(--sp-1); }
+.kru-teach__sheet-head p { margin: 0; color: var(--text-muted); }
+.kru-teach__sheet-actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+.kru-teach__sheet-preview { margin-top: var(--sp-5); overflow-x: auto; }
+.kru-teach__sheet-preview table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: var(--fs-16); }
+.kru-teach__sheet-preview th, .kru-teach__sheet-preview td { padding: var(--sp-3) var(--sp-4); border: 1.5px solid #1e2a5a; text-align: left; }
+.kru-teach__sheet-preview th { background: #ffd84d; color: #1e2a5a; }
+.kru-teach__sheet-preview td:first-child, .kru-teach__sheet-preview th:first-child { width: 48px; text-align: center; }
+.kru-teach__sheet-preview td[lang="en"] { font-weight: var(--fw-semibold); }
+.kru-teach__sheet-more { margin: var(--sp-3) 0 0; color: var(--text-muted); font-size: var(--fs-14); }
+
+.kru-teach__games { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--sp-5); }
+.kru-teach__pro { margin: 0; padding: var(--sp-4) var(--sp-5); border-radius: 14px; background: var(--purple-50); color: var(--purple-900); line-height: 1.6; }
+.kru-teach__pro a { font-weight: var(--fw-semibold); }
+.kru-teach__note { margin: var(--sp-4) 0 0; color: var(--text-muted); }
+
+/* Play on screen */
+.kru-teachplay { display: grid; gap: var(--sp-4); }
+.kru-teachplay__sets { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+.kru-teachplay__sets button {
+  min-height: 44px;
+  padding: 0 var(--sp-5);
+  border: 1.5px solid var(--purple-200);
+  border-radius: var(--r-pill);
+  background: #ffffff;
+  color: var(--purple-800);
+  font: inherit;
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+}
+.kru-teachplay__sets button[aria-checked="true"] { border-color: var(--purple-600); background: var(--purple-600); color: #ffffff; }
+.kru-teachplay__sample { margin: 0; color: var(--text-muted); }
+.kru-teachplay__sample b { color: var(--ink-900); }
+.kru-teachplay__modes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-3); }
+.kru-teachplay__modes button {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  gap: var(--sp-1);
+  align-content: start;
+  padding: var(--sp-5);
+  border: 1.5px solid #ece4f8;
+  border-radius: 18px;
+  background: #ffffff;
+  color: var(--ink-900);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+}
+.kru-teachplay__modes button:hover { transform: translateY(-2px); border-color: var(--purple-300); box-shadow: 0 6px 16px rgba(70, 49, 139, 0.08); }
+.kru-teachplay__modes button:focus-visible { outline: 3px solid var(--purple-400); outline-offset: 2px; }
+.kru-teachplay__modes button[data-best="true"] { border-color: #f2d36b; background: linear-gradient(180deg, #fffaf0, #ffffff 60%); }
+.kru-teachplay__icon { font-size: 32px; line-height: 1; }
+.kru-teachplay__name { font-weight: var(--fw-bold); font-size: var(--fs-18); }
+.kru-teachplay__desc { color: var(--text-muted); font-size: var(--fs-14); }
+.kru-teachplay__best { position: absolute; top: var(--sp-3); right: var(--sp-3); padding: 0 var(--sp-3); border-radius: var(--r-pill); background: #ffe58f; color: #6b5100; font-size: var(--fs-12, 12px); font-weight: var(--fw-semibold); }
+.kru-teachplay__live { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); padding: var(--sp-4) var(--sp-5); border-radius: 16px; background: #ffffff; border: 1.5px dashed var(--purple-200); }
+.kru-teachplay__live > svg { color: var(--purple-600); flex: none; }
+.kru-teachplay__live > div { flex: 1; min-width: 220px; }
+.kru-teachplay__live p { margin: var(--sp-1) 0 0; color: var(--text-muted); font-size: var(--fs-14); }
+.kru-teachplay__stage { position: fixed; inset: 0; z-index: 80; overflow: auto; background: var(--ink-900); }
+
+@media (max-width: 600px) {
+  .kru-teachplay__modes button { padding: var(--sp-4); }
+  .kru-teachplay__best { position: static; justify-self: start; margin-top: var(--sp-1); }
+  /* Games scroll sideways instead of filling three screens. */
+  .kru-teach__games { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 78%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: var(--sp-2); }
+  .kru-teach__games > * { scroll-snap-align: start; }
+}
+
+@media (min-width: 900px) {
+  .kru-teach__hero { padding: var(--sp-9) var(--sp-9); }
+  .kru-teach__columns { grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kru-teachplay__modes button { transition: none; }
+}

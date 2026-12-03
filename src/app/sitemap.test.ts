@@ -20,6 +20,7 @@ function resource(id: string, slug: string | null, accessMode: PublicResource["a
 const STATIC_PAGES = [
   "https://kruaorry.com/",
   "https://kruaorry.com/resources",
+  "https://kruaorry.com/teach/word-types-p3",
   "https://kruaorry.com/terms",
   "https://kruaorry.com/privacy",
 ];

@@ -502,3 +502,10 @@
   .kru-live-timer[data-hurry="true"] .kru-live-timer__number { animation: none; }
   .kru-live-answers__bar, .kru-live-timer__fill { transition: none; }
 }
+
+/* Offer from a ready-to-teach page */
+.kru-live-template { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); padding: var(--sp-5); border-radius: var(--r-lg); background: #fffaf0; border: 1.5px solid #f2d36b; }
+.kru-live-template > svg { color: var(--purple-600); flex: none; }
+.kru-live-template__text { flex: 1; min-width: 220px; }
+.kru-live-template__text p { margin: var(--sp-1) 0 0; color: var(--text-muted); }
+.kru-live-template__actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); }

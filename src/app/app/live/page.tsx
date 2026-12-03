@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Pencil, Play, Plus, Sparkles, Trash2, Zap } from "lucide-react";
 import { Mascot } from "@/components/Mascot";
 import { LiveLangToggle } from "@/components/LiveLangToggle";
@@ -24,6 +25,8 @@ import { CardsMode } from "./modes/CardsMode";
 import { MatchMode } from "./modes/MatchMode";
 import { WheelMode } from "./modes/WheelMode";
 import { NamePickerTool, TeamMakerTool, type ClassTool } from "./tools/ClassTools";
+import { TemplateOffer } from "./TemplateOffer";
+import type { TeachingQuestionSet } from "@/lib/teachingSets";
 import "./live.css";
 import "./modes/modes.css";
 
@@ -59,6 +62,7 @@ function setLimitFrom(features: Record<string, { enabled: boolean; limit: number
 
 export default function LiveQuizPage() {
   const supabase = useMemo(() => createClient(), []);
+  const router = useRouter();
   const [lang, setLang] = useLiveLang();
   const [themeId, setThemeId] = useLiveTheme();
   const [scoring, setScoring] = useLiveScoring();
@@ -104,6 +108,20 @@ export default function LiveQuizPage() {
       return;
     }
     setSets((current) => [result.value, ...current]);
+  };
+
+  // A question set offered by a ready-to-teach page (/teach/...): save it, then pick how to play.
+  const addTemplate = async (questionSet: TeachingQuestionSet, key: string) => {
+    setBusyId(key);
+    const result = await saveLiveQuizSet(supabase, { id: null, title: questionSet.saveTitle, questions: questionSet.questions });
+    setBusyId(null);
+    if (!result.ok) {
+      setNotice(result.code === "limit" ? (setLimit !== null ? t.setLimitReached(setLimit) : t.setLimit) : t.saveError);
+      return;
+    }
+    setSets((current) => [result.value, ...current]);
+    router.replace("/app/live");
+    setScreen({ kind: "modes", set: result.value });
   };
 
   const atLimit = setLimit !== null && sets.length >= setLimit;
@@ -241,6 +259,9 @@ export default function LiveQuizPage() {
 
             {status === "ready" && (
               <>
+                <Suspense fallback={null}>
+                  <TemplateOffer t={t} busyId={busyId} disabled={atLimit} onAdd={addTemplate} />
+                </Suspense>
                 <div className="kru-live-home__actions">
                   <Button icon={Plus} onClick={() => setScreen({ kind: "edit", draft: draftFromSet(null) })} disabled={atLimit}>{t.newSet}</Button>
                   {sets.length === 0 && (

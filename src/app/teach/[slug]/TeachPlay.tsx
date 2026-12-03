@@ -1,0 +1,109 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Smartphone } from "lucide-react";
+import type { LiveQuizSet } from "@/lib/liveQuiz";
+import type { PlayMode } from "@/lib/liveQuizModes";
+import { trackEvent } from "@/lib/analytics";
+import type { LiveLang } from "@/lib/liveQuizText";
+import type { TeachingQuestionSet } from "@/lib/teachingSets";
+import { useLiveTheme } from "@/lib/useLiveTheme";
+import { BoxesMode } from "../../app/live/modes/BoxesMode";
+import { CardsMode } from "../../app/live/modes/CardsMode";
+import { MatchMode } from "../../app/live/modes/MatchMode";
+import { WheelMode } from "../../app/live/modes/WheelMode";
+import "../../app/live/live.css";
+import "../../app/live/modes/modes.css";
+
+type ScreenMode = Exclude<PlayMode, "live">;
+
+const SCREEN_MODES: { mode: ScreenMode; icon: string; name: string; desc: string }[] = [
+  { mode: "boxes", icon: "🎁", name: "กล่องปริศนา", desc: "แบ่งทีม เปิดกล่องทีละใบ ครูให้แต้ม" },
+  { mode: "wheel", icon: "🎡", name: "วงล้อสุ่มคำถาม", desc: "หมุนสุ่มข้อ ทั้งห้องช่วยกันตอบ" },
+  { mode: "cards", icon: "🃏", name: "บัตรคำพลิก", desc: "ทวนทีละใบ พลิกดูคำตอบ" },
+  { mode: "match", icon: "🔗", name: "จับคู่", desc: "จับคู่คำถามกับคำตอบให้ครบ" },
+];
+
+/** Question sets from a ready-to-teach page, played on the teacher's screen with no account. */
+export function TeachPlay({ slug, questionSets, authenticated }: { slug: string; questionSets: TeachingQuestionSet[]; authenticated: boolean }) {
+  // The page and its questions are Thai, so the game starts in Thai whatever the browser language.
+  const [lang, setLang] = useState<LiveLang>("th");
+  const [themeId] = useLiveTheme();
+  const [chosenId, setChosenId] = useState(questionSets[0]?.id ?? "");
+  const [playing, setPlaying] = useState<ScreenMode | null>(null);
+  const chosen = questionSets.find((set) => set.id === chosenId) ?? questionSets[0];
+
+  // The game covers the page; the page underneath should not scroll with it.
+  useEffect(() => {
+    if (!playing) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previous; };
+  }, [playing]);
+
+  if (!chosen) return null;
+  const set: LiveQuizSet = { id: `teach-${slug}-${chosen.id}`, title: chosen.saveTitle, questions: chosen.questions, updatedAt: "" };
+
+  const open = (mode: ScreenMode) => {
+    trackEvent("teaching_set_play", { slug, mode, stage: chosen.id });
+    setPlaying(mode);
+  };
+
+  const common = { set, lang, themeId, onLangChange: setLang, onBack: () => setPlaying(null) };
+
+  return (
+    <div className="kru-teachplay">
+      <div className="kru-teachplay__sets" role="radiogroup" aria-label="ชุดคำถาม">
+        {questionSets.map((questionSet) => (
+          <button
+            key={questionSet.id}
+            type="button"
+            role="radio"
+            aria-checked={questionSet.id === chosen.id}
+            onClick={() => setChosenId(questionSet.id)}
+          >
+            {questionSet.label}
+          </button>
+        ))}
+      </div>
+      <p className="kru-teachplay__sample">ตัวอย่างข้อ 1: <b>{chosen.questions[0]?.text}</b></p>
+
+      <ul className="kru-teachplay__modes">
+        {SCREEN_MODES.map((item) => (
+          <li key={item.mode}>
+            <button type="button" onClick={() => open(item.mode)} data-best={chosen.bestFor.includes(item.mode) ? "true" : "false"}>
+              <span className="kru-teachplay__icon" aria-hidden="true">{item.icon}</span>
+              <span className="kru-teachplay__name">{item.name}</span>
+              <span className="kru-teachplay__desc">{item.desc}</span>
+              {chosen.bestFor.includes(item.mode) && <span className="kru-teachplay__best">เหมาะกับชุดนี้</span>}
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <div className="kru-teachplay__live">
+        <Smartphone size={22} aria-hidden="true" />
+        <div>
+          <b>อยากให้เด็กตอบจากมือถือ หรือเก็บชุดนี้ไว้แก้เอง?</b>
+          <p>เพิ่มชุดคำถามนี้เข้า &quot;สร้างเกมเอง&quot; ของคุณครู แล้วเปิดห้องแข่งสดหรือแก้คำถามได้ · บัญชีฟรีเก็บได้ 5 ชุด{authenticated ? "" : " (ยังไม่มีบัญชี สมัครฟรีได้ที่หน้าเข้าสู่ระบบ)"}</p>
+        </div>
+        <a
+          className="kru-btn kru-btn--secondary"
+          href={`/app/live?template=${encodeURIComponent(slug)}`}
+          onClick={() => trackEvent("teaching_set_save", { slug, stage: chosen.id, authenticated })}
+        >
+          {authenticated ? "เพิ่มเข้าเกมของฉัน" : "เข้าสู่ระบบแล้วเพิ่มชุดนี้"}
+        </a>
+      </div>
+
+      {playing && (
+        <div className="kru-teachplay__stage" role="dialog" aria-modal="true" aria-label={chosen.label}>
+          {playing === "boxes" && <BoxesMode {...common} />}
+          {playing === "wheel" && <WheelMode {...common} />}
+          {playing === "cards" && <CardsMode {...common} />}
+          {playing === "match" && <MatchMode {...common} />}
+        </div>
+      )}
+    </div>
+  );
+}

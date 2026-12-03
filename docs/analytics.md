@@ -25,6 +25,10 @@ view, a successful call).
 | `payment_submit` | LINE is opened with the application reference (`stage: line_opened`) | `plan_id`, `stage` |
 | `pro_activated` | An admin confirmed a payment and the plan was activated or renewed | `plan_id`, `stage` |
 | `favorite_add` | A resource was saved to favourites successfully | `resource_id`, `source` |
+| `teaching_set_view` | A ready-to-teach page (ชุดพร้อมสอน, `/teach/...`) is shown | `slug`, `subject`, `grade` |
+| `teaching_set_play` | A way to play is opened from a ready-to-teach page | `slug`, `mode`, `stage` (question set) |
+| `teaching_set_save` | "Save / play live with phones" is pressed on a ready-to-teach page | `slug`, `stage` (question set), `authenticated` |
+| `worksheet_print` | The print button on a worksheet page is pressed | `slug`, `stage` (`worksheet` or `answers`) |
 
 ## What is deliberately not reported
 

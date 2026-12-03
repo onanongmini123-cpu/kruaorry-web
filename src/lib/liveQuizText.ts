@@ -316,6 +316,12 @@ const th = {
   copyTeams: "คัดลอก",
   copied: "คัดลอกแล้ว ✓",
   teamsSummary: (teams: number, people: number) => `${people} คน แบ่งได้ ${teams} ทีม`,
+
+  // Adding a question set from a ready-to-teach page (/teach/...)
+  templateTitle: (name: string) => `เพิ่มชุดคำถามจากชุดพร้อมสอน "${name}"`,
+  templateHint: "เลือกชุดที่ต้องการ แล้วแก้คำถามหรือเปิดแข่งสดผ่านมือถือได้",
+  templateAdd: (label: string) => `เพิ่ม "${label}"`,
+  templateLater: "ไม่ใช่ตอนนี้",
 };
 
 export type LiveText = typeof th;
@@ -606,6 +612,11 @@ const en: LiveText = {
   copyTeams: "Copy",
   copied: "Copied ✓",
   teamsSummary: (teams, people) => `${people} ${people === 1 ? "student" : "students"} in ${teams} ${teams === 1 ? "team" : "teams"}`,
+
+  templateTitle: (name) => `Add question sets from the ready-to-teach page "${name}"`,
+  templateHint: "Pick a set, then edit the questions or host it live with phones",
+  templateAdd: (label) => `Add "${label}"`,
+  templateLater: "Not now",
 };
 
 export const LIVE_TEXT: Readonly<Record<LiveLang, LiveText>> = Object.freeze({ th, en });
