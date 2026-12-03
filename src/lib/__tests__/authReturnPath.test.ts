@@ -24,6 +24,11 @@ describe("safeAuthNext", () => {
     expect(safeAuthNext("/app/live?copy=0123456789AB")).toBe(MEMBER_HOME);
     expect(safeAuthNext("/app/live?copy=short")).toBe(MEMBER_HOME);
     expect(safeAuthNext("/app/live?copy=0123456789ab&template=x")).toBe(MEMBER_HOME);
+    expect(safeAuthNext("/games/0123456789ab")).toBe("/games/0123456789ab");
+    expect(safeAuthNext("/games/0123456789ab?x=1")).toBe(MEMBER_HOME);
+    expect(safeAuthNext("/games/0123456789AB")).toBe(MEMBER_HOME);
+    expect(safeAuthNext("/games/0123456789ab/print")).toBe(MEMBER_HOME);
+    expect(safeUpgradeReturnPath("/games/0123456789ab")).toBe("/games/0123456789ab");
     expect(safeAuthNext("/app/other")).toBe(MEMBER_HOME);
     expect(safeAuthNext(`/app?resource=${id}`)).toBe(`/app?resource=${id}`);
     expect(safeAuthNext(`/resources/${id}`)).toBe(`/resources/${id}`);

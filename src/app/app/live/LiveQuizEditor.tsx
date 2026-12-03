@@ -20,12 +20,24 @@ import {
   type LiveQuizSet,
 } from "@/lib/liveQuiz";
 import { saveLiveQuizSet } from "@/lib/liveQuizData";
+import {
+  LIBRARY_GRADES,
+  LIBRARY_SUBJECTS,
+  SUBJECT_INFO,
+  gradeLabel,
+  isLibraryGrade,
+  isLibrarySubject,
+  type LibraryGrade,
+  type LibrarySubject,
+} from "@/lib/liveQuizLibrary";
 import { choiceLetter, liveText, type LiveLang } from "@/lib/liveQuizText";
 
 export interface LiveQuizDraft {
   id: string | null;
   title: string;
   questions: LiveQuestion[];
+  subject?: string | null;
+  grade?: string | null;
 }
 
 /** Four choice boxes in the editor even when the saved question has fewer. */
@@ -37,7 +49,7 @@ function forEditing(question: LiveQuestion): LiveQuestion {
 
 export function draftFromSet(set: LiveQuizSet | null): LiveQuizDraft {
   if (!set) return { id: null, title: "", questions: [blankQuestion()] };
-  return { id: set.id, title: set.title, questions: set.questions.map(forEditing) };
+  return { id: set.id, title: set.title, questions: set.questions.map(forEditing), subject: set.subject ?? null, grade: set.grade ?? null };
 }
 
 export function LiveQuizEditor({
@@ -58,6 +70,8 @@ export function LiveQuizEditor({
 }) {
   const t = liveText(lang);
   const [title, setTitle] = useState(initial.title);
+  const [subject, setSubject] = useState<LibrarySubject | "">(isLibrarySubject(initial.subject) ? initial.subject : "");
+  const [grade, setGrade] = useState<LibraryGrade | "">(isLibraryGrade(initial.grade) ? initial.grade : "");
   const [questions, setQuestions] = useState<LiveQuestion[]>(initial.questions.map(forEditing));
   const [showPaste, setShowPaste] = useState(initial.id === null);
   const [pasteText, setPasteText] = useState("");
@@ -112,7 +126,13 @@ export function LiveQuizEditor({
     setSaveError(null);
     if (setProblem(title, questions, lang)) return;
     setSaving(true);
-    const result = await saveLiveQuizSet(supabase, { id: initial.id, title, questions: questions.map(cleanQuestion) });
+    const result = await saveLiveQuizSet(supabase, {
+      id: initial.id,
+      title,
+      questions: questions.map(cleanQuestion),
+      subject: subject || null,
+      grade: grade || null,
+    });
     setSaving(false);
     if (!result.ok) {
       setSaveError(result.code === "missing" ? t.missing : result.code === "limit" ? (limitMessage ?? t.setLimit) : t.saveError);
@@ -140,6 +160,20 @@ export function LiveQuizEditor({
         placeholder={t.setNamePlaceholder}
         onChange={(event) => setTitle(event.target.value)}
       />
+
+      <fieldset className="kru-live-tags">
+        <legend className="kru-field__label">{t.editorSubjectGrade}</legend>
+        <div className="kru-live-tags__row">
+        <select className="kru-input" value={subject} onChange={(event) => setSubject(isLibrarySubject(event.target.value) ? event.target.value : "")} aria-label={t.libSubject}>
+          <option value="">{t.libSubject}: {t.anyGrade}</option>
+          {LIBRARY_SUBJECTS.map((value) => <option key={value} value={value}>{SUBJECT_INFO[value].pic} {SUBJECT_INFO[value][lang]}</option>)}
+        </select>
+        <select className="kru-input" value={grade} onChange={(event) => setGrade(isLibraryGrade(event.target.value) ? event.target.value : "")} aria-label={t.libGrade}>
+          <option value="">{t.libGrade}: {t.anyGrade}</option>
+          {LIBRARY_GRADES.map((value) => <option key={value} value={value}>{gradeLabel(value, lang)}</option>)}
+        </select>
+        </div>
+      </fieldset>
 
       <div className="kru-live-paste">
         <button type="button" className="kru-live-paste__toggle" aria-expanded={showPaste} onClick={() => setShowPaste((open) => !open)}>

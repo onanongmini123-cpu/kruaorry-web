@@ -85,6 +85,11 @@ function safeResourceDetailPath(url: URL): string | null {
     : null;
 }
 
+/** A "เกมจากเพื่อนครู" set page: /games/<12 hex>, nothing else. */
+function safeLibrarySetPath(url: URL): string | null {
+  return /^\/games\/[0-9a-f]{12}$/.test(url.pathname) && hasOnlyParams(url.searchParams, []) ? url.pathname : null;
+}
+
 /**
  * A membership CTA may remember only a member-app state or a public resource
  * detail. Keeping this narrower than the login allowlist prevents a crafted
@@ -93,7 +98,7 @@ function safeResourceDetailPath(url: URL): string | null {
 export function safeUpgradeReturnPath(raw: string | null | undefined): string {
   const url = internalUrl(raw);
   if (!url) return "/app";
-  return safeAppPath(url) ?? safeResourceDetailPath(url) ?? "/app";
+  return safeAppPath(url) ?? safeResourceDetailPath(url) ?? safeLibrarySetPath(url) ?? "/app";
 }
 
 /**
@@ -128,6 +133,9 @@ export function safeAuthNext(raw: string | null | undefined): string {
 
   const resourcePath = safeResourceDetailPath(url);
   if (resourcePath) return resourcePath;
+
+  const libraryPath = safeLibrarySetPath(url);
+  if (libraryPath) return libraryPath;
 
   try {
     const membershipPath = safeMembershipReturn(raw);

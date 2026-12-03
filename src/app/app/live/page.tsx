@@ -10,9 +10,10 @@ import { Button } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
 import { fetchEntitlementsResult } from "@/lib/data";
 import { entitlementLimit } from "@/lib/entitlement";
-import { FALLBACK_MAX_PLAYERS, LIVE_QUIZ_FEATURE_ID, LIVE_QUIZ_LIMITS, LIVE_QUIZ_SETS_FEATURE_ID, SAMPLE_SETS, type LiveQuizSet } from "@/lib/liveQuiz";
+import { FALLBACK_MAX_PLAYERS, LIVE_QUIZ_FEATURE_ID, LIVE_QUIZ_SETS_FEATURE_ID, SAMPLE_SETS, type LiveQuizSet } from "@/lib/liveQuiz";
 import { trackEvent } from "@/lib/analytics";
 import { deleteLiveQuizSet, listLiveQuizSets, saveLiveQuizSet } from "@/lib/liveQuizData";
+import { copySharedSet, libraryStatus, myLibraryEntries, type MyLibraryEntry } from "@/lib/liveQuizLibrary";
 import { PLAY_MODES, type PlayMode } from "@/lib/liveQuizModes";
 import { liveText, type LiveText } from "@/lib/liveQuizText";
 import { useLiveLang } from "@/lib/useLiveLang";
@@ -71,6 +72,7 @@ export default function LiveQuizPage() {
   const [themeId, setThemeId] = useLiveTheme();
   const [scoring, setScoring] = useLiveScoring();
   const [sharing, setSharing] = useState<LiveQuizSet | null>(null);
+  const [library, setLibrary] = useState<Map<string, MyLibraryEntry>>(() => new Map());
   const t = liveText(lang);
   const [status, setStatus] = useState<"loading" | "ready" | "missing" | "error">("loading");
   const [sets, setSets] = useState<LiveQuizSet[]>([]);
@@ -88,8 +90,10 @@ export default function LiveQuizPage() {
 
   useEffect(() => {
     let active = true;
-    void Promise.all([listLiveQuizSets(supabase), fetchEntitlementsResult(supabase)]).then(([list, entitlements]) => {
+    void Promise.all([listLiveQuizSets(supabase), fetchEntitlementsResult(supabase), myLibraryEntries(supabase)]).then(([list, entitlements, mine]) => {
       if (!active) return;
+      // Before 071 there is no library; the hub works the same without it.
+      setLibrary(mine.ok ? mine.value : new Map());
       const limit = entitlementLimit(entitlements.entitlements, LIVE_QUIZ_FEATURE_ID);
       if (limit !== null) setMaxPlayers(limit);
       setSetLimit(setLimitFrom(entitlements.entitlements?.features));
@@ -129,21 +133,27 @@ export default function LiveQuizPage() {
     setScreen({ kind: "modes", set: result.value });
   };
 
-  // A set another teacher shared (/s/<code> → /app/live?copy=<code>): save a copy, then play.
-  const copyShared = async (title: string, questions: LiveQuizSet["questions"]) => {
+  // A set another teacher shared (/s/<code> or /games/<code> → /app/live?copy=<code>):
+  // the server makes the copy (paid plans only), then the teacher picks how to play.
+  const copyShared = async (code: string) => {
     setBusyId("copy");
-    const suffix = t.copySuffix;
-    const copyTitle = `${title.slice(0, LIVE_QUIZ_LIMITS.titleMax - suffix.length).trim()}${suffix}`;
-    const result = await saveLiveQuizSet(supabase, { id: null, title: copyTitle, questions });
-    setBusyId(null);
+    const result = await copySharedSet(supabase, code, t.copySuffix);
     if (!result.ok) {
-      setNotice(result.code === "limit" ? (setLimit !== null ? t.setLimitReached(setLimit) : t.setLimit) : t.saveError);
+      setBusyId(null);
+      setNotice(result.code === "limit" ? (setLimit !== null ? t.setLimitReached(setLimit) : t.setLimit) : result.code === "paid" ? t.copyNeedsPlan : t.saveError);
       return;
     }
+    const list = await listLiveQuizSets(supabase);
+    setBusyId(null);
     trackEvent("shared_set_copy", { stage: "saved", authenticated: true });
-    setSets((current) => [result.value, ...current]);
     router.replace("/app/live");
-    setScreen({ kind: "modes", set: result.value });
+    if (!list.ok) {
+      setReloadKey((key) => key + 1);
+      return;
+    }
+    setSets(list.value);
+    const copied = list.value.find((set) => set.id === result.value);
+    if (copied) setScreen({ kind: "modes", set: copied });
   };
 
   const atLimit = setLimit !== null && sets.length >= setLimit;
@@ -306,6 +316,9 @@ export default function LiveQuizPage() {
                     <Button variant="secondary" icon={Sparkles} onClick={addSample} loading={busyId === "sample"} disabled={atLimit}>{t.trySample}</Button>
                   )}
                 </div>
+                <p className="kru-live-libcta">
+                  <Link href="/games">🌈 {t.libraryCta}</Link>
+                </p>
                 {atLimit && setLimit !== null && (
                   <p className="kru-live-upsell kru-live-upsell--light">
                     {t.setLimitReached(setLimit)} <Link href="/membership">{t.unlimitedUpsell}</Link>
@@ -320,7 +333,17 @@ export default function LiveQuizPage() {
                       <li key={set.id} className="kru-live-set">
                         <div className="kru-live-set__info">
                           <h2>{set.title}</h2>
-                          <p>{t.setMeta(set.questions.length, dateFormat.format(new Date(set.updatedAt)))}</p>
+                          <p>
+                            {t.setMeta(set.questions.length, dateFormat.format(new Date(set.updatedAt)))}
+                            {library.has(set.id) && (() => {
+                              const status = libraryStatus(library.get(set.id)!);
+                              return (
+                                <button type="button" className={`kru-live-libbadge kru-live-libbadge--${status}`} onClick={() => setSharing(set)}>
+                                  {t.libBadge[status]}
+                                </button>
+                              );
+                            })()}
+                          </p>
                         </div>
                         <div className="kru-live-set__actions">
                           <Button icon={Play} onClick={() => setScreen({ kind: "modes", set })} disabled={set.questions.length === 0}>
@@ -388,6 +411,19 @@ export default function LiveQuizPage() {
           onChange={(code) => {
             setSets((current) => current.map((set) => (set.id === sharing.id ? { ...set, shareCode: code } : set)));
             setSharing({ ...sharing, shareCode: code });
+          }}
+          entry={library.get(sharing.id) ?? null}
+          onLibraryChange={(entry, subject, grade) => {
+            setLibrary((current) => {
+              const next = new Map(current);
+              if (entry) next.set(sharing.id, entry);
+              else next.delete(sharing.id);
+              return next;
+            });
+            if (subject && grade) {
+              setSets((current) => current.map((set) => (set.id === sharing.id ? { ...set, subject, grade } : set)));
+              setSharing({ ...sharing, subject, grade });
+            }
           }}
           onClose={() => setSharing(null)}
         />

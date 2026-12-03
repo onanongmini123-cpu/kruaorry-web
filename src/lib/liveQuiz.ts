@@ -65,6 +65,9 @@ export interface LiveQuizSet {
   updatedAt: string;
   /** Share link code when the owner has shared the set (migration 070). */
   shareCode?: string | null;
+  /** Library subject and grade (migration 071); optional on a private set. */
+  subject?: string | null;
+  grade?: string | null;
 }
 
 /** A share link code: 12 lowercase hex characters. */

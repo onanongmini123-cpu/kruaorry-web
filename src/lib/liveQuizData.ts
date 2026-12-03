@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cleanQuestion, isRoomPin, isShareCode, questionsFromJson, type LiveQuestion, type LiveQuizSet } from "@/lib/liveQuiz";
+import { isLibraryGrade, isLibrarySubject } from "@/lib/liveQuizLibrary";
 
 /** Postgres "relation does not exist" / PostgREST "table not in schema cache" / missing function. */
 function isMissingSchema(error: { code?: string; message?: string } | null): boolean {
@@ -23,6 +24,8 @@ interface SetRow {
   questions: unknown;
   updated_at: string;
   share_code?: string | null;
+  subject?: string | null;
+  grade?: string | null;
 }
 
 const toSet = (row: SetRow): LiveQuizSet => ({
@@ -31,6 +34,8 @@ const toSet = (row: SetRow): LiveQuizSet => ({
   questions: questionsFromJson(row.questions),
   updatedAt: row.updated_at,
   shareCode: isShareCode(row.share_code) ? row.share_code : null,
+  subject: isLibrarySubject(row.subject) ? row.subject : null,
+  grade: isLibraryGrade(row.grade) ? row.grade : null,
 });
 
 /** Postgres "column does not exist": the share column (070) is not there yet. */
@@ -42,8 +47,9 @@ export async function listLiveQuizSets(supabase: SupabaseClient): Promise<LiveQu
     .select(columns)
     .order("updated_at", { ascending: false })
     .limit(200);
-  let { data, error } = await list("id, title, questions, updated_at, share_code");
-  // Before 070 the list still works, just without share links.
+  let { data, error } = await list("id, title, questions, updated_at, share_code, subject, grade");
+  // Before 071 / 070 the list still works, just without subject/grade or share links.
+  if (isMissingColumn(error)) ({ data, error } = await list("id, title, questions, updated_at, share_code"));
   if (isMissingColumn(error)) ({ data, error } = await list("id, title, questions, updated_at"));
   if (error) return failure(error, "list sets");
   return { ok: true, value: ((data ?? []) as unknown as SetRow[]).map(toSet) };
@@ -51,15 +57,24 @@ export async function listLiveQuizSets(supabase: SupabaseClient): Promise<LiveQu
 
 export async function saveLiveQuizSet(
   supabase: SupabaseClient,
-  input: { id: string | null; title: string; questions: readonly LiveQuestion[] },
+  input: { id: string | null; title: string; questions: readonly LiveQuestion[]; subject?: string | null; grade?: string | null },
 ): Promise<LiveQuizResult<LiveQuizSet>> {
-  const row = { title: input.title.trim(), questions: input.questions.map(cleanQuestion) };
-  const query = input.id
-    ? supabase.from("live_quiz_sets").update(row).eq("id", input.id).select("id, title, questions, updated_at").single()
-    : supabase.from("live_quiz_sets").insert(row).select("id, title, questions, updated_at").single();
-  const { data, error } = await query;
+  const base = { title: input.title.trim(), questions: input.questions.map(cleanQuestion) };
+  const tags = {
+    subject: isLibrarySubject(input.subject) ? input.subject : null,
+    grade: isLibraryGrade(input.grade) ? input.grade : null,
+  };
+  const save = (row: Record<string, unknown>, columns: string) => input.id
+    ? supabase.from("live_quiz_sets").update(row).eq("id", input.id).select(columns).single()
+    : supabase.from("live_quiz_sets").insert(row).select(columns).single();
+  // Subject and grade only exist from 071 on; without them the set still saves.
+  const withTags = "subject" in input || "grade" in input;
+  let { data, error } = withTags
+    ? await save({ ...base, ...tags }, "id, title, questions, updated_at, share_code, subject, grade")
+    : await save(base, "id, title, questions, updated_at, share_code, subject, grade");
+  if (isMissingColumn(error)) ({ data, error } = await save(base, "id, title, questions, updated_at"));
   if (error) return failure(error, "save set");
-  return { ok: true, value: toSet(data as SetRow) };
+  return { ok: true, value: toSet(data as unknown as SetRow) };
 }
 
 export async function deleteLiveQuizSet(supabase: SupabaseClient, id: string): Promise<LiveQuizResult<null>> {

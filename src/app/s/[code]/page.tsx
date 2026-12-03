@@ -58,7 +58,7 @@ export default async function SharedSetPage({ params }: Props) {
           <nav className="kru-teach__jump" aria-label="ทางลัด">
             <a href="#play" className="kru-btn kru-btn--primary kru-btn--lg">{t.sharedPlay}</a>
             <Link href={`/s/${code}/print`} className="kru-btn kru-btn--secondary kru-btn--lg"><Printer size={18} aria-hidden="true" />{t.printTitle}</Link>
-            <a href={copyHref} className="kru-teach__textlink">{t.copyToMine}</a>
+            <a href={copyHref} className="kru-teach__textlink">{t.copyToMine} (แพ็กเสียเงิน)</a>
           </nav>
         </header>
 
@@ -74,7 +74,7 @@ export default async function SharedSetPage({ params }: Props) {
             save={{
               href: copyHref,
               title: t.copyToMine,
-              hint: t.copyToMineHint,
+              hint: "เล่นบนจอและพิมพ์ใบงานได้ฟรี · คัดลอกไปแก้เป็นของตัวเองได้เมื่อใช้แพ็กเสียเงิน",
               button: viewer.authenticated ? t.copyAdd : t.copyToMineGuest,
             }}
           />

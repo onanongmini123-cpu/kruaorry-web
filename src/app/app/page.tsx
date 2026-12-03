@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { House, FolderOpen, IdCard, LogOut, ArrowLeft, ArrowRight, Heart, ShieldCheck, MessageSquareText, Sparkles, UserRound, CheckCircle2, Zap } from "lucide-react";
+import { House, FolderOpen, IdCard, LogOut, ArrowLeft, ArrowRight, Heart, ShieldCheck, MessageSquareText, Sparkles, UserRound, CheckCircle2, Zap, Users } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Mascot } from "@/components/Mascot";
 import { MemberAccountStatus } from "@/components/MemberAccountStatus";
@@ -87,6 +87,7 @@ const NAV_GROUPS: SideNavGroup[] = [
     label: "เครื่องมือในห้องเรียน",
     items: [
       { key: "live", label: "สร้างเกมเอง", icon: Zap },
+      { key: "games", label: "เกมจากเพื่อนครู", icon: Users },
     ],
   },
 ];
@@ -113,13 +114,17 @@ export default function TeacherAppPage() {
   const [view, setView] = useState<View>("home");
   // "หน้าแรก" in the member menu opens the shared homepage (the same page guests see,
   // plus the member section), so a member never meets two different home pages.
-  const selectNav = (key: View | "live") => {
+  const selectNav = (key: View | "live" | "games") => {
     if (key === "home") {
       router.push(MEMBER_HOME);
       return;
     }
     if (key === "live") {
       router.push("/app/live");
+      return;
+    }
+    if (key === "games") {
+      router.push("/games");
       return;
     }
     setView(key);

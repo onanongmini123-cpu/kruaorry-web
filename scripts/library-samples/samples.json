@@ -1,0 +1,3678 @@
+[
+ {
+  "title": "สัตว์น่ารัก (Animals)",
+  "subject": "english",
+  "grade": "p1",
+  "questions": [
+   {
+    "text": "ตัวนี้ภาษาอังกฤษเรียกว่าอะไร?",
+    "choices": [
+     "dog",
+     "cat",
+     "bird",
+     "fish"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🐶"
+   },
+   {
+    "text": "ตัวนี้ภาษาอังกฤษเรียกว่าอะไร?",
+    "choices": [
+     "cow",
+     "cat",
+     "duck",
+     "pig"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🐱"
+   },
+   {
+    "text": "ตัวนี้ภาษาอังกฤษเรียกว่าอะไร?",
+    "choices": [
+     "fish",
+     "frog",
+     "bird",
+     "bee"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "🐦"
+   },
+   {
+    "text": "ตัวนี้ภาษาอังกฤษเรียกว่าอะไร?",
+    "choices": [
+     "fish",
+     "dog",
+     "ant",
+     "cat"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🐟"
+   },
+   {
+    "text": "ตัวนี้ภาษาอังกฤษเรียกว่าอะไร?",
+    "choices": [
+     "tiger",
+     "monkey",
+     "lion",
+     "elephant"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "🐘"
+   },
+   {
+    "text": "ตัวนี้ภาษาอังกฤษเรียกว่าอะไร?",
+    "choices": [
+     "goat",
+     "cow",
+     "horse",
+     "sheep"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🐮"
+   },
+   {
+    "text": "ตัวนี้ภาษาอังกฤษเรียกว่าอะไร?",
+    "choices": [
+     "frog",
+     "fox",
+     "fish",
+     "fly"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🐸"
+   },
+   {
+    "text": "ตัวนี้ภาษาอังกฤษเรียกว่าอะไร?",
+    "choices": [
+     "mouse",
+     "rabbit",
+     "monkey",
+     "snake"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "🐵"
+   },
+   {
+    "text": "ตัวนี้ภาษาอังกฤษเรียกว่าอะไร?",
+    "choices": [
+     "hen",
+     "duck",
+     "owl",
+     "crab"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🦆"
+   },
+   {
+    "text": "ตัวนี้ภาษาอังกฤษเรียกว่าอะไร?",
+    "choices": [
+     "rabbit",
+     "rat",
+     "bear",
+     "bat"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🐰"
+   }
+  ]
+ },
+ {
+  "title": "ผลไม้และสี (Fruits & Colours)",
+  "subject": "english",
+  "grade": "p1",
+  "questions": [
+   {
+    "text": "What fruit is this?",
+    "choices": [
+     "apple",
+     "banana",
+     "grape",
+     "lemon"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🍎"
+   },
+   {
+    "text": "What fruit is this?",
+    "choices": [
+     "mango",
+     "banana",
+     "pear",
+     "peach"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🍌"
+   },
+   {
+    "text": "What fruit is this?",
+    "choices": [
+     "cherry",
+     "orange",
+     "grapes",
+     "melon"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "🍇"
+   },
+   {
+    "text": "What fruit is this?",
+    "choices": [
+     "papaya",
+     "pineapple",
+     "coconut",
+     "watermelon"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "🍉"
+   },
+   {
+    "text": "What fruit is this?",
+    "choices": [
+     "orange",
+     "apple",
+     "lime",
+     "plum"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🍊"
+   },
+   {
+    "text": "A banana is ___ .",
+    "choices": [
+     "blue",
+     "yellow",
+     "black",
+     "pink"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🍌"
+   },
+   {
+    "text": "A strawberry is ___ .",
+    "choices": [
+     "blue",
+     "green",
+     "red",
+     "white"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "🍓"
+   },
+   {
+    "text": "A lemon is ___ .",
+    "choices": [
+     "pink",
+     "black",
+     "grey",
+     "yellow"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "🍋"
+   },
+   {
+    "text": "สีแดง ภาษาอังกฤษคือคำว่าอะไร?",
+    "choices": [
+     "green",
+     "red",
+     "blue",
+     "white"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🔴"
+   },
+   {
+    "text": "สีเขียว ภาษาอังกฤษคือคำว่าอะไร?",
+    "choices": [
+     "yellow",
+     "black",
+     "green",
+     "brown"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "🟢"
+   }
+  ]
+ },
+ {
+  "title": "ครอบครัวของฉัน (My Family)",
+  "subject": "english",
+  "grade": "p2",
+  "questions": [
+   {
+    "text": "พ่อ ภาษาอังกฤษคือคำว่าอะไร?",
+    "choices": [
+     "father",
+     "mother",
+     "sister",
+     "uncle"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "👨"
+   },
+   {
+    "text": "แม่ ภาษาอังกฤษคือคำว่าอะไร?",
+    "choices": [
+     "brother",
+     "mother",
+     "aunt",
+     "grandmother"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "👩"
+   },
+   {
+    "text": "พี่ชายหรือน้องชาย ภาษาอังกฤษคือคำว่าอะไร?",
+    "choices": [
+     "sister",
+     "father",
+     "brother",
+     "son"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "👦"
+   },
+   {
+    "text": "พี่สาวหรือน้องสาว ภาษาอังกฤษคือคำว่าอะไร?",
+    "choices": [
+     "aunt",
+     "daughter",
+     "mother",
+     "sister"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "👧"
+   },
+   {
+    "text": "ปู่หรือตา ภาษาอังกฤษคือคำว่าอะไร?",
+    "choices": [
+     "grandfather",
+     "grandmother",
+     "uncle",
+     "cousin"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "👴"
+   },
+   {
+    "text": "ย่าหรือยาย ภาษาอังกฤษคือคำว่าอะไร?",
+    "choices": [
+     "aunt",
+     "grandmother",
+     "mother",
+     "sister"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "👵"
+   },
+   {
+    "text": "baby แปลว่าอะไร?",
+    "choices": [
+     "คุณครู",
+     "เพื่อน",
+     "ทารก",
+     "ลุง"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "👶"
+   },
+   {
+    "text": "My father's sister is my ___ .",
+    "choices": [
+     "uncle",
+     "cousin",
+     "niece",
+     "aunt"
+    ],
+    "answer": 3,
+    "seconds": 20
+   },
+   {
+    "text": "My mother's brother is my ___ .",
+    "choices": [
+     "uncle",
+     "aunt",
+     "brother",
+     "father"
+    ],
+    "answer": 0,
+    "seconds": 20
+   },
+   {
+    "text": "My aunt's son is my ___ .",
+    "choices": [
+     "nephew",
+     "cousin",
+     "brother",
+     "uncle"
+    ],
+    "answer": 1,
+    "seconds": 20
+   }
+  ]
+ },
+ {
+  "title": "อาชีพ (Jobs)",
+  "subject": "english",
+  "grade": "p3",
+  "questions": [
+   {
+    "text": "Who helps sick people in a hospital?",
+    "choices": [
+     "teacher",
+     "doctor",
+     "farmer",
+     "driver"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "👩‍⚕️"
+   },
+   {
+    "text": "Who teaches students at school?",
+    "choices": [
+     "teacher",
+     "cook",
+     "pilot",
+     "singer"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "👩‍🏫"
+   },
+   {
+    "text": "Who grows rice and vegetables?",
+    "choices": [
+     "police officer",
+     "dentist",
+     "farmer",
+     "baker"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "🧑‍🌾"
+   },
+   {
+    "text": "Who cooks food in a restaurant?",
+    "choices": [
+     "nurse",
+     "postman",
+     "firefighter",
+     "cook"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "👨‍🍳"
+   },
+   {
+    "text": "Who puts out fires?",
+    "choices": [
+     "firefighter",
+     "farmer",
+     "teacher",
+     "vet"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "👨‍🚒"
+   },
+   {
+    "text": "Who catches thieves and keeps us safe?",
+    "choices": [
+     "pilot",
+     "police officer",
+     "chef",
+     "singer"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "👮"
+   },
+   {
+    "text": "Who flies a plane?",
+    "choices": [
+     "driver",
+     "sailor",
+     "pilot",
+     "doctor"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "🧑‍✈️"
+   },
+   {
+    "text": "Who takes care of our teeth?",
+    "choices": [
+     "vet",
+     "nurse",
+     "farmer",
+     "dentist"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "🦷"
+   },
+   {
+    "text": "Who takes care of sick animals?",
+    "choices": [
+     "vet",
+     "cook",
+     "teacher",
+     "pilot"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🐕"
+   },
+   {
+    "text": "Who brings letters to our house?",
+    "choices": [
+     "dentist",
+     "postman",
+     "farmer",
+     "firefighter"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "📮"
+   }
+  ]
+ },
+ {
+  "title": "กิจวัตรประจำวัน (Daily Routines)",
+  "subject": "english",
+  "grade": "p3",
+  "questions": [
+   {
+    "text": "I ___ up at 6 o'clock.",
+    "choices": [
+     "get",
+     "go",
+     "eat",
+     "sleep"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "⏰"
+   },
+   {
+    "text": "I brush my ___ .",
+    "choices": [
+     "hair",
+     "teeth",
+     "shoes",
+     "book"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🪥"
+   },
+   {
+    "text": "I take a shower in the ___ .",
+    "choices": [
+     "kitchen",
+     "garden",
+     "classroom",
+     "bathroom"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "🚿"
+   },
+   {
+    "text": "I eat ___ in the morning.",
+    "choices": [
+     "lunch",
+     "dinner",
+     "breakfast",
+     "homework"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "🍳"
+   },
+   {
+    "text": "I go to school by ___ .",
+    "choices": [
+     "bus",
+     "shower",
+     "teeth",
+     "lunch"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🚌"
+   },
+   {
+    "text": "After school, I do my ___ .",
+    "choices": [
+     "breakfast",
+     "teeth",
+     "homework",
+     "shower"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "📚"
+   },
+   {
+    "text": "I eat ___ in the evening.",
+    "choices": [
+     "breakfast",
+     "dinner",
+     "lunch",
+     "homework"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🍽️"
+   },
+   {
+    "text": "I sleep in my ___ .",
+    "choices": [
+     "bed",
+     "bus",
+     "bag",
+     "book"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🛏️"
+   },
+   {
+    "text": "get up แปลว่าอะไร?",
+    "choices": [
+     "เข้านอน",
+     "ตื่นนอน",
+     "อาบน้ำ",
+     "กินข้าว"
+    ],
+    "answer": 1,
+    "seconds": 20
+   },
+   {
+    "text": "brush my teeth แปลว่าอะไร?",
+    "choices": [
+     "หวีผม",
+     "ล้างหน้า",
+     "แปรงฟัน",
+     "ใส่รองเท้า"
+    ],
+    "answer": 2,
+    "seconds": 20
+   }
+  ]
+ },
+ {
+  "title": "บอกตำแหน่ง in on under (Prepositions)",
+  "subject": "english",
+  "grade": "p2",
+  "questions": [
+   {
+    "text": "แมวอยู่ \"ใน\" กล่อง → The cat is ___ the box.",
+    "choices": [
+     "in",
+     "on",
+     "under",
+     "next to"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "📦"
+   },
+   {
+    "text": "หนังสืออยู่ \"บน\" โต๊ะ → The book is ___ the table.",
+    "choices": [
+     "under",
+     "on",
+     "in",
+     "behind"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "📖"
+   },
+   {
+    "text": "ลูกบอลอยู่ \"ใต้\" เก้าอี้ → The ball is ___ the chair.",
+    "choices": [
+     "on",
+     "in",
+     "under",
+     "near"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "⚽"
+   },
+   {
+    "text": "หมาอยู่ \"ข้างหลัง\" ต้นไม้ → The dog is ___ the tree.",
+    "choices": [
+     "in",
+     "on",
+     "under",
+     "behind"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "🐶"
+   },
+   {
+    "text": "under แปลว่าอะไร?",
+    "choices": [
+     "ใต้",
+     "บน",
+     "ใน",
+     "ข้าง ๆ"
+    ],
+    "answer": 0,
+    "seconds": 20
+   },
+   {
+    "text": "on แปลว่าอะไร?",
+    "choices": [
+     "ใน",
+     "บน",
+     "ใต้",
+     "ข้างหลัง"
+    ],
+    "answer": 1,
+    "seconds": 20
+   },
+   {
+    "text": "next to แปลว่าอะไร?",
+    "choices": [
+     "ข้างใน",
+     "ข้างบน",
+     "ข้าง ๆ",
+     "ข้างล่าง"
+    ],
+    "answer": 2,
+    "seconds": 20
+   },
+   {
+    "text": "in front of แปลว่าอะไร?",
+    "choices": [
+     "ข้างหลัง",
+     "ใต้",
+     "ข้างใน",
+     "ข้างหน้า"
+    ],
+    "answer": 3,
+    "seconds": 20
+   },
+   {
+    "text": "ดินสออยู่ \"ใน\" กระเป๋า → The pencil is ___ the bag.",
+    "choices": [
+     "on",
+     "in",
+     "behind",
+     "under"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "✏️"
+   },
+   {
+    "text": "นกอยู่ \"บน\" หลังคา → The bird is ___ the roof.",
+    "choices": [
+     "in",
+     "under",
+     "on",
+     "behind"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "🐦"
+   }
+  ]
+ },
+ {
+  "title": "สภาพอากาศ (Weather)",
+  "subject": "english",
+  "grade": "p4",
+  "questions": [
+   {
+    "text": "What's the weather like?",
+    "choices": [
+     "sunny",
+     "rainy",
+     "snowy",
+     "windy"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "☀️"
+   },
+   {
+    "text": "What's the weather like?",
+    "choices": [
+     "cloudy",
+     "rainy",
+     "sunny",
+     "hot"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🌧️"
+   },
+   {
+    "text": "What's the weather like?",
+    "choices": [
+     "windy",
+     "foggy",
+     "snowy",
+     "sunny"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "❄️"
+   },
+   {
+    "text": "What's the weather like?",
+    "choices": [
+     "rainy",
+     "snowy",
+     "stormy",
+     "cloudy"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "☁️"
+   },
+   {
+    "text": "What's the weather like?",
+    "choices": [
+     "windy",
+     "sunny",
+     "snowy",
+     "rainy"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🌬️"
+   },
+   {
+    "text": "What's the weather like?",
+    "choices": [
+     "sunny",
+     "stormy",
+     "snowy",
+     "foggy"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "⛈️"
+   },
+   {
+    "text": "It is raining. Take your ___ .",
+    "choices": [
+     "sunglasses",
+     "fan",
+     "umbrella",
+     "kite"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "☂️"
+   },
+   {
+    "text": "It is very ___ today. Let's drink cold water.",
+    "choices": [
+     "cold",
+     "snowy",
+     "windy",
+     "hot"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "🥵"
+   },
+   {
+    "text": "Thailand has three seasons: summer, the rainy season and ___ .",
+    "choices": [
+     "winter",
+     "spring",
+     "autumn",
+     "snow"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🇹🇭"
+   },
+   {
+    "text": "หนาว ภาษาอังกฤษคือคำว่าอะไร?",
+    "choices": [
+     "hot",
+     "cold",
+     "warm",
+     "wet"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🥶"
+   }
+  ]
+ },
+ {
+  "title": "กริยาช่องที่ 2 (Past Simple: Irregular Verbs)",
+  "subject": "english",
+  "grade": "p6",
+  "questions": [
+   {
+    "text": "Past simple (V2) ของ go คือ?",
+    "choices": [
+     "went",
+     "goed",
+     "gone",
+     "going"
+    ],
+    "answer": 0,
+    "seconds": 20
+   },
+   {
+    "text": "Past simple (V2) ของ eat คือ?",
+    "choices": [
+     "eated",
+     "ate",
+     "eaten",
+     "eats"
+    ],
+    "answer": 1,
+    "seconds": 20
+   },
+   {
+    "text": "Past simple (V2) ของ see คือ?",
+    "choices": [
+     "seed",
+     "seen",
+     "saw",
+     "sees"
+    ],
+    "answer": 2,
+    "seconds": 20
+   },
+   {
+    "text": "Past simple (V2) ของ have คือ?",
+    "choices": [
+     "haved",
+     "has",
+     "having",
+     "had"
+    ],
+    "answer": 3,
+    "seconds": 20
+   },
+   {
+    "text": "Past simple (V2) ของ buy คือ?",
+    "choices": [
+     "bought",
+     "buyed",
+     "brought",
+     "buys"
+    ],
+    "answer": 0,
+    "seconds": 20
+   },
+   {
+    "text": "Past simple (V2) ของ write คือ?",
+    "choices": [
+     "writed",
+     "wrote",
+     "written",
+     "writes"
+    ],
+    "answer": 1,
+    "seconds": 20
+   },
+   {
+    "text": "Past simple (V2) ของ come คือ?",
+    "choices": [
+     "comed",
+     "comes",
+     "came",
+     "coming"
+    ],
+    "answer": 2,
+    "seconds": 20
+   },
+   {
+    "text": "Past simple (V2) ของ take คือ?",
+    "choices": [
+     "taked",
+     "taken",
+     "takes",
+     "took"
+    ],
+    "answer": 3,
+    "seconds": 20
+   },
+   {
+    "text": "Yesterday I ___ to the market.",
+    "choices": [
+     "go",
+     "went",
+     "goes",
+     "going"
+    ],
+    "answer": 1,
+    "seconds": 20
+   },
+   {
+    "text": "Last night she ___ a cartoon on TV.",
+    "choices": [
+     "watch",
+     "watches",
+     "watched",
+     "watching"
+    ],
+    "answer": 2,
+    "seconds": 20
+   }
+  ]
+ },
+ {
+  "title": "คำควบกล้ำ ร ล ว",
+  "subject": "thai",
+  "grade": "p2",
+  "questions": [
+   {
+    "text": "คำใดเป็นคำควบกล้ำ?",
+    "choices": [
+     "กลอง",
+     "กอง",
+     "กาง",
+     "กิน"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🥁"
+   },
+   {
+    "text": "คำใดเป็นคำควบกล้ำ?",
+    "choices": [
+     "ปา",
+     "ปลา",
+     "ปู",
+     "ไป"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🐟"
+   },
+   {
+    "text": "คำใดเป็นคำควบกล้ำ?",
+    "choices": [
+     "คาย",
+     "คอย",
+     "ควาย",
+     "คิด"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "🐃"
+   },
+   {
+    "text": "คำใดเป็นคำควบกล้ำ?",
+    "choices": [
+     "ไข่",
+     "ขา",
+     "ขอ",
+     "ขวด"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "🍾"
+   },
+   {
+    "text": "คำใดเป็นคำควบกล้ำ ร?",
+    "choices": [
+     "ครู",
+     "คู",
+     "คอ",
+     "คาง"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "👩‍🏫"
+   },
+   {
+    "text": "คำใดเป็นคำควบกล้ำ ล?",
+    "choices": [
+     "พาน",
+     "เพลง",
+     "พอ",
+     "พี่"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🎵"
+   },
+   {
+    "text": "คำใดเป็นคำควบกล้ำ ว?",
+    "choices": [
+     "แกง",
+     "กา",
+     "แกว่ง",
+     "กิ่ง"
+    ],
+    "answer": 2,
+    "seconds": 20
+   },
+   {
+    "text": "คำใด \"ไม่ใช่\" คำควบกล้ำ?",
+    "choices": [
+     "กรง",
+     "เปรี้ยว",
+     "ตรง",
+     "ตา"
+    ],
+    "answer": 3,
+    "seconds": 20
+   },
+   {
+    "text": "คำว่า \"ปลา\" อ่านออกเสียงอย่างไร?",
+    "choices": [
+     "ปะ-ลา",
+     "ออกเสียง ป และ ล พร้อมกัน",
+     "ปา",
+     "ลา"
+    ],
+    "answer": 1,
+    "seconds": 20
+   },
+   {
+    "text": "คำใดเป็นคำควบกล้ำ?",
+    "choices": [
+     "ขวาน",
+     "ขาน",
+     "ขัน",
+     "ขีด"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🪓"
+   }
+  ]
+ },
+ {
+  "title": "มาตราตัวสะกด",
+  "subject": "thai",
+  "grade": "p3",
+  "questions": [
+   {
+    "text": "คำว่า \"นก\" สะกดด้วยมาตราใด?",
+    "choices": [
+     "แม่กก",
+     "แม่กด",
+     "แม่กบ",
+     "แม่กง"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🐦"
+   },
+   {
+    "text": "คำว่า \"ขนม\" สะกดด้วยมาตราใด?",
+    "choices": [
+     "แม่กน",
+     "แม่กม",
+     "แม่กง",
+     "แม่เกย"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🍰"
+   },
+   {
+    "text": "คำว่า \"แมว\" สะกดด้วยมาตราใด?",
+    "choices": [
+     "แม่เกย",
+     "แม่กง",
+     "แม่เกอว",
+     "แม่กด"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "🐱"
+   },
+   {
+    "text": "คำว่า \"ลิง\" สะกดด้วยมาตราใด?",
+    "choices": [
+     "แม่กน",
+     "แม่กม",
+     "แม่กบ",
+     "แม่กง"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "🐒"
+   },
+   {
+    "text": "คำว่า \"กบ\" สะกดด้วยมาตราใด?",
+    "choices": [
+     "แม่กบ",
+     "แม่กก",
+     "แม่กด",
+     "แม่กม"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🐸"
+   },
+   {
+    "text": "คำว่า \"จาน\" สะกดด้วยมาตราใด?",
+    "choices": [
+     "แม่กง",
+     "แม่กน",
+     "แม่กม",
+     "แม่กด"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🍽️"
+   },
+   {
+    "text": "คำว่า \"ควาย\" สะกดด้วยมาตราใด?",
+    "choices": [
+     "แม่เกอว",
+     "แม่กง",
+     "แม่เกย",
+     "แม่กน"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "🐃"
+   },
+   {
+    "text": "คำว่า \"รถ\" สะกดด้วยมาตราใด?",
+    "choices": [
+     "แม่กก",
+     "แม่กบ",
+     "แม่กง",
+     "แม่กด"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "🚗"
+   },
+   {
+    "text": "คำใดสะกดด้วยแม่กก?",
+    "choices": [
+     "เลข",
+     "มด",
+     "ขาว",
+     "ยาง"
+    ],
+    "answer": 0,
+    "seconds": 20
+   },
+   {
+    "text": "คำใดสะกดด้วยแม่กด?",
+    "choices": [
+     "ภาพ",
+     "บาท",
+     "กาย",
+     "ลม"
+    ],
+    "answer": 1,
+    "seconds": 20
+   }
+  ]
+ },
+ {
+  "title": "ชนิดของคำในภาษาไทย",
+  "subject": "thai",
+  "grade": "p6",
+  "questions": [
+   {
+    "text": "คำว่า \"แมว\" เป็นคำชนิดใด?",
+    "choices": [
+     "คำนาม",
+     "คำกริยา",
+     "คำวิเศษณ์",
+     "คำอุทาน"
+    ],
+    "answer": 0,
+    "seconds": 25,
+    "pic": "🐱"
+   },
+   {
+    "text": "คำว่า \"วิ่ง\" เป็นคำชนิดใด?",
+    "choices": [
+     "คำนาม",
+     "คำกริยา",
+     "คำบุพบท",
+     "คำสันธาน"
+    ],
+    "answer": 1,
+    "seconds": 25,
+    "pic": "🏃"
+   },
+   {
+    "text": "\"เขาวิ่งเร็ว\" คำว่า \"เร็ว\" เป็นคำชนิดใด?",
+    "choices": [
+     "คำนาม",
+     "คำสรรพนาม",
+     "คำวิเศษณ์",
+     "คำกริยา"
+    ],
+    "answer": 2,
+    "seconds": 25
+   },
+   {
+    "text": "คำว่า \"ฉัน\" เป็นคำชนิดใด?",
+    "choices": [
+     "คำนาม",
+     "คำวิเศษณ์",
+     "คำกริยา",
+     "คำสรรพนาม"
+    ],
+    "answer": 3,
+    "seconds": 25,
+    "pic": "🙋"
+   },
+   {
+    "text": "คำว่า \"ว้าย!\" เป็นคำชนิดใด?",
+    "choices": [
+     "คำอุทาน",
+     "คำสันธาน",
+     "คำบุพบท",
+     "คำนาม"
+    ],
+    "answer": 0,
+    "seconds": 25,
+    "pic": "😱"
+   },
+   {
+    "text": "\"พ่อและแม่ไปตลาด\" คำว่า \"และ\" เป็นคำชนิดใด?",
+    "choices": [
+     "คำบุพบท",
+     "คำสันธาน",
+     "คำวิเศษณ์",
+     "คำกริยา"
+    ],
+    "answer": 1,
+    "seconds": 25
+   },
+   {
+    "text": "\"หนังสืออยู่บนโต๊ะ\" คำว่า \"บน\" เป็นคำชนิดใด?",
+    "choices": [
+     "คำสันธาน",
+     "คำนาม",
+     "คำบุพบท",
+     "คำอุทาน"
+    ],
+    "answer": 2,
+    "seconds": 25
+   },
+   {
+    "text": "คำใดเป็นคำกริยา?",
+    "choices": [
+     "โรงเรียน",
+     "สีแดง",
+     "ฉัน",
+     "กิน"
+    ],
+    "answer": 3,
+    "seconds": 25
+   },
+   {
+    "text": "คำใดเป็นคำนาม?",
+    "choices": [
+     "ต้นไม้",
+     "ไป",
+     "ช้า",
+     "แต่"
+    ],
+    "answer": 0,
+    "seconds": 25,
+    "pic": "🌳"
+   },
+   {
+    "text": "\"ฉันอยากไป แต่ฝนตก\" คำว่า \"แต่\" เป็นคำชนิดใด?",
+    "choices": [
+     "คำนาม",
+     "คำสันธาน",
+     "คำกริยา",
+     "คำสรรพนาม"
+    ],
+    "answer": 1,
+    "seconds": 25
+   }
+  ]
+ },
+ {
+  "title": "สำนวนไทยน่ารู้",
+  "subject": "thai",
+  "grade": "p5",
+  "questions": [
+   {
+    "text": "\"น้ำขึ้นให้รีบตัก\" หมายถึงอะไร?",
+    "choices": [
+     "มีโอกาสดีให้รีบทำ",
+     "ให้ช่วยกันตักน้ำ",
+     "อย่าเล่นน้ำ",
+     "ทำงานช้า ๆ"
+    ],
+    "answer": 0,
+    "seconds": 30,
+    "pic": "🌊"
+   },
+   {
+    "text": "\"ช้า ๆ ได้พร้าเล่มงาม\" หมายถึงอะไร?",
+    "choices": [
+     "ทำเร็วได้งานดี",
+     "ค่อย ๆ ทำอย่างรอบคอบจะได้ผลดี",
+     "อย่าซื้อพร้า",
+     "ช้างเดินช้า"
+    ],
+    "answer": 1,
+    "seconds": 30
+   },
+   {
+    "text": "\"ไก่งามเพราะขน คนงามเพราะแต่ง\" หมายถึงอะไร?",
+    "choices": [
+     "ไก่ขนสวยที่สุด",
+     "คนต้องเลี้ยงไก่",
+     "การแต่งกายดีช่วยให้ดูดี",
+     "อย่าแต่งตัว"
+    ],
+    "answer": 2,
+    "seconds": 30,
+    "pic": "🐓"
+   },
+   {
+    "text": "\"ขี่ช้างจับตั๊กแตน\" หมายถึงอะไร?",
+    "choices": [
+     "ทำงานเล็กแต่ได้ผลใหญ่",
+     "จับแมลงเก่ง",
+     "เลี้ยงช้างเป็น",
+     "ลงทุนมากแต่ได้ผลน้อย"
+    ],
+    "answer": 3,
+    "seconds": 30,
+    "pic": "🐘"
+   },
+   {
+    "text": "\"กระต่ายตื่นตูม\" หมายถึงอะไร?",
+    "choices": [
+     "ตกใจง่ายโดยไม่ตรวจสอบให้ดีก่อน",
+     "กระต่ายวิ่งเร็ว",
+     "ตื่นนอนเช้า",
+     "กล้าหาญ"
+    ],
+    "answer": 0,
+    "seconds": 30,
+    "pic": "🐰"
+   },
+   {
+    "text": "\"ตำน้ำพริกละลายแม่น้ำ\" หมายถึงอะไร?",
+    "choices": [
+     "ทำอาหารเก่ง",
+     "ใช้จ่ายไปโดยไม่ได้ประโยชน์",
+     "ช่วยเหลือคนอื่น",
+     "ประหยัดเงิน"
+    ],
+    "answer": 1,
+    "seconds": 30,
+    "pic": "🌶️"
+   },
+   {
+    "text": "\"เข้าเมืองตาหลิ่วต้องหลิ่วตาตาม\" หมายถึงอะไร?",
+    "choices": [
+     "ต้องปิดตาเวลาเดินทาง",
+     "อย่าไปเมืองอื่น",
+     "ทำตัวให้เข้ากับคนในที่นั้น ๆ",
+     "ให้เชื่อฟังหมอ"
+    ],
+    "answer": 2,
+    "seconds": 30
+   },
+   {
+    "text": "\"น้ำน้อยย่อมแพ้ไฟ\" หมายถึงอะไร?",
+    "choices": [
+     "น้ำดับไฟได้เสมอ",
+     "ไฟร้อนกว่าน้ำ",
+     "ให้ประหยัดน้ำ",
+     "ฝ่ายที่มีกำลังน้อยย่อมแพ้ฝ่ายที่มีกำลังมากกว่า"
+    ],
+    "answer": 3,
+    "seconds": 30,
+    "pic": "🔥"
+   },
+   {
+    "text": "\"หนีเสือปะจระเข้\" หมายถึงอะไร?",
+    "choices": [
+     "หนีจากอันตรายหนึ่งไปพบอีกอันตรายหนึ่ง",
+     "กล้าสู้สัตว์ร้าย",
+     "ไปเที่ยวสวนสัตว์",
+     "วิ่งเร็วมาก"
+    ],
+    "answer": 0,
+    "seconds": 30,
+    "pic": "🐊"
+   },
+   {
+    "text": "\"รักวัวให้ผูก รักลูกให้ตี\" หมายถึงอะไร?",
+    "choices": [
+     "ต้องเลี้ยงวัวไว้ที่บ้าน",
+     "รักลูกต้องอบรมสั่งสอนเมื่อทำผิด",
+     "ห้ามตีลูก",
+     "ให้รักสัตว์"
+    ],
+    "answer": 1,
+    "seconds": 30,
+    "pic": "🐄"
+   }
+  ]
+ },
+ {
+  "title": "อักษรสามหมู่ (กลาง สูง ต่ำ)",
+  "subject": "thai",
+  "grade": "p2",
+  "questions": [
+   {
+    "text": "\"ก\" เป็นอักษรหมู่ใด?",
+    "choices": [
+     "อักษรกลาง",
+     "อักษรสูง",
+     "อักษรต่ำ"
+    ],
+    "answer": 0,
+    "seconds": 20
+   },
+   {
+    "text": "\"ข\" เป็นอักษรหมู่ใด?",
+    "choices": [
+     "อักษรกลาง",
+     "อักษรสูง",
+     "อักษรต่ำ"
+    ],
+    "answer": 1,
+    "seconds": 20
+   },
+   {
+    "text": "\"ม\" เป็นอักษรหมู่ใด?",
+    "choices": [
+     "อักษรกลาง",
+     "อักษรสูง",
+     "อักษรต่ำ"
+    ],
+    "answer": 2,
+    "seconds": 20
+   },
+   {
+    "text": "\"ส\" เป็นอักษรหมู่ใด?",
+    "choices": [
+     "อักษรกลาง",
+     "อักษรสูง",
+     "อักษรต่ำ"
+    ],
+    "answer": 1,
+    "seconds": 20
+   },
+   {
+    "text": "\"ด\" เป็นอักษรหมู่ใด?",
+    "choices": [
+     "อักษรกลาง",
+     "อักษรสูง",
+     "อักษรต่ำ"
+    ],
+    "answer": 0,
+    "seconds": 20
+   },
+   {
+    "text": "\"ง\" เป็นอักษรหมู่ใด?",
+    "choices": [
+     "อักษรกลาง",
+     "อักษรสูง",
+     "อักษรต่ำ"
+    ],
+    "answer": 2,
+    "seconds": 20
+   },
+   {
+    "text": "ข้อใดเป็นอักษรกลางทั้งหมด?",
+    "choices": [
+     "ข ฉ ถ ผ",
+     "ก จ ด ต",
+     "ค ง ช ซ",
+     "ก ข ค ง"
+    ],
+    "answer": 1,
+    "seconds": 20
+   },
+   {
+    "text": "ข้อใดเป็นอักษรสูงทั้งหมด?",
+    "choices": [
+     "ก บ ป อ",
+     "ม น ร ล",
+     "ข ถ ผ ส",
+     "ค ท พ ฟ"
+    ],
+    "answer": 2,
+    "seconds": 20
+   },
+   {
+    "text": "อักษรกลางมีกี่ตัว?",
+    "choices": [
+     "9 ตัว",
+     "11 ตัว",
+     "24 ตัว",
+     "44 ตัว"
+    ],
+    "answer": 0,
+    "seconds": 20
+   },
+   {
+    "text": "อักษรต่ำมีกี่ตัว?",
+    "choices": [
+     "9 ตัว",
+     "11 ตัว",
+     "24 ตัว",
+     "44 ตัว"
+    ],
+    "answer": 2,
+    "seconds": 20
+   }
+  ]
+ },
+ {
+  "title": "คำราชาศัพท์ใกล้ตัว",
+  "subject": "thai",
+  "grade": "p5",
+  "questions": [
+   {
+    "text": "\"ตา\" ใช้คำราชาศัพท์ว่าอะไร?",
+    "choices": [
+     "พระเนตร",
+     "พระกรรณ",
+     "พระหัตถ์",
+     "พระบาท"
+    ],
+    "answer": 0,
+    "seconds": 25,
+    "pic": "👁️"
+   },
+   {
+    "text": "\"มือ\" ใช้คำราชาศัพท์ว่าอะไร?",
+    "choices": [
+     "พระบาท",
+     "พระหัตถ์",
+     "พระเศียร",
+     "พระโอษฐ์"
+    ],
+    "answer": 1,
+    "seconds": 25,
+    "pic": "✋"
+   },
+   {
+    "text": "\"เท้า\" ใช้คำราชาศัพท์ว่าอะไร?",
+    "choices": [
+     "พระหัตถ์",
+     "พระกรรณ",
+     "พระบาท",
+     "พระนาสิก"
+    ],
+    "answer": 2,
+    "seconds": 25,
+    "pic": "🦶"
+   },
+   {
+    "text": "\"หู\" ใช้คำราชาศัพท์ว่าอะไร?",
+    "choices": [
+     "พระเนตร",
+     "พระโอษฐ์",
+     "พระนาสิก",
+     "พระกรรณ"
+    ],
+    "answer": 3,
+    "seconds": 25,
+    "pic": "👂"
+   },
+   {
+    "text": "\"ปาก\" ใช้คำราชาศัพท์ว่าอะไร?",
+    "choices": [
+     "พระโอษฐ์",
+     "พระเศียร",
+     "พระเกศา",
+     "พระพักตร์"
+    ],
+    "answer": 0,
+    "seconds": 25,
+    "pic": "👄"
+   },
+   {
+    "text": "\"กิน\" สำหรับพระมหากษัตริย์ ใช้คำราชาศัพท์ว่าอะไร?",
+    "choices": [
+     "บรรทม",
+     "เสวย",
+     "ประทับ",
+     "สรง"
+    ],
+    "answer": 1,
+    "seconds": 25,
+    "pic": "🍚"
+   },
+   {
+    "text": "\"นอน\" สำหรับพระมหากษัตริย์ ใช้คำราชาศัพท์ว่าอะไร?",
+    "choices": [
+     "เสวย",
+     "สรง",
+     "บรรทม",
+     "ประชวร"
+    ],
+    "answer": 2,
+    "seconds": 25,
+    "pic": "🛏️"
+   },
+   {
+    "text": "\"ป่วย\" สำหรับพระมหากษัตริย์ ใช้คำราชาศัพท์ว่าอะไร?",
+    "choices": [
+     "เสด็จ",
+     "บรรทม",
+     "เสวย",
+     "ประชวร"
+    ],
+    "answer": 3,
+    "seconds": 25,
+    "pic": "🤒"
+   },
+   {
+    "text": "\"หน้า\" ใช้คำราชาศัพท์ว่าอะไร?",
+    "choices": [
+     "พระพักตร์",
+     "พระเนตร",
+     "พระหัตถ์",
+     "พระบาท"
+    ],
+    "answer": 0,
+    "seconds": 25
+   },
+   {
+    "text": "\"ผม\" ใช้คำราชาศัพท์ว่าอะไร?",
+    "choices": [
+     "พระนาสิก",
+     "พระเกศา",
+     "พระกรรณ",
+     "พระโอษฐ์"
+    ],
+    "answer": 1,
+    "seconds": 25
+   }
+  ]
+ },
+ {
+  "title": "นับเลข 1–10",
+  "subject": "math",
+  "grade": "k",
+  "questions": [
+   {
+    "text": "🍎🍎🍎 มีแอปเปิลกี่ผล?",
+    "choices": [
+     "3",
+     "2",
+     "4",
+     "5"
+    ],
+    "answer": 0,
+    "seconds": 30
+   },
+   {
+    "text": "🐟🐟🐟🐟🐟 มีปลากี่ตัว?",
+    "choices": [
+     "4",
+     "5",
+     "6",
+     "3"
+    ],
+    "answer": 1,
+    "seconds": 30
+   },
+   {
+    "text": "⭐⭐ มีดาวกี่ดวง?",
+    "choices": [
+     "1",
+     "3",
+     "2",
+     "4"
+    ],
+    "answer": 2,
+    "seconds": 30
+   },
+   {
+    "text": "🎈🎈🎈🎈🎈🎈🎈 มีลูกโป่งกี่ลูก?",
+    "choices": [
+     "6",
+     "8",
+     "5",
+     "7"
+    ],
+    "answer": 3,
+    "seconds": 30
+   },
+   {
+    "text": "🚗🚗🚗🚗 มีรถกี่คัน?",
+    "choices": [
+     "4",
+     "3",
+     "5",
+     "6"
+    ],
+    "answer": 0,
+    "seconds": 30
+   },
+   {
+    "text": "เลขใดมากที่สุด?",
+    "choices": [
+     "2",
+     "9",
+     "5",
+     "7"
+    ],
+    "answer": 1,
+    "seconds": 30
+   },
+   {
+    "text": "เลขใดน้อยที่สุด?",
+    "choices": [
+     "6",
+     "8",
+     "1",
+     "4"
+    ],
+    "answer": 2,
+    "seconds": 30
+   },
+   {
+    "text": "เลขที่อยู่ถัดจาก 6 คือเลขอะไร?",
+    "choices": [
+     "5",
+     "8",
+     "9",
+     "7"
+    ],
+    "answer": 3,
+    "seconds": 30
+   },
+   {
+    "text": "🐤🐤🐤🐤🐤🐤🐤🐤🐤🐤 มีลูกเจี๊ยบกี่ตัว?",
+    "choices": [
+     "10",
+     "9",
+     "8",
+     "11"
+    ],
+    "answer": 0,
+    "seconds": 30
+   },
+   {
+    "text": "เลขที่อยู่ก่อน 3 คือเลขอะไร?",
+    "choices": [
+     "4",
+     "2",
+     "1",
+     "5"
+    ],
+    "answer": 1,
+    "seconds": 30
+   }
+  ]
+ },
+ {
+  "title": "บวกเลขไม่เกิน 20",
+  "subject": "math",
+  "grade": "p1",
+  "questions": [
+   {
+    "text": "5 + 3 = ?",
+    "choices": [
+     "8",
+     "7",
+     "9",
+     "6"
+    ],
+    "answer": 0,
+    "seconds": 20
+   },
+   {
+    "text": "7 + 6 = ?",
+    "choices": [
+     "12",
+     "13",
+     "14",
+     "11"
+    ],
+    "answer": 1,
+    "seconds": 20
+   },
+   {
+    "text": "9 + 9 = ?",
+    "choices": [
+     "16",
+     "17",
+     "18",
+     "19"
+    ],
+    "answer": 2,
+    "seconds": 20
+   },
+   {
+    "text": "12 + 5 = ?",
+    "choices": [
+     "15",
+     "16",
+     "18",
+     "17"
+    ],
+    "answer": 3,
+    "seconds": 20
+   },
+   {
+    "text": "🍎🍎🍎🍎 + 🍎🍎 รวมเป็นกี่ผล?",
+    "choices": [
+     "6",
+     "5",
+     "7",
+     "8"
+    ],
+    "answer": 0,
+    "seconds": 20
+   },
+   {
+    "text": "8 + 4 = ?",
+    "choices": [
+     "11",
+     "12",
+     "13",
+     "10"
+    ],
+    "answer": 1,
+    "seconds": 20
+   },
+   {
+    "text": "10 + 10 = ?",
+    "choices": [
+     "10",
+     "15",
+     "20",
+     "100"
+    ],
+    "answer": 2,
+    "seconds": 20
+   },
+   {
+    "text": "ฉันมีดินสอ 6 แท่ง แม่ให้อีก 7 แท่ง ฉันมีดินสอทั้งหมดกี่แท่ง?",
+    "choices": [
+     "12",
+     "14",
+     "11",
+     "13"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "✏️"
+   },
+   {
+    "text": "3 + ___ = 10",
+    "choices": [
+     "7",
+     "6",
+     "8",
+     "13"
+    ],
+    "answer": 0,
+    "seconds": 20
+   },
+   {
+    "text": "15 + 4 = ?",
+    "choices": [
+     "18",
+     "19",
+     "20",
+     "11"
+    ],
+    "answer": 1,
+    "seconds": 20
+   }
+  ]
+ },
+ {
+  "title": "สูตรคูณแม่ 2–5",
+  "subject": "math",
+  "grade": "p2",
+  "questions": [
+   {
+    "text": "2 × 3 = ?",
+    "choices": [
+     "6",
+     "5",
+     "8",
+     "9"
+    ],
+    "answer": 0,
+    "seconds": 20
+   },
+   {
+    "text": "3 × 4 = ?",
+    "choices": [
+     "7",
+     "12",
+     "14",
+     "10"
+    ],
+    "answer": 1,
+    "seconds": 20
+   },
+   {
+    "text": "5 × 6 = ?",
+    "choices": [
+     "11",
+     "25",
+     "30",
+     "35"
+    ],
+    "answer": 2,
+    "seconds": 20
+   },
+   {
+    "text": "4 × 7 = ?",
+    "choices": [
+     "24",
+     "21",
+     "32",
+     "28"
+    ],
+    "answer": 3,
+    "seconds": 20
+   },
+   {
+    "text": "2 × 9 = ?",
+    "choices": [
+     "18",
+     "11",
+     "16",
+     "20"
+    ],
+    "answer": 0,
+    "seconds": 20
+   },
+   {
+    "text": "3 × 8 = ?",
+    "choices": [
+     "21",
+     "24",
+     "27",
+     "18"
+    ],
+    "answer": 1,
+    "seconds": 20
+   },
+   {
+    "text": "5 × 5 = ?",
+    "choices": [
+     "10",
+     "20",
+     "25",
+     "30"
+    ],
+    "answer": 2,
+    "seconds": 20
+   },
+   {
+    "text": "4 × 9 = ?",
+    "choices": [
+     "32",
+     "40",
+     "27",
+     "36"
+    ],
+    "answer": 3,
+    "seconds": 20
+   },
+   {
+    "text": "ไก่ 1 ตัวมี 2 ขา ไก่ 6 ตัวมีกี่ขา?",
+    "choices": [
+     "12",
+     "8",
+     "10",
+     "14"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🐔"
+   },
+   {
+    "text": "แมว 1 ตัวมี 4 ขา แมว 5 ตัวมีกี่ขา?",
+    "choices": [
+     "9",
+     "20",
+     "16",
+     "24"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🐱"
+   }
+  ]
+ },
+ {
+  "title": "การบอกเวลา",
+  "subject": "math",
+  "grade": "p3",
+  "questions": [
+   {
+    "text": "นาฬิกาเรือนนี้บอกเวลาเท่าไร?",
+    "choices": [
+     "3:00",
+     "9:00",
+     "12:15",
+     "6:00"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🕒"
+   },
+   {
+    "text": "นาฬิกาเรือนนี้บอกเวลาเท่าไร?",
+    "choices": [
+     "3:00",
+     "9:00",
+     "12:45",
+     "6:00"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🕘"
+   },
+   {
+    "text": "นาฬิกาเรือนนี้บอกเวลาเท่าไร?",
+    "choices": [
+     "12:30",
+     "5:00",
+     "6:00",
+     "7:00"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "🕕"
+   },
+   {
+    "text": "นาฬิกาเรือนนี้บอกเวลาเท่าไร?",
+    "choices": [
+     "2:30",
+     "1:00",
+     "12:30",
+     "1:30"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "🕜"
+   },
+   {
+    "text": "1 ชั่วโมงมีกี่นาที?",
+    "choices": [
+     "60",
+     "100",
+     "30",
+     "24"
+    ],
+    "answer": 0,
+    "seconds": 20
+   },
+   {
+    "text": "1 วันมีกี่ชั่วโมง?",
+    "choices": [
+     "12",
+     "24",
+     "60",
+     "7"
+    ],
+    "answer": 1,
+    "seconds": 20
+   },
+   {
+    "text": "ครึ่งชั่วโมงเท่ากับกี่นาที?",
+    "choices": [
+     "15",
+     "60",
+     "30",
+     "50"
+    ],
+    "answer": 2,
+    "seconds": 20
+   },
+   {
+    "text": "เวลา 13.00 น. ตรงกับเวลาใด?",
+    "choices": [
+     "หนึ่งทุ่ม",
+     "เที่ยงคืน",
+     "สิบโมงเช้า",
+     "บ่ายโมง"
+    ],
+    "answer": 3,
+    "seconds": 20
+   },
+   {
+    "text": "เวลา 12.00 น. เรียกว่าอะไร?",
+    "choices": [
+     "เที่ยงวัน",
+     "เที่ยงคืน",
+     "บ่ายโมง",
+     "หกโมงเช้า"
+    ],
+    "answer": 0,
+    "seconds": 20
+   },
+   {
+    "text": "เวลา 19.00 น. ตรงกับเวลาใด?",
+    "choices": [
+     "เจ็ดโมงเช้า",
+     "หนึ่งทุ่ม",
+     "สองทุ่ม",
+     "ห้าโมงเย็น"
+    ],
+    "answer": 1,
+    "seconds": 20
+   }
+  ]
+ },
+ {
+  "title": "เศษส่วนเบื้องต้น",
+  "subject": "math",
+  "grade": "p4",
+  "questions": [
+   {
+    "text": "พิซซ่าแบ่งเป็น 4 ส่วนเท่า ๆ กัน กินไป 1 ส่วน เขียนเป็นเศษส่วนได้อย่างไร?",
+    "choices": [
+     "1/4",
+     "4/1",
+     "1/2",
+     "3/4"
+    ],
+    "answer": 0,
+    "seconds": 30,
+    "pic": "🍕"
+   },
+   {
+    "text": "เศษส่วน 3/5 ตัวส่วนคือเลขใด?",
+    "choices": [
+     "3",
+     "5",
+     "8",
+     "2"
+    ],
+    "answer": 1,
+    "seconds": 30
+   },
+   {
+    "text": "เศษส่วน 2/7 ตัวเศษคือเลขใด?",
+    "choices": [
+     "7",
+     "9",
+     "2",
+     "5"
+    ],
+    "answer": 2,
+    "seconds": 30
+   },
+   {
+    "text": "1/2 เท่ากับเศษส่วนใด?",
+    "choices": [
+     "1/4",
+     "2/3",
+     "3/4",
+     "2/4"
+    ],
+    "answer": 3,
+    "seconds": 30
+   },
+   {
+    "text": "เศษส่วนใดมากที่สุด?",
+    "choices": [
+     "3/4",
+     "1/4",
+     "2/4",
+     "0/4"
+    ],
+    "answer": 0,
+    "seconds": 30
+   },
+   {
+    "text": "เศษส่วนใดน้อยที่สุด?",
+    "choices": [
+     "1/2",
+     "1/8",
+     "1/4",
+     "1/3"
+    ],
+    "answer": 1,
+    "seconds": 30
+   },
+   {
+    "text": "1/5 + 2/5 = ?",
+    "choices": [
+     "3/10",
+     "2/5",
+     "3/5",
+     "1/5"
+    ],
+    "answer": 2,
+    "seconds": 30
+   },
+   {
+    "text": "5/6 − 2/6 = ?",
+    "choices": [
+     "7/6",
+     "3/12",
+     "2/6",
+     "3/6"
+    ],
+    "answer": 3,
+    "seconds": 30
+   },
+   {
+    "text": "เค้กแบ่ง 8 ชิ้นเท่า ๆ กัน กินไป 3 ชิ้น เหลือเท่าใดของเค้กทั้งก้อน?",
+    "choices": [
+     "5/8",
+     "3/8",
+     "8/5",
+     "5/3"
+    ],
+    "answer": 0,
+    "seconds": 30,
+    "pic": "🍰"
+   },
+   {
+    "text": "3/3 เท่ากับเท่าใด?",
+    "choices": [
+     "0",
+     "1",
+     "3",
+     "1/3"
+    ],
+    "answer": 1,
+    "seconds": 30
+   }
+  ]
+ },
+ {
+  "title": "รูปเรขาคณิต 2 มิติ",
+  "subject": "math",
+  "grade": "p2",
+  "questions": [
+   {
+    "text": "รูปใดมี 3 ด้าน?",
+    "choices": [
+     "สามเหลี่ยม",
+     "สี่เหลี่ยม",
+     "วงกลม",
+     "ห้าเหลี่ยม"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🔺"
+   },
+   {
+    "text": "รูปสี่เหลี่ยมจัตุรัสมีกี่ด้าน?",
+    "choices": [
+     "3",
+     "4",
+     "5",
+     "6"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🟥"
+   },
+   {
+    "text": "รูปใดไม่มีมุม?",
+    "choices": [
+     "สามเหลี่ยม",
+     "สี่เหลี่ยมผืนผ้า",
+     "วงกลม",
+     "ห้าเหลี่ยม"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "⚪"
+   },
+   {
+    "text": "รูปหกเหลี่ยมมีกี่มุม?",
+    "choices": [
+     "4",
+     "5",
+     "8",
+     "6"
+    ],
+    "answer": 3,
+    "seconds": 20
+   },
+   {
+    "text": "รูปนี้คือรูปอะไร?",
+    "choices": [
+     "สี่เหลี่ยม",
+     "วงกลม",
+     "สามเหลี่ยม",
+     "วงรี"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🟦"
+   },
+   {
+    "text": "ล้อรถจักรยานมีรูปร่างคล้ายรูปใด?",
+    "choices": [
+     "สามเหลี่ยม",
+     "วงกลม",
+     "สี่เหลี่ยม",
+     "ห้าเหลี่ยม"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🚲"
+   },
+   {
+    "text": "สี่เหลี่ยมจัตุรัสมีด้านยาวเท่ากันกี่ด้าน?",
+    "choices": [
+     "2 ด้าน",
+     "3 ด้าน",
+     "4 ด้าน",
+     "ไม่มีด้านใดยาวเท่ากัน"
+    ],
+    "answer": 2,
+    "seconds": 20
+   },
+   {
+    "text": "รูปห้าเหลี่ยมมีกี่ด้าน?",
+    "choices": [
+     "3",
+     "4",
+     "6",
+     "5"
+    ],
+    "answer": 3,
+    "seconds": 20
+   },
+   {
+    "text": "ป้ายจราจร \"หยุด\" เป็นรูปอะไร?",
+    "choices": [
+     "แปดเหลี่ยม",
+     "สามเหลี่ยม",
+     "วงกลม",
+     "สี่เหลี่ยม"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🛑"
+   },
+   {
+    "text": "รูปสามเหลี่ยมมีกี่มุม?",
+    "choices": [
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "answer": 1,
+    "seconds": 20
+   }
+  ]
+ },
+ {
+  "title": "ส่วนต่าง ๆ ของพืช",
+  "subject": "science",
+  "grade": "p2",
+  "questions": [
+   {
+    "text": "ส่วนใดของพืชทำหน้าที่ดูดน้ำและแร่ธาตุ?",
+    "choices": [
+     "ราก",
+     "ใบ",
+     "ดอก",
+     "ผล"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🌱"
+   },
+   {
+    "text": "ส่วนใดของพืชสร้างอาหารโดยใช้แสงแดด?",
+    "choices": [
+     "ราก",
+     "ใบ",
+     "ลำต้น",
+     "เมล็ด"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🍃"
+   },
+   {
+    "text": "ส่วนใดของพืชลำเลียงน้ำจากรากไปยังใบ?",
+    "choices": [
+     "ดอก",
+     "ผล",
+     "ลำต้น",
+     "ใบ"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "🌳"
+   },
+   {
+    "text": "ส่วนใดของพืชจะเจริญไปเป็นผล?",
+    "choices": [
+     "ราก",
+     "ใบ",
+     "ลำต้น",
+     "ดอก"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "🌸"
+   },
+   {
+    "text": "พืชต้องการสิ่งใดในการเจริญเติบโต?",
+    "choices": [
+     "น้ำ แสงแดด และอากาศ",
+     "ขนมและนม",
+     "เสียงเพลง",
+     "ความมืดตลอดเวลา"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "☀️"
+   },
+   {
+    "text": "เมล็ดอยู่ในส่วนใดของพืช?",
+    "choices": [
+     "ราก",
+     "ผล",
+     "ใบ",
+     "ลำต้น"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🍉"
+   },
+   {
+    "text": "แครอทที่เรากินเป็นส่วนใดของพืช?",
+    "choices": [
+     "ใบ",
+     "ดอก",
+     "ราก",
+     "ผล"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "🥕"
+   },
+   {
+    "text": "กะหล่ำปลีที่เรากินเป็นส่วนใดของพืช?",
+    "choices": [
+     "ราก",
+     "ดอก",
+     "ผล",
+     "ใบ"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "🥬"
+   },
+   {
+    "text": "มะม่วงที่เรากินเป็นส่วนใดของพืช?",
+    "choices": [
+     "ผล",
+     "ราก",
+     "ใบ",
+     "ลำต้น"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🥭"
+   },
+   {
+    "text": "เมื่อพืชสร้างอาหารในตอนกลางวัน พืชปล่อยแก๊สใดออกมา?",
+    "choices": [
+     "คาร์บอนไดออกไซด์",
+     "ออกซิเจน",
+     "ไนโตรเจน",
+     "ไฮโดรเจน"
+    ],
+    "answer": 1,
+    "seconds": 20
+   }
+  ]
+ },
+ {
+  "title": "ระบบสุริยะ",
+  "subject": "science",
+  "grade": "p6",
+  "questions": [
+   {
+    "text": "ดาวเคราะห์ที่อยู่ใกล้ดวงอาทิตย์มากที่สุดคือดาวใด?",
+    "choices": [
+     "ดาวพุธ",
+     "ดาวศุกร์",
+     "โลก",
+     "ดาวอังคาร"
+    ],
+    "answer": 0,
+    "seconds": 25
+   },
+   {
+    "text": "ดาวเคราะห์ที่ใหญ่ที่สุดในระบบสุริยะคือดาวใด?",
+    "choices": [
+     "ดาวเสาร์",
+     "ดาวพฤหัสบดี",
+     "ดาวยูเรนัส",
+     "โลก"
+    ],
+    "answer": 1,
+    "seconds": 25
+   },
+   {
+    "text": "ดาวเคราะห์ที่ได้ชื่อว่า \"ดาวเคราะห์สีแดง\" คือดาวใด?",
+    "choices": [
+     "ดาวศุกร์",
+     "ดาวพุธ",
+     "ดาวอังคาร",
+     "ดาวเนปจูน"
+    ],
+    "answer": 2,
+    "seconds": 25,
+    "pic": "🔴"
+   },
+   {
+    "text": "ดาวเคราะห์ที่มีวงแหวนเห็นได้ชัดเจนที่สุดคือดาวใด?",
+    "choices": [
+     "ดาวอังคาร",
+     "โลก",
+     "ดาวพุธ",
+     "ดาวเสาร์"
+    ],
+    "answer": 3,
+    "seconds": 25,
+    "pic": "🪐"
+   },
+   {
+    "text": "ระบบสุริยะมีดาวเคราะห์กี่ดวง?",
+    "choices": [
+     "8",
+     "9",
+     "7",
+     "10"
+    ],
+    "answer": 0,
+    "seconds": 25
+   },
+   {
+    "text": "โลกเป็นดาวเคราะห์ลำดับที่เท่าไรเมื่อนับจากดวงอาทิตย์?",
+    "choices": [
+     "2",
+     "3",
+     "4",
+     "1"
+    ],
+    "answer": 1,
+    "seconds": 25,
+    "pic": "🌍"
+   },
+   {
+    "text": "ดวงจันทร์เป็นบริวารของดาวเคราะห์ใด?",
+    "choices": [
+     "ดาวอังคาร",
+     "ดาวศุกร์",
+     "โลก",
+     "ดาวพุธ"
+    ],
+    "answer": 2,
+    "seconds": 25,
+    "pic": "🌕"
+   },
+   {
+    "text": "โลกหมุนรอบตัวเองครบ 1 รอบ ใช้เวลาประมาณเท่าใด?",
+    "choices": [
+     "1 เดือน",
+     "1 ปี",
+     "1 สัปดาห์",
+     "1 วัน"
+    ],
+    "answer": 3,
+    "seconds": 25
+   },
+   {
+    "text": "โลกโคจรรอบดวงอาทิตย์ครบ 1 รอบ ใช้เวลาประมาณเท่าใด?",
+    "choices": [
+     "1 ปี",
+     "1 วัน",
+     "1 เดือน",
+     "10 ปี"
+    ],
+    "answer": 0,
+    "seconds": 25
+   },
+   {
+    "text": "ดวงอาทิตย์เป็นดาวประเภทใด?",
+    "choices": [
+     "ดาวเคราะห์",
+     "ดาวฤกษ์",
+     "ดาวบริวาร",
+     "ดาวหาง"
+    ],
+    "answer": 1,
+    "seconds": 25,
+    "pic": "☀️"
+   }
+  ]
+ },
+ {
+  "title": "สถานะของสาร",
+  "subject": "science",
+  "grade": "p5",
+  "questions": [
+   {
+    "text": "น้ำแข็งเป็นสารสถานะใด?",
+    "choices": [
+     "ของแข็ง",
+     "ของเหลว",
+     "แก๊ส"
+    ],
+    "answer": 0,
+    "seconds": 25,
+    "pic": "🧊"
+   },
+   {
+    "text": "น้ำในแก้วเป็นสารสถานะใด?",
+    "choices": [
+     "ของแข็ง",
+     "ของเหลว",
+     "แก๊ส"
+    ],
+    "answer": 1,
+    "seconds": 25,
+    "pic": "🥛"
+   },
+   {
+    "text": "ไอน้ำเป็นสารสถานะใด?",
+    "choices": [
+     "ของแข็ง",
+     "ของเหลว",
+     "แก๊ส"
+    ],
+    "answer": 2,
+    "seconds": 25,
+    "pic": "♨️"
+   },
+   {
+    "text": "น้ำแข็งละลายกลายเป็นน้ำ เรียกว่าอะไร?",
+    "choices": [
+     "การกลายเป็นไอ",
+     "การควบแน่น",
+     "การแข็งตัว",
+     "การหลอมเหลว"
+    ],
+    "answer": 3,
+    "seconds": 25
+   },
+   {
+    "text": "น้ำได้รับความร้อนจนกลายเป็นไอน้ำ เรียกว่าอะไร?",
+    "choices": [
+     "การกลายเป็นไอ",
+     "การหลอมเหลว",
+     "การแข็งตัว",
+     "การควบแน่น"
+    ],
+    "answer": 0,
+    "seconds": 25
+   },
+   {
+    "text": "หยดน้ำเกาะข้างแก้วน้ำเย็นเกิดจากอะไร?",
+    "choices": [
+     "การหลอมเหลว",
+     "การควบแน่น",
+     "การกลายเป็นไอ",
+     "การแข็งตัว"
+    ],
+    "answer": 1,
+    "seconds": 25
+   },
+   {
+    "text": "สิ่งใดเป็นแก๊ส?",
+    "choices": [
+     "ก้อนหิน",
+     "น้ำมัน",
+     "อากาศที่เราหายใจ",
+     "ไม้"
+    ],
+    "answer": 2,
+    "seconds": 25,
+    "pic": "💨"
+   },
+   {
+    "text": "ของแข็งมีลักษณะอย่างไร?",
+    "choices": [
+     "รูปร่างเปลี่ยนตามภาชนะ",
+     "ฟุ้งกระจายเต็มภาชนะ",
+     "ไม่มีมวล",
+     "มีรูปร่างและปริมาตรคงที่"
+    ],
+    "answer": 3,
+    "seconds": 25
+   },
+   {
+    "text": "ของเหลวมีลักษณะอย่างไร?",
+    "choices": [
+     "รูปร่างเปลี่ยนตามภาชนะ แต่ปริมาตรคงที่",
+     "รูปร่างคงที่เสมอ",
+     "ไม่มีปริมาตร",
+     "ฟุ้งกระจายเต็มห้อง"
+    ],
+    "answer": 0,
+    "seconds": 25
+   },
+   {
+    "text": "น้ำเปลี่ยนเป็นน้ำแข็งในช่องแช่แข็ง เรียกว่าอะไร?",
+    "choices": [
+     "การหลอมเหลว",
+     "การแข็งตัว",
+     "การกลายเป็นไอ",
+     "การควบแน่น"
+    ],
+    "answer": 1,
+    "seconds": 25
+   }
+  ]
+ },
+ {
+  "title": "ร่างกายของเรา",
+  "subject": "science",
+  "grade": "p1",
+  "questions": [
+   {
+    "text": "เราใช้อวัยวะใดในการมองเห็น?",
+    "choices": [
+     "ตา",
+     "หู",
+     "จมูก",
+     "ลิ้น"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "👀"
+   },
+   {
+    "text": "เราใช้อวัยวะใดในการได้ยิน?",
+    "choices": [
+     "ตา",
+     "หู",
+     "มือ",
+     "ปาก"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "👂"
+   },
+   {
+    "text": "เราใช้อวัยวะใดดมกลิ่น?",
+    "choices": [
+     "ลิ้น",
+     "ตา",
+     "จมูก",
+     "หู"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "👃"
+   },
+   {
+    "text": "เราใช้อวัยวะใดรับรสอาหาร?",
+    "choices": [
+     "ผิวหนัง",
+     "หู",
+     "ตา",
+     "ลิ้น"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "👅"
+   },
+   {
+    "text": "ผิวหนังช่วยให้เรารู้สึกอะไรได้?",
+    "choices": [
+     "ร้อนหรือเย็น",
+     "เสียงเพลง",
+     "สีของดอกไม้",
+     "กลิ่นขนม"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "✋"
+   },
+   {
+    "text": "เราควรแปรงฟันวันละกี่ครั้ง?",
+    "choices": [
+     "สัปดาห์ละครั้ง",
+     "อย่างน้อยวันละ 2 ครั้ง",
+     "ไม่ต้องแปรง",
+     "วันละ 10 ครั้ง"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🪥"
+   },
+   {
+    "text": "หัวใจทำหน้าที่อะไร?",
+    "choices": [
+     "ย่อยอาหาร",
+     "มองเห็น",
+     "สูบฉีดเลือดไปทั่วร่างกาย",
+     "ดมกลิ่น"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "❤️"
+   },
+   {
+    "text": "เราหายใจเข้าออกโดยใช้อวัยวะใด?",
+    "choices": [
+     "กระเพาะอาหาร",
+     "หัวใจ",
+     "ตับ",
+     "ปอด"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "🫁"
+   },
+   {
+    "text": "ก่อนกินข้าวควรทำอย่างไร?",
+    "choices": [
+     "ล้างมือ",
+     "วิ่งเล่น",
+     "นอนหลับ",
+     "ดูทีวี"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🧼"
+   },
+   {
+    "text": "มือสองข้างของเรามีนิ้วรวมกันกี่นิ้ว?",
+    "choices": [
+     "5",
+     "10",
+     "20",
+     "8"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🙌"
+   }
+  ]
+ },
+ {
+  "title": "ภาคต่าง ๆ ของประเทศไทย (6 ภาค)",
+  "subject": "social",
+  "grade": "p4",
+  "questions": [
+   {
+    "text": "จังหวัดเชียงใหม่อยู่ภาคใด?",
+    "choices": [
+     "ภาคเหนือ",
+     "ภาคใต้",
+     "ภาคตะวันออก",
+     "ภาคกลาง"
+    ],
+    "answer": 0,
+    "seconds": 25,
+    "pic": "🏔️"
+   },
+   {
+    "text": "จังหวัดภูเก็ตอยู่ภาคใด?",
+    "choices": [
+     "ภาคเหนือ",
+     "ภาคใต้",
+     "ภาคตะวันออกเฉียงเหนือ",
+     "ภาคตะวันตก"
+    ],
+    "answer": 1,
+    "seconds": 25,
+    "pic": "🏝️"
+   },
+   {
+    "text": "จังหวัดขอนแก่นอยู่ภาคใด?",
+    "choices": [
+     "ภาคกลาง",
+     "ภาคใต้",
+     "ภาคตะวันออกเฉียงเหนือ",
+     "ภาคเหนือ"
+    ],
+    "answer": 2,
+    "seconds": 25
+   },
+   {
+    "text": "จังหวัดชลบุรีอยู่ภาคใด?",
+    "choices": [
+     "ภาคเหนือ",
+     "ภาคตะวันตก",
+     "ภาคใต้",
+     "ภาคตะวันออก"
+    ],
+    "answer": 3,
+    "seconds": 25,
+    "pic": "🏖️"
+   },
+   {
+    "text": "จังหวัดเลยอยู่ภาคใด?",
+    "choices": [
+     "ภาคตะวันออกเฉียงเหนือ",
+     "ภาคเหนือ",
+     "ภาคใต้",
+     "ภาคกลาง"
+    ],
+    "answer": 0,
+    "seconds": 25
+   },
+   {
+    "text": "ภาคใดมีจำนวนจังหวัดมากที่สุด?",
+    "choices": [
+     "ภาคเหนือ",
+     "ภาคตะวันออกเฉียงเหนือ",
+     "ภาคใต้",
+     "ภาคตะวันออก"
+    ],
+    "answer": 1,
+    "seconds": 25
+   },
+   {
+    "text": "จังหวัดกาญจนบุรีอยู่ภาคใด?",
+    "choices": [
+     "ภาคใต้",
+     "ภาคเหนือ",
+     "ภาคตะวันตก",
+     "ภาคตะวันออก"
+    ],
+    "answer": 2,
+    "seconds": 25
+   },
+   {
+    "text": "กรุงเทพมหานครอยู่ภาคใด?",
+    "choices": [
+     "ภาคใต้",
+     "ภาคเหนือ",
+     "ภาคตะวันออก",
+     "ภาคกลาง"
+    ],
+    "answer": 3,
+    "seconds": 25,
+    "pic": "🏙️"
+   },
+   {
+    "text": "ภาคใดมีชายฝั่งทั้งด้านอ่าวไทยและทะเลอันดามัน?",
+    "choices": [
+     "ภาคใต้",
+     "ภาคเหนือ",
+     "ภาคตะวันออกเฉียงเหนือ",
+     "ภาคกลาง"
+    ],
+    "answer": 0,
+    "seconds": 25,
+    "pic": "🌊"
+   },
+   {
+    "text": "แม่น้ำสายสำคัญที่ไหลผ่านกรุงเทพมหานครคือแม่น้ำใด?",
+    "choices": [
+     "แม่น้ำโขง",
+     "แม่น้ำเจ้าพระยา",
+     "แม่น้ำมูล",
+     "แม่น้ำปิง"
+    ],
+    "answer": 1,
+    "seconds": 25
+   }
+  ]
+ },
+ {
+  "title": "วันสำคัญของไทย",
+  "subject": "social",
+  "grade": "p2",
+  "questions": [
+   {
+    "text": "วันเด็กแห่งชาติตรงกับวันใด?",
+    "choices": [
+     "วันเสาร์ที่สองของเดือนมกราคม",
+     "1 มกราคม",
+     "13 เมษายน",
+     "5 ธันวาคม"
+    ],
+    "answer": 0,
+    "seconds": 25,
+    "pic": "🧒"
+   },
+   {
+    "text": "วันครูตรงกับวันที่เท่าไร?",
+    "choices": [
+     "1 มกราคม",
+     "16 มกราคม",
+     "14 กุมภาพันธ์",
+     "12 สิงหาคม"
+    ],
+    "answer": 1,
+    "seconds": 25,
+    "pic": "👩‍🏫"
+   },
+   {
+    "text": "วันสงกรานต์ (ปีใหม่ไทย) เริ่มวันที่เท่าไร?",
+    "choices": [
+     "1 มกราคม",
+     "5 ธันวาคม",
+     "13 เมษายน",
+     "31 ตุลาคม"
+    ],
+    "answer": 2,
+    "seconds": 25,
+    "pic": "💦"
+   },
+   {
+    "text": "วันแม่แห่งชาติตรงกับวันที่เท่าไร?",
+    "choices": [
+     "5 ธันวาคม",
+     "16 มกราคม",
+     "1 มกราคม",
+     "12 สิงหาคม"
+    ],
+    "answer": 3,
+    "seconds": 25,
+    "pic": "💐"
+   },
+   {
+    "text": "วันลอยกระทงตรงกับวันใด?",
+    "choices": [
+     "วันขึ้น 15 ค่ำ เดือน 12",
+     "13 เมษายน",
+     "1 มกราคม",
+     "วันแรม 1 ค่ำ เดือน 8"
+    ],
+    "answer": 0,
+    "seconds": 25,
+    "pic": "🪷"
+   },
+   {
+    "text": "วันขึ้นปีใหม่สากลตรงกับวันที่เท่าไร?",
+    "choices": [
+     "31 ธันวาคม",
+     "1 มกราคม",
+     "13 เมษายน",
+     "1 เมษายน"
+    ],
+    "answer": 1,
+    "seconds": 25,
+    "pic": "🎉"
+   },
+   {
+    "text": "ในวันสงกรานต์ คนไทยนิยมทำกิจกรรมใด?",
+    "choices": [
+     "ลอยกระทง",
+     "แห่เทียนพรรษา",
+     "รดน้ำดำหัวผู้ใหญ่",
+     "ไหว้ครู"
+    ],
+    "answer": 2,
+    "seconds": 25
+   },
+   {
+    "text": "ในวันลอยกระทง คนไทยนิยมทำอะไร?",
+    "choices": [
+     "รดน้ำดำหัว",
+     "ไหว้ครู",
+     "รับของขวัญวันเด็ก",
+     "ลอยกระทงขอขมาพระแม่คงคา"
+    ],
+    "answer": 3,
+    "seconds": 25
+   },
+   {
+    "text": "ในพิธีไหว้ครู นักเรียนนิยมนำอะไรไปไหว้ครู?",
+    "choices": [
+     "พานดอกไม้ที่มีดอกเข็ม หญ้าแพรก และดอกมะเขือ",
+     "ขนมเค้ก",
+     "ลูกโป่ง",
+     "กระทง"
+    ],
+    "answer": 0,
+    "seconds": 25
+   },
+   {
+    "text": "ในวันเด็กแห่งชาติ เด็ก ๆ นิยมทำอะไร?",
+    "choices": [
+     "ทำงานบ้านทั้งวัน",
+     "ไปร่วมกิจกรรมวันเด็กและรับของขวัญ",
+     "ลอยกระทง",
+     "รดน้ำดำหัว"
+    ],
+    "answer": 1,
+    "seconds": 25
+   }
+  ]
+ },
+ {
+  "title": "ประเทศเพื่อนบ้านอาเซียน",
+  "subject": "social",
+  "grade": "p5",
+  "questions": [
+   {
+    "text": "เมืองหลวงของประเทศไทยคือเมืองใด?",
+    "choices": [
+     "กรุงเทพมหานคร",
+     "เชียงใหม่",
+     "ภูเก็ต",
+     "ขอนแก่น"
+    ],
+    "answer": 0,
+    "seconds": 25,
+    "pic": "🇹🇭"
+   },
+   {
+    "text": "เมืองหลวงของประเทศลาวคือเมืองใด?",
+    "choices": [
+     "หลวงพระบาง",
+     "เวียงจันทน์",
+     "ปากเซ",
+     "วังเวียง"
+    ],
+    "answer": 1,
+    "seconds": 25,
+    "pic": "🇱🇦"
+   },
+   {
+    "text": "เมืองหลวงของประเทศเวียดนามคือเมืองใด?",
+    "choices": [
+     "โฮจิมินห์",
+     "ดานัง",
+     "ฮานอย",
+     "เว้"
+    ],
+    "answer": 2,
+    "seconds": 25,
+    "pic": "🇻🇳"
+   },
+   {
+    "text": "เมืองหลวงของประเทศกัมพูชาคือเมืองใด?",
+    "choices": [
+     "เสียมราฐ",
+     "พระตะบอง",
+     "ปอยเปต",
+     "พนมเปญ"
+    ],
+    "answer": 3,
+    "seconds": 25,
+    "pic": "🇰🇭"
+   },
+   {
+    "text": "เมืองหลวงของประเทศมาเลเซียคือเมืองใด?",
+    "choices": [
+     "กัวลาลัมเปอร์",
+     "ปีนัง",
+     "มะละกา",
+     "ลังกาวี"
+    ],
+    "answer": 0,
+    "seconds": 25,
+    "pic": "🇲🇾"
+   },
+   {
+    "text": "เมืองหลวงของประเทศฟิลิปปินส์คือเมืองใด?",
+    "choices": [
+     "เซบู",
+     "มะนิลา",
+     "ดาเวา",
+     "โบราไกย์"
+    ],
+    "answer": 1,
+    "seconds": 25,
+    "pic": "🇵🇭"
+   },
+   {
+    "text": "เมืองหลวงของประเทศเมียนมาคือเมืองใด?",
+    "choices": [
+     "ย่างกุ้ง",
+     "มัณฑะเลย์",
+     "เนปิดอว์",
+     "พุกาม"
+    ],
+    "answer": 2,
+    "seconds": 25,
+    "pic": "🇲🇲"
+   },
+   {
+    "text": "เมืองหลวงของประเทศบรูไนคือเมืองใด?",
+    "choices": [
+     "มัวรา",
+     "ตูตง",
+     "กัวลาเบอไลต์",
+     "บันดาร์เสรีเบกาวัน"
+    ],
+    "answer": 3,
+    "seconds": 25,
+    "pic": "🇧🇳"
+   },
+   {
+    "text": "ประเทศใดเป็นนครรัฐบนเกาะเล็ก ๆ และมีเมืองหลวงชื่อเดียวกับประเทศ?",
+    "choices": [
+     "สิงคโปร์",
+     "ลาว",
+     "ไทย",
+     "กัมพูชา"
+    ],
+    "answer": 0,
+    "seconds": 25,
+    "pic": "🇸🇬"
+   },
+   {
+    "text": "ประเทศใดในอาเซียนไม่มีทางออกสู่ทะเล?",
+    "choices": [
+     "เวียดนาม",
+     "ลาว",
+     "กัมพูชา",
+     "มาเลเซีย"
+    ],
+    "answer": 1,
+    "seconds": 25
+   }
+  ]
+ },
+ {
+  "title": "เงินและการออม",
+  "subject": "social",
+  "grade": "p2",
+  "questions": [
+   {
+    "text": "เหรียญ 10 บาท 1 เหรียญ มีค่าเท่ากับเหรียญ 5 บาทกี่เหรียญ?",
+    "choices": [
+     "2",
+     "5",
+     "10",
+     "1"
+    ],
+    "answer": 0,
+    "seconds": 25,
+    "pic": "🪙"
+   },
+   {
+    "text": "ธนบัตร 100 บาท มีค่าเท่ากับธนบัตร 20 บาทกี่ใบ?",
+    "choices": [
+     "4",
+     "5",
+     "10",
+     "20"
+    ],
+    "answer": 1,
+    "seconds": 25,
+    "pic": "💵"
+   },
+   {
+    "text": "การออมเงินที่ดีควรทำอย่างไร?",
+    "choices": [
+     "ใช้เงินหมดทุกวัน",
+     "ยืมเงินเพื่อนเสมอ",
+     "แบ่งเงินบางส่วนเก็บไว้ทุกวัน",
+     "ซื้อขนมให้มากที่สุด"
+    ],
+    "answer": 2,
+    "seconds": 25,
+    "pic": "🐷"
+   },
+   {
+    "text": "ข้อใดเป็นปัจจัย 4 ที่จำเป็นต่อชีวิต?",
+    "choices": [
+     "ของเล่นใหม่",
+     "เกมมือถือ",
+     "ขนมหวาน",
+     "อาหาร"
+    ],
+    "answer": 3,
+    "seconds": 25
+   },
+   {
+    "text": "มีเงิน 20 บาท ซื้อนม 12 บาท จะเหลือเงินกี่บาท?",
+    "choices": [
+     "8",
+     "7",
+     "32",
+     "10"
+    ],
+    "answer": 0,
+    "seconds": 25,
+    "pic": "🥛"
+   },
+   {
+    "text": "กระปุกออมสินใช้ทำอะไร?",
+    "choices": [
+     "ใส่ขนม",
+     "เก็บออมเงิน",
+     "ปลูกต้นไม้",
+     "ใส่ดินสอ"
+    ],
+    "answer": 1,
+    "seconds": 25,
+    "pic": "🐖"
+   },
+   {
+    "text": "ข้อใดเป็นการใช้เงินอย่างประหยัด?",
+    "choices": [
+     "ซื้อของทุกอย่างที่อยากได้",
+     "ซื้อของแพงที่สุด",
+     "คิดก่อนซื้อ ซื้อเฉพาะของที่จำเป็น",
+     "ทิ้งของที่ยังใช้ได้"
+    ],
+    "answer": 2,
+    "seconds": 25
+   },
+   {
+    "text": "สถานที่ใดรับฝากเงินและให้ดอกเบี้ย?",
+    "choices": [
+     "ร้านขนม",
+     "สวนสาธารณะ",
+     "โรงพยาบาล",
+     "ธนาคาร"
+    ],
+    "answer": 3,
+    "seconds": 25,
+    "pic": "🏦"
+   },
+   {
+    "text": "ถ้าเก็บเงินวันละ 5 บาท ครบ 7 วันจะได้เงินกี่บาท?",
+    "choices": [
+     "35",
+     "12",
+     "30",
+     "40"
+    ],
+    "answer": 0,
+    "seconds": 25
+   },
+   {
+    "text": "ข้อใดเป็น \"รายจ่าย\"?",
+    "choices": [
+     "ได้เงินค่าขนมจากแม่",
+     "ซื้อสมุด",
+     "ได้รางวัล",
+     "ขายของได้เงิน"
+    ],
+    "answer": 1,
+    "seconds": 25,
+    "pic": "📒"
+   }
+  ]
+ },
+ {
+  "title": "แม่สีและการผสมสี",
+  "subject": "art",
+  "grade": "p2",
+  "questions": [
+   {
+    "text": "ข้อใดเป็นแม่สีทั้งหมด?",
+    "choices": [
+     "แดง เหลือง น้ำเงิน",
+     "แดง เขียว ม่วง",
+     "ส้ม เขียว ม่วง",
+     "ขาว ดำ เทา"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🎨"
+   },
+   {
+    "text": "สีแดง + สีเหลือง ได้สีอะไร?",
+    "choices": [
+     "เขียว",
+     "ส้ม",
+     "ม่วง",
+     "น้ำตาล"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🍊"
+   },
+   {
+    "text": "สีเหลือง + สีน้ำเงิน ได้สีอะไร?",
+    "choices": [
+     "ส้ม",
+     "ม่วง",
+     "เขียว",
+     "ชมพู"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "🍀"
+   },
+   {
+    "text": "สีแดง + สีน้ำเงิน ได้สีอะไร?",
+    "choices": [
+     "เขียว",
+     "ส้ม",
+     "เหลือง",
+     "ม่วง"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "🍇"
+   },
+   {
+    "text": "สีขาว + สีแดง ได้สีอะไร?",
+    "choices": [
+     "ชมพู",
+     "ม่วง",
+     "ส้ม",
+     "น้ำตาล"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🌸"
+   },
+   {
+    "text": "สีดำ + สีขาว ได้สีอะไร?",
+    "choices": [
+     "น้ำตาล",
+     "เทา",
+     "ม่วง",
+     "ฟ้า"
+    ],
+    "answer": 1,
+    "seconds": 20
+   },
+   {
+    "text": "สีส้ม สีเขียว และสีม่วง เรียกว่าสีอะไร?",
+    "choices": [
+     "แม่สี",
+     "สีกลาง",
+     "สีขั้นที่ 2",
+     "สีขั้นที่ 3"
+    ],
+    "answer": 2,
+    "seconds": 20
+   },
+   {
+    "text": "ข้อใดเป็นสีวรรณะร้อน (โทนร้อน)?",
+    "choices": [
+     "ฟ้า",
+     "เขียว",
+     "น้ำเงิน",
+     "แดง"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "🔥"
+   },
+   {
+    "text": "ข้อใดเป็นสีวรรณะเย็น (โทนเย็น)?",
+    "choices": [
+     "ฟ้า",
+     "ส้ม",
+     "แดง",
+     "ชมพู"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "💧"
+   },
+   {
+    "text": "ถ้าอยากได้สีเขียวอ่อน ควรผสมสีเขียวกับสีอะไร?",
+    "choices": [
+     "ดำ",
+     "ขาว",
+     "แดง",
+     "ม่วง"
+    ],
+    "answer": 1,
+    "seconds": 20
+   }
+  ]
+ },
+ {
+  "title": "เครื่องดนตรีไทย",
+  "subject": "art",
+  "grade": "p4",
+  "questions": [
+   {
+    "text": "\"จะเข้\" เป็นเครื่องดนตรีประเภทใด?",
+    "choices": [
+     "ดีด",
+     "สี",
+     "ตี",
+     "เป่า"
+    ],
+    "answer": 0,
+    "seconds": 25
+   },
+   {
+    "text": "\"ซอด้วง\" เป็นเครื่องดนตรีประเภทใด?",
+    "choices": [
+     "ดีด",
+     "สี",
+     "ตี",
+     "เป่า"
+    ],
+    "answer": 1,
+    "seconds": 25
+   },
+   {
+    "text": "\"ระนาดเอก\" เป็นเครื่องดนตรีประเภทใด?",
+    "choices": [
+     "ดีด",
+     "สี",
+     "ตี",
+     "เป่า"
+    ],
+    "answer": 2,
+    "seconds": 25
+   },
+   {
+    "text": "\"ขลุ่ย\" เป็นเครื่องดนตรีประเภทใด?",
+    "choices": [
+     "ดีด",
+     "สี",
+     "ตี",
+     "เป่า"
+    ],
+    "answer": 3,
+    "seconds": 25
+   },
+   {
+    "text": "\"แคน\" เป็นเครื่องดนตรีพื้นบ้านของภาคใด?",
+    "choices": [
+     "ภาคตะวันออกเฉียงเหนือ",
+     "ภาคใต้",
+     "ภาคกลาง",
+     "ภาคตะวันออก"
+    ],
+    "answer": 0,
+    "seconds": 25
+   },
+   {
+    "text": "\"ซึง\" เป็นเครื่องดนตรีพื้นบ้านของภาคใด?",
+    "choices": [
+     "ภาคใต้",
+     "ภาคเหนือ",
+     "ภาคตะวันออกเฉียงเหนือ",
+     "ภาคกลาง"
+    ],
+    "answer": 1,
+    "seconds": 25
+   },
+   {
+    "text": "\"โปงลาง\" เป็นเครื่องดนตรีประเภทใด?",
+    "choices": [
+     "ดีด",
+     "สี",
+     "ตี",
+     "เป่า"
+    ],
+    "answer": 2,
+    "seconds": 25
+   },
+   {
+    "text": "\"ปี่ใน\" เป็นเครื่องดนตรีประเภทใด?",
+    "choices": [
+     "ดีด",
+     "สี",
+     "ตี",
+     "เป่า"
+    ],
+    "answer": 3,
+    "seconds": 25
+   },
+   {
+    "text": "\"ฆ้องวงใหญ่\" เป็นเครื่องดนตรีประเภทใด?",
+    "choices": [
+     "ตี",
+     "ดีด",
+     "สี",
+     "เป่า"
+    ],
+    "answer": 0,
+    "seconds": 25,
+    "pic": "🥁"
+   },
+   {
+    "text": "\"หนังตะลุง\" เป็นการแสดงพื้นบ้านของภาคใด?",
+    "choices": [
+     "ภาคเหนือ",
+     "ภาคใต้",
+     "ภาคกลาง",
+     "ภาคตะวันออก"
+    ],
+    "answer": 1,
+    "seconds": 25
+   }
+  ]
+ }
+]

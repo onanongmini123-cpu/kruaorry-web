@@ -759,3 +759,12 @@ p > a:not(.kru-btn) {
   .kru-admin-insight-funnel { grid-template-columns: minmax(0, 1fr); }
   .kru-admin-insight-funnel li:not(:last-child)::after { content: "↓"; right: 50%; top: auto; bottom: calc(var(--sp-3) * -1); translate: 50% 50%; }
 }
+
+/* Homepage header: link to "เกมจากเพื่อนครู" (/games) */
+.kru-home-gameslink { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--purple-50); color: var(--purple-700); font-weight: 700; font-size: var(--fs-14, 14px); text-decoration: none; white-space: nowrap; }
+.kru-home-gameslink:hover { background: var(--purple-100); }
+/* Phones: the header has no room left, so the link takes its own row under it. */
+@media (max-width: 480px) {
+  .kru-public-header__inner { flex-wrap: wrap; row-gap: 8px; }
+  .kru-home-gameslink { order: 10; flex: 1 1 100%; justify-content: center; }
+}

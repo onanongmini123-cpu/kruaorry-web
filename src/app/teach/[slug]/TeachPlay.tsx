@@ -33,7 +33,7 @@ export interface SaveOffer {
 
 /**
  * Question sets played on the teacher's screen with no account: used by ready-to-teach
- * pages and by shared-set links. `save` replaces the default "add to my games" box.
+ * pages and by shared-set links. `save` replaces the default "add to my games" box; `null` hides it.
  */
 export function TeachPlay({
   slug,
@@ -44,7 +44,7 @@ export function TeachPlay({
   slug: string;
   questionSets: Pick<TeachingQuestionSet, "id" | "label" | "saveTitle" | "questions" | "bestFor">[];
   authenticated: boolean;
-  save?: SaveOffer;
+  save?: SaveOffer | null;
 }) {
   // The page and its questions are Thai, so the game starts in Thai whatever the browser language.
   const [lang, setLang] = useState<LiveLang>("th");
@@ -101,7 +101,7 @@ export function TeachPlay({
         ))}
       </ul>
 
-      <div className="kru-teachplay__live">
+      {save !== null && <div className="kru-teachplay__live">
         <Smartphone size={22} aria-hidden="true" />
         <div>
           <b>{save?.title ?? "อยากให้เด็กตอบจากมือถือ หรือเก็บชุดนี้ไว้แก้เอง?"}</b>
@@ -114,7 +114,7 @@ export function TeachPlay({
         >
           {save?.button ?? (authenticated ? "เพิ่มเข้าเกมของฉัน" : "เข้าสู่ระบบแล้วเพิ่มชุดนี้")}
         </a>
-      </div>
+      </div>}
 
       {playing && (
         <div className="kru-teachplay__stage" role="dialog" aria-modal="true" aria-label={chosen.label}>
