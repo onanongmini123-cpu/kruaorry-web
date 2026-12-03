@@ -29,7 +29,11 @@ export type AnalyticsEventName =
   | "payment_submit"
   | "pro_activated"
   | "favorite_add"
-  | "download";
+  | "download"
+  | "teaching_set_view"
+  | "teaching_set_play"
+  | "teaching_set_save"
+  | "worksheet_print";
 
 export type AnalyticsValue = string | number | boolean;
 export type AnalyticsProperties = Record<string, AnalyticsValue>;

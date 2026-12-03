@@ -124,6 +124,8 @@ describe("customer benefit copy ownership", () => {
       "download.premium",
       "favorites.enabled",
       "favorites.limit",
+      "live_quiz.max_sets",
+      "live_quiz.max_players",
     ]);
     expect(FIXED_CUSTOMER_BENEFIT_IDS.every((id) => !isBenefitCopyEditable(id))).toBe(true);
   });

@@ -14,6 +14,13 @@ const id = "123e4567-e89b-42d3-a456-426614174000";
 describe("safeAuthNext", () => {
   it("accepts the known app and resource destinations", () => {
     expect(safeAuthNext("/app")).toBe("/app");
+    expect(safeAuthNext("/app/live")).toBe("/app/live");
+    expect(safeAuthNext("/app/live?x=1")).toBe(MEMBER_HOME);
+    expect(safeAuthNext("/app/live?template=word-types-p3")).toBe("/app/live?template=word-types-p3");
+    expect(safeAuthNext("/app/live?template=../x")).toBe(MEMBER_HOME);
+    expect(safeAuthNext("/app/live?template=a&x=1")).toBe(MEMBER_HOME);
+    expect(safeAuthNext("/app/live?template=a&template=b")).toBe(MEMBER_HOME);
+    expect(safeAuthNext("/app/other")).toBe(MEMBER_HOME);
     expect(safeAuthNext(`/app?resource=${id}`)).toBe(`/app?resource=${id}`);
     expect(safeAuthNext(`/resources/${id}`)).toBe(`/resources/${id}`);
     expect(safeAuthNext(`/download/${id}`)).toBe(`/download/${id}`);

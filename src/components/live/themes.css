@@ -1,0 +1,85 @@
+/* Theme scenery, confetti and the theme picker for the live quiz pages. */
+
+.kru-backdrop { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.kru-backdrop__item {
+  position: absolute;
+  opacity: 0.55;
+  filter: saturate(1.05);
+  animation-name: kru-float;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+.kru-backdrop--stars .kru-backdrop__item { opacity: 0.75; }
+.kru-backdrop--leaves .kru-backdrop__item { animation-name: kru-sway; }
+.kru-backdrop--bubbles .kru-backdrop__item { animation-name: kru-swim; opacity: 0.7; }
+.kru-backdrop__ground { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 14vh; }
+
+.kru-backdrop__stars {
+  position: absolute;
+  inset: -50px;
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, #fff, transparent 60%),
+    radial-gradient(1.5px 1.5px at 120px 80px, #fff, transparent 60%),
+    radial-gradient(2px 2px at 200px 150px, #cfc6ff, transparent 60%),
+    radial-gradient(1px 1px at 260px 40px, #fff, transparent 60%),
+    radial-gradient(1.5px 1.5px at 330px 210px, #a7fff4, transparent 60%),
+    radial-gradient(1px 1px at 90px 220px, #fff, transparent 60%);
+  background-size: 360px 260px;
+  animation: kru-twinkle 4s ease-in-out infinite alternate;
+}
+.kru-backdrop__stars--far { background-size: 220px 180px; opacity: 0.5; animation-duration: 6s; animation-delay: -2s; }
+
+.kru-backdrop__bubble {
+  position: absolute;
+  bottom: -40px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.1) 60%);
+  animation-name: kru-rise;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes kru-float { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-22px) rotate(4deg); } }
+@keyframes kru-sway { 0%, 100% { transform: rotate(-10deg) translateX(0); } 50% { transform: rotate(10deg) translateX(10px); } }
+@keyframes kru-swim { 0% { transform: translateX(-30px) scaleX(1); } 49% { transform: translateX(30px) scaleX(1); } 50% { transform: translateX(30px) scaleX(-1); } 100% { transform: translateX(-30px) scaleX(-1); } }
+@keyframes kru-twinkle { from { opacity: 0.55; } to { opacity: 1; } }
+@keyframes kru-rise { from { transform: translateY(0); opacity: 0; } 10% { opacity: 1; } to { transform: translateY(-110vh); opacity: 0.2; } }
+
+/* Confetti */
+.kru-confetti { position: fixed; inset: 0; z-index: 60; overflow: hidden; pointer-events: none; }
+.kru-confetti span { position: absolute; top: -20px; animation-name: kru-confetti-fall; animation-timing-function: cubic-bezier(0.25, 0.6, 0.4, 1); animation-fill-mode: forwards; }
+@keyframes kru-confetti-fall {
+  from { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  to { transform: translate(var(--drift, 0), 105vh) rotate(720deg); opacity: 0.9; }
+}
+
+/* Theme picker */
+.kru-themepick { width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-4); }
+.kru-themepick__item {
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  border: 2px solid var(--border-subtle);
+  border-radius: var(--r-lg);
+  background: var(--white);
+  font: inherit;
+  color: var(--text-strong);
+  cursor: pointer;
+  text-align: center;
+  transition: transform 120ms ease, border-color 120ms ease;
+}
+.kru-themepick__item:hover { transform: translateY(-2px); }
+.kru-themepick__item[aria-checked="true"] { border-color: var(--brand); box-shadow: 0 0 0 4px var(--purple-100); }
+.kru-themepick__scene { position: relative; height: 78px; display: grid; place-items: center; border-radius: 14px; background: var(--t-bg); overflow: hidden; }
+.kru-themepick__emoji { font-size: 38px; line-height: 1; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.15)); }
+.kru-themepick__dots { position: absolute; left: 8px; bottom: 8px; display: flex; gap: 4px; }
+.kru-themepick__dots i { width: 12px; height: 12px; border-radius: 4px; border: 1.5px solid rgba(255, 255, 255, 0.8); }
+.kru-themepick__name { font-weight: var(--fw-semibold); font-size: var(--fs-14); }
+
+@media (prefers-reduced-motion: reduce) {
+  .kru-backdrop__item, .kru-backdrop__stars, .kru-backdrop__bubble { animation: none; }
+  .kru-backdrop__bubble { display: none; }
+  .kru-confetti { display: none; }
+}

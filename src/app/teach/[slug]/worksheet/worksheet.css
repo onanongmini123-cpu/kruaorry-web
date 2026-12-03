@@ -1,0 +1,59 @@
+/* Printable A4 worksheet. On screen: sheets on a grey desk; on paper: only the sheets. */
+
+.kru-sheet-page { width: 100%; min-height: 100vh; display: grid; justify-items: center; gap: var(--sp-6); padding: var(--sp-6) var(--sp-4) var(--sp-10); background: #eceaf1; }
+.kru-sheet-toolbar { width: min(210mm, 100%); display: grid; gap: var(--sp-3); }
+.kru-sheet-toolbar__back { justify-self: start; min-height: var(--tap-min, 44px); display: inline-flex; align-items: center; gap: 6px; color: var(--text-link); }
+.kru-sheet-toolbar__actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+.kru-sheet-toolbar__tip { margin: 0; color: var(--text-muted); font-size: var(--fs-14); }
+
+.kru-sheet {
+  width: 210mm;
+  min-height: 297mm;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4mm;
+  padding: 13mm 14mm 10mm;
+  background: #ffffff;
+  color: #1e2a5a;
+  box-shadow: 0 6px 24px rgba(30, 42, 90, 0.12);
+  font-size: 13pt;
+}
+.kru-sheet__head { display: flex; align-items: center; gap: 5mm; padding: 4mm 6mm; border-radius: 6mm; background: #1e2a5a; color: #ffffff; }
+.kru-sheet__head h1 { margin: 0; font-family: var(--font-display); font-size: 24pt; line-height: 1.2; color: #ffd84d; }
+.kru-sheet__kicker { margin: 0; font-size: 12pt; font-weight: var(--fw-bold); letter-spacing: 0.04em; }
+.kru-sheet__grade { margin: 0; font-size: 12pt; }
+.kru-sheet__name { margin: 2mm 0 0; padding: 3mm 5mm; border: 0.5mm solid #1e2a5a; border-radius: 4mm; display: flex; align-items: flex-end; gap: 2mm; flex-wrap: wrap; font-weight: var(--fw-semibold); }
+.kru-sheet__line { display: inline-block; width: 18mm; border-bottom: 0.4mm solid #1e2a5a; height: 5mm; }
+.kru-sheet__line--long { width: 70mm; }
+.kru-sheet__answers-note { margin: 2mm 0 0; padding: 3mm 5mm; border-radius: 4mm; background: #fff3c4; font-size: 11pt; }
+.kru-sheet__instructions { margin: 0; padding: 2.5mm 5mm; border-radius: 10mm; background: #ffe58f; font-size: 12pt; }
+.kru-sheet__table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.kru-sheet__table th, .kru-sheet__table td { border: 0.45mm solid #1e2a5a; padding: 0 2.5mm; height: 13.5mm; text-align: left; vertical-align: middle; font-size: 12pt; overflow-wrap: anywhere; }
+.kru-sheet__table th { height: 10mm; background: #ffd84d; font-weight: var(--fw-bold); text-align: center; }
+.kru-sheet__table th:nth-child(1), .kru-sheet__table td:nth-child(1) { width: 10mm; text-align: center; }
+.kru-sheet__table th:nth-child(2) { width: 38mm; }
+.kru-sheet__table th:nth-child(3) { width: 34mm; }
+.kru-sheet__table th:nth-child(4) { width: 44mm; }
+.kru-sheet__word { font-size: 15pt !important; font-weight: var(--fw-bold); padding-left: 4mm !important; }
+.kru-sheet__hint { margin: 0; padding: 2.5mm 5mm; border-radius: 10mm; background: #fff3c4; font-size: 11.5pt; }
+.kru-sheet__foot { margin-top: auto; text-align: right; font-size: 9pt; color: #7b82a6; }
+
+@media (max-width: 820px) {
+  .kru-sheet { width: 100%; min-height: 0; padding: var(--sp-5); font-size: 15px; }
+  .kru-sheet__head h1 { font-size: 22px; }
+  .kru-sheet__table th, .kru-sheet__table td { font-size: 14px; height: 40px; padding: 0 6px; }
+  .kru-sheet__table th:nth-child(2) { width: 26%; }
+  .kru-sheet__table th:nth-child(3), .kru-sheet__table th:nth-child(4) { width: 22%; }
+  .kru-sheet__word { font-size: 15px !important; }
+  .kru-sheet__line--long { width: 40%; }
+}
+
+@page { size: A4; margin: 0; }
+@media print {
+  html, body { background: #ffffff !important; }
+  .kru-sheet-page { display: block; padding: 0; background: #ffffff; }
+  .kru-sheet-toolbar { display: none !important; }
+  .kru-sheet { width: 210mm; height: 297mm; min-height: 0; box-shadow: none; margin: 0; break-after: page; page-break-after: always; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .kru-sheet:last-child { break-after: auto; page-break-after: auto; }
+}

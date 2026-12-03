@@ -39,6 +39,14 @@ function internalUrl(raw: string | null | undefined): URL | null {
 }
 
 function safeAppPath(url: URL): string | null {
+  // The live quiz page takes nothing, or one ready-to-teach set to add (/app/live?template=<slug>).
+  if (url.pathname === "/app/live") {
+    if (hasOnlyParams(url.searchParams, [])) return "/app/live";
+    const template = url.searchParams.get("template");
+    return hasOnlyParams(url.searchParams, ["template"]) && template !== null && TEMPLATE_SLUG.test(template)
+      ? `/app/live?template=${template}`
+      : null;
+  }
   if (url.pathname !== "/app" || !hasOnlyParams(url.searchParams, APP_FILTER_PARAMS)) return null;
   const resource = url.searchParams.get("resource");
   if (resource !== null && !UUID.test(resource)) return null;
@@ -54,6 +62,7 @@ function safeAppPath(url: URL): string | null {
 }
 
 const ADMIN_VIEW = /^[a-z][a-z0-9-]{0,39}$/;
+const TEMPLATE_SLUG = /^[a-z0-9][a-z0-9-]{0,59}$/;
 
 /** "/admin" or "/admin?view=<name>". The admin page itself validates the view name. */
 function safeAdminPath(url: URL): string | null {

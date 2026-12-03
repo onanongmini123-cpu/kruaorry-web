@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { House, FolderOpen, IdCard, LogOut, ArrowLeft, ArrowRight, Heart, ShieldCheck, MessageSquareText, Sparkles, UserRound, CheckCircle2 } from "lucide-react";
+import { House, FolderOpen, IdCard, LogOut, ArrowLeft, ArrowRight, Heart, ShieldCheck, MessageSquareText, Sparkles, UserRound, CheckCircle2, Zap } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Mascot } from "@/components/Mascot";
 import { MemberAccountStatus } from "@/components/MemberAccountStatus";
@@ -82,6 +82,13 @@ const NAV_GROUPS: SideNavGroup[] = [
       { key: "account", label: "บัญชี", icon: UserRound },
     ],
   },
+  {
+    // Desktop sidebar only: the mobile tab bar shows the first group.
+    label: "เครื่องมือในห้องเรียน",
+    items: [
+      { key: "live", label: "สร้างเกมเอง", icon: Zap },
+    ],
+  },
 ];
 
 const REQUEST_STATUS_LABEL: Record<TeacherRequest["status"], string> = { pending: "รอพิจารณา", in_progress: "กำลังผลิต", done: "เสร็จแล้ว" };
@@ -106,9 +113,13 @@ export default function TeacherAppPage() {
   const [view, setView] = useState<View>("home");
   // "หน้าแรก" in the member menu opens the shared homepage (the same page guests see,
   // plus the member section), so a member never meets two different home pages.
-  const selectNav = (key: View) => {
+  const selectNav = (key: View | "live") => {
     if (key === "home") {
       router.push(MEMBER_HOME);
+      return;
+    }
+    if (key === "live") {
+      router.push("/app/live");
       return;
     }
     setView(key);
@@ -513,7 +524,7 @@ export default function TeacherAppPage() {
             <span style={{ fontFamily: "var(--font-display)", fontWeight: "var(--fw-bold)", fontSize: "var(--fs-20)", color: "var(--text-strong)" }}>KruAorry</span>
           </div>
           <div style={{ flex: 1, overflowY: "auto" }}>
-            <SideNav groups={NAV_GROUPS} value={view === "detail" ? detailReturnView : view} ariaLabel="เมนูสมาชิก" onChange={(k) => selectNav(k as View)} />
+            <SideNav groups={NAV_GROUPS} value={view === "detail" ? detailReturnView : view} ariaLabel="เมนูสมาชิก" onChange={(k) => selectNav(k as View | "live")} />
           </div>
           {(profile?.role === "admin" || profile?.role === "owner") && (
             <Button size="sm" block variant="soft" icon={ShieldCheck} onClick={() => router.push("/admin")} style={{ marginTop: "var(--sp-4)" }}>

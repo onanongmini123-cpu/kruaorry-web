@@ -58,7 +58,9 @@ describe("member account integration", () => {
 
   it("the member menu's home tab opens the shared homepage instead of a second home view", () => {
     expect(pageSource).toContain('if (key === "home") {\n      router.push(MEMBER_HOME);');
-    expect(pageSource).toContain("onChange={(k) => selectNav(k as View)}");
+    expect(pageSource).toContain('onChange={(k) => selectNav(k as View | "live")}');
+    // The desktop-only "เกมแข่งสด" item opens its own page.
+    expect(pageSource).toContain('if (key === "live") {\n      router.push("/app/live");');
     expect(pageSource).toContain("onClick={() => selectNav(tab.key as View)}");
   });
 });

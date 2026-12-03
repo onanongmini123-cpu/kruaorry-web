@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { absoluteUrl } from "@/lib/site";
 import { resourceHref } from "@/lib/resourceUrl";
 import { loadPublicResources } from "./resources/data";
+import { TEACHING_SETS, teachingSetPath } from "@/lib/teachingSets";
 
 // Built on every request, on purpose. A route-level cache (`revalidate`) did not
 // refresh this file on the host: the cached copy stayed in place for hours
@@ -12,7 +13,7 @@ import { loadPublicResources } from "./resources/data";
 export const dynamic = "force-dynamic";
 
 /**
- * Public, indexable pages only: the landing page, the library, legal pages and
+ * Public, indexable pages only: the landing page, the library, ready-to-teach sets, legal pages and
  * every resource that is open (or open to members). Member and account pages
  * (/app, /admin, /login, /membership, downloads) are deliberately absent.
  */
@@ -20,6 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: MetadataRoute.Sitemap = [
     { url: absoluteUrl("/"), changeFrequency: "weekly", priority: 1 },
     { url: absoluteUrl("/resources"), changeFrequency: "daily", priority: 0.9 },
+    ...TEACHING_SETS.map((set) => ({ url: absoluteUrl(teachingSetPath(set)), changeFrequency: "monthly" as const, priority: 0.8 })),
     { url: absoluteUrl("/terms"), changeFrequency: "yearly", priority: 0.2 },
     { url: absoluteUrl("/privacy"), changeFrequency: "yearly", priority: 0.2 },
   ];

@@ -14,6 +14,7 @@ import { formatResourceGrades } from "@/lib/resourceGrades";
 import { DELIVERY_TYPE_LABEL, parseResourceMeta } from "@/lib/resourceMeta";
 import { breadcrumbJsonLd, faqJsonLd, jsonLdScript, resourceAutoFaq, resourceJsonLd, resourceSeoDescription, resourceSeoTitle } from "@/lib/resourceSeo";
 import { DEFAULT_SHARE_IMAGE } from "@/lib/site";
+import { TEACHING_SETS, teachingSetPath } from "@/lib/teachingSets";
 import { loadPublicResourceViewer, loadRelatedResources, resolvePublicResource } from "../data";
 import { membershipUpgradeHref, publicResourceAction, resourceHref } from "../catalog";
 import { resourceAccessCopy } from "../detailCopy";
@@ -106,6 +107,8 @@ export default async function ResourceDetailPage({ params }: Props) {
   const players = detail?.players ?? parsedMeta.playModes;
   // A hand-written FAQ wins; otherwise short answers built from the facts above.
   const faq = detail?.faq.length ? detail.faq : resourceAutoFaq(item);
+  // Ready-to-teach sets (lesson + worksheet + on-screen games) that use this resource.
+  const teachingSets = item.slug ? TEACHING_SETS.filter((set) => set.gameSlugs.includes(item.slug as string)) : [];
 
   return (
     <div className="kru-detail__page">
@@ -178,6 +181,14 @@ export default async function ResourceDetailPage({ params }: Props) {
             </div>
           </div>
         </div>
+
+        {teachingSets.map((set) => (
+          <Link key={set.slug} href={teachingSetPath(set)} className="kru-card kru-detail__teachset">
+            <span className="kru-detail__teachset-kicker">ชุดพร้อมสอน</span>
+            <span className="kru-detail__teachset-title">{set.shortTitle}: ลำดับการสอน {set.minutes} นาที · ใบงานพร้อมเฉลย · เกมเปิดบนจอได้ฟรี</span>
+            <ArrowRight size={18} aria-hidden="true" />
+          </Link>
+        ))}
 
         <HowToPlayVideo videoId={item.youtubeVideoId} resourceTitle={item.title} />
 

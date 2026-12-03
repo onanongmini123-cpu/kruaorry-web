@@ -1,0 +1,48 @@
+"use client";
+
+import { useCallback, useSyncExternalStore } from "react";
+import { LIVE_LANG_STORAGE_KEY, defaultLiveLang, isLiveLang, type LiveLang } from "@/lib/liveQuizText";
+
+// The chosen language is remembered per browser. If storage is blocked (private mode),
+// the choice still holds until the page is closed.
+const listeners = new Set<() => void>();
+let remembered: LiveLang | null = null;
+
+function read(): LiveLang {
+  try {
+    const stored = window.localStorage.getItem(LIVE_LANG_STORAGE_KEY);
+    if (isLiveLang(stored)) return stored;
+  } catch {
+    // fall through
+  }
+  if (remembered) return remembered;
+  const languages = typeof navigator === "undefined" ? undefined : navigator.languages?.length ? navigator.languages : [navigator.language];
+  return defaultLiveLang(languages);
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === LIVE_LANG_STORAGE_KEY) listener();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+/** The live quiz language for this browser, and a setter that remembers it. */
+export function useLiveLang(): [LiveLang, (lang: LiveLang) => void] {
+  const lang = useSyncExternalStore(subscribe, read, () => "th" as const);
+  const setLang = useCallback((next: LiveLang) => {
+    remembered = next;
+    try {
+      window.localStorage.setItem(LIVE_LANG_STORAGE_KEY, next);
+    } catch {
+      // keep the in-memory choice
+    }
+    listeners.forEach((listener) => listener());
+  }, []);
+  return [lang, setLang];
+}

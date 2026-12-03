@@ -31,7 +31,8 @@
     "test:featured-resources-sql": "node scripts/test-set-featured-resources-where-sql.mjs",
     "test:owner-finance-sql": "node scripts/test-owner-finance-sql.mjs",
     "test:owner-goals-sql": "node scripts/test-owner-goals-sql.mjs",
-    "test:admin-unconfirmed-emails-sql": "node scripts/test-admin-unconfirmed-emails-sql.mjs"
+    "test:admin-unconfirmed-emails-sql": "node scripts/test-admin-unconfirmed-emails-sql.mjs",
+    "test:live-quiz-sql": "node scripts/test-live-quiz-sql.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.5",

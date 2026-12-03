@@ -1,0 +1,24 @@
+.kru-langtoggle {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-pill);
+  background: var(--white);
+}
+.kru-langtoggle button {
+  min-width: 48px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+}
+.kru-langtoggle button[aria-pressed="true"] {
+  background: var(--purple-100);
+  color: var(--purple-800);
+}
