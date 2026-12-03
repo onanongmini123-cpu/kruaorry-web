@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { RotateCcw } from "lucide-react";
-import { CHOICE_COLORS, type LiveQuizSet } from "@/lib/liveQuiz";
+import type { LiveQuizSet } from "@/lib/liveQuiz";
+import { playSfx } from "@/lib/liveQuizSound";
+import { answerVars, liveTheme, type LiveThemeId } from "@/lib/liveQuizThemes";
 import { isMatch, matchRounds, shuffle, type CardPair } from "@/lib/liveQuizModes";
 import { liveText, type LiveLang } from "@/lib/liveQuizText";
 import { ModeFrame } from "./ModeFrame";
@@ -22,15 +24,18 @@ function roundTiles(round: readonly CardPair[]) {
 export function MatchMode({
   set,
   lang,
+  themeId,
   onLangChange,
   onBack,
 }: {
   set: LiveQuizSet;
   lang: LiveLang;
+  themeId: LiveThemeId;
   onLangChange: (lang: LiveLang) => void;
   onBack: () => void;
 }) {
   const t = liveText(lang);
+  const theme = liveTheme(themeId);
   const [rounds, setRounds] = useState<CardPair[][]>(() => matchRounds(set.questions));
   const [roundIndex, setRoundIndex] = useState(0);
   const [tiles, setTiles] = useState(() => roundTiles(rounds[0] ?? []));
@@ -43,6 +48,7 @@ export function MatchMode({
   const [startedAt, setStartedAt] = useState(clock);
   const [now, setNow] = useState(clock);
   const [finishedAt, setFinishedAt] = useState<number | null>(null);
+  const [burst, setBurst] = useState(0);
   const wrongTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const round = rounds[roundIndex] ?? [];
@@ -67,9 +73,16 @@ export function MatchMode({
       const solved = new Set(solvedLeft).add(left);
       setSolvedLeft(solved);
       setUsedRight(new Set(usedRight).add(right));
-      if (solved.size === round.length && lastRound) setFinishedAt(clock());
+      if (solved.size === round.length) {
+        playSfx(lastRound ? "fanfare" : "correct");
+        setBurst((value) => value + 1);
+        if (lastRound) setFinishedAt(clock());
+      } else {
+        playSfx("match");
+      }
     } else {
       setMistakes((value) => value + 1);
+      playSfx("wrong");
       setWrong({ left, right });
       if (wrongTimer.current) clearTimeout(wrongTimer.current);
       wrongTimer.current = setTimeout(() => setWrong(null), 650);
@@ -114,6 +127,8 @@ export function MatchMode({
       title={set.title}
       modeName={`🔗 ${t.modeMatch}`}
       lang={lang}
+      theme={theme}
+      burst={burst}
       onLangChange={onLangChange}
       onBack={onBack}
       status={(
@@ -147,7 +162,6 @@ export function MatchMode({
           <div className="kru-match__board">
             <ul className="kru-match__col">
               {tiles.left.map((pair, index) => {
-                const palette = CHOICE_COLORS[index % CHOICE_COLORS.length];
                 const state = solvedLeft.has(pair.id) ? "solved" : wrong?.left === pair.id ? "wrong" : selectedLeft === pair.id ? "selected" : "idle";
                 return (
                   <li key={pair.id}>
@@ -155,7 +169,7 @@ export function MatchMode({
                       type="button"
                       className="kru-match__tile kru-match__tile--question"
                       data-state={state}
-                      style={{ ["--choice" as string]: palette.color, ["--choice-soft" as string]: palette.soft }}
+                      style={answerVars(theme, index)}
                       onClick={() => tapLeft(pair.id)}
                       disabled={state === "solved"}
                       aria-pressed={state === "selected"}

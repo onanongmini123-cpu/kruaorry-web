@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { RotateCcw } from "lucide-react";
-import { CHOICE_COLORS, type LiveQuizSet } from "@/lib/liveQuiz";
-import { pickIndex, wheelStopAngle } from "@/lib/liveQuizModes";
+import type { LiveQuizSet } from "@/lib/liveQuiz";
+import { playSfx } from "@/lib/liveQuizSound";
+import { liveTheme, type LiveThemeId } from "@/lib/liveQuizThemes";
+import { pickIndex, wheelStopAngle, sliceColor } from "@/lib/liveQuizModes";
 import { liveText, type LiveLang } from "@/lib/liveQuizText";
 import { ModeFrame, QuestionCard } from "./ModeFrame";
 
@@ -21,15 +23,18 @@ function slicePath(index: number, count: number): string {
 export function WheelMode({
   set,
   lang,
+  themeId,
   onLangChange,
   onBack,
 }: {
   set: LiveQuizSet;
   lang: LiveLang;
+  themeId: LiveThemeId;
   onLangChange: (lang: LiveLang) => void;
   onBack: () => void;
 }) {
   const t = liveText(lang);
+  const theme = liveTheme(themeId);
   const all = set.questions.map((_, index) => index);
   const [remaining, setRemaining] = useState<number[]>(all);
   const [angle, setAngle] = useState(0);
@@ -37,9 +42,22 @@ export function WheelMode({
   const [picked, setPicked] = useState<number | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [removePicked, setRemovePicked] = useState(true);
+  const [burst, setBurst] = useState(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const ticker = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current);
+    if (ticker.current) clearTimeout(ticker.current);
+  }, []);
+
+  // Clicks that slow down with the wheel.
+  const tickDown = (elapsed: number) => {
+    if (elapsed >= SPIN_MS - 250) return;
+    playSfx("spinTick");
+    const gap = 45 + (elapsed / SPIN_MS) ** 2 * 420;
+    ticker.current = setTimeout(() => tickDown(elapsed + gap), gap);
+  };
 
   const spin = () => {
     if (spinning || remaining.length === 0) return;
@@ -47,9 +65,11 @@ export function WheelMode({
     setAngle((current) => wheelStopAngle(slice, remaining.length, current));
     setSpinning(true);
     setRevealed(false);
+    tickDown(0);
     timer.current = setTimeout(() => {
       setSpinning(false);
       setPicked(remaining[slice]);
+      playSfx("pop");
     }, SPIN_MS);
   };
 
@@ -74,6 +94,8 @@ export function WheelMode({
       title={set.title}
       modeName={`🎡 ${t.modeWheel}`}
       lang={lang}
+      theme={theme}
+      burst={burst}
       onLangChange={onLangChange}
       onBack={onBack}
       status={<span className="kru-live-chip">{t.questionsLeft(count)}</span>}
@@ -90,14 +112,14 @@ export function WheelMode({
                 aria-label={t.modeWheel}
                 style={{ transform: `rotate(${angle}deg)`, transitionDuration: spinning ? `${SPIN_MS}ms` : "0ms" }}
               >
-                <circle r="99" fill="#ffffff" stroke="#dcd1ff" strokeWidth="2" />
+                <circle r="99" fill="#ffffff" stroke={theme.answers[0].edge} strokeWidth="3" />
                 {remaining.map((questionIndex, slice) => {
-                  const palette = CHOICE_COLORS[slice % CHOICE_COLORS.length];
+                  const palette = theme.answers[sliceColor(slice, count, theme.answers.length)];
                   const middle = ((slice + 0.5) / count) * Math.PI * 2;
                   const radius = count === 1 ? 0 : 66;
                   return (
                     <g key={questionIndex}>
-                      <path d={slicePath(slice, count)} fill={slice % 2 === 0 ? palette.color : palette.soft} stroke="#ffffff" strokeWidth="1.5" />
+                      <path d={slicePath(slice, count)} fill={palette.color} stroke="#ffffff" strokeWidth="2" />
                       <text
                         x={radius * Math.sin(middle)}
                         y={-radius * Math.cos(middle)}
@@ -105,7 +127,7 @@ export function WheelMode({
                         fontWeight="700"
                         textAnchor="middle"
                         dominantBaseline="central"
-                        fill={slice % 2 === 0 ? "#ffffff" : palette.color}
+                        fill="#ffffff"
                         transform={`rotate(${((slice + 0.5) / count) * 360} ${radius * Math.sin(middle)} ${-radius * Math.cos(middle)})`}
                       >
                         {questionIndex + 1}
@@ -113,7 +135,8 @@ export function WheelMode({
                     </g>
                   );
                 })}
-                <circle r="16" fill="#ffffff" stroke="#c3b0fc" strokeWidth="3" />
+                <circle r="18" fill="#ffffff" stroke={theme.answers[0].edge} strokeWidth="4" />
+                <text x="0" y="1" fontSize="18" textAnchor="middle" dominantBaseline="central">{theme.emoji}</text>
               </svg>
             </div>
           ) : (
@@ -140,12 +163,13 @@ export function WheelMode({
       {question && picked !== null && (
         <QuestionCard
           lang={lang}
+          theme={theme}
           label={t.questionN(picked + 1)}
           text={question.text}
           choices={question.choices}
           answer={question.answer}
           revealed={revealed}
-          onReveal={() => setRevealed(true)}
+          onReveal={() => { setRevealed(true); playSfx("correct"); setBurst((value) => value + 1); }}
           onClose={closeCard}
         />
       )}

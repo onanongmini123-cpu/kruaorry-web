@@ -1,4 +1,5 @@
 import { liveText, type LiveLang } from "@/lib/liveQuizText";
+import { isAvatarIndex, isLiveThemeId, type LiveThemeId } from "@/lib/liveQuizThemes";
 
 /**
  * Live quiz ("เกมแข่งสด"): a teacher shows questions on the classroom screen and
@@ -321,8 +322,14 @@ export interface PlayerRecord {
   pid: string;
   tag: string;
   name: string;
+  /** Index into AVATARS. */
+  avatar: number;
   score: number;
   correctCount: number;
+  /** Correct answers in a row. */
+  streak: number;
+  /** Rank before the last question was scored (0 = none yet). */
+  previousRank: number;
   /** Per question: chosen index (or null) and points. */
   answers: ({ choice: number; points: number; ms: number } | null)[];
 }
@@ -363,8 +370,8 @@ export const inboxTopic = (pin: string) => `live-quiz:${pin}:in`;
 
 export type LivePhase = "lobby" | "question" | "reveal" | "end" | "closed";
 
-/** [score, rank, points this question, 1 correct / 0 wrong / -1 no answer] */
-export type ScoreLine = [number, number, number, 1 | 0 | -1];
+/** [score, rank, points this question, 1 correct / 0 wrong / -1 no answer, streak, places moved up (negative = down)] */
+export type ScoreLine = [number, number, number, 1 | 0 | -1, number, number];
 
 /** Everything a phone needs, sent whole on every change so a reconnecting phone catches up. */
 export interface HostSnapshot {
@@ -372,20 +379,22 @@ export interface HostSnapshot {
   phase: LivePhase;
   /** The teacher's language; phones show their screens in it. */
   lang?: LiveLang;
+  /** The teacher's theme; phones dress up to match. */
+  theme?: LiveThemeId;
   title: string;
   total: number;
   max: number;
-  /** [tag, nickname] of every accepted player. */
-  roster: [string, string][];
+  /** [tag, nickname, avatar index] of every accepted player. */
+  roster: [string, string, number][];
   /** Tags refused (room full or removed by the teacher). */
   refused: string[];
   question?: { i: number; text: string; choices: string[]; seconds: number; remainingMs: number };
   reveal?: { i: number; answer: number; counts: number[] };
   scores?: Record<string, ScoreLine>;
-  podium?: [string, number][];
+  podium?: [string, number, number][];
 }
 
-export interface JoinMessage { pid: string; tag: string; name: string }
+export interface JoinMessage { pid: string; tag: string; name: string; avatar: number }
 export interface AnswerMessage { pid: string; i: number; c: number }
 
 export function readJoin(payload: unknown): JoinMessage | null {
@@ -393,7 +402,7 @@ export function readJoin(payload: unknown): JoinMessage | null {
   const row = payload as Record<string, unknown>;
   const name = normalizeNickname(row.name);
   if (!isPlayerId(row.pid) || !isPlayerId(row.tag) || !name) return null;
-  return { pid: row.pid, tag: row.tag, name };
+  return { pid: row.pid, tag: row.tag, name, avatar: isAvatarIndex(row.a) ? row.a : 0 };
 }
 
 export function readAnswer(payload: unknown): AnswerMessage | null {
@@ -412,6 +421,7 @@ export function readSnapshot(payload: unknown): HostSnapshot | null {
   if (row.v !== 1 || typeof row.phase !== "string" || !Array.isArray(row.roster) || !Array.isArray(row.refused)) return null;
   if (!["lobby", "question", "reveal", "end", "closed"].includes(row.phase)) return null;
   if (row.lang !== undefined && row.lang !== "th" && row.lang !== "en") return null;
+  if (row.theme !== undefined && !isLiveThemeId(row.theme)) return null;
   return row as HostSnapshot;
 }
 

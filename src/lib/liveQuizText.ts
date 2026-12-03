@@ -253,6 +253,16 @@ const th = {
   removeTeam: "ลดทีม",
   addPoint: (team: string) => `เพิ่มคะแนน ${team}`,
   minusPoint: (team: string) => `ลดคะแนน ${team}`,
+  // Themes, sound, characters
+  themeLabel: "ธีม",
+  chooseTheme: "เลือกธีม (มือถือนักเรียนเปลี่ยนตาม)",
+  soundMute: "ปิดเสียง",
+  soundUnmute: "เปิดเสียง",
+  pickAvatar: "เลือกตัวละคร",
+  avatarN: (n: number) => `ตัวละคร ${n}`,
+  streak: (n: number) => `ถูกติดกัน ${n} ข้อ 🔥`,
+  movedUp: (n: number) => `แซงขึ้นมา ${n} อันดับ!`,
+  movedDown: (n: number) => `ตกลง ${n} อันดับ สู้ต่อ!`,
 };
 
 export type LiveText = typeof th;
@@ -483,6 +493,15 @@ const en: LiveText = {
   removeTeam: "Remove team",
   addPoint: (team) => `Add a point for ${team}`,
   minusPoint: (team) => `Take a point from ${team}`,
+  themeLabel: "Theme",
+  chooseTheme: "Pick a theme (students' phones match it)",
+  soundMute: "Mute sound",
+  soundUnmute: "Turn sound on",
+  pickAvatar: "Pick your character",
+  avatarN: (n) => `Character ${n}`,
+  streak: (n) => `${n} in a row 🔥`,
+  movedUp: (n) => `Up ${n} ${n === 1 ? "place" : "places"}!`,
+  movedDown: (n) => `Down ${n}, keep going!`,
 };
 
 export const LIVE_TEXT: Readonly<Record<LiveLang, LiveText>> = Object.freeze({ th, en });

@@ -24,7 +24,7 @@ import {
 import { choiceLetter, defaultLiveLang, formatNumber, isLiveLang, LIVE_TEXT } from "../liveQuizText";
 
 const player = (name: string, score: number, correctCount = 0, answers: PlayerRecord["answers"] = []): PlayerRecord => ({
-  pid: randomId(), tag: randomId(), name, score, correctCount, answers,
+  pid: randomId(), tag: randomId(), name, avatar: 0, score, correctCount, streak: 0, previousRank: 0, answers,
 });
 
 describe("live quiz questions", () => {
@@ -131,7 +131,9 @@ describe("players", () => {
   it("makes ids the readers accept", () => {
     const id = randomId();
     expect(id).toMatch(/^[a-z0-9]{16}$/);
-    expect(readJoin({ pid: id, tag: randomId(), name: " มิว " })?.name).toBe("มิว");
+    expect(readJoin({ pid: id, tag: randomId(), name: " มิว " })).toMatchObject({ name: "มิว", avatar: 0 });
+    expect(readJoin({ pid: id, tag: randomId(), name: "มิว", a: 5 })?.avatar).toBe(5);
+    expect(readJoin({ pid: id, tag: randomId(), name: "มิว", a: 99 })?.avatar).toBe(0);
     expect(readJoin({ pid: "x", tag: randomId(), name: "มิว" })).toBeNull();
     expect(readJoin({ pid: id, tag: randomId(), name: "   " })).toBeNull();
     expect(readAnswer({ pid: id, i: 0, c: 3 })).toEqual({ pid: id, i: 0, c: 3 });
@@ -142,6 +144,8 @@ describe("players", () => {
     expect(readSnapshot({ v: 1, phase: "hacked", roster: [], refused: [] })).toBeNull();
     expect(readSnapshot({ v: 1, phase: "lobby", lang: "en", roster: [], refused: [] })?.lang).toBe("en");
     expect(readSnapshot({ v: 1, phase: "lobby", lang: "fr", roster: [], refused: [] })).toBeNull();
+    expect(readSnapshot({ v: 1, phase: "lobby", theme: "space", roster: [], refused: [] })?.theme).toBe("space");
+    expect(readSnapshot({ v: 1, phase: "lobby", theme: "kahoot", roster: [], refused: [] })).toBeNull();
   });
 });
 

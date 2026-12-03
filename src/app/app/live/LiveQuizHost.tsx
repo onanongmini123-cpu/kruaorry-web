@@ -7,9 +7,11 @@ import { ArrowLeft, Check, Download, Maximize2, Play, RotateCcw, SkipForward, St
 import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js";
 import { Mascot } from "@/components/Mascot";
 import { LiveLangToggle } from "@/components/LiveLangToggle";
+import { Confetti } from "@/components/live/Confetti";
+import { SoundToggle } from "@/components/live/SoundToggle";
+import { ThemeBackdrop } from "@/components/live/ThemeBackdrop";
 import { Button } from "@/components/ui";
 import {
-  CHOICE_COLORS,
   answerPoints,
   choiceCounts,
   inboxTopic,
@@ -26,7 +28,9 @@ import {
   type ScoreLine,
 } from "@/lib/liveQuiz";
 import { closeLiveQuizRoom, openLiveQuizRoom, type OpenedRoom } from "@/lib/liveQuizData";
+import { playSfx, startMusic, stopMusic, useSoundMuted } from "@/lib/liveQuizSound";
 import { choiceLetter, formatNumber, liveText, type LiveLang } from "@/lib/liveQuizText";
+import { answerVars, avatar, liveTheme, themeStyle, type LiveThemeId } from "@/lib/liveQuizThemes";
 
 /** Late answers within this margin still count (network delay after the buzzer). */
 const ANSWER_GRACE_MS = 1500;
@@ -34,11 +38,13 @@ const ANSWER_GRACE_MS = 1500;
 const ROSTER_DEBOUNCE_MS = 400;
 
 type Connection = "connecting" | "ready" | "error";
+interface Result { points: number; correct: 1 | 0 | -1; change: number }
 
 export function LiveQuizHost({
   supabase,
   set,
   lang,
+  themeId,
   onLangChange,
   onExit,
   onPlayAgain,
@@ -46,12 +52,15 @@ export function LiveQuizHost({
   supabase: SupabaseClient;
   set: LiveQuizSet;
   lang: LiveLang;
+  themeId: LiveThemeId;
   onLangChange: (lang: LiveLang) => void;
   onExit: () => void;
   onPlayAgain: () => void;
 }) {
   const t = liveText(lang);
+  const theme = liveTheme(themeId);
   const questions = set.questions;
+  const [muted] = useSoundMuted();
   const [room, setRoom] = useState<OpenedRoom | null>(null);
   const [openFailed, setOpenFailed] = useState<"missing" | "failed" | null>(null);
   const [connection, setConnection] = useState<Connection>("connecting");
@@ -60,8 +69,10 @@ export function LiveQuizHost({
   const [remainingMs, setRemainingMs] = useState(0);
   /** A copy of the players for rendering (the live map is mutated by incoming messages). */
   const [view, setView] = useState<PlayerRecord[]>([]);
+  const [results, setResults] = useState<Map<string, Result>>(() => new Map());
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [confirmExit, setConfirmExit] = useState(false);
+  const [burst, setBurst] = useState(0);
 
   const players = useRef(new Map<string, PlayerRecord>());
   const pidByTag = useRef(new Map<string, string>());
@@ -69,11 +80,12 @@ export function LiveQuizHost({
   const phaseRef = useRef<LivePhase>("lobby");
   const indexRef = useRef(0);
   const startedAt = useRef(0);
-  const deltas = useRef(new Map<string, { points: number; correct: 1 | 0 | -1 }>());
+  const resultsRef = useRef(new Map<string, Result>());
   const roomChannel = useRef<RealtimeChannel | null>(null);
   const rosterTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const roomRef = useRef<OpenedRoom | null>(null);
   const closedRef = useRef(false);
+  const lastTick = useRef(-1);
 
   const rerender = useCallback(
     () => setView(Array.from(players.current.values(), (player) => ({ ...player, answers: player.answers.slice() }))),
@@ -86,10 +98,11 @@ export function LiveQuizHost({
       v: 1,
       phase: phaseRef.current,
       lang,
+      theme: themeId,
       title: set.title,
       total: questions.length,
       max: roomRef.current?.maxPlayers ?? 0,
-      roster: list.map((player) => [player.tag, player.name]),
+      roster: list.map((player) => [player.tag, player.name, player.avatar]),
       refused: Array.from(refused.current),
     };
     const index = indexRef.current;
@@ -109,16 +122,16 @@ export function LiveQuizHost({
       }
       const scores: Record<string, ScoreLine> = {};
       for (const player of rankPlayers(list)) {
-        const delta = deltas.current.get(player.pid);
-        scores[player.tag] = [player.score, player.rank, delta?.points ?? 0, delta?.correct ?? -1];
+        const result = resultsRef.current.get(player.pid);
+        scores[player.tag] = [player.score, player.rank, result?.points ?? 0, result?.correct ?? -1, player.streak, result?.change ?? 0];
       }
       base.scores = scores;
     }
     if (phaseRef.current === "end") {
-      base.podium = rankPlayers(list).slice(0, 3).map((player) => [player.name, player.score]);
+      base.podium = rankPlayers(list).slice(0, 3).map((player) => [player.name, player.score, player.avatar]);
     }
     return base;
-  }, [lang, questions, set.title]);
+  }, [lang, questions, set.title, themeId]);
 
   const broadcast = useCallback(() => {
     const channel = roomChannel.current;
@@ -126,10 +139,20 @@ export function LiveQuizHost({
     void channel.send({ type: "broadcast", event: "state", payload: snapshot() });
   }, [snapshot]);
 
-  // Phones follow the teacher's language, also when it is switched mid-game.
+  // Phones follow the teacher's language and theme, also when switched mid-game.
   useEffect(() => {
     broadcast();
   }, [broadcast]);
+
+  // Music in the lobby and while a question is open; quiet for answers and results.
+  useEffect(() => {
+    if (!room || muted || (phase !== "lobby" && phase !== "question")) {
+      stopMusic();
+      return;
+    }
+    startMusic(theme.music);
+    return () => stopMusic();
+  }, [room, muted, phase, theme.music]);
 
   const scheduleRoster = useCallback(() => {
     if (rosterTimer.current) return;
@@ -144,23 +167,35 @@ export function LiveQuizHost({
     if (phaseRef.current !== "question") return;
     const index = indexRef.current;
     const question = questions[index];
-    deltas.current = new Map();
-    for (const player of players.current.values()) {
+    const list = Array.from(players.current.values());
+    for (const player of list) {
+      if (!player.answers[index] || player.answers[index]?.choice !== question.answer) player.streak = 0;
+    }
+    const next = new Map<string, Result>();
+    for (const player of rankPlayers(list)) {
       const answer = player.answers[index];
-      deltas.current.set(player.pid, {
+      const record = players.current.get(player.pid);
+      next.set(player.pid, {
         points: answer?.points ?? 0,
         correct: !answer ? -1 : answer.choice === question.answer ? 1 : 0,
+        change: record && record.previousRank > 0 ? record.previousRank - player.rank : 0,
       });
+      if (record) record.previousRank = player.rank;
     }
+    resultsRef.current = next;
+    setResults(next);
     phaseRef.current = "reveal";
     setPhase("reveal");
     rerender();
     broadcast();
+    playSfx("reveal");
+    if (Array.from(next.values()).some((result) => result.correct === 1)) setBurst((value) => value + 1);
   }, [broadcast, questions, rerender]);
 
   const startQuestion = useCallback((index: number) => {
     indexRef.current = index;
     startedAt.current = Date.now();
+    lastTick.current = -1;
     for (const player of players.current.values()) {
       while (player.answers.length <= index) player.answers.push(null);
     }
@@ -170,6 +205,7 @@ export function LiveQuizHost({
     setPhase("question");
     rerender();
     broadcast();
+    playSfx("start");
   }, [broadcast, questions, rerender]);
 
   const finish = useCallback(() => {
@@ -177,6 +213,8 @@ export function LiveQuizHost({
     setPhase("end");
     rerender();
     broadcast();
+    playSfx("fanfare");
+    setBurst((value) => value + 1);
     if (roomRef.current && !closedRef.current) {
       closedRef.current = true;
       void closeLiveQuizRoom(supabase, roomRef.current.roomId, players.current.size);
@@ -204,11 +242,15 @@ export function LiveQuizHost({
             pid: join.pid,
             tag: join.tag,
             name: uniqueNickname(join.name, taken),
+            avatar: join.avatar,
             score: 0,
             correctCount: 0,
+            streak: 0,
+            previousRank: 0,
             answers: Array.from({ length: phaseRef.current === "lobby" ? 0 : indexRef.current + 1 }, () => null),
           });
           pidByTag.current.set(join.tag, join.pid);
+          playSfx("join");
         }
       }
       // New, returning (refreshed phone) or refused: everyone gets the current state.
@@ -230,7 +272,13 @@ export function LiveQuizHost({
       const points = answerPoints(correct, elapsed, limit);
       player.answers[answer.i] = { choice: answer.c, points, ms: elapsed };
       player.score += points;
-      if (correct) player.correctCount += 1;
+      if (correct) {
+        player.correctCount += 1;
+        player.streak += 1;
+      } else {
+        player.streak = 0;
+      }
+      playSfx("pop");
       rerender();
       const everyone = Array.from(players.current.values()).every((p) => p.answers[answer.i]);
       if (everyone) reveal();
@@ -273,6 +321,7 @@ export function LiveQuizHost({
 
     return () => {
       cancelled = true;
+      stopMusic();
       if (rosterTimer.current) clearTimeout(rosterTimer.current);
       if (roomCh) {
         phaseRef.current = "closed";
@@ -292,13 +341,18 @@ export function LiveQuizHost({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Countdown and automatic reveal.
+  // Countdown, last-seconds ticks and automatic reveal.
   useEffect(() => {
     if (phase !== "question") return;
     const question = questions[questionIndex];
     const tick = () => {
       const left = startedAt.current + question.seconds * 1000 - Date.now();
       setRemainingMs(Math.max(0, left));
+      const seconds = Math.ceil(left / 1000);
+      if (seconds <= 5 && seconds > 0 && seconds !== lastTick.current) {
+        lastTick.current = seconds;
+        playSfx("tick");
+      }
       if (left <= 0) reveal();
     };
     tick();
@@ -325,7 +379,7 @@ export function LiveQuizHost({
   useEffect(() => {
     if (!joinUrl) return;
     let active = true;
-    QRCode.toDataURL(joinUrl, { margin: 1, width: 260, color: { dark: "#2e2160", light: "#ffffff" } })
+    QRCode.toDataURL(joinUrl, { margin: 1, width: 260, color: { dark: "#1d1640", light: "#ffffff" } })
       .then((url) => { if (active) setQrDataUrl(url); })
       .catch(() => { if (active) setQrDataUrl(null); });
     return () => { active = false; };
@@ -376,21 +430,24 @@ export function LiveQuizHost({
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  if (openFailed) {
-    return (
-      <section className="kru-live-stage kru-live-stage--center">
-        <Mascot size={88} decorative />
-        <p className="kru-live-error" role="alert">{openFailed === "missing" ? t.missing : t.openError}</p>
-        <Button variant="secondary" icon={ArrowLeft} onClick={onExit}>{t.back}</Button>
-      </section>
-    );
-  }
+  const rootStyle = themeStyle(theme);
+  const confettiColors = theme.answers.map((palette) => palette.color);
 
-  if (!room) {
+  if (openFailed || !room) {
     return (
-      <section className="kru-live-stage kru-live-stage--center" aria-busy="true">
-        <Mascot size={88} decorative />
-        <p role="status">{t.opening}</p>
+      <section className="kru-live-stage kru-themed kru-live-stage--center" data-dark={theme.dark ? "true" : "false"} style={rootStyle}>
+        <ThemeBackdrop theme={theme} />
+        <div className="kru-layer kru-live-stage__note">
+          <Mascot size={88} decorative />
+          {openFailed ? (
+            <>
+              <p className="kru-live-error" role="alert">{openFailed === "missing" ? t.missing : t.openError}</p>
+              <Button variant="secondary" icon={ArrowLeft} onClick={onExit}>{t.back}</Button>
+            </>
+          ) : (
+            <p role="status" aria-busy="true">{t.opening}</p>
+          )}
+        </div>
       </section>
     );
   }
@@ -407,8 +464,10 @@ export function LiveQuizHost({
   const connectionLabel = connection === "ready" ? t.connected : connection === "error" ? t.connectFailed : t.connecting;
 
   return (
-    <section className="kru-live-stage" data-phase={phase}>
-      <header className="kru-live-bar">
+    <section className="kru-live-stage kru-themed" data-phase={phase} data-dark={theme.dark ? "true" : "false"} style={rootStyle}>
+      <ThemeBackdrop theme={theme} />
+      <Confetti burst={burst} colors={confettiColors} />
+      <header className="kru-live-bar kru-layer">
         <div className="kru-live-bar__left">
           <button type="button" className="kru-live-bar__btn" onClick={requestExit} aria-label={t.leave}>
             <X size={20} aria-hidden="true" />
@@ -422,6 +481,7 @@ export function LiveQuizHost({
           {phase !== "lobby" && <span className="kru-live-chip">{t.codeChip(room.pin)}</span>}
           <span className="kru-live-chip"><Users size={16} aria-hidden="true" /> {list.length}/{room.maxPlayers}</span>
           <span className="kru-live-bar__dot" data-state={connection} role="img" aria-label={connectionLabel} title={connectionLabel} />
+          <SoundToggle labelOn={t.soundMute} labelOff={t.soundUnmute} />
           <LiveLangToggle lang={lang} onChange={onLangChange} />
           <button type="button" className="kru-live-bar__btn" onClick={fullscreen} aria-label={t.fullScreen}>
             <Maximize2 size={18} aria-hidden="true" />
@@ -430,7 +490,7 @@ export function LiveQuizHost({
       </header>
 
       {phase === "lobby" && (
-        <div className="kru-live-lobby">
+        <div className="kru-live-lobby kru-layer">
           <div className="kru-live-join">
             <p className="kru-live-join__step">{t.joinAt}</p>
             <p className="kru-live-join__url">{displayHost}/play</p>
@@ -448,7 +508,7 @@ export function LiveQuizHost({
           <div className="kru-live-roster">
             <div className="kru-live-roster__head">
               <h2>{t.playersIn(list.length, room.maxPlayers)}</h2>
-              <Button size="lg" icon={Play} onClick={() => startQuestion(0)} disabled={list.length === 0 || connection !== "ready"}>
+              <Button size="lg" icon={Play} onClick={() => startQuestion(0)} disabled={list.length === 0 || connection !== "ready"} className="kru-live-go">
                 {t.start}
               </Button>
             </div>
@@ -460,7 +520,8 @@ export function LiveQuizHost({
             ) : (
               <ul className="kru-live-roster__list">
                 {list.map((player, index) => (
-                  <li key={player.pid} style={{ ["--choice" as string]: CHOICE_COLORS[index % CHOICE_COLORS.length].color }}>
+                  <li key={player.pid} style={answerVars(theme, index)}>
+                    <span className="kru-live-roster__avatar" aria-hidden="true">{avatar(player.avatar)}</span>
                     <span>{player.name}</span>
                     <button type="button" onClick={() => removePlayer(player.pid)} aria-label={t.removePlayer(player.name)}>
                       <X size={14} aria-hidden="true" />
@@ -482,16 +543,16 @@ export function LiveQuizHost({
       )}
 
       {(phase === "question" || phase === "reveal") && question && (
-        <div className="kru-live-question" data-phase={phase}>
+        <div className="kru-live-question kru-layer" data-phase={phase}>
           <div className="kru-live-question__meta">
             <span className="kru-live-chip">{t.questionOf(questionIndex + 1, questions.length)}</span>
             <span className="kru-live-chip">{t.answered(answeredCount, list.length)}</span>
           </div>
           {phase === "question" && (
-            <div className="kru-live-timer" role="timer" aria-label={t.secondsLeft(secondsLeft)}>
+            <div className="kru-live-timer" role="timer" aria-label={t.secondsLeft(secondsLeft)} data-hurry={secondsLeft <= 5 ? "true" : "false"}>
               <div className="kru-live-timer__track">
                 <div className="kru-live-timer__fill" style={{ width: `${timeShare * 100}%` }}>
-                  <span className="kru-live-timer__pencil" aria-hidden="true">✏️</span>
+                  <span className="kru-live-timer__runner" aria-hidden="true">{theme.runner}</span>
                 </div>
               </div>
               <span className="kru-live-timer__number">{secondsLeft}</span>
@@ -500,16 +561,11 @@ export function LiveQuizHost({
           <h1 className="kru-live-question__text">{question.text}</h1>
           <ul className="kru-live-answers" data-phase={phase}>
             {question.choices.map((choice, index) => {
-              const palette = CHOICE_COLORS[index];
               const isCorrect = index === question.answer;
               return (
-                <li
-                  key={index}
-                  data-correct={phase === "reveal" ? String(isCorrect) : undefined}
-                  style={{ ["--choice" as string]: palette.color, ["--choice-soft" as string]: palette.soft }}
-                >
+                <li key={index} data-correct={phase === "reveal" ? String(isCorrect) : undefined} style={answerVars(theme, index)}>
                   <span className="kru-live-answers__letter" aria-hidden="true">
-                    {phase === "reveal" && isCorrect ? <Check size={28} strokeWidth={3} /> : choiceLetter(index, lang)}
+                    {phase === "reveal" && isCorrect ? <Check size={30} strokeWidth={3.5} /> : choiceLetter(index, lang)}
                   </span>
                   <span className="kru-live-answers__text">{choice}</span>
                   {phase === "reveal" && (
@@ -526,13 +582,21 @@ export function LiveQuizHost({
             <div className="kru-live-board">
               <h2><Star size={20} aria-hidden="true" /> {t.standings}</h2>
               <ol>
-                {ranked.slice(0, 5).map((player) => (
-                  <li key={player.pid}>
-                    <span className="kru-live-board__rank">{player.rank}</span>
-                    <span className="kru-live-board__name">{player.name}</span>
-                    <span className="kru-live-board__score">{formatNumber(player.score, lang)}</span>
-                  </li>
-                ))}
+                {ranked.slice(0, 5).map((player) => {
+                  const result = results.get(player.pid);
+                  return (
+                    <li key={player.pid}>
+                      <span className="kru-live-board__rank">{player.rank}</span>
+                      <span className="kru-live-board__avatar" aria-hidden="true">{avatar(player.avatar)}</span>
+                      <span className="kru-live-board__name">
+                        {player.name}
+                        {player.streak >= 2 && <span className="kru-live-board__streak"> 🔥{player.streak}</span>}
+                      </span>
+                      {result && result.change > 0 && <span className="kru-live-board__up" aria-label={t.movedUp(result.change)}>▲{result.change}</span>}
+                      <span className="kru-live-board__score">{formatNumber(player.score, lang)}</span>
+                    </li>
+                  );
+                })}
               </ol>
             </div>
           )}
@@ -540,7 +604,7 @@ export function LiveQuizHost({
             {phase === "question" ? (
               <Button variant="secondary" icon={SkipForward} onClick={reveal}>{t.revealNow}</Button>
             ) : (
-              <Button size="lg" icon={questionIndex + 1 < questions.length ? Play : Star} onClick={next}>
+              <Button size="lg" icon={questionIndex + 1 < questions.length ? Play : Star} onClick={next} className="kru-live-go">
                 {questionIndex + 1 < questions.length ? t.next : t.results}
               </Button>
             )}
@@ -549,7 +613,7 @@ export function LiveQuizHost({
       )}
 
       {phase === "end" && (
-        <div className="kru-live-end">
+        <div className="kru-live-end kru-layer">
           <div className="kru-live-end__head">
             <Mascot size={72} decorative />
             <div>
@@ -561,6 +625,7 @@ export function LiveQuizHost({
             {ranked.slice(0, 3).map((player, index) => (
               <li key={player.pid} data-place={index + 1}>
                 <span className="kru-live-awards__ribbon" aria-hidden="true">{["🥇", "🥈", "🥉"][index]}</span>
+                <span className="kru-live-awards__avatar" aria-hidden="true">{avatar(player.avatar)}</span>
                 <span className="kru-live-awards__place">{t.place(player.rank)}</span>
                 <span className="kru-live-awards__name">{player.name}</span>
                 <span className="kru-live-awards__score">{t.points(formatNumber(player.score, lang))}</span>
@@ -576,7 +641,7 @@ export function LiveQuizHost({
                 {ranked.map((player) => (
                   <tr key={player.pid}>
                     <td>{player.rank}</td>
-                    <td>{player.name}</td>
+                    <td><span aria-hidden="true">{avatar(player.avatar)} </span>{player.name}</td>
                     <td>{player.correctCount}/{questions.length}</td>
                     <td>{formatNumber(player.score, lang)}</td>
                   </tr>

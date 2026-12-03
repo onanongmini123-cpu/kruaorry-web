@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { LiveQuestion } from "../liveQuiz";
-import { cardPairs, clampTeams, isMatch, isPlayMode, matchRounds, pickIndex, shuffle, wheelStopAngle } from "../liveQuizModes";
+import { cardPairs, clampTeams, isMatch, isPlayMode, matchRounds, pickIndex, shuffle, sliceColor, wheelStopAngle } from "../liveQuizModes";
 
 const q = (text: string, answerText: string): LiveQuestion => ({ text, choices: ["x", answerText], answer: 1, seconds: 20 });
 
@@ -66,3 +66,15 @@ describe("play modes", () => {
     expect(clampTeams(9)).toBe(6);
   });
 });
+
+describe("sliceColor", () => {
+  it("never puts the same colour on the first and last slice", () => {
+    for (let count = 2; count <= 30; count += 1) {
+      expect(sliceColor(count - 1, count, 4)).not.toBe(sliceColor(0, count, 4));
+      for (let slice = 1; slice < count; slice += 1) {
+        expect(sliceColor(slice, count, 4)).not.toBe(sliceColor(slice - 1, count, 4));
+      }
+    }
+  });
+});
+

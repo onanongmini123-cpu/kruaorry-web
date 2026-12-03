@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Shuffle } from "lucide-react";
 import type { LiveQuizSet } from "@/lib/liveQuiz";
+import { playSfx } from "@/lib/liveQuizSound";
+import { liveTheme, type LiveThemeId } from "@/lib/liveQuizThemes";
 import { cardPairs, shuffle } from "@/lib/liveQuizModes";
 import { liveText, type LiveLang } from "@/lib/liveQuizText";
 import { ModeFrame } from "./ModeFrame";
@@ -10,15 +12,18 @@ import { ModeFrame } from "./ModeFrame";
 export function CardsMode({
   set,
   lang,
+  themeId,
   onLangChange,
   onBack,
 }: {
   set: LiveQuizSet;
   lang: LiveLang;
+  themeId: LiveThemeId;
   onLangChange: (lang: LiveLang) => void;
   onBack: () => void;
 }) {
   const t = liveText(lang);
+  const theme = liveTheme(themeId);
   const pairs = useMemo(() => cardPairs(set.questions), [set.questions]);
   const [order, setOrder] = useState<number[]>(() => pairs.map((_, index) => index));
   const [position, setPosition] = useState(0);
@@ -48,6 +53,7 @@ export function CardsMode({
       else if (event.key === "ArrowLeft" || event.key === "PageUp") step(-1);
       else if (event.key === " " || event.key === "Enter") {
         event.preventDefault();
+        playSfx("flip");
         setFlipped((value) => !value);
       }
     };
@@ -62,6 +68,7 @@ export function CardsMode({
       title={set.title}
       modeName={`🃏 ${t.modeCards}`}
       lang={lang}
+      theme={theme}
       onLangChange={onLangChange}
       onBack={onBack}
       status={<span className="kru-live-chip">{t.cardOf(position + 1, order.length)}</span>}
@@ -72,7 +79,7 @@ export function CardsMode({
             type="button"
             className="kru-cards__card"
             data-flipped={flipped ? "true" : "false"}
-            onClick={() => setFlipped((value) => !value)}
+            onClick={() => { playSfx("flip"); setFlipped((value) => !value); }}
             aria-label={flipped ? `${t.backSide}: ${card.back}` : `${t.front}: ${card.front}. ${t.tapToFlip}`}
           >
             <span className="kru-cards__inner">

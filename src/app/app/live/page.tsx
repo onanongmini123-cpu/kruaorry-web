@@ -14,6 +14,8 @@ import { deleteLiveQuizSet, listLiveQuizSets, saveLiveQuizSet } from "@/lib/live
 import { PLAY_MODES, type PlayMode } from "@/lib/liveQuizModes";
 import { liveText, type LiveText } from "@/lib/liveQuizText";
 import { useLiveLang } from "@/lib/useLiveLang";
+import { useLiveTheme } from "@/lib/useLiveTheme";
+import { ThemePicker } from "@/components/live/ThemePicker";
 import { LiveQuizEditor, draftFromSet, type LiveQuizDraft } from "./LiveQuizEditor";
 import { LiveQuizHost } from "./LiveQuizHost";
 import { BoxesMode } from "./modes/BoxesMode";
@@ -52,6 +54,7 @@ function setLimitFrom(features: Record<string, { enabled: boolean; limit: number
 export default function LiveQuizPage() {
   const supabase = useMemo(() => createClient(), []);
   const [lang, setLang] = useLiveLang();
+  const [themeId, setThemeId] = useLiveTheme();
   const t = liveText(lang);
   const [status, setStatus] = useState<"loading" | "ready" | "missing" | "error">("loading");
   const [sets, setSets] = useState<LiveQuizSet[]>([]);
@@ -113,7 +116,7 @@ export default function LiveQuizPage() {
 
   if (screen.kind === "play") {
     const toModes = () => setScreen({ kind: "modes", set: screen.set });
-    const common = { set: screen.set, lang, onLangChange: setLang, onBack: toModes };
+    const common = { set: screen.set, lang, themeId, onLangChange: setLang, onBack: toModes };
     return (
       <main className="kru-live kru-live--game" lang={lang}>
         {screen.mode === "live" && (
@@ -122,6 +125,7 @@ export default function LiveQuizPage() {
             supabase={supabase}
             set={screen.set}
             lang={lang}
+            themeId={themeId}
             onLangChange={setLang}
             onExit={toModes}
             onPlayAgain={() => setScreen({ kind: "play", set: screen.set, mode: "live", round: screen.round + 1 })}
@@ -165,6 +169,10 @@ export default function LiveQuizPage() {
             <div className="kru-live-modes__head">
               <h1 id="live-modes-title">{t.playTitle(screen.set.title)}</h1>
               <Button variant="ghost" onClick={backToList}>{t.backToSets}</Button>
+            </div>
+            <div className="kru-live-modes__themes">
+              <h2>{t.chooseTheme}</h2>
+              <ThemePicker value={themeId} onChange={setThemeId} lang={lang} label={t.themeLabel} />
             </div>
             <ul className="kru-live-modes__grid">
               {PLAY_MODES.map((mode) => {

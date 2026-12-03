@@ -4,7 +4,11 @@ import type { ReactNode } from "react";
 import { ArrowLeft, Maximize2 } from "lucide-react";
 import { Mascot } from "@/components/Mascot";
 import { LiveLangToggle } from "@/components/LiveLangToggle";
+import { Confetti } from "@/components/live/Confetti";
+import { SoundToggle } from "@/components/live/SoundToggle";
+import { ThemeBackdrop } from "@/components/live/ThemeBackdrop";
 import { choiceLetter, liveText, type LiveLang } from "@/lib/liveQuizText";
+import { answerVars, themeStyle, type LiveTheme } from "@/lib/liveQuizThemes";
 import "./modes.css";
 
 /** Shared top bar for the on-screen modes (no phones, nothing stored). */
@@ -12,6 +16,8 @@ export function ModeFrame({
   title,
   modeName,
   lang,
+  theme,
+  burst = 0,
   onLangChange,
   onBack,
   status,
@@ -20,6 +26,9 @@ export function ModeFrame({
   title: string;
   modeName: string;
   lang: LiveLang;
+  theme: LiveTheme;
+  /** Increase to fire confetti. */
+  burst?: number;
   onLangChange: (lang: LiveLang) => void;
   onBack: () => void;
   status?: ReactNode;
@@ -32,8 +41,10 @@ export function ModeFrame({
     else if (element.requestFullscreen) void element.requestFullscreen().catch(() => undefined);
   };
   return (
-    <section className="kru-live-stage kru-mode">
-      <header className="kru-live-bar">
+    <section className="kru-live-stage kru-themed kru-mode" data-dark={theme.dark ? "true" : "false"} style={themeStyle(theme)}>
+      <ThemeBackdrop theme={theme} />
+      <Confetti burst={burst} colors={theme.answers.map((palette) => palette.color)} />
+      <header className="kru-live-bar kru-layer">
         <div className="kru-live-bar__left">
           <button type="button" className="kru-live-bar__btn" onClick={onBack} aria-label={t.backToModes}>
             <ArrowLeft size={20} aria-hidden="true" />
@@ -44,13 +55,14 @@ export function ModeFrame({
         </div>
         <div className="kru-live-bar__right">
           {status}
+          <SoundToggle labelOn={t.soundMute} labelOff={t.soundUnmute} />
           <LiveLangToggle lang={lang} onChange={onLangChange} />
           <button type="button" className="kru-live-bar__btn" onClick={fullscreen} aria-label={t.fullScreen}>
             <Maximize2 size={18} aria-hidden="true" />
           </button>
         </div>
       </header>
-      <div className="kru-mode__body">{children}</div>
+      <div className="kru-mode__body kru-layer">{children}</div>
     </section>
   );
 }
@@ -58,6 +70,7 @@ export function ModeFrame({
 /** A question shown big, with lettered choices; the correct one lights up once revealed. */
 export function QuestionCard({
   lang,
+  theme,
   label,
   text,
   choices,
@@ -67,6 +80,7 @@ export function QuestionCard({
   onClose,
 }: {
   lang: LiveLang;
+  theme: LiveTheme;
   label: string;
   text: string;
   choices: readonly string[];
@@ -83,7 +97,7 @@ export function QuestionCard({
         <h2 className="kru-mode-qcard__text">{text}</h2>
         <ul className="kru-mode-qcard__choices">
           {choices.map((choice, index) => (
-            <li key={index} data-correct={revealed ? String(index === answer) : undefined}>
+            <li key={index} data-correct={revealed ? String(index === answer) : undefined} style={answerVars(theme, index)}>
               <span className="kru-mode-qcard__letter">{revealed && index === answer ? "✓" : choiceLetter(index, lang)}</span>
               <span>{choice}</span>
             </li>

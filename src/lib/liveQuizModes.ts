@@ -80,3 +80,10 @@ export function pickIndex(remaining: number, random: () => number = Math.random)
 export function clampTeams(count: number): number {
   return Math.min(6, Math.max(2, Math.round(count)));
 }
+
+/** Colour for a slice; the last slice never repeats the first one's colour next to it. */
+export function sliceColor(slice: number, count: number, colours: number): number {
+  const index = slice % colours;
+  if (count > 1 && slice === count - 1 && index === 0) return Math.min(2, colours - 1);
+  return index;
+}

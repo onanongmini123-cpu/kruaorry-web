@@ -4,9 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { Mascot } from "@/components/Mascot";
 import { LiveLangToggle } from "@/components/LiveLangToggle";
+import { Confetti } from "@/components/live/Confetti";
+import { ThemeBackdrop } from "@/components/live/ThemeBackdrop";
 import { createClient } from "@/lib/supabase/client";
 import {
-  CHOICE_COLORS,
   LIVE_QUIZ_LIMITS,
   inboxTopic,
   isPlayerId,
@@ -20,6 +21,7 @@ import {
 } from "@/lib/liveQuiz";
 import { isLiveQuizRoomOpen } from "@/lib/liveQuizData";
 import { choiceLetter, formatNumber, liveText, type LiveLang, type LiveText } from "@/lib/liveQuizText";
+import { AVATARS, answerVars, avatar, isAvatarIndex, liveTheme, themeStyle, type LiveTheme } from "@/lib/liveQuizThemes";
 import { useLiveLang } from "@/lib/useLiveLang";
 import "./play.css";
 
@@ -27,7 +29,7 @@ const SESSION_KEY = "kruaorry.liveQuiz.player";
 const JOIN_RETRY_MS = 3000;
 const JOIN_ATTEMPTS = 8;
 
-interface Seat { pin: string; pid: string; tag: string; name: string }
+interface Seat { pin: string; pid: string; tag: string; name: string; avatar: number }
 
 type Step =
   | { kind: "pin" }
@@ -43,7 +45,7 @@ function readSeat(): Seat | null {
     if (!raw) return null;
     const seat = JSON.parse(raw) as Partial<Seat>;
     if (!isRoomPin(seat.pin) || !isPlayerId(seat.pid) || !isPlayerId(seat.tag) || !normalizeNickname(seat.name)) return null;
-    return seat as Seat;
+    return { ...(seat as Seat), avatar: isAvatarIndex(seat.avatar) ? seat.avatar : 0 };
   } catch {
     return null;
   }
@@ -83,6 +85,9 @@ function PlayGame() {
   const [step, setStep] = useState<Step>(arrival.step);
   const [pinInput, setPinInput] = useState(arrival.pin);
   const [nameInput, setNameInput] = useState("");
+  // Everyone starts on a different animal; tapping another one changes it.
+  const [avatarPick, setAvatarPick] = useState(() => Math.floor(Math.random() * AVATARS.length));
+  const [burst, setBurst] = useState(0);
   const [message, setMessage] = useState<"codeInvalid" | "codeNotFound" | "nameMissing" | null>(null);
   const [checking, setChecking] = useState(false);
   const [state, setState] = useState<HostSnapshot | null>(null);
@@ -94,10 +99,13 @@ function PlayGame() {
 
   const inbox = useRef<RealtimeChannel | null>(null);
   const currentQuestion = useRef(-1);
+  const celebrated = useRef("");
 
   // Inside a room the phone speaks the teacher's language.
   const lang: LiveLang = (step.kind === "in" && state?.lang) || deviceLang;
   const t = liveText(lang);
+  // ...and wears the theme the teacher picked.
+  const theme = liveTheme(step.kind === "in" ? state?.theme : null);
 
   const seat = step.kind === "joining" || step.kind === "in" || step.kind === "refused" || step.kind === "lost" ? step.seat : null;
 
@@ -117,7 +125,7 @@ function PlayGame() {
         return;
       }
       attempts += 1;
-      void send.httpSend("join", { pid: seat.pid, tag: seat.tag, name: seat.name }).catch(() => undefined);
+      void send.httpSend("join", { pid: seat.pid, tag: seat.tag, name: seat.name, a: seat.avatar }).catch(() => undefined);
       retry = setTimeout(askToJoin, JOIN_RETRY_MS);
     };
 
@@ -137,7 +145,7 @@ function PlayGame() {
         if (mine && !accepted) {
           accepted = true;
           if (retry) clearTimeout(retry);
-          const confirmed = { ...seat, name: mine[1] };
+          const confirmed = { ...seat, name: mine[1], avatar: mine[2] };
           writeSeat(confirmed);
           setStep((current) => (current.kind === "joining" || current.kind === "lost" ? { kind: "in", seat: confirmed } : current));
         }
@@ -148,6 +156,17 @@ function PlayGame() {
           setSendError(false);
           setDeadline(Date.now() + snapshot.question.remainingMs);
           setNow(Date.now());
+        }
+        // Confetti once for a right answer and once for a top-three finish.
+        const line = snapshot.scores?.[seat.tag];
+        const moment = snapshot.phase === "reveal" && snapshot.reveal ? `r${snapshot.reveal.i}` : snapshot.phase === "end" ? "end" : "";
+        if (moment && line && celebrated.current !== moment) {
+          celebrated.current = moment;
+          const won = moment === "end" ? line[1] <= 3 : line[3] === 1;
+          if (won) {
+            setBurst((value) => value + 1);
+            if ("vibrate" in navigator) navigator.vibrate?.([40, 60, 40]);
+          }
         }
         setState(snapshot);
       })
@@ -199,7 +218,7 @@ function PlayGame() {
       return;
     }
     setMessage(null);
-    const newSeat: Seat = { pin: step.pin, pid: randomId(), tag: randomId(), name };
+    const newSeat: Seat = { pin: step.pin, pid: randomId(), tag: randomId(), name, avatar: avatarPick };
     writeSeat(newSeat);
     setStep({ kind: "joining", seat: newSeat });
   };
@@ -222,16 +241,25 @@ function PlayGame() {
     setState(null);
     setPicked(null);
     currentQuestion.current = -1;
+    celebrated.current = "";
     setNameInput("");
     setStep({ kind: "pin" });
   };
 
   return (
-    <main className="kru-play" lang={lang} data-phase={state?.phase ?? step.kind}>
-      <header className="kru-play__top">
+    <main
+      className="kru-play kru-themed"
+      lang={lang}
+      data-phase={state?.phase ?? step.kind}
+      data-dark={theme.dark ? "true" : "false"}
+      style={themeStyle(theme)}
+    >
+      <ThemeBackdrop theme={theme} />
+      <Confetti burst={burst} colors={theme.answers.map((palette) => palette.color)} />
+      <header className="kru-play__top kru-layer">
         <span className="kru-play__brand"><Mascot size={30} decorative /> KruAorry · {t.brand}</span>
         {seat && step.kind === "in"
-          ? <span className="kru-play__me">{seat.name}</span>
+          ? <span className="kru-play__me"><span aria-hidden="true">{avatar(seat.avatar)} </span>{seat.name}</span>
           : <LiveLangToggle lang={deviceLang} onChange={setDeviceLang} />}
       </header>
 
@@ -260,6 +288,7 @@ function PlayGame() {
         <form className="kru-play__card" onSubmit={submitName}>
           <p className="kru-play__chip">{t.roomN(step.pin)}</p>
           <h1>{t.yourName}</h1>
+          <span className="kru-play__avatar" aria-hidden="true">{avatar(avatarPick)}</span>
           <input
             className="kru-play__input"
             autoComplete="nickname"
@@ -270,6 +299,23 @@ function PlayGame() {
             onChange={(event) => setNameInput(event.target.value)}
             autoFocus
           />
+          <fieldset className="kru-play__avatars">
+            <legend>{t.pickAvatar}</legend>
+            <div role="radiogroup" aria-label={t.pickAvatar}>
+              {AVATARS.map((animal, index) => (
+                <button
+                  key={animal}
+                  type="button"
+                  role="radio"
+                  aria-checked={index === avatarPick}
+                  aria-label={`${t.avatarN(index + 1)} ${animal}`}
+                  onClick={() => setAvatarPick(index)}
+                >
+                  {animal}
+                </button>
+              ))}
+            </div>
+          </fieldset>
           {message && <p className="kru-play__msg" role="alert">{t[message]}</p>}
           <button type="submit" className="kru-play__go">{t.join}</button>
           <button type="button" className="kru-play__link" onClick={leave}>{t.changeCode}</button>
@@ -301,7 +347,7 @@ function PlayGame() {
       )}
 
       {step.kind === "in" && (
-        <InRoom t={t} lang={lang} state={state} seat={step.seat} deadline={deadline} now={now} picked={picked} sendError={sendError} onAnswer={answer} onLeave={leave} />
+        <InRoom t={t} lang={lang} theme={theme} state={state} seat={step.seat} deadline={deadline} now={now} picked={picked} sendError={sendError} onAnswer={answer} onLeave={leave} />
       )}
     </main>
   );
@@ -310,6 +356,7 @@ function PlayGame() {
 function InRoom({
   t,
   lang,
+  theme,
   state,
   seat,
   deadline,
@@ -321,6 +368,7 @@ function InRoom({
 }: {
   t: LiveText;
   lang: LiveLang;
+  theme: LiveTheme;
   state: HostSnapshot | null;
   seat: Seat;
   deadline: number;
@@ -333,7 +381,7 @@ function InRoom({
   if (!state || state.phase === "lobby") {
     return (
       <section className="kru-play__card">
-        <Mascot size={88} decorative />
+        <span className="kru-play__avatar kru-play__avatar--bounce" aria-hidden="true">{avatar(seat.avatar)}</span>
         <h1>{t.inRoom}</h1>
         <p className="kru-play__name">{seat.name}</p>
         <p className="kru-play__sub">{t.seeName}</p>
@@ -359,10 +407,9 @@ function InRoom({
     const share = question.seconds > 0 ? Math.min(1, Math.max(0, (deadline - now) / (question.seconds * 1000))) : 0;
     const mine = picked && picked.i === question.i ? picked.c : null;
     if (mine !== null) {
-      const palette = CHOICE_COLORS[mine];
       return (
         <section className="kru-play__card">
-          <span className="kru-play__bigletter" style={{ ["--choice" as string]: palette.color, ["--choice-soft" as string]: palette.soft }} aria-hidden="true">
+          <span className="kru-play__bigletter" style={answerVars(theme, mine)} aria-hidden="true">
             {choiceLetter(mine, lang)}
           </span>
           <h1>{t.sent}</h1>
@@ -386,24 +433,23 @@ function InRoom({
           <span className="kru-play__chip">{t.questionOf(question.i + 1, state.total)}</span>
           <span className="kru-play__timer" aria-label={t.secondsLeft(left)}>{left}</span>
         </div>
-        <div className="kru-play__bar" aria-hidden="true"><span style={{ width: `${share * 100}%` }} /></div>
+        <div className="kru-play__bar" aria-hidden="true">
+          <span style={{ width: `${share * 100}%` }}><i>{theme.runner}</i></span>
+        </div>
         <p className="kru-play__qtext">{question.text}</p>
         <div className="kru-play__choices">
-          {question.choices.map((choice, index) => {
-            const palette = CHOICE_COLORS[index];
-            return (
-              <button
-                key={index}
-                type="button"
-                className="kru-play__choice"
-                style={{ ["--choice" as string]: palette.color, ["--choice-soft" as string]: palette.soft }}
-                onClick={() => onAnswer(index)}
-              >
-                <span className="kru-play__letter" aria-hidden="true">{choiceLetter(index, lang)}</span>
-                <span className="kru-play__choicetext">{choice}</span>
-              </button>
-            );
-          })}
+          {question.choices.map((choice, index) => (
+            <button
+              key={index}
+              type="button"
+              className="kru-play__choice"
+              style={answerVars(theme, index)}
+              onClick={() => onAnswer(index)}
+            >
+              <span className="kru-play__letter" aria-hidden="true">{choiceLetter(index, lang)}</span>
+              <span className="kru-play__choicetext">{choice}</span>
+            </button>
+          ))}
         </div>
       </section>
     );
@@ -411,12 +457,16 @@ function InRoom({
 
   if (state.phase === "reveal") {
     const correct = line?.[3] ?? -1;
+    const streak = line?.[4] ?? 0;
+    const moved = line?.[5] ?? 0;
     return (
       <section className="kru-play__card" data-result={correct === 1 ? "right" : correct === 0 ? "wrong" : "none"}>
         <p className="kru-play__emoji" aria-hidden="true">{correct === 1 ? "🌟" : correct === 0 ? "💪" : "⏰"}</p>
         <h1>{correct === 1 ? t.right : correct === 0 ? t.wrong : t.noAnswer}</h1>
         {correct === 1 && line && <p className="kru-play__points">+{formatNumber(line[2], lang)}</p>}
+        {correct === 1 && streak >= 2 && <p className="kru-play__streak">{t.streak(streak)}</p>}
         {correct !== 1 && <p className="kru-play__sub">{t.checkScreen}</p>}
+        {moved !== 0 && <p className="kru-play__moved" data-up={moved > 0 ? "true" : "false"}>{moved > 0 ? `▲ ${t.movedUp(moved)}` : `▼ ${t.movedDown(-moved)}`}</p>}
         {line && <p className="kru-play__chip">{t.total(formatNumber(line[0], lang), line[1], state.roster.length)}</p>}
       </section>
     );
