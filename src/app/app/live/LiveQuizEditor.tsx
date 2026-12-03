@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowDown, ArrowUp, ClipboardPaste, Plus, Save, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ClipboardPaste, ImagePlus, Plus, Save, Trash2 } from "lucide-react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Button } from "@/components/ui";
+import { SpeakButton } from "@/components/live/SpeakButton";
+import { PicturePicker } from "./PicturePicker";
 import {
   CHOICE_COLORS,
   DEFAULT_SECONDS,
@@ -63,6 +65,7 @@ export function LiveQuizEditor({
   const [checked, setChecked] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [pickerFor, setPickerFor] = useState<number | null>(null);
 
   const update = (index: number, change: Partial<LiveQuestion>) =>
     setQuestions((current) => current.map((question, i) => (i === index ? { ...question, ...change } : question)));
@@ -191,15 +194,30 @@ export function LiveQuizEditor({
                   <button type="button" className="kru-live-icon kru-live-icon--danger" onClick={() => remove(index)} aria-label={t.deleteQuestion(number)}><Trash2 size={18} /></button>
                 </div>
               </div>
-              <textarea
-                className="kru-input kru-live-q__text"
-                value={question.text}
-                maxLength={LIVE_QUIZ_LIMITS.textMax}
-                rows={2}
-                placeholder={t.questionPlaceholder}
-                aria-label={t.questionLabel(number)}
-                onChange={(event) => update(index, { text: event.target.value })}
-              />
+              <div className="kru-live-q__body">
+                <button
+                  type="button"
+                  className="kru-live-q__pic"
+                  data-empty={question.pic ? "false" : "true"}
+                  onClick={() => setPickerFor(index)}
+                  aria-label={question.pic ? `${t.changePicture} ${question.pic}` : t.addPicture}
+                  title={question.pic ? t.changePicture : t.addPicture}
+                >
+                  {question.pic
+                    ? <span className="kru-pic" aria-hidden="true">{question.pic}</span>
+                    : <><ImagePlus size={22} aria-hidden="true" /><span>{t.addPicture}</span></>}
+                </button>
+                <textarea
+                  className="kru-input kru-live-q__text"
+                  value={question.text}
+                  maxLength={LIVE_QUIZ_LIMITS.textMax}
+                  rows={2}
+                  placeholder={t.questionPlaceholder}
+                  aria-label={t.questionLabel(number)}
+                  onChange={(event) => update(index, { text: event.target.value })}
+                />
+                {question.text.trim() && <SpeakButton text={question.text} label={t.speakLabel} stopLabel={t.stopSpeaking} size={20} />}
+              </div>
               <div className="kru-live-q__choices" role="radiogroup" aria-label={t.choicesGroup(number)}>
                 {question.choices.map((choice, choiceIndex) => {
                   const palette = CHOICE_COLORS[choiceIndex];
@@ -244,6 +262,18 @@ export function LiveQuizEditor({
         <span className="kru-live-hint">{t.questionCount(questions.length, LIVE_QUIZ_LIMITS.questionsMax)}</span>
       </div>
       {(problem || saveError) && <p className="kru-live-error" role="alert">{problem ?? saveError}</p>}
+      {pickerFor !== null && questions[pickerFor] && (
+        <PicturePicker
+          lang={lang}
+          title={t.pictureFor(pickerFor + 1)}
+          value={questions[pickerFor].pic}
+          onPick={(picture) => {
+            update(pickerFor, { pic: picture });
+            setPickerFor(null);
+          }}
+          onClose={() => setPickerFor(null)}
+        />
+      )}
       <div className="kru-live-edit__actions kru-live-edit__actions--bottom">
         <Button variant="ghost" onClick={onCancel} disabled={saving}>{t.cancel}</Button>
         <Button icon={Save} onClick={save} loading={saving}>{t.saveSet}</Button>

@@ -25,6 +25,8 @@ export interface WorksheetRow {
   meaning: string;
   /** Short meaning for quiz choices. */
   short: string;
+  /** Picture for the word-type quiz (never on the meaning quiz: it would give the answer away). */
+  pic?: string;
 }
 
 export type TeachingTool = PlayMode | "game" | "worksheet" | "picker" | "teams";
@@ -77,6 +79,7 @@ export function typeQuestions(rows: readonly WorksheetRow[], seconds = 20): Live
     choices: TYPE_CHOICES.map((type) => WORD_TYPE_LABEL[type]),
     answer: TYPE_CHOICES.indexOf(row.type),
     seconds,
+    ...(row.pic ? { pic: row.pic } : {}),
   }));
 }
 
@@ -96,21 +99,21 @@ export function meaningQuestions(rows: readonly WorksheetRow[], seconds = 20): L
 }
 
 const WORD_DETECTIVE_ROWS: WorksheetRow[] = [
-  { word: "farmer", reading: "ฟาร์-เมอร์", type: "noun", meaning: "ชาวนา, เกษตรกร", short: "ชาวนา" },
-  { word: "carry", reading: "แคร์-รี่", type: "verb", meaning: "ถือ, แบก, หิ้ว", short: "ถือ แบก" },
-  { word: "thirsty", reading: "เธิร์ส-ตี้", type: "adjective", meaning: "กระหายน้ำ, หิวน้ำ", short: "กระหายน้ำ" },
-  { word: "kitchen", reading: "คิช-เช่น", type: "noun", meaning: "ห้องครัว", short: "ห้องครัว" },
-  { word: "climb", reading: "ไคลม์", type: "verb", meaning: "ปีน", short: "ปีน" },
-  { word: "noisy", reading: "นอย-ซี่", type: "adjective", meaning: "เสียงดัง, หนวกหู", short: "เสียงดัง" },
-  { word: "library", reading: "ไล-บรา-รี่", type: "noun", meaning: "ห้องสมุด", short: "ห้องสมุด" },
-  { word: "draw", reading: "ดรอว์", type: "verb", meaning: "วาด (ภาพ)", short: "วาดภาพ" },
-  { word: "careful", reading: "แคร์-ฟุล", type: "adjective", meaning: "ระมัดระวัง", short: "ระมัดระวัง" },
-  { word: "bicycle", reading: "ไบ-ซิ-เคิล", type: "noun", meaning: "จักรยาน", short: "จักรยาน" },
-  { word: "listen", reading: "ลิส-เซิน", type: "verb", meaning: "ฟัง", short: "ฟัง" },
-  { word: "gentle", reading: "เจน-เทิล", type: "adjective", meaning: "อ่อนโยน, นุ่มนวล", short: "อ่อนโยน" },
-  { word: "butterfly", reading: "บัท-เทอร์-ฟลาย", type: "noun", meaning: "ผีเสื้อ", short: "ผีเสื้อ" },
-  { word: "borrow", reading: "บอ-โร่ว์", type: "verb", meaning: "ยืม", short: "ยืม" },
-  { word: "famous", reading: "เฟ-มัส", type: "adjective", meaning: "มีชื่อเสียง", short: "มีชื่อเสียง" },
+  { word: "farmer", reading: "ฟาร์-เมอร์", type: "noun", meaning: "ชาวนา, เกษตรกร", short: "ชาวนา", pic: "🧑‍🌾" },
+  { word: "carry", reading: "แคร์-รี่", type: "verb", meaning: "ถือ, แบก, หิ้ว", short: "ถือ แบก", pic: "📦" },
+  { word: "thirsty", reading: "เธิร์ส-ตี้", type: "adjective", meaning: "กระหายน้ำ, หิวน้ำ", short: "กระหายน้ำ", pic: "🥤" },
+  { word: "kitchen", reading: "คิช-เช่น", type: "noun", meaning: "ห้องครัว", short: "ห้องครัว", pic: "🍳" },
+  { word: "climb", reading: "ไคลม์", type: "verb", meaning: "ปีน", short: "ปีน", pic: "🧗" },
+  { word: "noisy", reading: "นอย-ซี่", type: "adjective", meaning: "เสียงดัง, หนวกหู", short: "เสียงดัง", pic: "📢" },
+  { word: "library", reading: "ไล-บรา-รี่", type: "noun", meaning: "ห้องสมุด", short: "ห้องสมุด", pic: "📚" },
+  { word: "draw", reading: "ดรอว์", type: "verb", meaning: "วาด (ภาพ)", short: "วาดภาพ", pic: "🎨" },
+  { word: "careful", reading: "แคร์-ฟุล", type: "adjective", meaning: "ระมัดระวัง", short: "ระมัดระวัง", pic: "⚠️" },
+  { word: "bicycle", reading: "ไบ-ซิ-เคิล", type: "noun", meaning: "จักรยาน", short: "จักรยาน", pic: "🚲" },
+  { word: "listen", reading: "ลิส-เซิน", type: "verb", meaning: "ฟัง", short: "ฟัง", pic: "👂" },
+  { word: "gentle", reading: "เจน-เทิล", type: "adjective", meaning: "อ่อนโยน, นุ่มนวล", short: "อ่อนโยน", pic: "🕊️" },
+  { word: "butterfly", reading: "บัท-เทอร์-ฟลาย", type: "noun", meaning: "ผีเสื้อ", short: "ผีเสื้อ", pic: "🦋" },
+  { word: "borrow", reading: "บอ-โร่ว์", type: "verb", meaning: "ยืม", short: "ยืม", pic: "🤝" },
+  { word: "famous", reading: "เฟ-มัส", type: "adjective", meaning: "มีชื่อเสียง", short: "มีชื่อเสียง", pic: "🌟" },
 ];
 
 export const TEACHING_SETS: readonly TeachingSet[] = Object.freeze([

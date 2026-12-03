@@ -189,3 +189,12 @@
   .kru-cards__inner, .kru-match__tile, .kru-boxes__box { transition: none; }
   .kru-mode-overlay, .kru-mode-qcard, .kru-mode-done, .kru-match__tile, .kru-boxes__box, .kru-boxes__lid { animation: none !important; }
 }
+
+/* Pictures and read-aloud in the on-screen modes */
+.kru-mode-qcard__pic { font-size: clamp(64px, 10vh, 110px); }
+.kru-mode-qcard__textrow { display: flex; align-items: center; justify-content: center; gap: var(--sp-4); }
+.kru-cards__main { display: grid; justify-items: center; gap: var(--sp-3); }
+.kru-cards__pic { font-size: clamp(72px, 12vh, 130px); }
+.kru-match__pic { display: inline-block; margin-right: var(--sp-3); font-size: 1.4em; vertical-align: middle; }
+.kru-cards__controls .kru-speak { width: 48px; height: 48px; }
+.kru-live-modes__headactions { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; }

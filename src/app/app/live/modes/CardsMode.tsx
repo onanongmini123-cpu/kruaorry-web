@@ -7,6 +7,7 @@ import { playSfx } from "@/lib/liveQuizSound";
 import { liveTheme, type LiveThemeId } from "@/lib/liveQuizThemes";
 import { cardPairs, shuffle } from "@/lib/liveQuizModes";
 import { liveText, type LiveLang } from "@/lib/liveQuizText";
+import { SpeakButton } from "@/components/live/SpeakButton";
 import { ModeFrame } from "./ModeFrame";
 
 export function CardsMode({
@@ -85,7 +86,10 @@ export function CardsMode({
             <span className="kru-cards__inner">
               <span className="kru-cards__face kru-cards__face--front">
                 <span className="kru-cards__label">{t.front}</span>
-                <span className="kru-cards__text">{card.front}</span>
+                <span className="kru-cards__main">
+                  {card.pic && <span className="kru-pic kru-cards__pic" aria-hidden="true">{card.pic}</span>}
+                  <span className="kru-cards__text">{card.front}</span>
+                </span>
                 <span className="kru-cards__hint">{t.tapToFlip}</span>
               </span>
               <span className="kru-cards__face kru-cards__face--back">
@@ -99,6 +103,7 @@ export function CardsMode({
           <span style={{ width: `${((position + 1) / Math.max(1, order.length)) * 100}%` }} />
         </div>
         <div className="kru-cards__controls">
+          {card && <SpeakButton text={flipped ? card.back : card.front} label={t.speakLabel} stopLabel={t.stopSpeaking} />}
           <button type="button" className="kru-mode-btn" onClick={() => go(-1)} disabled={position === 0}>
             <ChevronLeft size={20} aria-hidden="true" /> {t.previous}
           </button>

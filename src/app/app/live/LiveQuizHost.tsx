@@ -9,6 +9,7 @@ import { Mascot } from "@/components/Mascot";
 import { LiveLangToggle } from "@/components/LiveLangToggle";
 import { Confetti } from "@/components/live/Confetti";
 import { SoundToggle } from "@/components/live/SoundToggle";
+import { SpeakButton } from "@/components/live/SpeakButton";
 import { ThemeBackdrop } from "@/components/live/ThemeBackdrop";
 import { Button } from "@/components/ui";
 import {
@@ -127,6 +128,7 @@ export function LiveQuizHost({
         choices: question.choices,
         seconds: question.seconds,
         remainingMs: Math.max(0, startedAt.current + question.seconds * 1000 - Date.now()),
+        ...(question.pic ? { pic: question.pic } : {}),
       };
     }
     if ((phaseRef.current === "reveal" || phaseRef.current === "end") && question) {
@@ -586,7 +588,13 @@ export function LiveQuizHost({
               <span className="kru-live-timer__number">{secondsLeft}</span>
             </div>
           )}
-          <h1 className="kru-live-question__text">{question.text}</h1>
+          <div className="kru-live-question__textwrap">
+            <h1 className="kru-live-question__text">
+              {question.pic && <span className="kru-pic kru-live-question__pic" aria-hidden="true">{question.pic}</span>}
+              {question.text}
+            </h1>
+            <SpeakButton text={question.text} label={t.speakLabel} stopLabel={t.stopSpeaking} />
+          </div>
           <ul className="kru-live-answers" data-phase={phase}>
             {question.choices.map((choice, index) => {
               const isCorrect = index === question.answer;

@@ -55,3 +55,13 @@ describe("teaching sets", () => {
     expect(isTeachingSetSlug("../x")).toBe(false);
   });
 });
+
+describe("teaching set pictures", () => {
+  it("are valid pictures on the word-type quiz and absent from the meaning quiz", async () => {
+    const { isPicture } = await import("../liveQuiz");
+    const set = teachingSetBySlug("word-types-p3")!;
+    const [types, meanings] = set.questionSets;
+    for (const question of types.questions) expect(isPicture(question.pic), question.text).toBe(true);
+    for (const question of meanings.questions) expect(question.pic).toBeUndefined();
+  });
+});

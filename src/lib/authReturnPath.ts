@@ -39,12 +39,17 @@ function internalUrl(raw: string | null | undefined): URL | null {
 }
 
 function safeAppPath(url: URL): string | null {
-  // The live quiz page takes nothing, or one ready-to-teach set to add (/app/live?template=<slug>).
+  // The live quiz page takes nothing, one ready-to-teach set to add (/app/live?template=<slug>),
   if (url.pathname === "/app/live") {
     if (hasOnlyParams(url.searchParams, [])) return "/app/live";
     const template = url.searchParams.get("template");
-    return hasOnlyParams(url.searchParams, ["template"]) && template !== null && TEMPLATE_SLUG.test(template)
-      ? `/app/live?template=${template}`
+    if (hasOnlyParams(url.searchParams, ["template"]) && template !== null && TEMPLATE_SLUG.test(template)) {
+      return `/app/live?template=${template}`;
+    }
+    // ...or one shared set to copy (/app/live?copy=<12 hex>).
+    const copy = url.searchParams.get("copy");
+    return hasOnlyParams(url.searchParams, ["copy"]) && copy !== null && /^[0-9a-f]{12}$/.test(copy)
+      ? `/app/live?copy=${copy}`
       : null;
   }
   if (url.pathname !== "/app" || !hasOnlyParams(url.searchParams, APP_FILTER_PARAMS)) return null;

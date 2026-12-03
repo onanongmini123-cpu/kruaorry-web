@@ -115,3 +115,11 @@
 @media (prefers-reduced-motion: reduce) {
   .kru-teachplay__modes button { transition: none; }
 }
+
+/* Shared question set page (/s/...) */
+.kru-shared__missing { display: grid; justify-items: center; gap: var(--sp-4); text-align: center; }
+.kru-shared__preview { margin: 0; padding-left: 1.6em; list-style: decimal; display: grid; gap: var(--sp-5); }
+.kru-shared__preview > li::marker { font-weight: var(--fw-bold); color: var(--purple-700, #5b3fc4); }
+.kru-shared__preview > li > p { margin: 0 0 var(--sp-2); font-weight: var(--fw-semibold); font-size: var(--fs-18); }
+.kru-shared__preview ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: var(--sp-2) var(--sp-5); color: var(--text-body); }
+.kru-shared__pic { display: inline-block; margin-right: var(--sp-2); font-size: 1.6em; vertical-align: middle; }

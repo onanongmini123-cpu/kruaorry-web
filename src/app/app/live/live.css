@@ -509,3 +509,64 @@
 .kru-live-template__text { flex: 1; min-width: 220px; }
 .kru-live-template__text p { margin: var(--sp-1) 0 0; color: var(--text-muted); }
 .kru-live-template__actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+
+/* Editor: picture slot, read-aloud and the picture library */
+.kru-live-q__body { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: var(--sp-3); align-items: start; }
+.kru-live-q__pic {
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  padding: var(--sp-1);
+  border: 2px dashed var(--border-default, #d9d3ea);
+  border-radius: 16px;
+  background: var(--white, #ffffff);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--fs-12, 12px);
+  cursor: pointer;
+}
+.kru-live-q__pic[data-empty="false"] { border-style: solid; border-color: var(--purple-200); background: var(--purple-50); }
+.kru-live-q__pic .kru-pic { font-size: 44px; }
+.kru-live-q__pic:hover { border-color: var(--purple-400); }
+.kru-live-q__body .kru-speak { margin-top: 6px; }
+
+.kru-live-picker__backdrop { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: var(--sp-5); background: rgba(20, 14, 50, 0.45); }
+.kru-live-picker { width: min(720px, 100%); max-height: 100%; overflow: auto; display: grid; gap: var(--sp-4); padding: var(--sp-6); border-radius: 24px; background: var(--white, #ffffff); box-shadow: 0 24px 60px rgba(20, 14, 50, 0.3); }
+.kru-live-picker__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+.kru-live-picker__head h2 { margin: 0; font-size: var(--fs-20); }
+.kru-live-picker__tabs { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.kru-live-picker__tabs button { min-height: 40px; padding: 0 var(--sp-4); border: 1.5px solid var(--purple-200); border-radius: var(--r-pill); background: var(--white, #ffffff); color: var(--purple-800); font: inherit; font-size: var(--fs-14); cursor: pointer; }
+.kru-live-picker__tabs button[aria-selected="true"] { background: var(--purple-600); border-color: var(--purple-600); color: #ffffff; }
+.kru-live-picker__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: var(--sp-2); }
+.kru-live-picker__grid button { width: 100%; aspect-ratio: 1; display: grid; place-items: center; border: 2px solid transparent; border-radius: 14px; background: var(--purple-50); font-size: 32px; cursor: pointer; }
+.kru-live-picker__grid button:hover { border-color: var(--purple-300); }
+.kru-live-picker__grid button[aria-pressed="true"] { border-color: var(--purple-600); background: #ffffff; }
+.kru-live-picker__own { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
+.kru-live-picker__own label { font-weight: var(--fw-semibold); }
+.kru-live-picker__own .kru-input { width: 120px; font-size: 24px; text-align: center; }
+.kru-live-picker__foot { display: flex; justify-content: flex-end; }
+
+@media (max-width: 600px) {
+  .kru-live-q__body { grid-template-columns: 60px minmax(0, 1fr); }
+  .kru-live-q__pic { width: 60px; height: 60px; }
+  .kru-live-q__pic .kru-pic { font-size: 34px; }
+  .kru-live-q__body .kru-speak { grid-column: 2; justify-self: end; margin-top: 0; }
+}
+
+/* Projector: picture above the question, read-aloud in the corner */
+.kru-live-question__textwrap { position: relative; }
+.kru-live-question__textwrap > .kru-speak { position: absolute; top: 14px; right: 14px; }
+.kru-live-question__pic { display: block; margin: 0 auto var(--sp-3); font-size: clamp(64px, 11vh, 120px); }
+.kru-live-question[data-phase="reveal"] .kru-live-question__pic { display: inline-block; margin: 0 var(--sp-3) 0 0; font-size: 1.2em; vertical-align: middle; }
+.kru-live--print { padding: 0; background: #eceaf1; }
+
+/* Share dialog */
+.kru-live-share__set { margin: 0; }
+.kru-live-share__on { margin: 0; display: inline-flex; align-items: center; gap: var(--sp-2); padding: var(--sp-1) var(--sp-4); border-radius: var(--r-pill); background: var(--green-50); color: var(--green-700); font-weight: var(--fw-semibold); justify-self: start; }
+.kru-live-share__link { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+.kru-live-share__link .kru-input { flex: 1; min-width: 220px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--fs-14); }
+.kru-live-share__more { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-5); }
+.kru-live-share__qr { border-radius: 12px; border: 1px solid var(--border-subtle); }

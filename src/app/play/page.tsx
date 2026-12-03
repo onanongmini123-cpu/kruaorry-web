@@ -437,7 +437,10 @@ function InRoom({
         <div className="kru-play__bar" aria-hidden="true">
           <span style={{ width: `${share * 100}%` }}><i>{theme.runner}</i></span>
         </div>
-        <p className="kru-play__qtext">{question.text}</p>
+        <p className="kru-play__qtext">
+          {question.pic && <span className="kru-pic kru-play__pic" aria-hidden="true">{question.pic}</span>}
+          {question.text}
+        </p>
         <div className="kru-play__choices">
           {question.choices.map((choice, index) => (
             <button
