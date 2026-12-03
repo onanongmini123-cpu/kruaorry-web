@@ -24,6 +24,8 @@ export const LIVE_QUIZ_LIMITS = Object.freeze({
   secondsMin: 5,
   secondsMax: 120,
   nicknameMax: 16,
+  /** A picture is one or two emoji (a few code units each). */
+  picMax: 16,
 });
 
 export const TIME_OPTIONS: readonly number[] = Object.freeze([5, 10, 20, 30, 45, 60, 90, 120]);
@@ -39,6 +41,21 @@ export interface LiveQuestion {
   /** Index into `choices` of the correct choice. */
   answer: number;
   seconds: number;
+  /** Optional picture shown large above the question: an emoji from the picture library. */
+  pic?: string;
+}
+
+const PICTURE = /\p{Extended_Pictographic}|\p{Regional_Indicator}/u;
+const NOT_PICTURE = /[\p{L}\p{N}<>&"'`=]/u;
+
+/** One or two emoji, nothing else (no words, numbers or markup). */
+export function isPicture(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  const text = value.trim();
+  if (!text || text.length > LIVE_QUIZ_LIMITS.picMax) return false;
+  const withoutKeycaps = text.replace(/[0-9#*]\uFE0F?\u20E3/gu, "\u2B50");
+  if (!PICTURE.test(withoutKeycaps)) return false;
+  return !NOT_PICTURE.test(withoutKeycaps) && graphemes(text).length <= 2;
 }
 
 export interface LiveQuizSet {
@@ -46,6 +63,16 @@ export interface LiveQuizSet {
   title: string;
   questions: LiveQuestion[];
   updatedAt: string;
+  /** Share link code when the owner has shared the set (migration 070). */
+  shareCode?: string | null;
+  /** Library subject and grade (migration 071); optional on a private set. */
+  subject?: string | null;
+  grade?: string | null;
+}
+
+/** A share link code: 12 lowercase hex characters. */
+export function isShareCode(value: unknown): value is string {
+  return typeof value === "string" && /^[0-9a-f]{12}$/.test(value);
 }
 
 /** KruAorry palette for the answer cards; the letter (ก-ง / A-D) is the label, colour only helps. */
@@ -83,12 +110,14 @@ export function cleanQuestion(question: LiveQuestion): LiveQuestion {
     kept.push(text);
   });
   if (answer < 0 && correctText) answer = kept.indexOf(correctText);
-  return {
+  const cleaned: LiveQuestion = {
     text: question.text.trim(),
     choices: kept,
     answer,
     seconds: clampSeconds(question.seconds),
   };
+  if (isPicture(question.pic)) cleaned.pic = question.pic.trim();
+  return cleaned;
 }
 
 /** A short message for the first thing wrong with a (cleaned) question, or null. */
@@ -135,7 +164,9 @@ export function questionsFromJson(value: unknown): LiveQuestion[] {
     const choices = row.choices.filter((choice): choice is string => typeof choice === "string");
     const answer = typeof row.answer === "number" ? row.answer : 0;
     const seconds = typeof row.seconds === "number" ? row.seconds : DEFAULT_SECONDS;
-    result.push({ text: row.text, choices, answer, seconds });
+    const question: LiveQuestion = { text: row.text, choices, answer, seconds };
+    if (isPicture(row.pic)) question.pic = row.pic.trim();
+    result.push(question);
   }
   return result;
 }
@@ -400,7 +431,7 @@ export interface HostSnapshot {
   roster: [string, string, number][];
   /** Tags refused (room full or removed by the teacher). */
   refused: string[];
-  question?: { i: number; text: string; choices: string[]; seconds: number; remainingMs: number };
+  question?: { i: number; text: string; choices: string[]; seconds: number; remainingMs: number; pic?: string };
   reveal?: { i: number; answer: number; counts: number[] };
   scores?: Record<string, ScoreLine>;
   podium?: [string, number, number][];
@@ -435,6 +466,7 @@ export function readSnapshot(payload: unknown): HostSnapshot | null {
   if (row.lang !== undefined && row.lang !== "th" && row.lang !== "en") return null;
   if (row.theme !== undefined && !isLiveThemeId(row.theme)) return null;
   if (row.scoring !== undefined && !isScoringMode(row.scoring)) return null;
+  if (row.question?.pic !== undefined && !isPicture(row.question.pic)) return null;
   return row as HostSnapshot;
 }
 

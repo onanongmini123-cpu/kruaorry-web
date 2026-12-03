@@ -5,6 +5,7 @@ import { ArrowLeft, Maximize2 } from "lucide-react";
 import { Mascot } from "@/components/Mascot";
 import { LiveLangToggle } from "@/components/LiveLangToggle";
 import { Confetti } from "@/components/live/Confetti";
+import { SpeakButton } from "@/components/live/SpeakButton";
 import { SoundToggle } from "@/components/live/SoundToggle";
 import { ThemeBackdrop } from "@/components/live/ThemeBackdrop";
 import { choiceLetter, liveText, type LiveLang } from "@/lib/liveQuizText";
@@ -87,6 +88,7 @@ export function QuestionCard({
   theme,
   label,
   text,
+  pic,
   choices,
   answer,
   revealed,
@@ -97,6 +99,7 @@ export function QuestionCard({
   theme: LiveTheme;
   label: string;
   text: string;
+  pic?: string;
   choices: readonly string[];
   answer: number;
   revealed: boolean;
@@ -108,7 +111,11 @@ export function QuestionCard({
     <div className="kru-mode-overlay" role="dialog" aria-modal="true" aria-label={label}>
       <div className="kru-mode-qcard">
         <span className="kru-live-chip">{label}</span>
-        <h2 className="kru-mode-qcard__text">{text}</h2>
+        {pic && <span className="kru-pic kru-mode-qcard__pic" aria-hidden="true">{pic}</span>}
+        <div className="kru-mode-qcard__textrow">
+          <h2 className="kru-mode-qcard__text">{text}</h2>
+          <SpeakButton text={text} label={t.speakLabel} stopLabel={t.stopSpeaking} />
+        </div>
         <ul className="kru-mode-qcard__choices">
           {choices.map((choice, index) => (
             <li key={index} data-correct={revealed ? String(index === answer) : undefined} style={answerVars(theme, index)}>

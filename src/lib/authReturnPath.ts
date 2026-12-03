@@ -39,12 +39,17 @@ function internalUrl(raw: string | null | undefined): URL | null {
 }
 
 function safeAppPath(url: URL): string | null {
-  // The live quiz page takes nothing, or one ready-to-teach set to add (/app/live?template=<slug>).
+  // The live quiz page takes nothing, one ready-to-teach set to add (/app/live?template=<slug>),
   if (url.pathname === "/app/live") {
     if (hasOnlyParams(url.searchParams, [])) return "/app/live";
     const template = url.searchParams.get("template");
-    return hasOnlyParams(url.searchParams, ["template"]) && template !== null && TEMPLATE_SLUG.test(template)
-      ? `/app/live?template=${template}`
+    if (hasOnlyParams(url.searchParams, ["template"]) && template !== null && TEMPLATE_SLUG.test(template)) {
+      return `/app/live?template=${template}`;
+    }
+    // ...or one shared set to copy (/app/live?copy=<12 hex>).
+    const copy = url.searchParams.get("copy");
+    return hasOnlyParams(url.searchParams, ["copy"]) && copy !== null && /^[0-9a-f]{12}$/.test(copy)
+      ? `/app/live?copy=${copy}`
       : null;
   }
   if (url.pathname !== "/app" || !hasOnlyParams(url.searchParams, APP_FILTER_PARAMS)) return null;
@@ -80,6 +85,11 @@ function safeResourceDetailPath(url: URL): string | null {
     : null;
 }
 
+/** A "เกมจากเพื่อนครู" set page: /games/<12 hex>, nothing else. */
+function safeLibrarySetPath(url: URL): string | null {
+  return /^\/games\/[0-9a-f]{12}$/.test(url.pathname) && hasOnlyParams(url.searchParams, []) ? url.pathname : null;
+}
+
 /**
  * A membership CTA may remember only a member-app state or a public resource
  * detail. Keeping this narrower than the login allowlist prevents a crafted
@@ -88,7 +98,7 @@ function safeResourceDetailPath(url: URL): string | null {
 export function safeUpgradeReturnPath(raw: string | null | undefined): string {
   const url = internalUrl(raw);
   if (!url) return "/app";
-  return safeAppPath(url) ?? safeResourceDetailPath(url) ?? "/app";
+  return safeAppPath(url) ?? safeResourceDetailPath(url) ?? safeLibrarySetPath(url) ?? "/app";
 }
 
 /**
@@ -123,6 +133,9 @@ export function safeAuthNext(raw: string | null | undefined): string {
 
   const resourcePath = safeResourceDetailPath(url);
   if (resourcePath) return resourcePath;
+
+  const libraryPath = safeLibrarySetPath(url);
+  if (libraryPath) return libraryPath;
 
   try {
     const membershipPath = safeMembershipReturn(raw);

@@ -27,12 +27,19 @@ export interface CardPair {
   id: number;
   front: string;
   back: string;
+  /** The question's picture, if it has one. */
+  pic?: string;
 }
 
 /** Question on the front, its correct answer on the back. */
 export function cardPairs(questions: readonly LiveQuestion[]): CardPair[] {
   return questions
-    .map((question, id) => ({ id, front: question.text.trim(), back: (question.choices[question.answer] ?? "").trim() }))
+    .map((question, id): CardPair => ({
+      id,
+      front: question.text.trim(),
+      back: (question.choices[question.answer] ?? "").trim(),
+      ...(question.pic ? { pic: question.pic } : {}),
+    }))
     .filter((pair) => pair.front && pair.back);
 }
 

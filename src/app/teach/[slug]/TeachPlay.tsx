@@ -24,8 +24,28 @@ const SCREEN_MODES: { mode: ScreenMode; icon: string; name: string; desc: string
   { mode: "match", icon: "🔗", name: "จับคู่", desc: "จับคู่คำถามกับคำตอบให้ครบ" },
 ];
 
-/** Question sets from a ready-to-teach page, played on the teacher's screen with no account. */
-export function TeachPlay({ slug, questionSets, authenticated }: { slug: string; questionSets: TeachingQuestionSet[]; authenticated: boolean }) {
+export interface SaveOffer {
+  href: string;
+  title: string;
+  hint: string;
+  button: string;
+}
+
+/**
+ * Question sets played on the teacher's screen with no account: used by ready-to-teach
+ * pages and by shared-set links. `save` replaces the default "add to my games" box; `null` hides it.
+ */
+export function TeachPlay({
+  slug,
+  questionSets,
+  authenticated,
+  save,
+}: {
+  slug: string;
+  questionSets: Pick<TeachingQuestionSet, "id" | "label" | "saveTitle" | "questions" | "bestFor">[];
+  authenticated: boolean;
+  save?: SaveOffer | null;
+}) {
   // The page and its questions are Thai, so the game starts in Thai whatever the browser language.
   const [lang, setLang] = useState<LiveLang>("th");
   const [themeId] = useLiveTheme();
@@ -53,7 +73,7 @@ export function TeachPlay({ slug, questionSets, authenticated }: { slug: string;
 
   return (
     <div className="kru-teachplay">
-      <div className="kru-teachplay__sets" role="radiogroup" aria-label="ชุดคำถาม">
+      {questionSets.length > 1 && <div className="kru-teachplay__sets" role="radiogroup" aria-label="ชุดคำถาม">
         {questionSets.map((questionSet) => (
           <button
             key={questionSet.id}
@@ -65,7 +85,7 @@ export function TeachPlay({ slug, questionSets, authenticated }: { slug: string;
             {questionSet.label}
           </button>
         ))}
-      </div>
+      </div>}
       <p className="kru-teachplay__sample">ตัวอย่างข้อ 1: <b>{chosen.questions[0]?.text}</b></p>
 
       <ul className="kru-teachplay__modes">
@@ -81,20 +101,20 @@ export function TeachPlay({ slug, questionSets, authenticated }: { slug: string;
         ))}
       </ul>
 
-      <div className="kru-teachplay__live">
+      {save !== null && <div className="kru-teachplay__live">
         <Smartphone size={22} aria-hidden="true" />
         <div>
-          <b>อยากให้เด็กตอบจากมือถือ หรือเก็บชุดนี้ไว้แก้เอง?</b>
-          <p>เพิ่มชุดคำถามนี้เข้า &quot;สร้างเกมเอง&quot; ของคุณครู แล้วเปิดห้องแข่งสดหรือแก้คำถามได้ · บัญชีฟรีเก็บได้ 5 ชุด{authenticated ? "" : " (ยังไม่มีบัญชี สมัครฟรีได้ที่หน้าเข้าสู่ระบบ)"}</p>
+          <b>{save?.title ?? "อยากให้เด็กตอบจากมือถือ หรือเก็บชุดนี้ไว้แก้เอง?"}</b>
+          <p>{save?.hint ?? `เพิ่มชุดคำถามนี้เข้า "สร้างเกมเอง" ของคุณครู แล้วเปิดห้องแข่งสดหรือแก้คำถามได้ · บัญชีฟรีเก็บได้ 5 ชุด${authenticated ? "" : " (ยังไม่มีบัญชี สมัครฟรีได้ที่หน้าเข้าสู่ระบบ)"}`}</p>
         </div>
         <a
           className="kru-btn kru-btn--secondary"
-          href={`/app/live?template=${encodeURIComponent(slug)}`}
-          onClick={() => trackEvent("teaching_set_save", { slug, stage: chosen.id, authenticated })}
+          href={save?.href ?? `/app/live?template=${encodeURIComponent(slug)}`}
+          onClick={() => trackEvent(save ? "shared_set_copy" : "teaching_set_save", { slug, stage: chosen.id, authenticated })}
         >
-          {authenticated ? "เพิ่มเข้าเกมของฉัน" : "เข้าสู่ระบบแล้วเพิ่มชุดนี้"}
+          {save?.button ?? (authenticated ? "เพิ่มเข้าเกมของฉัน" : "เข้าสู่ระบบแล้วเพิ่มชุดนี้")}
         </a>
-      </div>
+      </div>}
 
       {playing && (
         <div className="kru-teachplay__stage" role="dialog" aria-modal="true" aria-label={chosen.label}>

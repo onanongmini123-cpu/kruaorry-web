@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Pencil, Play, Plus, Sparkles, Trash2, Zap } from "lucide-react";
+import { Pencil, Play, Plus, Printer, Share2, Sparkles, Trash2, Zap } from "lucide-react";
 import { Mascot } from "@/components/Mascot";
 import { LiveLangToggle } from "@/components/LiveLangToggle";
 import { Button } from "@/components/ui";
@@ -11,13 +11,16 @@ import { createClient } from "@/lib/supabase/client";
 import { fetchEntitlementsResult } from "@/lib/data";
 import { entitlementLimit } from "@/lib/entitlement";
 import { FALLBACK_MAX_PLAYERS, LIVE_QUIZ_FEATURE_ID, LIVE_QUIZ_SETS_FEATURE_ID, SAMPLE_SETS, type LiveQuizSet } from "@/lib/liveQuiz";
+import { trackEvent } from "@/lib/analytics";
 import { deleteLiveQuizSet, listLiveQuizSets, saveLiveQuizSet } from "@/lib/liveQuizData";
+import { copySharedSet, libraryStatus, myLibraryEntries, type MyLibraryEntry } from "@/lib/liveQuizLibrary";
 import { PLAY_MODES, type PlayMode } from "@/lib/liveQuizModes";
 import { liveText, type LiveText } from "@/lib/liveQuizText";
 import { useLiveLang } from "@/lib/useLiveLang";
 import { useLiveTheme } from "@/lib/useLiveTheme";
 import { useLiveScoring } from "@/lib/useLiveScoring";
 import { ThemePicker } from "@/components/live/ThemePicker";
+import { QuizPrintView } from "@/components/live/QuizPrintView";
 import { LiveQuizEditor, draftFromSet, type LiveQuizDraft } from "./LiveQuizEditor";
 import { LiveQuizHost } from "./LiveQuizHost";
 import { BoxesMode } from "./modes/BoxesMode";
@@ -25,7 +28,8 @@ import { CardsMode } from "./modes/CardsMode";
 import { MatchMode } from "./modes/MatchMode";
 import { WheelMode } from "./modes/WheelMode";
 import { NamePickerTool, TeamMakerTool, type ClassTool } from "./tools/ClassTools";
-import { TemplateOffer } from "./TemplateOffer";
+import { CopyOffer, TemplateOffer } from "./TemplateOffer";
+import { SharePanel } from "./SharePanel";
 import type { TeachingQuestionSet } from "@/lib/teachingSets";
 import "./live.css";
 import "./modes/modes.css";
@@ -37,7 +41,8 @@ type Screen =
   | { kind: "edit"; draft: LiveQuizDraft }
   | { kind: "modes"; set: LiveQuizSet }
   | { kind: "play"; set: LiveQuizSet; mode: PlayMode; round: number }
-  | { kind: "tool"; tool: ClassTool };
+  | { kind: "tool"; tool: ClassTool }
+  | { kind: "print"; set: LiveQuizSet; from: "list" | "modes" };
 
 const TOOLS: readonly ClassTool[] = ["picker", "teams"];
 const TOOL_ICON: Record<ClassTool, string> = { picker: "🎯", teams: "👥" };
@@ -66,6 +71,8 @@ export default function LiveQuizPage() {
   const [lang, setLang] = useLiveLang();
   const [themeId, setThemeId] = useLiveTheme();
   const [scoring, setScoring] = useLiveScoring();
+  const [sharing, setSharing] = useState<LiveQuizSet | null>(null);
+  const [library, setLibrary] = useState<Map<string, MyLibraryEntry>>(() => new Map());
   const t = liveText(lang);
   const [status, setStatus] = useState<"loading" | "ready" | "missing" | "error">("loading");
   const [sets, setSets] = useState<LiveQuizSet[]>([]);
@@ -83,8 +90,10 @@ export default function LiveQuizPage() {
 
   useEffect(() => {
     let active = true;
-    void Promise.all([listLiveQuizSets(supabase), fetchEntitlementsResult(supabase)]).then(([list, entitlements]) => {
+    void Promise.all([listLiveQuizSets(supabase), fetchEntitlementsResult(supabase), myLibraryEntries(supabase)]).then(([list, entitlements, mine]) => {
       if (!active) return;
+      // Before 071 there is no library; the hub works the same without it.
+      setLibrary(mine.ok ? mine.value : new Map());
       const limit = entitlementLimit(entitlements.entitlements, LIVE_QUIZ_FEATURE_ID);
       if (limit !== null) setMaxPlayers(limit);
       setSetLimit(setLimitFrom(entitlements.entitlements?.features));
@@ -124,6 +133,29 @@ export default function LiveQuizPage() {
     setScreen({ kind: "modes", set: result.value });
   };
 
+  // A set another teacher shared (/s/<code> or /games/<code> → /app/live?copy=<code>):
+  // the server makes the copy (paid plans only), then the teacher picks how to play.
+  const copyShared = async (code: string) => {
+    setBusyId("copy");
+    const result = await copySharedSet(supabase, code, t.copySuffix);
+    if (!result.ok) {
+      setBusyId(null);
+      setNotice(result.code === "limit" ? (setLimit !== null ? t.setLimitReached(setLimit) : t.setLimit) : result.code === "paid" ? t.copyNeedsPlan : t.saveError);
+      return;
+    }
+    const list = await listLiveQuizSets(supabase);
+    setBusyId(null);
+    trackEvent("shared_set_copy", { stage: "saved", authenticated: true });
+    router.replace("/app/live");
+    if (!list.ok) {
+      setReloadKey((key) => key + 1);
+      return;
+    }
+    setSets(list.value);
+    const copied = list.value.find((set) => set.id === result.value);
+    if (copied) setScreen({ kind: "modes", set: copied });
+  };
+
   const atLimit = setLimit !== null && sets.length >= setLimit;
   const backToList = () => setScreen({ kind: "list" });
 
@@ -138,6 +170,15 @@ export default function LiveQuizPage() {
     }
     setSets((current) => current.filter((set) => set.id !== id));
   };
+
+  if (screen.kind === "print") {
+    const back = () => setScreen(screen.from === "modes" ? { kind: "modes", set: screen.set } : { kind: "list" });
+    return (
+      <main className="kru-live kru-live--print" lang={lang}>
+        <QuizPrintView title={screen.set.title} questions={screen.set.questions} lang={lang} slug="own-set" onBack={back} />
+      </main>
+    );
+  }
 
   if (screen.kind === "tool") {
     const toolProps = { lang, themeId, onLangChange: setLang, onThemeChange: setThemeId, onBack: backToList };
@@ -195,8 +236,10 @@ export default function LiveQuizPage() {
             limitMessage={setLimit !== null ? t.setLimitReached(setLimit) : null}
             onCancel={backToList}
             onSaved={(saved) => {
-              setSets((current) => [saved, ...current.filter((set) => set.id !== saved.id)]);
-              setScreen({ kind: "modes", set: saved });
+              // Saving does not touch the share link; keep showing it.
+              const kept = { ...saved, shareCode: sets.find((set) => set.id === saved.id)?.shareCode ?? null };
+              setSets((current) => [kept, ...current.filter((set) => set.id !== saved.id)]);
+              setScreen({ kind: "modes", set: kept });
             }}
           />
         )}
@@ -204,7 +247,11 @@ export default function LiveQuizPage() {
           <section className="kru-live-modes" aria-labelledby="live-modes-title">
             <div className="kru-live-modes__head">
               <h1 id="live-modes-title">{t.playTitle(screen.set.title)}</h1>
-              <Button variant="ghost" onClick={backToList}>{t.backToSets}</Button>
+              <div className="kru-live-modes__headactions">
+                <Button variant="secondary" icon={Printer} onClick={() => setScreen({ kind: "print", set: screen.set, from: "modes" })}>{t.printTitle}</Button>
+                <Button variant="secondary" icon={Share2} onClick={() => setSharing(sets.find((set) => set.id === screen.set.id) ?? screen.set)}>{t.share}</Button>
+                <Button variant="ghost" onClick={backToList}>{t.backToSets}</Button>
+              </div>
             </div>
             <div className="kru-live-modes__themes">
               <h2>{t.chooseTheme}</h2>
@@ -261,6 +308,7 @@ export default function LiveQuizPage() {
               <>
                 <Suspense fallback={null}>
                   <TemplateOffer t={t} busyId={busyId} disabled={atLimit} onAdd={addTemplate} />
+                  <CopyOffer t={t} supabase={supabase} busyId={busyId} disabled={atLimit} onCopy={copyShared} />
                 </Suspense>
                 <div className="kru-live-home__actions">
                   <Button icon={Plus} onClick={() => setScreen({ kind: "edit", draft: draftFromSet(null) })} disabled={atLimit}>{t.newSet}</Button>
@@ -268,6 +316,9 @@ export default function LiveQuizPage() {
                     <Button variant="secondary" icon={Sparkles} onClick={addSample} loading={busyId === "sample"} disabled={atLimit}>{t.trySample}</Button>
                   )}
                 </div>
+                <p className="kru-live-libcta">
+                  <Link href="/games">🌈 {t.libraryCta}</Link>
+                </p>
                 {atLimit && setLimit !== null && (
                   <p className="kru-live-upsell kru-live-upsell--light">
                     {t.setLimitReached(setLimit)} <Link href="/membership">{t.unlimitedUpsell}</Link>
@@ -282,11 +333,27 @@ export default function LiveQuizPage() {
                       <li key={set.id} className="kru-live-set">
                         <div className="kru-live-set__info">
                           <h2>{set.title}</h2>
-                          <p>{t.setMeta(set.questions.length, dateFormat.format(new Date(set.updatedAt)))}</p>
+                          <p>
+                            {t.setMeta(set.questions.length, dateFormat.format(new Date(set.updatedAt)))}
+                            {library.has(set.id) && (() => {
+                              const status = libraryStatus(library.get(set.id)!);
+                              return (
+                                <button type="button" className={`kru-live-libbadge kru-live-libbadge--${status}`} onClick={() => setSharing(set)}>
+                                  {t.libBadge[status]}
+                                </button>
+                              );
+                            })()}
+                          </p>
                         </div>
                         <div className="kru-live-set__actions">
                           <Button icon={Play} onClick={() => setScreen({ kind: "modes", set })} disabled={set.questions.length === 0}>
                             {t.play}
+                          </Button>
+                          <Button variant="secondary" icon={Printer} onClick={() => setScreen({ kind: "print", set, from: "list" })} disabled={set.questions.length === 0} aria-label={`${t.print} ${set.title}`}>
+                            {t.print}
+                          </Button>
+                          <Button variant="secondary" icon={Share2} onClick={() => setSharing(set)} aria-label={`${t.share} ${set.title}`}>
+                            {set.shareCode ? `${t.share} ✓` : t.share}
                           </Button>
                           <Button variant="secondary" icon={Pencil} onClick={() => setScreen({ kind: "edit", draft: draftFromSet(set) })}>
                             {t.edit}
@@ -336,6 +403,31 @@ export default function LiveQuizPage() {
           </section>
         )}
       </main>
+      {sharing && (
+        <SharePanel
+          supabase={supabase}
+          set={sharing}
+          lang={lang}
+          onChange={(code) => {
+            setSets((current) => current.map((set) => (set.id === sharing.id ? { ...set, shareCode: code } : set)));
+            setSharing({ ...sharing, shareCode: code });
+          }}
+          entry={library.get(sharing.id) ?? null}
+          onLibraryChange={(entry, subject, grade) => {
+            setLibrary((current) => {
+              const next = new Map(current);
+              if (entry) next.set(sharing.id, entry);
+              else next.delete(sharing.id);
+              return next;
+            });
+            if (subject && grade) {
+              setSets((current) => current.map((set) => (set.id === sharing.id ? { ...set, subject, grade } : set)));
+              setSharing({ ...sharing, subject, grade });
+            }
+          }}
+          onClose={() => setSharing(null)}
+        />
+      )}
     </div>
   );
 }

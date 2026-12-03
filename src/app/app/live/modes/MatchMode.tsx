@@ -174,6 +174,7 @@ export function MatchMode({
                       disabled={state === "solved"}
                       aria-pressed={state === "selected"}
                     >
+                      {pair.pic && <span className="kru-pic kru-match__pic" aria-hidden="true">{pair.pic}</span>}
                       {pair.front}
                     </button>
                   </li>

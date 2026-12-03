@@ -4,7 +4,7 @@ import { refreshPublicPages } from "@/lib/refreshPublicPages";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import * as tus from "tus-js-client";
-import { LayoutDashboard, FolderCog, MessageSquareText, MessageCircle, Users, LogOut, FolderOpen, Plus, Trash2, Pencil, Wallet, Check, X, History, Eye, ShieldCheck, Star, ChevronUp, ChevronDown, EyeOff, Flag, ListChecks, Search, RefreshCw, Clipboard } from "lucide-react";
+import { LayoutDashboard, FolderCog, MessageSquareText, MessageCircle, Users, LogOut, FolderOpen, Plus, Trash2, Pencil, Wallet, Check, X, History, Eye, ShieldCheck, Star, ChevronUp, ChevronDown, EyeOff, Flag, ListChecks, Search, RefreshCw, Clipboard, Gamepad2 } from "lucide-react";
 import { Mascot } from "@/components/Mascot";
 import { Button, Input, Select, Badge, StatTile, SideNav, EmptyState, SearchField, type SideNavGroup } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
@@ -61,6 +61,7 @@ import { RESOURCE_GRADE_OPTIONS, type ResourceGrade } from "@/lib/resourceGrades
 import { fetchAdminOverviewInsights, type AdminOverviewInsights as AdminOverviewInsightsData } from "@/lib/adminOverview";
 import { fetchAdminPlanResourceSummary, type AdminPlanResourceSummary } from "@/lib/adminPlanResources";
 import { friendlyErrorMessage } from "@/lib/userMessages";
+import { libraryAdminCounts } from "@/lib/liveQuizLibrary";
 import { AdminMobileNav } from "./AdminMobileNav";
 import { AdminOverviewInsights } from "./AdminOverviewInsights";
 import { AdminMembersPanel } from "./AdminMembersPanel";
@@ -260,6 +261,7 @@ const BASE_NAV_ITEMS: SideNavGroup["items"] = [
 ];
 
 const OWNER_NAV_ITEM = { key: "audit", label: "ประวัติการแก้ไข", icon: History };
+const LIBRARY_NAV_ITEM = { key: "games-library", label: "เกมจากเพื่อนครู", icon: Gamepad2 };
 const OWNER_FINANCE_NAV_ITEM = { key: "owner-finance", label: "บัญชีและเป้าหมาย", icon: Wallet };
 
 const REQUEST_LABEL: Record<AdminRequest["status"], string> = { pending: "รอพิจารณา", in_progress: "กำลังผลิต", done: "เสร็จแล้ว" };
@@ -316,6 +318,15 @@ export default function AdminConsolePage() {
   const [reviews, setReviews] = useState<AdminReview[]>([]);
   const [issueReports, setIssueReports] = useState<AdminIssueReport[]>([]);
   const [actionCounts, setActionCounts] = useState(EMPTY_ADMIN_ACTION_COUNTS);
+  // "เกมจากเพื่อนครู": sets waiting for review plus sets with open reports (null before 071).
+  const [libraryCount, setLibraryCount] = useState<number | null>(null);
+  useEffect(() => {
+    let active = true;
+    void libraryAdminCounts(supabase).then((result) => {
+      if (active) setLibraryCount(result.ok ? result.value.pending + result.value.reports : null);
+    });
+    return () => { active = false; };
+  }, [supabase]);
   const [queueRefreshError, setQueueRefreshError] = useState<string | null>(null);
   const adminQueueRefreshRef = useRef<ReturnType<typeof createCoalescedAdminRefresh<AdminQueueSnapshot>> | null>(null);
   const adminQueueLoaderRef = useRef<(signal: AbortSignal) => Promise<AdminQueueSnapshot>>(() => Promise.reject(new Error("Admin queue loader is not ready")));
@@ -1023,6 +1034,10 @@ export default function AdminConsolePage() {
     }
     if (key === "owner-finance" && viewerRole === "owner") {
       router.push("/admin/owner-finance");
+      return;
+    }
+    if (key === "games-library") {
+      router.push("/admin/games");
       return;
     }
     const nextView = parseAdminView(key, viewerRole === "owner");
@@ -2048,7 +2063,8 @@ export default function AdminConsolePage() {
     upgrades: actionCounts.upgrades,
   };
   const baseNavItems = BASE_NAV_ITEMS.map((item) => ({ ...item, badge: navBadgeByKey[item.key as View] }));
-  const navGroups: SideNavGroup[] = [{ items: isOwner ? [...baseNavItems, OWNER_FINANCE_NAV_ITEM, OWNER_NAV_ITEM] : baseNavItems }];
+  const libraryNavItem = { ...LIBRARY_NAV_ITEM, badge: libraryCount };
+  const navGroups: SideNavGroup[] = [{ items: isOwner ? [...baseNavItems, libraryNavItem, OWNER_FINANCE_NAV_ITEM, OWNER_NAV_ITEM] : [...baseNavItems, libraryNavItem] }];
   const planNameById = new Map(plans.map((plan) => [plan.id, plan.name]));
 
   const uploadStatusFor = (target: UploadTarget) => (uploadStatus.phase !== "idle" && uploadStatus.target === target ? uploadStatus : null);

@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowDown, ArrowUp, ClipboardPaste, Plus, Save, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ClipboardPaste, ImagePlus, Plus, Save, Trash2 } from "lucide-react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Button } from "@/components/ui";
+import { SpeakButton } from "@/components/live/SpeakButton";
+import { PicturePicker } from "./PicturePicker";
 import {
   CHOICE_COLORS,
   DEFAULT_SECONDS,
@@ -18,12 +20,24 @@ import {
   type LiveQuizSet,
 } from "@/lib/liveQuiz";
 import { saveLiveQuizSet } from "@/lib/liveQuizData";
+import {
+  LIBRARY_GRADES,
+  LIBRARY_SUBJECTS,
+  SUBJECT_INFO,
+  gradeLabel,
+  isLibraryGrade,
+  isLibrarySubject,
+  type LibraryGrade,
+  type LibrarySubject,
+} from "@/lib/liveQuizLibrary";
 import { choiceLetter, liveText, type LiveLang } from "@/lib/liveQuizText";
 
 export interface LiveQuizDraft {
   id: string | null;
   title: string;
   questions: LiveQuestion[];
+  subject?: string | null;
+  grade?: string | null;
 }
 
 /** Four choice boxes in the editor even when the saved question has fewer. */
@@ -35,7 +49,7 @@ function forEditing(question: LiveQuestion): LiveQuestion {
 
 export function draftFromSet(set: LiveQuizSet | null): LiveQuizDraft {
   if (!set) return { id: null, title: "", questions: [blankQuestion()] };
-  return { id: set.id, title: set.title, questions: set.questions.map(forEditing) };
+  return { id: set.id, title: set.title, questions: set.questions.map(forEditing), subject: set.subject ?? null, grade: set.grade ?? null };
 }
 
 export function LiveQuizEditor({
@@ -56,6 +70,8 @@ export function LiveQuizEditor({
 }) {
   const t = liveText(lang);
   const [title, setTitle] = useState(initial.title);
+  const [subject, setSubject] = useState<LibrarySubject | "">(isLibrarySubject(initial.subject) ? initial.subject : "");
+  const [grade, setGrade] = useState<LibraryGrade | "">(isLibraryGrade(initial.grade) ? initial.grade : "");
   const [questions, setQuestions] = useState<LiveQuestion[]>(initial.questions.map(forEditing));
   const [showPaste, setShowPaste] = useState(initial.id === null);
   const [pasteText, setPasteText] = useState("");
@@ -63,6 +79,7 @@ export function LiveQuizEditor({
   const [checked, setChecked] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [pickerFor, setPickerFor] = useState<number | null>(null);
 
   const update = (index: number, change: Partial<LiveQuestion>) =>
     setQuestions((current) => current.map((question, i) => (i === index ? { ...question, ...change } : question)));
@@ -109,7 +126,13 @@ export function LiveQuizEditor({
     setSaveError(null);
     if (setProblem(title, questions, lang)) return;
     setSaving(true);
-    const result = await saveLiveQuizSet(supabase, { id: initial.id, title, questions: questions.map(cleanQuestion) });
+    const result = await saveLiveQuizSet(supabase, {
+      id: initial.id,
+      title,
+      questions: questions.map(cleanQuestion),
+      subject: subject || null,
+      grade: grade || null,
+    });
     setSaving(false);
     if (!result.ok) {
       setSaveError(result.code === "missing" ? t.missing : result.code === "limit" ? (limitMessage ?? t.setLimit) : t.saveError);
@@ -137,6 +160,20 @@ export function LiveQuizEditor({
         placeholder={t.setNamePlaceholder}
         onChange={(event) => setTitle(event.target.value)}
       />
+
+      <fieldset className="kru-live-tags">
+        <legend className="kru-field__label">{t.editorSubjectGrade}</legend>
+        <div className="kru-live-tags__row">
+        <select className="kru-input" value={subject} onChange={(event) => setSubject(isLibrarySubject(event.target.value) ? event.target.value : "")} aria-label={t.libSubject}>
+          <option value="">{t.libSubject}: {t.anyGrade}</option>
+          {LIBRARY_SUBJECTS.map((value) => <option key={value} value={value}>{SUBJECT_INFO[value].pic} {SUBJECT_INFO[value][lang]}</option>)}
+        </select>
+        <select className="kru-input" value={grade} onChange={(event) => setGrade(isLibraryGrade(event.target.value) ? event.target.value : "")} aria-label={t.libGrade}>
+          <option value="">{t.libGrade}: {t.anyGrade}</option>
+          {LIBRARY_GRADES.map((value) => <option key={value} value={value}>{gradeLabel(value, lang)}</option>)}
+        </select>
+        </div>
+      </fieldset>
 
       <div className="kru-live-paste">
         <button type="button" className="kru-live-paste__toggle" aria-expanded={showPaste} onClick={() => setShowPaste((open) => !open)}>
@@ -191,15 +228,30 @@ export function LiveQuizEditor({
                   <button type="button" className="kru-live-icon kru-live-icon--danger" onClick={() => remove(index)} aria-label={t.deleteQuestion(number)}><Trash2 size={18} /></button>
                 </div>
               </div>
-              <textarea
-                className="kru-input kru-live-q__text"
-                value={question.text}
-                maxLength={LIVE_QUIZ_LIMITS.textMax}
-                rows={2}
-                placeholder={t.questionPlaceholder}
-                aria-label={t.questionLabel(number)}
-                onChange={(event) => update(index, { text: event.target.value })}
-              />
+              <div className="kru-live-q__body">
+                <button
+                  type="button"
+                  className="kru-live-q__pic"
+                  data-empty={question.pic ? "false" : "true"}
+                  onClick={() => setPickerFor(index)}
+                  aria-label={question.pic ? `${t.changePicture} ${question.pic}` : t.addPicture}
+                  title={question.pic ? t.changePicture : t.addPicture}
+                >
+                  {question.pic
+                    ? <span className="kru-pic" aria-hidden="true">{question.pic}</span>
+                    : <><ImagePlus size={22} aria-hidden="true" /><span>{t.addPicture}</span></>}
+                </button>
+                <textarea
+                  className="kru-input kru-live-q__text"
+                  value={question.text}
+                  maxLength={LIVE_QUIZ_LIMITS.textMax}
+                  rows={2}
+                  placeholder={t.questionPlaceholder}
+                  aria-label={t.questionLabel(number)}
+                  onChange={(event) => update(index, { text: event.target.value })}
+                />
+                {question.text.trim() && <SpeakButton text={question.text} label={t.speakLabel} stopLabel={t.stopSpeaking} size={20} />}
+              </div>
               <div className="kru-live-q__choices" role="radiogroup" aria-label={t.choicesGroup(number)}>
                 {question.choices.map((choice, choiceIndex) => {
                   const palette = CHOICE_COLORS[choiceIndex];
@@ -244,6 +296,18 @@ export function LiveQuizEditor({
         <span className="kru-live-hint">{t.questionCount(questions.length, LIVE_QUIZ_LIMITS.questionsMax)}</span>
       </div>
       {(problem || saveError) && <p className="kru-live-error" role="alert">{problem ?? saveError}</p>}
+      {pickerFor !== null && questions[pickerFor] && (
+        <PicturePicker
+          lang={lang}
+          title={t.pictureFor(pickerFor + 1)}
+          value={questions[pickerFor].pic}
+          onPick={(picture) => {
+            update(pickerFor, { pic: picture });
+            setPickerFor(null);
+          }}
+          onClose={() => setPickerFor(null)}
+        />
+      )}
       <div className="kru-live-edit__actions kru-live-edit__actions--bottom">
         <Button variant="ghost" onClick={onCancel} disabled={saving}>{t.cancel}</Button>
         <Button icon={Save} onClick={save} loading={saving}>{t.saveSet}</Button>

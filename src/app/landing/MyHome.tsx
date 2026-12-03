@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, FolderOpen, Gamepad2, Heart, LayoutDashboard, UserRound, Crown, Zap } from "lucide-react";
+import { ArrowRight, FolderOpen, Gamepad2, Heart, LayoutDashboard, UserRound, Crown, Users, Zap } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
 import { Mascot } from "@/components/Mascot";
 import { ResourceCard } from "@/components/ui";
@@ -18,6 +18,7 @@ const QUICK_ACTIONS = [
   { icon: FolderOpen, label: "คลังสื่อทั้งหมด", href: "/resources" },
   { icon: Gamepad2, label: "เกม", href: resourceDiscoveryHref("/resources", { query: "เกม" }) },
   { icon: Zap, label: "สร้างเกมเอง", href: "/app/live" },
+  { icon: Users, label: "เกมจากเพื่อนครู", href: "/games" },
   { icon: Heart, label: "รายการโปรด", href: "/app?view=favorites" },
   { icon: UserRound, label: "บัญชีของฉัน", href: "/app?view=account" },
 ] as const;

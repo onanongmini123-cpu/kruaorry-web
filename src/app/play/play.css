@@ -188,3 +188,5 @@
   .kru-play__bar span { transition: none; }
   .kru-play__card, .kru-play__choice, .kru-play__avatar--bounce, .kru-play__card[data-result="right"] .kru-play__emoji { animation: none; }
 }
+
+.kru-play__pic { display: block; margin: 0 auto var(--sp-2); font-size: 64px; }

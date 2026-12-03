@@ -33,7 +33,15 @@ export type AnalyticsEventName =
   | "teaching_set_view"
   | "teaching_set_play"
   | "teaching_set_save"
-  | "worksheet_print";
+  | "worksheet_print"
+  | "share_link_create"
+  | "shared_set_view"
+  | "shared_set_copy"
+  | "library_view"
+  | "library_set_view"
+  | "library_submit"
+  | "library_like"
+  | "library_report";
 
 export type AnalyticsValue = string | number | boolean;
 export type AnalyticsProperties = Record<string, AnalyticsValue>;

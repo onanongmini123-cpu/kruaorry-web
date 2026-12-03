@@ -1,0 +1,59 @@
+/* Printable multiple-choice worksheet (A4). On screen: sheets on a grey desk; on paper: only the sheets. */
+
+.kru-qsheet-page { width: 100%; min-height: 100vh; display: grid; justify-items: center; gap: var(--sp-6); padding: var(--sp-6) var(--sp-4) var(--sp-10); background: #eceaf1; }
+.kru-qsheet-toolbar { width: min(210mm, 100%); display: grid; gap: var(--sp-3); }
+.kru-qsheet-toolbar__row { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; }
+.kru-qsheet-toolbar__tip { margin: 0; color: var(--text-muted); font-size: var(--fs-14); }
+
+.kru-qsheet {
+  width: 210mm;
+  min-height: 297mm;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4mm;
+  padding: 12mm 14mm 9mm;
+  background: #ffffff;
+  color: #1e2a5a;
+  box-shadow: 0 6px 24px rgba(30, 42, 90, 0.12);
+  font-size: 12.5pt;
+}
+.kru-qsheet__head { display: flex; align-items: center; gap: 4mm; padding: 3.5mm 6mm; border-radius: 6mm; background: #1e2a5a; color: #ffffff; }
+.kru-qsheet__head h1 { margin: 0; font-family: var(--font-display); font-size: 19pt; line-height: 1.25; color: #ffd84d; overflow-wrap: anywhere; }
+.kru-qsheet__kicker { margin: 0; font-size: 11pt; font-weight: var(--fw-bold); }
+.kru-qsheet__name { margin: 0; padding: 2.5mm 5mm; border: 0.45mm solid #1e2a5a; border-radius: 4mm; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 2mm; font-weight: var(--fw-semibold); }
+.kru-qsheet__line { display: inline-block; width: 22mm; height: 5mm; border-bottom: 0.4mm solid #1e2a5a; }
+.kru-qsheet__line--long { width: 62mm; }
+.kru-qsheet__line--short { width: 14mm; }
+.kru-qsheet__score { margin-left: auto; }
+.kru-qsheet__instructions { margin: 0; padding: 2.5mm 5mm; border-radius: 10mm; background: #ffe58f; font-size: 11.5pt; }
+.kru-qsheet__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4mm; }
+.kru-qsheet__list > li { break-inside: avoid; page-break-inside: avoid; padding-bottom: 3mm; border-bottom: 0.3mm dashed #c9cde0; }
+.kru-qsheet__q { margin: 0 0 2mm; display: flex; gap: 2.5mm; align-items: baseline; font-size: 13pt; overflow-wrap: anywhere; }
+.kru-qsheet__q b { flex: none; min-width: 7mm; }
+.kru-qsheet__pic { flex: none; font-size: 22pt; line-height: 1; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.kru-qsheet__choices { list-style: none; margin: 0; padding: 0 0 0 9.5mm; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5mm 6mm; }
+.kru-qsheet__choices[data-long="true"] { grid-template-columns: 1fr; }
+.kru-qsheet__choices li { display: flex; gap: 2mm; align-items: baseline; overflow-wrap: anywhere; }
+.kru-qsheet__bubble { flex: none; font-size: 14pt; line-height: 1; }
+.kru-qsheet__key { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5mm 8mm; }
+.kru-qsheet__key li { display: flex; gap: 2mm; align-items: baseline; padding: 1.5mm 0; border-bottom: 0.3mm dashed #c9cde0; overflow-wrap: anywhere; }
+.kru-qsheet__keyletter { flex: none; min-width: 8mm; padding: 0 2mm; border-radius: 3mm; background: #ffd84d; font-weight: var(--fw-bold); text-align: center; }
+.kru-qsheet__foot { margin-top: auto; padding-top: 3mm; text-align: right; font-size: 9pt; color: #7b82a6; }
+
+@media (max-width: 820px) {
+  .kru-qsheet { width: 100%; min-height: 0; padding: var(--sp-5); font-size: 15px; }
+  .kru-qsheet__head h1 { font-size: 20px; }
+  .kru-qsheet__line--long { width: 40%; }
+  .kru-qsheet__choices { grid-template-columns: 1fr; padding-left: var(--sp-5); }
+  .kru-qsheet__key { grid-template-columns: 1fr; }
+}
+
+@page { size: A4; margin: 0; }
+@media print {
+  html, body { background: #ffffff !important; }
+  .kru-qsheet-page { display: block; padding: 0; background: #ffffff; }
+  .kru-qsheet-toolbar, .kru-no-print { display: none !important; }
+  .kru-qsheet { width: 210mm; min-height: 297mm; box-shadow: none; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .kru-qsheet--key { break-before: page; page-break-before: always; }
+}
