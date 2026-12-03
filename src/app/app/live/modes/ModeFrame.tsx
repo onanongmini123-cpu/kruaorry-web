@@ -8,7 +8,7 @@ import { Confetti } from "@/components/live/Confetti";
 import { SoundToggle } from "@/components/live/SoundToggle";
 import { ThemeBackdrop } from "@/components/live/ThemeBackdrop";
 import { choiceLetter, liveText, type LiveLang } from "@/lib/liveQuizText";
-import { answerVars, themeStyle, type LiveTheme } from "@/lib/liveQuizThemes";
+import { LIVE_THEME_IDS, answerVars, themeStyle, type LiveTheme, type LiveThemeId } from "@/lib/liveQuizThemes";
 import "./modes.css";
 
 /** Shared top bar for the on-screen modes (no phones, nothing stored). */
@@ -19,6 +19,7 @@ export function ModeFrame({
   theme,
   burst = 0,
   onLangChange,
+  onThemeChange,
   onBack,
   status,
   children,
@@ -30,6 +31,8 @@ export function ModeFrame({
   /** Increase to fire confetti. */
   burst?: number;
   onLangChange: (lang: LiveLang) => void;
+  /** When given, a button in the bar cycles through the themes. */
+  onThemeChange?: (theme: LiveThemeId) => void;
   onBack: () => void;
   status?: ReactNode;
   children: ReactNode;
@@ -55,6 +58,17 @@ export function ModeFrame({
         </div>
         <div className="kru-live-bar__right">
           {status}
+          {onThemeChange && (
+            <button
+              type="button"
+              className="kru-live-bar__btn kru-live-bar__btn--emoji"
+              onClick={() => onThemeChange(LIVE_THEME_IDS[(LIVE_THEME_IDS.indexOf(theme.id) + 1) % LIVE_THEME_IDS.length])}
+              aria-label={`${t.themeNext}: ${theme.name[lang]}`}
+              title={t.themeNext}
+            >
+              <span aria-hidden="true">{theme.emoji}</span>
+            </button>
+          )}
           <SoundToggle labelOn={t.soundMute} labelOff={t.soundUnmute} />
           <LiveLangToggle lang={lang} onChange={onLangChange} />
           <button type="button" className="kru-live-bar__btn" onClick={fullscreen} aria-label={t.fullScreen}>

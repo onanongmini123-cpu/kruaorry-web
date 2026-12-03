@@ -1,0 +1,137 @@
+/* Classroom tools (สุ่มชื่อ แบ่งทีม) on the themed stage. Cards stay solid white for reading. */
+
+.kru-picker, .kru-teams { flex: 1; display: flex; flex-direction: column; gap: var(--sp-5); }
+
+/* Class chooser + who is here today */
+.kru-class-bar { display: grid; gap: var(--sp-3); padding: var(--sp-4) var(--sp-5); border-radius: 22px; background: var(--t-surface); border: 3px solid var(--t-border); }
+.kru-class-bar__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
+.kru-class-bar__label { font-weight: var(--fw-bold); color: var(--t-muted); }
+.kru-class-bar__edit { margin-left: auto; }
+.kru-class-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 40px;
+  padding: 0 var(--sp-5);
+  border: 2px solid var(--t-border);
+  border-radius: var(--r-pill);
+  background: var(--t-chip);
+  color: var(--t-text);
+  font: inherit;
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.kru-class-chip[aria-pressed="true"] { border-color: var(--t-accent); background: var(--t-accent); color: var(--t-accent-text); box-shadow: 0 3px 0 var(--t-accent-edge); }
+.kru-class-chip--add { border-style: dashed; }
+.kru-class-chip:disabled { opacity: 0.5; cursor: default; }
+.kru-class-roll summary { cursor: pointer; color: var(--t-muted); font-weight: var(--fw-semibold); }
+.kru-class-roll ul { list-style: none; margin: var(--sp-3) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2); max-height: 30vh; overflow: auto; }
+.kru-class-roll button {
+  min-height: 36px;
+  padding: 0 var(--sp-4);
+  border: 2px solid #2fbf71;
+  border-radius: var(--r-pill);
+  background: #ffffff;
+  color: #12402a;
+  font: inherit;
+  cursor: pointer;
+}
+.kru-class-roll button[aria-pressed="false"] { border-color: #c9c3da; border-style: dashed; color: #8a8499; text-decoration: line-through; background: #f4f2f8; }
+
+/* Empty state */
+.kru-class-empty { margin: auto; display: grid; justify-items: center; gap: var(--sp-4); padding: var(--sp-9) var(--sp-10); border-radius: 28px; background: var(--t-surface); border: 3px solid var(--t-border); text-align: center; animation: kru-mode-pop 400ms cubic-bezier(0.3, 1.5, 0.6, 1); }
+.kru-class-empty h2 { margin: 0; font-size: clamp(26px, 2.6vw, 38px); }
+.kru-class-empty p { margin: 0; color: var(--t-muted); font-size: var(--fs-18); }
+.kru-class-empty__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-4); margin-top: var(--sp-3); }
+
+/* Editor */
+.kru-class-editor { width: min(640px, 100%); max-height: 100%; overflow: auto; display: grid; gap: var(--sp-4); padding: var(--sp-8); border-radius: 28px; background: #ffffff; color: #1f1a3d; border: 4px solid var(--t-accent, var(--brand)); box-shadow: 0 10px 0 var(--t-accent-edge, var(--brand-press)); animation: kru-mode-pop 300ms cubic-bezier(0.3, 1.5, 0.6, 1); }
+.kru-class-editor__field { display: grid; gap: var(--sp-2); font-weight: var(--fw-bold); }
+.kru-class-editor input, .kru-class-editor textarea {
+  width: 100%;
+  padding: var(--sp-3) var(--sp-4);
+  border: 2px solid #d9d3ea;
+  border-radius: 14px;
+  font: inherit;
+  font-weight: var(--fw-regular, 400);
+  color: #1f1a3d;
+  background: #ffffff;
+}
+.kru-class-editor textarea { resize: vertical; min-height: 200px; line-height: 1.6; }
+.kru-class-editor input:focus, .kru-class-editor textarea:focus { outline: none; border-color: var(--t-accent, var(--brand)); box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.15); }
+.kru-class-editor__count { margin: 0; color: #6b6488; }
+.kru-class-editor__error { margin: 0; color: #d0244a; font-weight: var(--fw-semibold); }
+.kru-class-editor__actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+.kru-class-editor .kru-mode-btn { background: #ffffff; color: #1f1a3d; border-color: #d9d3ea; }
+.kru-class-editor .kru-mode-btn--primary { background: var(--t-accent); color: var(--t-accent-text); border-color: var(--t-accent); }
+.kru-class-editor__delete { margin-left: auto; color: #b8213f !important; }
+
+/* Name picker */
+.kru-picker__stage {
+  flex: 1;
+  min-height: 240px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: var(--sp-4);
+  padding: var(--sp-8);
+  border-radius: 32px;
+  background: #ffffff;
+  color: #1f1a3d;
+  border: 5px solid var(--t-accent);
+  box-shadow: 0 12px 0 var(--t-accent-edge);
+  text-align: center;
+}
+.kru-picker__avatar { font-size: clamp(64px, 9vh, 110px); line-height: 1; }
+.kru-picker__name { font-family: var(--font-display); font-size: clamp(48px, 8vw, 120px); font-weight: var(--fw-bold); line-height: 1.1; overflow-wrap: anywhere; }
+.kru-picker__hint { color: #6b6488; font-size: clamp(20px, 2vw, 28px); font-weight: var(--fw-semibold); }
+.kru-picker__stage[data-rolling="true"] .kru-picker__name { opacity: 0.75; filter: blur(0.6px); }
+.kru-picker__stage[data-final="true"] { animation: kru-picker-land 700ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+.kru-picker__stage[data-final="true"] .kru-picker__avatar { animation: kru-mode-wiggle 600ms ease 2; }
+.kru-picker__controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--sp-4); }
+.kru-picker__done { margin: 0; text-align: center; font-weight: var(--fw-bold); font-size: var(--fs-20); }
+.kru-picker__history { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); padding: var(--sp-3) var(--sp-5); border-radius: 20px; background: var(--t-chip); }
+.kru-picker__history > span { font-weight: var(--fw-bold); color: var(--t-muted); }
+.kru-picker__history ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.kru-picker__history li { padding: var(--sp-1) var(--sp-4); border-radius: var(--r-pill); background: #ffffff; color: #1f1a3d; border: 2px solid var(--choice); font-weight: var(--fw-semibold); animation: kru-mode-pop 300ms ease both; }
+
+/* Team maker */
+.kru-teams__controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--sp-4); }
+.kru-teams__split { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); border-radius: var(--r-pill); background: var(--t-chip); border: 2px solid var(--t-border); }
+.kru-teams__split > span { padding: 0 var(--sp-2); font-weight: var(--fw-bold); }
+.kru-teams__split button { min-height: 40px; padding: 0 var(--sp-5); border: 0; border-radius: var(--r-pill); background: transparent; color: var(--t-text); font: inherit; font-weight: var(--fw-bold); cursor: pointer; }
+.kru-teams__split button[aria-checked="true"] { background: var(--t-accent); color: var(--t-accent-text); box-shadow: 0 3px 0 var(--t-accent-edge); }
+.kru-teams__stepper { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2); border-radius: var(--r-pill); background: #ffffff; border: 3px solid var(--t-accent); }
+.kru-teams__stepper button { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--t-accent); color: var(--t-accent-text); font: inherit; font-size: 26px; font-weight: var(--fw-bold); line-height: 1; cursor: pointer; }
+.kru-teams__stepper button:disabled { opacity: 0.35; cursor: default; }
+.kru-teams__stepper output { min-width: 2.2ch; text-align: center; font-family: var(--font-display); font-size: 30px; font-weight: var(--fw-bold); color: #1f1a3d; font-variant-numeric: tabular-nums; }
+
+.kru-teams__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--sp-5); align-items: start; }
+.kru-teams__grid[data-many="true"] { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: var(--sp-4); }
+.kru-teams__grid > li {
+  padding: var(--sp-4) var(--sp-5) var(--sp-5);
+  border-radius: 22px;
+  background: linear-gradient(var(--choice-soft), var(--choice-soft)), #ffffff;
+  color: #1f1a3d;
+  border: 3px solid var(--choice);
+  box-shadow: 0 6px 0 var(--choice-edge);
+  animation: kru-mode-pop 380ms cubic-bezier(0.3, 1.5, 0.6, 1) both;
+}
+.kru-teams__grid h3 { display: flex; align-items: center; gap: var(--sp-2); margin: 0 0 var(--sp-3); font-family: var(--font-display); font-size: var(--fs-20); }
+.kru-teams__grid h3 span { font-size: 28px; line-height: 1; }
+.kru-teams__grid h3 small { margin-left: auto; padding: 0 var(--sp-3); border-radius: var(--r-pill); background: var(--choice); color: #ffffff; font-family: var(--font-body, inherit); font-size: var(--fs-13); }
+.kru-teams__grid ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+.kru-teams__grid ul li { padding: var(--sp-2) var(--sp-4); border-radius: 12px; background: #ffffff; font-size: clamp(16px, 1.5vw, 20px); font-weight: var(--fw-semibold); overflow-wrap: anywhere; animation: kru-mode-pop 300ms ease both; }
+.kru-teams__grid--preview > li { opacity: 0.6; animation: none; }
+.kru-teams__grid--preview p { margin: 0; text-align: center; font-size: 40px; font-weight: var(--fw-bold); color: var(--choice-edge); }
+
+@keyframes kru-picker-land { 0% { transform: scale(0.94); } 55% { transform: scale(1.04); } 100% { transform: scale(1); } }
+
+@media (max-width: 860px) {
+  .kru-class-bar__edit { margin-left: 0; }
+  .kru-picker__stage { min-height: 200px; padding: var(--sp-6); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kru-picker__stage, .kru-picker__avatar, .kru-picker__history li, .kru-teams__grid > li, .kru-teams__grid ul li, .kru-class-empty, .kru-class-editor { animation: none !important; }
+}

@@ -386,6 +386,7 @@ function InRoom({
         <p className="kru-play__name">{seat.name}</p>
         <p className="kru-play__sub">{t.seeName}</p>
         {state && <p className="kru-play__chip">{t.inRoomCount(state.roster.length)}</p>}
+        {state && <p className="kru-play__scoring">{state.scoring === "accuracy" ? t.phoneScoringAccuracy : t.phoneScoringSpeed}</p>}
       </section>
     );
   }

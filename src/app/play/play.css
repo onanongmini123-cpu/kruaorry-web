@@ -46,6 +46,7 @@
 .kru-play__card[data-result] .kru-play__chip { background: #ffffff; border-color: rgba(0, 0, 0, 0.12); }
 .kru-play__card[data-result="right"] .kru-play__points { color: #1f8a50; text-shadow: 0 3px 0 #b6e8cb; }
 .kru-play__card[data-result="right"] .kru-play__emoji { animation: kru-play-bounce 900ms ease 2; }
+.kru-play__scoring { margin: 0; font-weight: var(--fw-semibold); color: var(--t-muted); }
 .kru-play__streak { margin: 0; padding: var(--sp-2) var(--sp-5); border-radius: var(--r-pill); background: #fff1d6; color: #9a4a00; font-weight: var(--fw-bold); }
 .kru-play__moved { margin: 0; font-weight: var(--fw-bold); }
 .kru-play__moved[data-up="true"] { color: #1f8a50; }

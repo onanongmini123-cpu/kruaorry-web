@@ -15,6 +15,7 @@ import { PLAY_MODES, type PlayMode } from "@/lib/liveQuizModes";
 import { liveText, type LiveText } from "@/lib/liveQuizText";
 import { useLiveLang } from "@/lib/useLiveLang";
 import { useLiveTheme } from "@/lib/useLiveTheme";
+import { useLiveScoring } from "@/lib/useLiveScoring";
 import { ThemePicker } from "@/components/live/ThemePicker";
 import { LiveQuizEditor, draftFromSet, type LiveQuizDraft } from "./LiveQuizEditor";
 import { LiveQuizHost } from "./LiveQuizHost";
@@ -22,6 +23,7 @@ import { BoxesMode } from "./modes/BoxesMode";
 import { CardsMode } from "./modes/CardsMode";
 import { MatchMode } from "./modes/MatchMode";
 import { WheelMode } from "./modes/WheelMode";
+import { NamePickerTool, TeamMakerTool, type ClassTool } from "./tools/ClassTools";
 import "./live.css";
 import "./modes/modes.css";
 
@@ -31,7 +33,11 @@ type Screen =
   | { kind: "list" }
   | { kind: "edit"; draft: LiveQuizDraft }
   | { kind: "modes"; set: LiveQuizSet }
-  | { kind: "play"; set: LiveQuizSet; mode: PlayMode; round: number };
+  | { kind: "play"; set: LiveQuizSet; mode: PlayMode; round: number }
+  | { kind: "tool"; tool: ClassTool };
+
+const TOOLS: readonly ClassTool[] = ["picker", "teams"];
+const TOOL_ICON: Record<ClassTool, string> = { picker: "🎯", teams: "👥" };
 
 const MODE_ICON: Record<PlayMode, string> = { live: "⚡", wheel: "🎡", cards: "🃏", match: "🔗", boxes: "🎁" };
 
@@ -55,6 +61,7 @@ export default function LiveQuizPage() {
   const supabase = useMemo(() => createClient(), []);
   const [lang, setLang] = useLiveLang();
   const [themeId, setThemeId] = useLiveTheme();
+  const [scoring, setScoring] = useLiveScoring();
   const t = liveText(lang);
   const [status, setStatus] = useState<"loading" | "ready" | "missing" | "error">("loading");
   const [sets, setSets] = useState<LiveQuizSet[]>([]);
@@ -114,6 +121,15 @@ export default function LiveQuizPage() {
     setSets((current) => current.filter((set) => set.id !== id));
   };
 
+  if (screen.kind === "tool") {
+    const toolProps = { lang, themeId, onLangChange: setLang, onThemeChange: setThemeId, onBack: backToList };
+    return (
+      <main className="kru-live kru-live--game" lang={lang}>
+        {screen.tool === "picker" ? <NamePickerTool {...toolProps} /> : <TeamMakerTool {...toolProps} />}
+      </main>
+    );
+  }
+
   if (screen.kind === "play") {
     const toModes = () => setScreen({ kind: "modes", set: screen.set });
     const common = { set: screen.set, lang, themeId, onLangChange: setLang, onBack: toModes };
@@ -126,6 +142,8 @@ export default function LiveQuizPage() {
             set={screen.set}
             lang={lang}
             themeId={themeId}
+            scoring={scoring}
+            onScoringChange={setScoring}
             onLangChange={setLang}
             onExit={toModes}
             onPlayAgain={() => setScreen({ kind: "play", set: screen.set, mode: "live", round: screen.round + 1 })}
@@ -277,6 +295,23 @@ export default function LiveQuizPage() {
                 </details>
               </>
             )}
+
+            <section className="kru-live-tools" aria-labelledby="live-tools-title">
+              <h2 id="live-tools-title">{t.toolsTitle}</h2>
+              <p className="kru-live-hint">{t.toolsIntro}</p>
+              <ul className="kru-live-modes__grid">
+                {TOOLS.map((tool) => (
+                  <li key={tool}>
+                    <button type="button" className="kru-live-mode" data-tool="true" onClick={() => setScreen({ kind: "tool", tool })}>
+                      <span className="kru-live-mode__icon" aria-hidden="true">{TOOL_ICON[tool]}</span>
+                      <span className="kru-live-mode__name">{tool === "picker" ? t.toolPicker : t.toolTeams}</span>
+                      <span className="kru-live-mode__desc">{tool === "picker" ? t.toolPickerDesc : t.toolTeamsDesc}</span>
+                      <span className="kru-live-mode__tag">{t.toolTag}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
           </section>
         )}
       </main>

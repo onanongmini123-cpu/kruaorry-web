@@ -312,8 +312,18 @@ export function isPlayerId(value: unknown): value is string {
 // Scoring
 
 /** Correct answers earn 500-1000 points: the faster, the more. Wrong or no answer earns 0. */
-export function answerPoints(correct: boolean, elapsedMs: number, limitMs: number): number {
+/** How the live quiz scores: right and fast (500–1,000) or right answers only (1,000 each). */
+export type ScoringMode = "speed" | "accuracy";
+export const SCORING_MODES: readonly ScoringMode[] = Object.freeze(["speed", "accuracy"]);
+export const SCORING_STORAGE_KEY = "kruaorry.liveQuiz.scoring";
+
+export function isScoringMode(value: unknown): value is ScoringMode {
+  return value === "speed" || value === "accuracy";
+}
+
+export function answerPoints(correct: boolean, elapsedMs: number, limitMs: number, scoring: ScoringMode = "speed"): number {
   if (!correct) return 0;
+  if (scoring === "accuracy") return 1000;
   const ratio = limitMs > 0 ? Math.min(1, Math.max(0, elapsedMs / limitMs)) : 1;
   return Math.round(1000 * (1 - ratio / 2));
 }
@@ -381,6 +391,8 @@ export interface HostSnapshot {
   lang?: LiveLang;
   /** The teacher's theme; phones dress up to match. */
   theme?: LiveThemeId;
+  /** How answers are scored (older hosts leave it out: right and fast). */
+  scoring?: ScoringMode;
   title: string;
   total: number;
   max: number;
@@ -422,6 +434,7 @@ export function readSnapshot(payload: unknown): HostSnapshot | null {
   if (!["lobby", "question", "reveal", "end", "closed"].includes(row.phase)) return null;
   if (row.lang !== undefined && row.lang !== "th" && row.lang !== "en") return null;
   if (row.theme !== undefined && !isLiveThemeId(row.theme)) return null;
+  if (row.scoring !== undefined && !isScoringMode(row.scoring)) return null;
   return row as HostSnapshot;
 }
 

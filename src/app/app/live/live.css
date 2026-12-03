@@ -237,6 +237,7 @@
   color: var(--t-text);
   cursor: pointer;
 }
+.kru-live-bar__btn--emoji { font-size: 20px; line-height: 1; }
 .kru-live-bar__dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--amber-500); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.5); }
 .kru-live-bar__dot[data-state="ready"] { background: #2fbf71; }
 .kru-live-bar__dot[data-state="error"] { background: var(--red-500); }
@@ -298,6 +299,21 @@
 .kru-live-roster__head { display: flex; flex-wrap: wrap; gap: var(--sp-4); align-items: center; justify-content: space-between; }
 .kru-live-roster__head h2 { margin: 0; font-size: clamp(24px, 2.2vw, 34px); text-shadow: 0 2px 0 rgba(255, 255, 255, 0.4); }
 .kru-themed[data-dark="true"] .kru-live-roster__head h2 { text-shadow: none; }
+.kru-live-scoring { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); border-radius: 20px; background: var(--t-chip); border: 2px solid var(--t-border); }
+.kru-live-scoring__label { font-weight: var(--fw-bold); }
+.kru-live-scoring button {
+  min-height: 40px;
+  padding: 0 var(--sp-5);
+  border: 2px solid var(--t-border);
+  border-radius: var(--r-pill);
+  background: var(--t-surface);
+  color: var(--t-text);
+  font: inherit;
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.kru-live-scoring button[aria-checked="true"] { border-color: var(--t-accent); background: var(--t-accent); color: var(--t-accent-text); box-shadow: 0 3px 0 var(--t-accent-edge); }
+.kru-live-scoring__hint { flex-basis: 100%; color: var(--t-muted); font-size: var(--fs-14); }
 .kru-live-roster__empty { display: flex; align-items: center; gap: var(--sp-5); padding: var(--sp-7); border: 3px dashed var(--t-border); border-radius: var(--r-lg); background: var(--t-chip); }
 .kru-live-bubble { margin: 0; padding: var(--sp-4) var(--sp-6); border-radius: 18px; background: var(--t-surface); border: 2px solid var(--t-border); font-size: clamp(16px, 1.6vw, 22px); font-weight: var(--fw-semibold); }
 .kru-live-roster__list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-3); }

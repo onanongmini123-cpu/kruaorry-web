@@ -21,11 +21,13 @@ import {
   resultsCsv,
   roomTopic,
   uniqueNickname,
+  SCORING_MODES,
   type HostSnapshot,
   type LivePhase,
   type LiveQuizSet,
   type PlayerRecord,
   type ScoreLine,
+  type ScoringMode,
 } from "@/lib/liveQuiz";
 import { closeLiveQuizRoom, openLiveQuizRoom, type OpenedRoom } from "@/lib/liveQuizData";
 import { playSfx, startMusic, stopMusic, useSoundMuted } from "@/lib/liveQuizSound";
@@ -45,6 +47,8 @@ export function LiveQuizHost({
   set,
   lang,
   themeId,
+  scoring,
+  onScoringChange,
   onLangChange,
   onExit,
   onPlayAgain,
@@ -53,6 +57,8 @@ export function LiveQuizHost({
   set: LiveQuizSet;
   lang: LiveLang;
   themeId: LiveThemeId;
+  scoring: ScoringMode;
+  onScoringChange: (scoring: ScoringMode) => void;
   onLangChange: (lang: LiveLang) => void;
   onExit: () => void;
   onPlayAgain: () => void;
@@ -86,6 +92,12 @@ export function LiveQuizHost({
   const roomRef = useRef<OpenedRoom | null>(null);
   const closedRef = useRef(false);
   const lastTick = useRef(-1);
+  const scoringRef = useRef<ScoringMode>(scoring);
+
+  // The choice can change only in the lobby; answers read it when they arrive.
+  useEffect(() => {
+    scoringRef.current = scoring;
+  }, [scoring]);
 
   const rerender = useCallback(
     () => setView(Array.from(players.current.values(), (player) => ({ ...player, answers: player.answers.slice() }))),
@@ -99,6 +111,7 @@ export function LiveQuizHost({
       phase: phaseRef.current,
       lang,
       theme: themeId,
+      scoring,
       title: set.title,
       total: questions.length,
       max: roomRef.current?.maxPlayers ?? 0,
@@ -131,7 +144,7 @@ export function LiveQuizHost({
       base.podium = rankPlayers(list).slice(0, 3).map((player) => [player.name, player.score, player.avatar]);
     }
     return base;
-  }, [lang, questions, set.title, themeId]);
+  }, [lang, questions, scoring, set.title, themeId]);
 
   const broadcast = useCallback(() => {
     const channel = roomChannel.current;
@@ -269,7 +282,7 @@ export function LiveQuizHost({
       const limit = question.seconds * 1000;
       if (elapsed > limit + ANSWER_GRACE_MS) return;
       const correct = answer.c === question.answer;
-      const points = answerPoints(correct, elapsed, limit);
+      const points = answerPoints(correct, elapsed, limit, scoringRef.current);
       player.answers[answer.i] = { choice: answer.c, points, ms: elapsed };
       player.score += points;
       if (correct) {
@@ -511,6 +524,21 @@ export function LiveQuizHost({
               <Button size="lg" icon={Play} onClick={() => startQuestion(0)} disabled={list.length === 0 || connection !== "ready"} className="kru-live-go">
                 {t.start}
               </Button>
+            </div>
+            <div className="kru-live-scoring" role="radiogroup" aria-label={t.scoringLabel}>
+              <span className="kru-live-scoring__label">{t.scoringLabel}</span>
+              {SCORING_MODES.map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  role="radio"
+                  aria-checked={scoring === mode}
+                  onClick={() => onScoringChange(mode)}
+                >
+                  {mode === "speed" ? t.scoringSpeed : t.scoringAccuracy}
+                </button>
+              ))}
+              <span className="kru-live-scoring__hint">{scoring === "speed" ? t.scoringSpeedHint : t.scoringAccuracyHint}</span>
             </div>
             {list.length === 0 ? (
               <div className="kru-live-roster__empty">
