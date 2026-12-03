@@ -1,0 +1,447 @@
+/**
+ * Live quiz ("เกมแข่งสด"): a teacher shows questions on the classroom screen and
+ * students answer from their phones. Everything here is pure so it can be tested
+ * without a browser or a database.
+ *
+ * Transport (see src/app/app/live and src/app/play): Supabase Realtime Broadcast.
+ *   - ROOM topic  (host -> phones): the host sends one full `state` snapshot on every change.
+ *   - INBOX topic (phones -> host): phones send `join` and `answer` over HTTP without
+ *     subscribing, so one student's answer is delivered only to the host, not to the
+ *     whole class (keeps the Realtime message count at about 4 per student per question).
+ * Nothing per student is stored in the database; the host's browser keeps the scores.
+ */
+
+export const LIVE_QUIZ_LIMITS = Object.freeze({
+  titleMax: 120,
+  questionsMax: 100,
+  textMax: 300,
+  choiceMax: 120,
+  choicesMin: 2,
+  choicesMax: 4,
+  secondsMin: 5,
+  secondsMax: 120,
+  nicknameMax: 16,
+});
+
+export const TIME_OPTIONS: readonly number[] = Object.freeze([5, 10, 20, 30, 45, 60, 90, 120]);
+export const DEFAULT_SECONDS = 20;
+/** Used when the plan capability cannot be read (the server decides the real cap). */
+export const FALLBACK_MAX_PLAYERS = 10;
+export const LIVE_QUIZ_FEATURE_ID = "live_quiz.max_players";
+
+export interface LiveQuestion {
+  text: string;
+  choices: string[];
+  /** Index into `choices` of the correct choice. */
+  answer: number;
+  seconds: number;
+}
+
+export interface LiveQuizSet {
+  id: string;
+  title: string;
+  questions: LiveQuestion[];
+  updatedAt: string;
+}
+
+export const CHOICE_STYLES = Object.freeze([
+  { symbol: "★", label: "ดาว", color: "#7d5cee" },
+  { symbol: "●", label: "วงกลม", color: "#e04f86" },
+  { symbol: "▲", label: "สามเหลี่ยม", color: "#2f70d2" },
+  { symbol: "■", label: "สี่เหลี่ยม", color: "#c77d12" },
+]);
+
+// ---------------------------------------------------------------------------------------
+// Editing and validation (mirrors public.live_quiz_questions_ok in migration 069)
+
+export function blankQuestion(seconds = DEFAULT_SECONDS): LiveQuestion {
+  return { text: "", choices: ["", "", "", ""], answer: 0, seconds };
+}
+
+function clampSeconds(value: number): number {
+  if (!Number.isFinite(value)) return DEFAULT_SECONDS;
+  return Math.min(LIVE_QUIZ_LIMITS.secondsMax, Math.max(LIVE_QUIZ_LIMITS.secondsMin, Math.round(value)));
+}
+
+/**
+ * Trims text, drops empty choices (keeping the correct one pointing at the same text)
+ * and clamps the time. The result may still be invalid; check with questionProblem().
+ */
+export function cleanQuestion(question: LiveQuestion): LiveQuestion {
+  const correctText = question.choices[question.answer]?.trim() ?? "";
+  const kept: string[] = [];
+  let answer = -1;
+  question.choices.forEach((choice, index) => {
+    const text = choice.trim();
+    if (!text) return;
+    if (index === question.answer) answer = kept.length;
+    kept.push(text);
+  });
+  if (answer < 0 && correctText) answer = kept.indexOf(correctText);
+  return {
+    text: question.text.trim(),
+    choices: kept,
+    answer,
+    seconds: clampSeconds(question.seconds),
+  };
+}
+
+/** A short Thai message for the first thing wrong with a (cleaned) question, or null. */
+export function questionProblem(question: LiveQuestion): string | null {
+  const { textMax, choiceMax, choicesMin, choicesMax, secondsMin, secondsMax } = LIVE_QUIZ_LIMITS;
+  if (!question.text.trim()) return "ยังไม่ได้พิมพ์คำถาม";
+  if (Array.from(question.text.trim()).length > textMax) return `คำถามยาวเกิน ${textMax} ตัวอักษร`;
+  const choices = question.choices.map((choice) => choice.trim()).filter(Boolean);
+  if (choices.length < choicesMin) return "ต้องมีตัวเลือกอย่างน้อย 2 ข้อ";
+  if (question.choices.length > choicesMax) return "ตัวเลือกได้มากสุด 4 ข้อ";
+  if (choices.some((choice) => Array.from(choice).length > choiceMax)) return `ตัวเลือกยาวเกิน ${choiceMax} ตัวอักษร`;
+  if (!Number.isInteger(question.answer) || question.answer < 0 || !question.choices[question.answer]?.trim()) {
+    return "ยังไม่ได้เลือกคำตอบที่ถูก";
+  }
+  if (!Number.isInteger(question.seconds) || question.seconds < secondsMin || question.seconds > secondsMax) {
+    return `เวลาต้องอยู่ระหว่าง ${secondsMin}-${secondsMax} วินาที`;
+  }
+  return null;
+}
+
+/** First problem with a whole set, with the question number, or null. */
+export function setProblem(title: string, questions: readonly LiveQuestion[]): string | null {
+  if (!title.trim()) return "ตั้งชื่อชุดคำถามก่อนนะคะ";
+  if (Array.from(title.trim()).length > LIVE_QUIZ_LIMITS.titleMax) return `ชื่อชุดยาวเกิน ${LIVE_QUIZ_LIMITS.titleMax} ตัวอักษร`;
+  if (questions.length === 0) return "เพิ่มคำถามอย่างน้อย 1 ข้อ";
+  if (questions.length > LIVE_QUIZ_LIMITS.questionsMax) return `คำถามได้มากสุด ${LIVE_QUIZ_LIMITS.questionsMax} ข้อ`;
+  for (let index = 0; index < questions.length; index += 1) {
+    const problem = questionProblem(cleanQuestion(questions[index]));
+    if (problem) return `ข้อ ${index + 1}: ${problem}`;
+  }
+  return null;
+}
+
+/** Reads a saved row's `questions` defensively (old or hand-edited rows never crash the page). */
+export function questionsFromJson(value: unknown): LiveQuestion[] {
+  if (!Array.isArray(value)) return [];
+  const result: LiveQuestion[] = [];
+  for (const item of value) {
+    if (!item || typeof item !== "object") continue;
+    const row = item as Record<string, unknown>;
+    if (typeof row.text !== "string" || !Array.isArray(row.choices)) continue;
+    const choices = row.choices.filter((choice): choice is string => typeof choice === "string");
+    const answer = typeof row.answer === "number" ? row.answer : 0;
+    const seconds = typeof row.seconds === "number" ? row.seconds : DEFAULT_SECONDS;
+    result.push({ text: row.text, choices, answer, seconds });
+  }
+  return result;
+}
+
+// ---------------------------------------------------------------------------------------
+// Paste from Excel / Google Sheets
+//
+// Columns: คำถาม | ตัวเลือก 1 | ตัวเลือก 2 | ตัวเลือก 3 | ตัวเลือก 4 | เฉลย | เวลา (วินาที, ไม่ใส่ก็ได้)
+// เฉลย may be 1-4, A-D, ก-ง, or the exact text of the correct choice.
+
+export interface PasteResult {
+  questions: LiveQuestion[];
+  errors: { row: number; message: string }[];
+}
+
+/** Splits tab-separated text the way spreadsheets copy it (quoted cells may hold tabs/new lines). */
+export function splitSpreadsheetRows(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = "";
+  let quoted = false;
+  const source = text.replace(/\r\n?/g, "\n");
+  for (let index = 0; index < source.length; index += 1) {
+    const char = source[index];
+    if (quoted) {
+      if (char === '"') {
+        if (source[index + 1] === '"') {
+          cell += '"';
+          index += 1;
+        } else {
+          quoted = false;
+        }
+      } else {
+        cell += char;
+      }
+      continue;
+    }
+    if (char === '"' && cell === "") {
+      quoted = true;
+    } else if (char === "\t") {
+      row.push(cell);
+      cell = "";
+    } else if (char === "\n") {
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+    } else {
+      cell += char;
+    }
+  }
+  row.push(cell);
+  rows.push(row);
+  return rows
+    .map((cells) => (cells.length === 1 && cells[0].includes("|") ? cells[0].split("|") : cells))
+    .map((cells) => cells.map((value) => value.trim()))
+    .filter((cells) => cells.some(Boolean));
+}
+
+const ANSWER_LETTERS: Record<string, number> = { a: 0, b: 1, c: 2, d: 3, "ก": 0, "ข": 1, "ค": 2, "ง": 3 };
+
+function answerIndex(raw: string, choices: readonly string[]): number {
+  const value = raw.trim().replace(/[.)]$/, "");
+  if (/^[1-4]$/.test(value)) return Number(value) - 1;
+  const letter = ANSWER_LETTERS[value.toLowerCase()];
+  if (letter !== undefined) return letter;
+  const byText = choices.findIndex((choice) => choice.trim() && choice.trim().toLowerCase() === value.toLowerCase());
+  return byText;
+}
+
+function looksLikeHeader(cells: readonly string[]): boolean {
+  const first = cells[0]?.toLowerCase() ?? "";
+  return first.includes("คำถาม") || first === "question" || first === "questions";
+}
+
+export function parsePastedQuestions(text: string, defaultSeconds = DEFAULT_SECONDS): PasteResult {
+  const questions: LiveQuestion[] = [];
+  const errors: PasteResult["errors"] = [];
+  const rows = splitSpreadsheetRows(text);
+  rows.forEach((cells, index) => {
+    const rowNumber = index + 1;
+    if (index === 0 && looksLikeHeader(cells)) return;
+    if (cells.length < 4) {
+      errors.push({ row: rowNumber, message: "ต้องมี คำถาม + ตัวเลือกอย่างน้อย 2 ช่อง + เฉลย" });
+      return;
+    }
+    // Without the time column the answer is last; with it, the answer is second to last.
+    const last = cells[cells.length - 1];
+    const lastNumber = /^\d{1,3}$/.test(last) ? Number(last) : Number.NaN;
+    let hasTime = false;
+    if (cells.length >= 5 && lastNumber >= LIVE_QUIZ_LIMITS.secondsMin && lastNumber <= LIVE_QUIZ_LIMITS.secondsMax) {
+      const choicesIfTimed = cells.slice(1, -2);
+      const index = answerIndex(cells[cells.length - 2], choicesIfTimed);
+      hasTime = index >= 0 && index < choicesIfTimed.length && Boolean(choicesIfTimed[index]?.trim());
+    }
+    const answerCell = hasTime ? cells[cells.length - 2] : cells[cells.length - 1];
+    const choiceCells = cells.slice(1, hasTime ? cells.length - 2 : cells.length - 1);
+    if (choiceCells.length > LIVE_QUIZ_LIMITS.choicesMax) {
+      errors.push({ row: rowNumber, message: "ตัวเลือกได้มากสุด 4 ช่อง" });
+      return;
+    }
+    const answer = answerIndex(answerCell, choiceCells);
+    if (answer < 0 || answer >= choiceCells.length || !choiceCells[answer]?.trim()) {
+      errors.push({ row: rowNumber, message: `อ่านเฉลย "${answerCell}" ไม่ได้ (ใส่ 1-4 หรือข้อความของคำตอบ)` });
+      return;
+    }
+    const seconds = hasTime ? clampSeconds(Number(cells[cells.length - 1])) : clampSeconds(defaultSeconds);
+    const question = cleanQuestion({ text: cells[0], choices: choiceCells, answer, seconds });
+    const problem = questionProblem(question);
+    if (problem) {
+      errors.push({ row: rowNumber, message: problem });
+      return;
+    }
+    questions.push(question);
+  });
+  return { questions, errors };
+}
+
+// ---------------------------------------------------------------------------------------
+// Players
+
+export function isRoomPin(value: unknown): value is string {
+  return typeof value === "string" && /^[1-9][0-9]{5}$/.test(value);
+}
+
+/** Keeps the PIN digits a phone keyboard produced ("123 456" -> "123456"). */
+export function pinFromInput(raw: string): string {
+  return raw.replace(/\D/g, "").slice(0, 6);
+}
+
+function graphemes(text: string): string[] {
+  const Segmenter = (Intl as unknown as { Segmenter?: new (locale: string, options: { granularity: "grapheme" }) => { segment(input: string): Iterable<{ segment: string }> } }).Segmenter;
+  if (Segmenter) return Array.from(new Segmenter("th", { granularity: "grapheme" }).segment(text), (part) => part.segment);
+  return Array.from(text);
+}
+
+/** Display-safe nickname: no control characters or markup, single spaces, at most 16 characters. */
+export function normalizeNickname(raw: unknown): string {
+  if (typeof raw !== "string") return "";
+  const cleaned = raw
+    .normalize("NFC")
+    .replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯﻿<>]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return graphemes(cleaned).slice(0, LIVE_QUIZ_LIMITS.nicknameMax).join("").trim();
+}
+
+/** "บอส", taken {"บอส"} -> "บอส 2". */
+export function uniqueNickname(name: string, taken: ReadonlySet<string>): string {
+  const lower = new Set(Array.from(taken, (value) => value.toLocaleLowerCase("th")));
+  if (!lower.has(name.toLocaleLowerCase("th"))) return name;
+  for (let suffix = 2; suffix < 1000; suffix += 1) {
+    const candidate = `${graphemes(name).slice(0, LIVE_QUIZ_LIMITS.nicknameMax - String(suffix).length - 1).join("")} ${suffix}`;
+    if (!lower.has(candidate.toLocaleLowerCase("th"))) return candidate;
+  }
+  return `${name} ${Date.now() % 1000}`;
+}
+
+/** A random id for a phone (secret `pid`) or its public `tag`. */
+export function randomId(length = 16): string {
+  const alphabet = "abcdefghijkmnpqrstuvwxyz23456789";
+  const bytes = new Uint8Array(length);
+  if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") crypto.getRandomValues(bytes);
+  else for (let index = 0; index < length; index += 1) bytes[index] = Math.floor(Math.random() * 256);
+  return Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join("");
+}
+
+export function isPlayerId(value: unknown): value is string {
+  return typeof value === "string" && /^[a-z0-9]{8,32}$/.test(value);
+}
+
+// ---------------------------------------------------------------------------------------
+// Scoring
+
+/** Correct answers earn 500-1000 points: the faster, the more. Wrong or no answer earns 0. */
+export function answerPoints(correct: boolean, elapsedMs: number, limitMs: number): number {
+  if (!correct) return 0;
+  const ratio = limitMs > 0 ? Math.min(1, Math.max(0, elapsedMs / limitMs)) : 1;
+  return Math.round(1000 * (1 - ratio / 2));
+}
+
+export interface PlayerRecord {
+  pid: string;
+  tag: string;
+  name: string;
+  score: number;
+  correctCount: number;
+  /** Per question: chosen index (or null) and points. */
+  answers: ({ choice: number; points: number; ms: number } | null)[];
+}
+
+export interface RankedPlayer extends PlayerRecord {
+  rank: number;
+}
+
+/** Highest score first; equal scores share a rank (1, 1, 3). */
+export function rankPlayers(players: readonly PlayerRecord[]): RankedPlayer[] {
+  const sorted = [...players].sort((a, b) =>
+    b.score - a.score
+    || b.correctCount - a.correctCount
+    || a.name.localeCompare(b.name, "th"));
+  let previous: PlayerRecord | null = null;
+  let rank = 0;
+  return sorted.map((player, index) => {
+    if (!previous || previous.score !== player.score) rank = index + 1;
+    previous = player;
+    return { ...player, rank };
+  });
+}
+
+export function choiceCounts(players: readonly PlayerRecord[], questionIndex: number, choiceCount: number): number[] {
+  const counts = Array.from({ length: choiceCount }, () => 0);
+  for (const player of players) {
+    const answer = player.answers[questionIndex];
+    if (answer && answer.choice >= 0 && answer.choice < choiceCount) counts[answer.choice] += 1;
+  }
+  return counts;
+}
+
+// ---------------------------------------------------------------------------------------
+// Messages
+
+export const roomTopic = (pin: string) => `live-quiz:${pin}`;
+export const inboxTopic = (pin: string) => `live-quiz:${pin}:in`;
+
+export type LivePhase = "lobby" | "question" | "reveal" | "end" | "closed";
+
+/** [score, rank, points this question, 1 correct / 0 wrong / -1 no answer] */
+export type ScoreLine = [number, number, number, 1 | 0 | -1];
+
+/** Everything a phone needs, sent whole on every change so a reconnecting phone catches up. */
+export interface HostSnapshot {
+  v: 1;
+  phase: LivePhase;
+  title: string;
+  total: number;
+  max: number;
+  /** [tag, nickname] of every accepted player. */
+  roster: [string, string][];
+  /** Tags refused (room full or removed by the teacher). */
+  refused: string[];
+  question?: { i: number; text: string; choices: string[]; seconds: number; remainingMs: number };
+  reveal?: { i: number; answer: number; counts: number[] };
+  scores?: Record<string, ScoreLine>;
+  podium?: [string, number][];
+}
+
+export interface JoinMessage { pid: string; tag: string; name: string }
+export interface AnswerMessage { pid: string; i: number; c: number }
+
+export function readJoin(payload: unknown): JoinMessage | null {
+  if (!payload || typeof payload !== "object") return null;
+  const row = payload as Record<string, unknown>;
+  const name = normalizeNickname(row.name);
+  if (!isPlayerId(row.pid) || !isPlayerId(row.tag) || !name) return null;
+  return { pid: row.pid, tag: row.tag, name };
+}
+
+export function readAnswer(payload: unknown): AnswerMessage | null {
+  if (!payload || typeof payload !== "object") return null;
+  const row = payload as Record<string, unknown>;
+  if (!isPlayerId(row.pid) || !Number.isInteger(row.i) || !Number.isInteger(row.c)) return null;
+  const i = row.i as number;
+  const c = row.c as number;
+  if (i < 0 || i >= LIVE_QUIZ_LIMITS.questionsMax || c < 0 || c >= LIVE_QUIZ_LIMITS.choicesMax) return null;
+  return { pid: row.pid, i, c };
+}
+
+export function readSnapshot(payload: unknown): HostSnapshot | null {
+  if (!payload || typeof payload !== "object") return null;
+  const row = payload as Partial<HostSnapshot>;
+  if (row.v !== 1 || typeof row.phase !== "string" || !Array.isArray(row.roster) || !Array.isArray(row.refused)) return null;
+  if (!["lobby", "question", "reveal", "end", "closed"].includes(row.phase)) return null;
+  return row as HostSnapshot;
+}
+
+// ---------------------------------------------------------------------------------------
+// Results file
+
+function csvCell(value: string | number): string {
+  const text = String(value);
+  // Spreadsheet formula injection guard: a nickname like "=HYPERLINK(...)" stays text.
+  const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+  return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+}
+
+/** UTF-8 CSV (with BOM so Excel shows Thai) of every player's rank, score and answers. */
+export function resultsCsv(title: string, questions: readonly LiveQuestion[], players: readonly PlayerRecord[]): string {
+  const header = ["อันดับ", "ชื่อเล่น", "คะแนน", "ตอบถูก", ...questions.map((_, index) => `ข้อ ${index + 1}`)];
+  const lines = [[`ชุดคำถาม: ${title}`], header];
+  for (const player of rankPlayers(players)) {
+    lines.push([
+      String(player.rank),
+      player.name,
+      String(player.score),
+      `${player.correctCount}/${questions.length}`,
+      ...questions.map((question, index) => {
+        const answer = player.answers[index];
+        if (!answer) return "ไม่ตอบ";
+        return `${answer.choice === question.answer ? "✓" : "✗"} ${question.choices[answer.choice] ?? ""}`.trim();
+      }),
+    ]);
+  }
+  return `﻿${lines.map((line) => line.map(csvCell).join(",")).join("\r\n")}\r\n`;
+}
+
+export const SAMPLE_SET: { title: string; questions: LiveQuestion[] } = Object.freeze({
+  title: "ชุดตัวอย่าง: ทดลองเล่น",
+  questions: [
+    { text: "5 + 7 = ?", choices: ["11", "12", "13", "14"], answer: 1, seconds: 20 },
+    { text: "\"cat\" แปลว่าอะไร", choices: ["หมา", "แมว", "นก", "ปลา"], answer: 1, seconds: 20 },
+    { text: "ข้อใดเป็นสัตว์เลี้ยงลูกด้วยนม", choices: ["ไก่", "ปลาทอง", "ช้าง", "กบ"], answer: 2, seconds: 20 },
+    { text: "ประเทศไทยมีกี่จังหวัด (รวมกรุงเทพฯ)", choices: ["75", "76", "77", "78"], answer: 2, seconds: 30 },
+    { text: "Which one is a fruit?", choices: ["carrot", "banana", "potato"], answer: 1, seconds: 20 },
+  ],
+}) as { title: string; questions: LiveQuestion[] };

@@ -39,6 +39,8 @@ function internalUrl(raw: string | null | undefined): URL | null {
 }
 
 function safeAppPath(url: URL): string | null {
+  // The live quiz host page takes no parameters.
+  if (url.pathname === "/app/live") return hasOnlyParams(url.searchParams, []) ? "/app/live" : null;
   if (url.pathname !== "/app" || !hasOnlyParams(url.searchParams, APP_FILTER_PARAMS)) return null;
   const resource = url.searchParams.get("resource");
   if (resource !== null && !UUID.test(resource)) return null;

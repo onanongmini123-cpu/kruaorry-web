@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, FolderOpen, Gamepad2, Heart, LayoutDashboard, UserRound, Crown } from "lucide-react";
+import { ArrowRight, FolderOpen, Gamepad2, Heart, LayoutDashboard, UserRound, Crown, Zap } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
 import { Mascot } from "@/components/Mascot";
 import { ResourceCard } from "@/components/ui";
@@ -17,6 +17,7 @@ const FAVORITES_SHOWN = 12;
 const QUICK_ACTIONS = [
   { icon: FolderOpen, label: "คลังสื่อทั้งหมด", href: "/resources" },
   { icon: Gamepad2, label: "เกม", href: resourceDiscoveryHref("/resources", { query: "เกม" }) },
+  { icon: Zap, label: "เกมแข่งสด", href: "/app/live" },
   { icon: Heart, label: "รายการโปรด", href: "/app?view=favorites" },
   { icon: UserRound, label: "บัญชีของฉัน", href: "/app?view=account" },
 ] as const;
@@ -65,7 +66,7 @@ export function MyHomeSkeleton() {
       <p className="kru-my__sr" role="status">กำลังเตรียมส่วนของคุณครู</p>
       <div className="kru-my__welcome kru-my__skeleton" style={{ minHeight: 132 }} />
       <div className="kru-my__quick">
-        {[0, 1, 2, 3].map((n) => <span key={n} className="kru-my__skeleton" style={{ minHeight: 84, borderRadius: "var(--r-lg)" }} />)}
+        {QUICK_ACTIONS.map((_, n) => <span key={n} className="kru-my__skeleton" style={{ minHeight: 84, borderRadius: "var(--r-lg)" }} />)}
       </div>
       <MyHomeStyles />
     </section>
@@ -156,7 +157,7 @@ function MyHomeStyles() {
       .kru-my__badge--admin { background: var(--purple-100); border-color: var(--purple-200); color: var(--purple-700); }
       .kru-my__welcome-action { flex: 0 0 auto; }
       .kru-my__welcome-action .kru-btn { min-height: var(--tap-min, 44px); }
-      .kru-my__quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-3); }
+      .kru-my__quick { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-3); }
       .kru-my__quick-item { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 84px; padding: var(--sp-3) var(--sp-2); border: 1px solid var(--border-subtle); border-radius: var(--r-lg); background: var(--white); color: var(--text-strong); font-size: var(--fs-13); font-weight: var(--fw-semibold); text-align: center; text-decoration: none; transition: transform var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard); }
       .kru-my__quick-item:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); color: var(--text-strong); text-decoration: none; }
       .kru-my__quick-icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--r-pill); background: var(--purple-50); color: var(--purple-700); }
@@ -176,6 +177,7 @@ function MyHomeStyles() {
         .kru-my { padding-inline: var(--sp-4); gap: var(--sp-4); }
         .kru-my__welcome { padding: var(--sp-4); }
         .kru-my__welcome-action, .kru-my__welcome-action .kru-btn { width: 100%; }
+        .kru-my__quick { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       }
       @media (prefers-reduced-motion: reduce) { .kru-my__skeleton { animation: none; } .kru-my__quick-item { transition: none; } }
     `}</style>

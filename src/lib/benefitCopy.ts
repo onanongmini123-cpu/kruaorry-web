@@ -32,6 +32,11 @@ const KNOWN_COPY: Readonly<Record<string, BenefitCopy>> = {
     name: "จำนวนรายการโปรด",
     description: null,
   },
+  // Shown as "นักเรียนต่อห้องในเกมแข่งสด: 60".
+  "live_quiz.max_players": {
+    name: "นักเรียนต่อห้องในเกมแข่งสด",
+    description: "ครูเปิดคำถามบนจอ นักเรียนตอบจากมือถือ คะแนนขึ้นทันที",
+  },
 };
 
 /** Capability ids whose customer-facing wording is intentionally code-owned. */
