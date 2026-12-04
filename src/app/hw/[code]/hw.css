@@ -39,7 +39,7 @@
 .kru-hw__card--nopic .kru-hw__q { padding: 18px 28px 8px; }
 
 .kru-hw__choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.kru-hw__choices--3 .kru-hw__choice:last-child { grid-column: 1 / -1; }
+.kru-hw__choices--3 > :last-child { grid-column: 1 / -1; }
 .kru-hw__choice { --c: #ffc4de; --t: #8c1d57; appearance: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 104px; padding: 12px 10px; border: 3px solid #fff; border-radius: 20px; background: var(--c); color: var(--t); font: inherit; font-size: 19px; font-weight: 800; text-align: center; cursor: pointer; box-shadow: 5px 5px 0 rgba(200, 178, 255, 0.75); transition: opacity 0.15s ease, transform 0.1s ease; }
 .kru-hw__choice:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 3px 3px 0 rgba(200, 178, 255, 0.75); }
 .kru-hw__choice:disabled { cursor: default; }
@@ -85,3 +85,16 @@
 .kru-hw__choiceimg { display: block; width: 100%; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: rgba(255, 255, 255, 0.6); font-style: normal; }
 .kru-hw__choiceimg img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .kru-hw__choiceimg:empty { aspect-ratio: auto; height: 0; }
+
+/* 076: sounds in homework (small speaker in the tile corner, listening questions) */
+.kru-hw__choicewrap { position: relative; display: grid; }
+.kru-hw__choicewrap > .kru-hw__choice { width: 100%; height: 100%; }
+.kru-hw__choicewrap--snd > .kru-hw__choice:not(.kru-hw__choice--pic) { padding-right: 52px; }
+.kru-hw__choicesnd { position: absolute; z-index: 2; top: 6px; right: 6px; }
+.kru-hw__qline { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.kru-hw__qline .kru-sound--big { width: 48px; height: 48px; }
+.kru-hw__listen { display: grid; justify-items: center; gap: 6px; }
+.kru-hw__listen .kru-hw__listenbtn { width: 96px; height: 96px; }
+.kru-hw__listen .kru-hw__listenbtn svg { width: 44px; height: 44px; }
+.kru-hw__listen small { color: #6f6584; font-size: 14px; }
+.kru-hw__soundtip { margin: 0; text-align: center; font-size: 14px; color: #e9e4ff; }

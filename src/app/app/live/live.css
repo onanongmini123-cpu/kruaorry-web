@@ -719,3 +719,13 @@
 .kru-live-files__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); }
 .kru-live-mine__sound { position: relative; aspect-ratio: 1; display: grid; place-items: center; border-radius: 14px; background: linear-gradient(160deg, var(--purple-100, #ede7ff), #ffe4ef); box-shadow: 0 0 0 1px var(--border-subtle, #e5e1ee); }
 .kru-live-mine__kind { position: absolute; top: 6px; left: 6px; padding: 1px 8px; border-radius: 99px; background: #ffffff; color: var(--ink-700, #4a3f63); font-size: 12px; line-height: 1.5; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1); }
+/* 076: sounds in the live game (teacher screen) */
+.kru-live-soundat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
+.kru-live-soundat .kru-live-scoring__label { grid-column: 1 / -1; }
+.kru-live-soundat button { display: grid; justify-items: start; gap: 2px; padding: var(--sp-3); border: 2px solid var(--border-subtle, #e5e1ee); border-radius: 14px; background: #ffffff; color: var(--text-strong, #221b33); font: inherit; text-align: left; cursor: pointer; }
+.kru-live-soundat button span { font-size: 24px; }
+.kru-live-soundat button small { color: var(--text-muted); font-size: var(--fs-12, 12px); }
+.kru-live-soundat button[aria-checked="true"] { border-color: var(--purple-500); background: var(--purple-50); box-shadow: 0 0 0 2px var(--purple-200); }
+.kru-live-question__sound { margin-right: var(--sp-3); vertical-align: middle; }
+.kru-live-question[data-phase="reveal"] .kru-live-question__sound { width: 44px; height: 44px; }
+.kru-live-answers__sound { position: relative; z-index: 2; margin-left: auto; }

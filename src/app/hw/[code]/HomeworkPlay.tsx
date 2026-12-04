@@ -18,6 +18,7 @@ import { formatDue, homeworkText, type HomeworkText } from "@/lib/liveQuizHomewo
 import type { LiveLang } from "@/lib/liveQuizText";
 import { useLiveLang } from "@/lib/useLiveLang";
 import { QuestionPicture, QuizImage } from "@/components/live/QuizImage";
+import { SoundButton } from "@/components/live/SoundButton";
 import { isMediaPath } from "@/lib/liveQuizMediaPath";
 
 type Stage = "join" | "play" | "done";
@@ -248,9 +249,20 @@ function HomeworkRun({ info, lang, t }: { info: HomeworkInfo; lang: LiveLang; t:
       </div>
       <div className="kru-hw__progress" aria-hidden="true"><i style={{ width: `${percent}%` }} /></div>
       <div className={`kru-hw__card${question.pic || isMediaPath(question.img) ? "" : " kru-hw__card--nopic"}`}>
-        <SpeakButton text={question.text} label={t.listen} stopLabel={t.stop} className="kru-hw__speak" />
+        {!question.listen && <SpeakButton text={question.text} label={t.listen} stopLabel={t.stop} className="kru-hw__speak" />}
         <QuestionPicture question={question} className="kru-hw__pic" imageClassName="kru-hw__photo" eager />
-        <p className="kru-hw__q">{question.text}</p>
+        {question.listen && question.snd ? (
+          <div className="kru-hw__listen">
+            <SoundButton path={question.snd} label={t.playSound} stopLabel={t.stopSound} variant="big" autoStopKey={progress.index} className="kru-hw__listenbtn" />
+            <p className="kru-hw__q">{t.listenPrompt}</p>
+            <small>{t.listenAgain}</small>
+          </div>
+        ) : (
+          <div className="kru-hw__qline">
+            {question.snd && <SoundButton path={question.snd} label={t.playSound} stopLabel={t.stopSound} variant="big" autoStopKey={progress.index} />}
+            <p className="kru-hw__q">{question.text}</p>
+          </div>
+        )}
       </div>
       <div
         className={`kru-hw__choices${step.choiceOrder.length === 3 ? " kru-hw__choices--3" : ""}${shownPick !== null && shownPick >= 0 ? " has-pick" : ""}`}
@@ -261,9 +273,10 @@ function HomeworkRun({ info, lang, t }: { info: HomeworkInfo; lang: LiveLang; t:
           const state = shown === shownPick
             ? rightNow === null ? " is-picked" : rightNow ? " is-right" : " is-wrong"
             : "";
+          const choiceSound = question.snds?.[original];
           return (
+            <div key={original} className={`kru-hw__choicewrap${choiceSound ? " kru-hw__choicewrap--snd" : ""}`}>
             <button
-              key={original}
               type="button"
               className={`kru-hw__choice kru-hw__choice--${shown % 4}${withPictures ? " kru-hw__choice--pic" : ""}${state}`}
               aria-pressed={shown === shownPick}
@@ -278,9 +291,14 @@ function HomeworkRun({ info, lang, t }: { info: HomeworkInfo; lang: LiveLang; t:
               )}
               <span>{question.choices[original]}{shown === shownPick && rightNow !== null ? (rightNow ? " ✓" : " ✗") : ""}</span>
             </button>
+            {choiceSound && (
+              <SoundButton path={choiceSound} label={t.playSound} stopLabel={t.stopSound} variant="mini" autoStopKey={progress.index} className="kru-hw__choicesnd" />
+            )}
+            </div>
           );
         })}
       </div>
+      {question.snds?.some(Boolean) && <p className="kru-hw__soundtip">{t.soundTip}</p>}
       {rightNow !== null && (
         <p className={`kru-hw__toast kru-hw__toast--${rightNow ? "right" : "wrong"}`} role="status">
           <span aria-hidden="true">{rightNow ? "✅" : "❌"}</span> {rightNow ? t.right : t.wrong}

@@ -10,6 +10,7 @@ import { liveText, type LiveLang } from "@/lib/liveQuizText";
 import { SpeakButton } from "@/components/live/SpeakButton";
 import { ModeFrame } from "./ModeFrame";
 import { QuestionPicture } from "@/components/live/QuizImage";
+import { SoundButton } from "@/components/live/SoundButton";
 
 export function CardsMode({
   set,
@@ -82,14 +83,14 @@ export function CardsMode({
             className="kru-cards__card"
             data-flipped={flipped ? "true" : "false"}
             onClick={() => { playSfx("flip"); setFlipped((value) => !value); }}
-            aria-label={flipped ? `${t.backSide}: ${card.back}` : `${t.front}: ${card.front}. ${t.tapToFlip}`}
+            aria-label={flipped ? `${t.backSide}: ${card.back}` : `${t.front}: ${card.listen ? t.listenPrompt : card.front}. ${t.tapToFlip}`}
           >
             <span className="kru-cards__inner">
               <span className="kru-cards__face kru-cards__face--front">
                 <span className="kru-cards__label">{t.front}</span>
                 <span className="kru-cards__main">
                   <QuestionPicture question={card} className="kru-pic kru-cards__pic" imageClassName="kru-cards__photo" eager />
-                  <span className="kru-cards__text">{card.front}</span>
+                  <span className="kru-cards__text">{card.listen ? "🎧" : card.front}</span>
                 </span>
                 <span className="kru-cards__hint">{t.tapToFlip}</span>
               </span>
@@ -104,7 +105,8 @@ export function CardsMode({
           <span style={{ width: `${((position + 1) / Math.max(1, order.length)) * 100}%` }} />
         </div>
         <div className="kru-cards__controls">
-          {card && <SpeakButton text={flipped ? card.back : card.front} label={t.speakLabel} stopLabel={t.stopSpeaking} />}
+          {card?.snd && <SoundButton path={card.snd} label={t.playSound} stopLabel={t.stopSound} variant="big" autoStopKey={card.id} />}
+          {card && !(card.listen && !flipped) && <SpeakButton text={flipped ? card.back : card.front} label={t.speakLabel} stopLabel={t.stopSpeaking} />}
           <button type="button" className="kru-mode-btn" onClick={() => go(-1)} disabled={position === 0}>
             <ChevronLeft size={20} aria-hidden="true" /> {t.previous}
           </button>

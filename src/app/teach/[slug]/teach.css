@@ -135,3 +135,4 @@
 /* 075: uploaded pictures on the shared-set page */
 .kru-shared__preview .kru-fg-preview__photo { display: block; max-width: 100%; max-height: 180px; margin: 0 0 8px; border-radius: 12px; object-fit: contain; }
 .kru-shared__preview .kru-fg-preview__img { display: inline-block; width: 36px; height: 36px; border-radius: 8px; object-fit: cover; vertical-align: middle; }
+.kru-shared__preview .kru-fg-preview__sound { width: 32px; height: 32px; margin: 0 6px; vertical-align: middle; background: #7d5cee; color: #ffffff; box-shadow: none; }

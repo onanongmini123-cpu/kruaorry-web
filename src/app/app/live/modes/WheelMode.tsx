@@ -169,6 +169,9 @@ export function WheelMode({
           pic={question.pic}
           img={question.img}
           imgs={question.imgs}
+          snd={question.snd}
+          snds={question.snds}
+          listen={question.listen}
           choices={question.choices}
           answer={question.answer}
           revealed={revealed}

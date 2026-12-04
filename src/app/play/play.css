@@ -200,3 +200,15 @@
 .kru-play__choiceimg img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .kru-play__choiceimg > span { padding: var(--sp-2); font-size: var(--fs-24); color: var(--t-text); overflow-wrap: anywhere; }
 .kru-play__choice--pic .kru-play__choicetext { font-size: var(--fs-18); line-height: 1.25; }
+/* 076: sounds on the phone (design 1: small speaker in the tile corner) */
+.kru-play__qline { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-3); }
+.kru-play__qline .kru-sound--big { width: 48px; height: 48px; }
+.kru-play__listen { display: grid; justify-items: center; gap: var(--sp-2); }
+.kru-play__listen .kru-play__listenbtn { width: 96px; height: 96px; }
+.kru-play__listen .kru-play__listenbtn svg { width: 44px; height: 44px; }
+.kru-play__listen small { font-size: var(--fs-14); font-weight: var(--fw-regular, 400); opacity: 0.75; }
+.kru-play__choicewrap { position: relative; display: grid; }
+.kru-play__choicewrap > .kru-play__choice { width: 100%; height: 100%; }
+.kru-play__choicewrap--snd > .kru-play__choice:not(.kru-play__choice--pic) { padding-right: 56px; }
+.kru-play__choicesnd { position: absolute; z-index: 2; top: 6px; right: 6px; }
+.kru-play__soundtip { margin: 0; text-align: center; font-size: var(--fs-14); opacity: 0.8; }

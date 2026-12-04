@@ -35,6 +35,7 @@ import { playSfx, startMusic, stopMusic, useSoundMuted } from "@/lib/liveQuizSou
 import { choiceLetter, formatNumber, liveText, type LiveLang } from "@/lib/liveQuizText";
 import { answerVars, avatar, liveTheme, themeStyle, type LiveThemeId } from "@/lib/liveQuizThemes";
 import { QuestionPicture, QuizImage } from "@/components/live/QuizImage";
+import { SoundButton, stopAllSounds } from "@/components/live/SoundButton";
 
 /** Late answers within this margin still count (network delay after the buzzer). */
 const ANSWER_GRACE_MS = 1500;
@@ -84,6 +85,9 @@ export function LiveQuizHost({
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [confirmExit, setConfirmExit] = useState(false);
   const [burst, setBurst] = useState(0);
+  /** 076: where the set's sounds play - the teacher's screen (default) or every phone. */
+  const [soundAt, setSoundAt] = useState<"screen" | "phones">("screen");
+  const hasSounds = questions.some((item) => Boolean(item.snd) || Boolean(item.snds?.some(Boolean)));
 
   const players = useRef(new Map<string, PlayerRecord>());
   const pidByTag = useRef(new Map<string, string>());
@@ -134,6 +138,10 @@ export function LiveQuizHost({
         remainingMs: Math.max(0, startedAt.current + question.seconds * 1000 - Date.now()),
         ...(question.img ? { img: question.img } : question.pic ? { pic: question.pic } : {}),
         ...(question.imgs?.some(Boolean) ? { imgs: question.imgs } : {}),
+        // Phones hide the text of a listening question; they get the sounds only when chosen.
+        ...(question.listen && question.snd ? { listen: true as const } : {}),
+        ...(soundAt === "phones" && question.snd ? { snd: question.snd } : {}),
+        ...(soundAt === "phones" && question.snds?.some(Boolean) ? { snds: question.snds } : {}),
       };
     }
     if ((phaseRef.current === "reveal" || phaseRef.current === "end") && question) {
@@ -151,7 +159,7 @@ export function LiveQuizHost({
       base.podium = rankPlayers(list).slice(0, 3).map((player) => [player.name, player.score, player.avatar]);
     }
     return base;
-  }, [lang, questions, scoring, set.title, themeId]);
+  }, [lang, questions, scoring, set.title, soundAt, themeId]);
 
   const broadcast = useCallback(() => {
     const channel = roomChannel.current;
@@ -213,6 +221,7 @@ export function LiveQuizHost({
   }, [broadcast, questions, rerender]);
 
   const startQuestion = useCallback((index: number) => {
+    stopAllSounds();
     indexRef.current = index;
     startedAt.current = Date.now();
     lastTick.current = -1;
@@ -547,6 +556,18 @@ export function LiveQuizHost({
               ))}
               <span className="kru-live-scoring__hint">{scoring === "speed" ? t.scoringSpeedHint : t.scoringAccuracyHint}</span>
             </div>
+            {hasSounds && (
+              <div className="kru-live-soundat" role="radiogroup" aria-label={t.soundWhereTitle}>
+                <span className="kru-live-scoring__label">{t.soundWhereTitle}</span>
+                {(["screen", "phones"] as const).map((where) => (
+                  <button key={where} type="button" role="radio" aria-checked={soundAt === where} onClick={() => setSoundAt(where)}>
+                    <span aria-hidden="true">{where === "screen" ? "📺" : "📱"}</span>
+                    <b>{where === "screen" ? t.soundAtScreen : t.soundAtPhones}</b>
+                    <small>{where === "screen" ? t.soundAtScreenHint : t.soundAtPhonesHint}</small>
+                  </button>
+                ))}
+              </div>
+            )}
             {list.length === 0 ? (
               <div className="kru-live-roster__empty">
                 <Mascot size={72} decorative />
@@ -594,11 +615,15 @@ export function LiveQuizHost({
             </div>
           )}
           <div className="kru-live-question__textwrap">
-            <h1 className="kru-live-question__text">
+            <h1 className="kru-live-question__text" data-listen={question.listen && phase === "question" ? "true" : undefined}>
               <QuestionPicture question={question} className="kru-pic kru-live-question__pic" imageClassName="kru-live-question__photo" eager />
-              {question.text}
+              {question.snd && (
+                <SoundButton path={question.snd} label={t.playSound} stopLabel={t.stopSound} variant="big" autoStopKey={questionIndex} className="kru-live-question__sound" />
+              )}
+              {/* A listening question keeps its text hidden until the answer is shown. */}
+              {question.listen && question.snd && phase === "question" ? t.listenPrompt : question.text}
             </h1>
-            <SpeakButton text={question.text} label={t.speakLabel} stopLabel={t.stopSpeaking} />
+            {!(question.listen && phase === "question") && <SpeakButton text={question.text} label={t.speakLabel} stopLabel={t.stopSpeaking} />}
           </div>
           <ul className="kru-live-answers" data-phase={phase}>
             {question.choices.map((choice, index) => {
@@ -610,6 +635,9 @@ export function LiveQuizHost({
                   </span>
                   {question.imgs?.[index] && <QuizImage path={question.imgs[index]} className="kru-live-answers__img" eager />}
                   <span className="kru-live-answers__text">{choice}</span>
+                  {question.snds?.[index] && (
+                    <SoundButton path={question.snds[index]} label={t.playSound} stopLabel={t.stopSound} variant="mini" autoStopKey={questionIndex} className="kru-live-answers__sound" />
+                  )}
                   {phase === "reveal" && (
                     <>
                       <span className="kru-live-answers__count">{t.people(counts[index])}</span>

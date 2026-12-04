@@ -10,6 +10,7 @@ import { loadPublicResourceViewer } from "../../resources/data";
 import { loadSharedSet } from "./shared";
 import "../../teach/[slug]/teach.css";
 import { QuestionPicture, QuizImage } from "@/components/live/QuizImage";
+import { SoundButton } from "@/components/live/SoundButton";
 
 type Props = { params: Promise<{ code: string }> };
 
@@ -88,11 +89,12 @@ export default async function SharedSetPage({ params }: Props) {
               <li key={index}>
                 <p>
                   <QuestionPicture question={question} className="kru-pic kru-shared__pic" imageClassName="kru-fg-preview__photo" />
+                  {question.snd && <SoundButton path={question.snd} label="ฟังเสียง" stopLabel="หยุดเสียง" variant="mini" className="kru-fg-preview__sound" />}
                   {question.text}
                 </p>
                 <ul>
                   {question.choices.map((choice, choiceIndex) => (
-                    <li key={choiceIndex}><b>{choiceLetter(choiceIndex, "th")}.</b> {question.imgs?.[choiceIndex] && <QuizImage path={question.imgs[choiceIndex]} className="kru-fg-preview__img" />} {choice}</li>
+                    <li key={choiceIndex}><b>{choiceLetter(choiceIndex, "th")}.</b> {question.imgs?.[choiceIndex] && <QuizImage path={question.imgs[choiceIndex]} className="kru-fg-preview__img" />} {choice}{question.snds?.[choiceIndex] && <SoundButton path={question.snds[choiceIndex]} label="ฟังเสียง" stopLabel="หยุดเสียง" variant="mini" className="kru-fg-preview__sound" />}</li>
                   ))}
                 </ul>
               </li>

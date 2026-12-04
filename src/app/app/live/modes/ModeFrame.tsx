@@ -12,6 +12,7 @@ import { choiceLetter, liveText, type LiveLang } from "@/lib/liveQuizText";
 import { LIVE_THEME_IDS, answerVars, themeStyle, type LiveTheme, type LiveThemeId } from "@/lib/liveQuizThemes";
 import "./modes.css";
 import { QuestionPicture, QuizImage } from "@/components/live/QuizImage";
+import { SoundButton } from "@/components/live/SoundButton";
 
 /** Shared top bar for the on-screen modes (no phones, nothing stored). */
 export function ModeFrame({
@@ -92,6 +93,9 @@ export function QuestionCard({
   pic,
   img,
   imgs,
+  snd,
+  snds,
+  listen,
   choices,
   answer,
   revealed,
@@ -105,6 +109,9 @@ export function QuestionCard({
   pic?: string;
   img?: string;
   imgs?: readonly (string | null)[];
+  snd?: string;
+  snds?: readonly (string | null)[];
+  listen?: true;
   choices: readonly string[];
   answer: number;
   revealed: boolean;
@@ -118,8 +125,10 @@ export function QuestionCard({
         <span className="kru-live-chip">{label}</span>
         <QuestionPicture question={{ pic, img }} className="kru-pic kru-mode-qcard__pic" imageClassName="kru-mode-qcard__photo" eager />
         <div className="kru-mode-qcard__textrow">
-          <h2 className="kru-mode-qcard__text">{text}</h2>
-          <SpeakButton text={text} label={t.speakLabel} stopLabel={t.stopSpeaking} />
+          {snd && <SoundButton path={snd} label={t.playSound} stopLabel={t.stopSound} variant="big" autoStopKey={label} />}
+          {/* A listening question keeps its text hidden until the answer is shown. */}
+          <h2 className="kru-mode-qcard__text">{listen && snd && !revealed ? t.listenPrompt : text}</h2>
+          {!(listen && !revealed) && <SpeakButton text={text} label={t.speakLabel} stopLabel={t.stopSpeaking} />}
         </div>
         <ul className="kru-mode-qcard__choices">
           {choices.map((choice, index) => (
@@ -127,6 +136,7 @@ export function QuestionCard({
               <span className="kru-mode-qcard__letter">{revealed && index === answer ? "✓" : choiceLetter(index, lang)}</span>
               {imgs?.[index] && <QuizImage path={imgs[index]} className="kru-mode-qcard__img" eager />}
               <span>{choice}</span>
+              {snds?.[index] && <SoundButton path={snds[index]} label={t.playSound} stopLabel={t.stopSound} variant="mini" autoStopKey={label} className="kru-mode-qcard__sound" />}
             </li>
           ))}
         </ul>
