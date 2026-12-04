@@ -16,6 +16,8 @@ import { LibraryActions, type CopyOffer } from "./LibraryActions";
 import { LibraryHomework } from "./LibraryHomework";
 import "../../teach/[slug]/teach.css";
 import "../games.css";
+import { QuestionPicture, QuizImage } from "@/components/live/QuizImage";
+import { SoundButton } from "@/components/live/SoundButton";
 
 type Props = { params: Promise<{ code: string }> };
 
@@ -123,12 +125,14 @@ export default async function LibrarySetPage({ params }: Props) {
             {set.questions.slice(0, 3).map((question, index) => (
               <li key={index}>
                 <p>
-                  {question.pic && <span className="kru-pic kru-fg-preview__pic" aria-hidden="true">{question.pic}</span>}
+                  <QuestionPicture question={question} className="kru-pic kru-fg-preview__pic" imageClassName="kru-fg-preview__photo" />
+                  {question.snd && <SoundButton path={question.snd} label="ฟังเสียง" stopLabel="หยุดเสียง" variant="mini" className="kru-fg-preview__sound" />}
+                  {question.listen && <span className="kru-fg-preview__listen">🎧 ฝึกฟัง · </span>}
                   {question.text}
                 </p>
                 <ul>
                   {question.choices.map((choice, choiceIndex) => (
-                    <li key={choiceIndex}><b>{choiceLetter(choiceIndex, "th")}.</b> {choice}</li>
+                    <li key={choiceIndex}><b>{choiceLetter(choiceIndex, "th")}.</b> {question.imgs?.[choiceIndex] && <QuizImage path={question.imgs[choiceIndex]} className="kru-fg-preview__img" />} {choice}{question.snds?.[choiceIndex] && <SoundButton path={question.snds[choiceIndex]} label="ฟังเสียง" stopLabel="หยุดเสียง" variant="mini" className="kru-fg-preview__sound" />}</li>
                   ))}
                 </ul>
               </li>

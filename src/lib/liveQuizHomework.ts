@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { isPicture, normalizeNickname } from "@/lib/liveQuiz";
+import { isMediaPath, isSoundPath } from "@/lib/liveQuizMediaPath";
 
 /**
  * การบ้านออนไลน์ (migration 073): a teacher gives a question set as homework; students open
@@ -37,6 +38,14 @@ export interface HomeworkQuestion {
   text: string;
   choices: string[];
   pic?: string;
+  /** Uploaded pictures (075): question picture and one per choice (null = none). */
+  img?: string;
+  imgs?: (string | null)[];
+  /** Uploaded sounds (076): question sound and one per choice (null = none). */
+  snd?: string;
+  snds?: (string | null)[];
+  /** Listening question: hide the question text, the sound asks it. */
+  listen?: true;
   /** Only present when the teacher shows answers (practice). */
   answer?: number;
 }
@@ -145,7 +154,22 @@ export function homeworkQuestionsFromJson(value: unknown, withAnswers: boolean):
     const choices = row.choices.filter((choice): choice is string => typeof choice === "string");
     if (choices.length < 2) continue;
     const question: HomeworkQuestion = { text: row.text, choices };
-    if (isPicture(row.pic)) question.pic = row.pic.trim();
+    if (isMediaPath(row.img)) question.img = row.img;
+    else if (isPicture(row.pic)) question.pic = row.pic.trim();
+    if (Array.isArray(row.imgs)) {
+      const saved = row.imgs as unknown[];
+      const imgs = choices.map((_, index) => (isMediaPath(saved[index]) ? (saved[index] as string) : null));
+      if (imgs.some((img) => img !== null)) question.imgs = imgs;
+    }
+    if (isSoundPath(row.snd)) {
+      question.snd = row.snd;
+      if (row.listen === true) question.listen = true;
+    }
+    if (Array.isArray(row.snds)) {
+      const saved = row.snds as unknown[];
+      const snds = choices.map((_, index) => (isSoundPath(saved[index]) ? (saved[index] as string) : null));
+      if (snds.some((snd) => snd !== null)) question.snds = snds;
+    }
     if (withAnswers && typeof row.answer === "number" && Number.isInteger(row.answer) && row.answer >= 0 && row.answer < choices.length) {
       question.answer = row.answer;
     }

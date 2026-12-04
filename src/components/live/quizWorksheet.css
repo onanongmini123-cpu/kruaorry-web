@@ -57,3 +57,9 @@
   .kru-qsheet { width: 210mm; min-height: 297mm; box-shadow: none; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .kru-qsheet--key { break-before: page; page-break-before: always; }
 }
+
+/* 075: uploaded pictures on the worksheet */
+.kru-qsheet__photo { display: block; max-width: 70mm; max-height: 42mm; margin: 0 0 2mm 9.5mm; border-radius: 3mm; object-fit: contain; }
+.kru-qsheet__choices[data-pics="true"] li { align-items: center; }
+.kru-qsheet__img { flex: none; width: 18mm; height: 18mm; border-radius: 2mm; object-fit: cover; border: 0.3mm solid #d9d3ea; }
+.kru-qsheet__list > li { break-inside: avoid; }

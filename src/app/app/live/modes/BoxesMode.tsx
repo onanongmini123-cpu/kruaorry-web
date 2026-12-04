@@ -129,6 +129,11 @@ export function BoxesMode({
           label={t.boxN(current + 1)}
           text={question.text}
           pic={question.pic}
+          img={question.img}
+          imgs={question.imgs}
+          snd={question.snd}
+          snds={question.snds}
+          listen={question.listen}
           choices={question.choices}
           answer={question.answer}
           revealed={revealed}

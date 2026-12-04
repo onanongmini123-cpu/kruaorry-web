@@ -23,6 +23,9 @@ function atLeast(version: string, minimum: readonly [number, number, number]): b
 describe("dependencies", () => {
   it("ships only the runtime packages the app uses (a new one must be added here on purpose)", () => {
     expect(Object.keys(packageJson.dependencies).sort()).toEqual([
+      // MP3 encoder for teachers' sounds in สร้างเกมเอง (076). LGPL-3.0, used unmodified,
+      // loaded only in the sound window (dynamic import), source public with this repo.
+      "@breezystack/lamejs",
       "@supabase/ssr",
       "@supabase/supabase-js",
       "@vercel/analytics",

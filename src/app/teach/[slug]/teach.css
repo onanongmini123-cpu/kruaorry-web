@@ -132,3 +132,7 @@
 .kru-shared__preview > li > p { margin: 0 0 var(--sp-2); font-weight: var(--fw-semibold); font-size: var(--fs-18); }
 .kru-shared__preview ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: var(--sp-2) var(--sp-5); color: var(--text-body); }
 .kru-shared__pic { display: inline-block; margin-right: var(--sp-2); font-size: 1.6em; vertical-align: middle; }
+/* 075: uploaded pictures on the shared-set page */
+.kru-shared__preview .kru-fg-preview__photo { display: block; max-width: 100%; max-height: 180px; margin: 0 0 8px; border-radius: 12px; object-fit: contain; }
+.kru-shared__preview .kru-fg-preview__img { display: inline-block; width: 36px; height: 36px; border-radius: 8px; object-fit: cover; vertical-align: middle; }
+.kru-shared__preview .kru-fg-preview__sound { width: 32px; height: 32px; margin: 0 6px; vertical-align: middle; background: #7d5cee; color: #ffffff; box-shadow: none; }

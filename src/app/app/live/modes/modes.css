@@ -198,3 +198,12 @@
 .kru-match__pic { display: inline-block; margin-right: var(--sp-3); font-size: 1.4em; vertical-align: middle; }
 .kru-cards__controls .kru-speak { width: 48px; height: 48px; }
 .kru-live-modes__headactions { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; }
+
+/* 075: uploaded pictures in the screen games */
+.kru-mode-qcard__photo { display: block; max-width: 100%; max-height: clamp(120px, 26vh, 300px); border-radius: 16px; object-fit: contain; }
+.kru-mode-qcard__img { flex: none; width: clamp(56px, 8vh, 88px); height: clamp(56px, 8vh, 88px); border-radius: 14px; border: 2px solid #ffffff; object-fit: cover; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15); }
+.kru-cards__photo { display: block; max-width: 100%; max-height: clamp(140px, 30vh, 320px); margin: 0 auto; border-radius: 16px; object-fit: contain; }
+.kru-match__photo { display: inline-block; width: 1.8em; height: 1.8em; margin-right: var(--sp-3); border-radius: 8px; object-fit: cover; vertical-align: middle; }
+/* 076: sounds in the screen games */
+.kru-mode-qcard__textrow .kru-sound--big { width: clamp(52px, 7vh, 72px); height: clamp(52px, 7vh, 72px); }
+.kru-mode-qcard__sound { margin-left: auto; }

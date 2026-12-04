@@ -29,6 +29,12 @@ export interface CardPair {
   back: string;
   /** The question's picture, if it has one. */
   pic?: string;
+  /** The question's uploaded picture (075), if it has one. */
+  img?: string;
+  /** The question's sound (076), if it has one. */
+  snd?: string;
+  /** Listening question: the front shows a speaker instead of the text. */
+  listen?: true;
 }
 
 /** Question on the front, its correct answer on the back. */
@@ -39,6 +45,9 @@ export function cardPairs(questions: readonly LiveQuestion[]): CardPair[] {
       front: question.text.trim(),
       back: (question.choices[question.answer] ?? "").trim(),
       ...(question.pic ? { pic: question.pic } : {}),
+      ...(question.img ? { img: question.img } : {}),
+      ...(question.snd ? { snd: question.snd } : {}),
+      ...(question.snd && question.listen ? { listen: true as const } : {}),
     }))
     .filter((pair) => pair.front && pair.back);
 }

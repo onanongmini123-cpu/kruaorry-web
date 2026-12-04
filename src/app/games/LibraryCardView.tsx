@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Heart, Play } from "lucide-react";
 import { SUBJECT_INFO, gradeLabel, type LibraryCard, type LibraryPreview } from "@/lib/liveQuizLibrary";
 import { compactCount } from "./libraryParams";
+import { QuizImage } from "@/components/live/QuizImage";
 
 export function SubjectChips({ card }: { card: Pick<LibraryCard, "subject" | "grade"> }) {
   const info = SUBJECT_INFO[card.subject];
@@ -47,7 +48,9 @@ export function LibraryCardView({ card, rank, compact = false }: { card: Library
   return (
     <Link href={`/games/${card.code}`} className={`kru-fg-card${compact ? " kru-fg-card--rail" : ""}`}>
       <span className={`kru-fg-cover kru-fg-bg-${tone}`} aria-hidden="true">
-        {card.preview ? <GameThumb preview={card.preview} /> : <span className="kru-fg-cover__pic">{card.cover}</span>}
+        {card.coverImg
+          ? <QuizImage path={card.coverImg} className="kru-fg-cover__img" />
+          : card.preview ? <GameThumb preview={card.preview} /> : <span className="kru-fg-cover__pic">{card.cover}</span>}
         {rank ? <em className="kru-fg-rank">#{rank}</em> : null}
       </span>
       <span className="kru-fg-card__body">

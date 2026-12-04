@@ -2,7 +2,7 @@ import { cache } from "react";
 import { createAnonClient } from "@/lib/supabase/anon";
 import { createClient } from "@/lib/supabase/server";
 import { withTimeout } from "@/lib/asyncTimeout";
-import { getLibrarySet, libraryPreviews, listLibrary, type LibraryCard, type LibraryPreview, type LibraryQuery, type LibrarySet } from "@/lib/liveQuizLibrary";
+import { getLibrarySet, libraryCovers, libraryPreviews, listLibrary, type LibraryCard, type LibraryPreview, type LibraryQuery, type LibrarySet } from "@/lib/liveQuizLibrary";
 
 export type LibraryLoad<T> = { state: "ok"; value: T } | { state: "missing" } | { state: "failed" };
 
@@ -14,9 +14,21 @@ export async function loadLibraryList(query: LibraryQuery): Promise<LibraryLoad<
   if (!result.value.ok) return result.value.code === "missing" ? { state: "missing" } : { state: "failed" };
   const { cards, total } = result.value.value;
   // Card covers: the first question drawn as a small game screen. Without it the emoji cover stays.
-  const previews = await withTimeout(libraryPreviews(client, cards.map((card) => card.code)), "library previews", 3000);
+  // 075: an uploaded cover picture wins over the drawn preview.
+  const codes = cards.map((card) => card.code);
+  const [previews, covers] = await Promise.all([
+    withTimeout(libraryPreviews(client, codes), "library previews", 3000),
+    withTimeout(libraryCovers(client, codes), "library covers", 3000),
+  ]);
   const byCode = previews.ok ? previews.value : new Map<string, LibraryPreview>();
-  return { state: "ok", value: { cards: cards.map((card) => ({ ...card, preview: byCode.get(card.code) ?? null })), total } };
+  const coverByCode = covers.ok ? covers.value : new Map<string, string>();
+  return {
+    state: "ok",
+    value: {
+      cards: cards.map((card) => ({ ...card, preview: byCode.get(card.code) ?? null, coverImg: coverByCode.get(card.code) ?? null })),
+      total,
+    },
+  };
 }
 
 /** One library set as the current visitor sees it (liked / can copy depend on who is signed in). */
