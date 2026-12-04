@@ -40,7 +40,7 @@ function copyOffer(set: LibrarySet, authenticated: boolean): { button: CopyOffer
   if (set.canCopy) {
     return {
       button: { href: live, label: "คัดลอกไปแก้", note: null },
-      save: { href: live, title: "อยากแก้คำถามเอง หรือเปิดแข่งสดจากมือถือ?", hint: "คัดลอกชุดนี้เข้า \"สร้างเกมเอง\" ของคุณครู แล้วแก้ได้ตามใจ ชุดต้นฉบับของเพื่อนครูไม่เปลี่ยน", button: "คัดลอกไปแก้" },
+      save: { href: live, title: "อยากแก้คำถามเอง?", hint: "คัดลอกชุดนี้เข้า \"สร้างเกมเอง\" ของคุณครู แล้วแก้ได้ตามใจ ชุดต้นฉบับของเพื่อนครูไม่เปลี่ยน", button: "คัดลอกไปแก้" },
     };
   }
   if (authenticated) {
@@ -103,14 +103,15 @@ export default async function LibrarySetPage({ params }: Props) {
 
         <section className="kru-teach__section" id="play" aria-labelledby="lib-play-title">
           <div className="kru-teach__heading">
-            <h2 id="lib-play-title">เลือกเกม แล้วเล่นบนจอได้ทันที</h2>
-            <p>ไม่ต้องสมัคร ไม่ต้องใช้มือถือนักเรียน</p>
+            <h2 id="lib-play-title">เลือกเกม แล้วเล่นได้ทันที</h2>
+            <p>แข่งสด: นักเรียนตอบจากมือถือ · เกมอื่นเล่นบนจอ ไม่ต้องสมัคร ไม่ต้องใช้มือถือนักเรียน</p>
           </div>
           <TeachPlay
             slug={`library-${set.code}`}
             authenticated={viewer.authenticated}
             questionSets={[{ id: "library", label: set.title, saveTitle: set.title, questions: set.questions, bestFor: ["boxes", "wheel", "cards", "match"] }]}
             save={offer.save}
+            live={{ href: `/app/live?live=${set.code}` }}
           />
         </section>
 

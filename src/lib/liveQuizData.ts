@@ -126,6 +126,17 @@ export async function openLiveQuizRoom(supabase: SupabaseClient, setId: string):
   };
 }
 
+/** A room for a published "เกมจากเพื่อนครู" set, without copying it (migration 074). */
+export async function openLibraryLiveRoom(supabase: SupabaseClient, code: string): Promise<LiveQuizResult<OpenedRoom>> {
+  const { data, error } = await supabase.rpc("live_quiz_open_library_room", { p_code: code });
+  const row = Array.isArray(data) ? data[0] : data;
+  if (error || !row || !isRoomPin(row.pin)) return failure(error, "open library room");
+  return {
+    ok: true,
+    value: { roomId: row.room_id, pin: row.pin, maxPlayers: Number(row.max_players), expiresAt: row.expires_at },
+  };
+}
+
 export async function closeLiveQuizRoom(supabase: SupabaseClient, roomId: string, playerCount: number): Promise<void> {
   const { error } = await supabase.rpc("live_quiz_close_room", { p_room_id: roomId, p_player_count: playerCount });
   if (error) console.error("live quiz: close room failed", error.code ?? "", error.message ?? "");

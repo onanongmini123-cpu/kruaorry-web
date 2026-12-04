@@ -69,7 +69,8 @@
 .kru-teachplay__sample { margin: 0; color: var(--text-muted); }
 .kru-teachplay__sample b { color: var(--ink-900); }
 .kru-teachplay__modes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-3); }
-.kru-teachplay__modes button {
+.kru-teachplay__modes button,
+.kru-teachplay__modes a {
   position: relative;
   width: 100%;
   height: 100%;
@@ -84,10 +85,15 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
+  text-decoration: none;
   transition: transform 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
 }
-.kru-teachplay__modes button:hover { transform: translateY(-2px); border-color: var(--purple-300); box-shadow: 0 6px 16px rgba(70, 49, 139, 0.08); }
-.kru-teachplay__modes button:focus-visible { outline: 3px solid var(--purple-400); outline-offset: 2px; }
+.kru-teachplay__modes button:hover,
+.kru-teachplay__modes a:hover { transform: translateY(-2px); border-color: var(--purple-300); box-shadow: 0 6px 16px rgba(70, 49, 139, 0.08); }
+.kru-teachplay__modes button:focus-visible,
+.kru-teachplay__modes a:focus-visible { outline: 3px solid var(--purple-400); outline-offset: 2px; }
+.kru-teachplay__modes a.kru-teachplay__phones { border-color: var(--purple-300); background: linear-gradient(180deg, var(--purple-50), #ffffff 65%); }
+.kru-teachplay__tag { position: absolute; top: var(--sp-3); right: var(--sp-3); padding: 0 var(--sp-3); border-radius: var(--r-pill); background: var(--purple-100); color: var(--purple-700); font-size: var(--fs-12, 12px); font-weight: var(--fw-semibold); }
 .kru-teachplay__modes button[data-best="true"] { border-color: #f2d36b; background: linear-gradient(180deg, #fffaf0, #ffffff 60%); }
 .kru-teachplay__icon { font-size: 32px; line-height: 1; }
 .kru-teachplay__name { font-weight: var(--fw-bold); font-size: var(--fs-18); }
@@ -100,8 +106,10 @@
 .kru-teachplay__stage { position: fixed; inset: 0; z-index: 80; overflow: auto; background: var(--ink-900); }
 
 @media (max-width: 600px) {
-  .kru-teachplay__modes button { padding: var(--sp-4); }
-  .kru-teachplay__best { position: static; justify-self: start; margin-top: var(--sp-1); }
+  .kru-teachplay__modes button,
+  .kru-teachplay__modes a { padding: var(--sp-4); }
+  .kru-teachplay__best,
+  .kru-teachplay__tag { position: static; justify-self: start; margin-top: var(--sp-1); }
   /* Games scroll sideways instead of filling three screens. */
   .kru-teach__games { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 78%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: var(--sp-2); }
   .kru-teach__games > * { scroll-snap-align: start; }
@@ -113,7 +121,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kru-teachplay__modes button { transition: none; }
+  .kru-teachplay__modes button,
+  .kru-teachplay__modes a { transition: none; }
 }
 
 /* Shared question set page (/s/...) */

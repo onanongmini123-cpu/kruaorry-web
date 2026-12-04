@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Pencil, Play, Plus, Printer, Share2, Sparkles, Trash2, Zap } from "lucide-react";
@@ -29,7 +29,7 @@ import { MatchMode } from "./modes/MatchMode";
 import { WheelMode } from "./modes/WheelMode";
 import { NamePickerTool, TeamMakerTool, type ClassTool } from "./tools/ClassTools";
 import { MyHomework } from "./MyHomework";
-import { CopyOffer, TemplateOffer } from "./TemplateOffer";
+import { CopyOffer, LibraryLiveStarter, TemplateOffer } from "./TemplateOffer";
 import { SharePanel } from "./SharePanel";
 import type { TeachingQuestionSet } from "@/lib/teachingSets";
 import "./live.css";
@@ -41,7 +41,7 @@ type Screen =
   | { kind: "list" }
   | { kind: "edit"; draft: LiveQuizDraft }
   | { kind: "modes"; set: LiveQuizSet }
-  | { kind: "play"; set: LiveQuizSet; mode: PlayMode; round: number }
+  | { kind: "play"; set: LiveQuizSet; mode: PlayMode; round: number; libraryCode?: string }
   | { kind: "tool"; tool: ClassTool }
   | { kind: "print"; set: LiveQuizSet; from: "list" | "modes" };
 
@@ -158,6 +158,12 @@ export default function LiveQuizPage() {
     if (copied) setScreen({ kind: "modes", set: copied });
   };
 
+  // "แข่งสด" on a library set page: play it live straight away; leaving goes back to that page.
+  const startLibraryLive = useCallback((set: LiveQuizSet, code: string) => {
+    trackEvent("library_live", { stage: "start", authenticated: true });
+    setScreen({ kind: "play", set, mode: "live", round: 0, libraryCode: code });
+  }, []);
+
   const atLimit = setLimit !== null && sets.length >= setLimit;
   const backToList = () => setScreen({ kind: "list" });
 
@@ -192,7 +198,10 @@ export default function LiveQuizPage() {
   }
 
   if (screen.kind === "play") {
-    const toModes = () => setScreen({ kind: "modes", set: screen.set });
+    const libraryCode = screen.libraryCode;
+    const toModes = libraryCode
+      ? () => router.push(`/games/${libraryCode}`)
+      : () => setScreen({ kind: "modes", set: screen.set });
     const common = { set: screen.set, lang, themeId, onLangChange: setLang, onBack: toModes };
     return (
       <main className="kru-live kru-live--game" lang={lang}>
@@ -201,13 +210,14 @@ export default function LiveQuizPage() {
             key={screen.round}
             supabase={supabase}
             set={screen.set}
+            libraryCode={libraryCode}
             lang={lang}
             themeId={themeId}
             scoring={scoring}
             onScoringChange={setScoring}
             onLangChange={setLang}
             onExit={toModes}
-            onPlayAgain={() => setScreen({ kind: "play", set: screen.set, mode: "live", round: screen.round + 1 })}
+            onPlayAgain={() => setScreen({ kind: "play", set: screen.set, mode: "live", round: screen.round + 1, libraryCode })}
           />
         )}
         {screen.mode === "wheel" && <WheelMode {...common} />}
@@ -311,6 +321,7 @@ export default function LiveQuizPage() {
                 <Suspense fallback={null}>
                   <TemplateOffer t={t} busyId={busyId} disabled={atLimit} onAdd={addTemplate} />
                   <CopyOffer t={t} supabase={supabase} busyId={busyId} disabled={atLimit} onCopy={copyShared} />
+                  <LibraryLiveStarter t={t} supabase={supabase} onStart={startLibraryLive} />
                 </Suspense>
                 <div className="kru-live-home__actions">
                   <Button icon={Plus} onClick={() => setScreen({ kind: "edit", draft: draftFromSet(null) })} disabled={atLimit}>{t.newSet}</Button>

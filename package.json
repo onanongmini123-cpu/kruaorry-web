@@ -32,7 +32,7 @@
     "test:owner-finance-sql": "node scripts/test-owner-finance-sql.mjs",
     "test:owner-goals-sql": "node scripts/test-owner-goals-sql.mjs",
     "test:admin-unconfirmed-emails-sql": "node scripts/test-admin-unconfirmed-emails-sql.mjs",
-    "test:live-quiz-sql": "node scripts/test-live-quiz-sql.mjs && node scripts/test-live-quiz-share-sql.mjs && node scripts/test-live-quiz-library-sql.mjs && node scripts/test-live-quiz-library-previews-sql.mjs && node scripts/test-live-quiz-homework-sql.mjs"
+    "test:live-quiz-sql": "node scripts/test-live-quiz-sql.mjs && node scripts/test-live-quiz-share-sql.mjs && node scripts/test-live-quiz-library-sql.mjs && node scripts/test-live-quiz-library-previews-sql.mjs && node scripts/test-live-quiz-homework-sql.mjs && node scripts/test-live-quiz-library-live-sql.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.5",

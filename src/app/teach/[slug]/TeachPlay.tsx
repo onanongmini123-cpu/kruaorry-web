@@ -24,6 +24,11 @@ const SCREEN_MODES: { mode: ScreenMode; icon: string; name: string; desc: string
   { mode: "match", icon: "🔗", name: "จับคู่", desc: "จับคู่คำถามกับคำตอบให้ครบ" },
 ];
 
+/** A "แข่งสด" card before the on-screen games: students answer on their phones (teacher signs in). */
+export interface LiveOffer {
+  href: string;
+}
+
 export interface SaveOffer {
   href: string;
   title: string;
@@ -40,11 +45,13 @@ export function TeachPlay({
   questionSets,
   authenticated,
   save,
+  live,
 }: {
   slug: string;
   questionSets: Pick<TeachingQuestionSet, "id" | "label" | "saveTitle" | "questions" | "bestFor">[];
   authenticated: boolean;
   save?: SaveOffer | null;
+  live?: LiveOffer | null;
 }) {
   // The page and its questions are Thai, so the game starts in Thai whatever the browser language.
   const [lang, setLang] = useState<LiveLang>("th");
@@ -89,6 +96,20 @@ export function TeachPlay({
       <p className="kru-teachplay__sample">ตัวอย่างข้อ 1: <b>{chosen.questions[0]?.text}</b></p>
 
       <ul className="kru-teachplay__modes">
+        {live && (
+          <li>
+            <a
+              href={live.href}
+              className="kru-teachplay__phones"
+              onClick={() => trackEvent("library_live", { stage: "click", authenticated })}
+            >
+              <span className="kru-teachplay__icon" aria-hidden="true">📱</span>
+              <span className="kru-teachplay__name">แข่งสด</span>
+              <span className="kru-teachplay__desc">นักเรียนตอบจากมือถือ ใส่รหัส 6 หลัก{authenticated ? "" : " · เข้าสู่ระบบก่อน (สมัครฟรี)"}</span>
+              <span className="kru-teachplay__tag">ใช้มือถือ</span>
+            </a>
+          </li>
+        )}
         {SCREEN_MODES.map((item) => (
           <li key={item.mode}>
             <button type="button" onClick={() => open(item.mode)} data-best={chosen.bestFor.includes(item.mode) ? "true" : "false"}>

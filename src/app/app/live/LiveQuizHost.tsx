@@ -30,7 +30,7 @@ import {
   type ScoreLine,
   type ScoringMode,
 } from "@/lib/liveQuiz";
-import { closeLiveQuizRoom, openLiveQuizRoom, type OpenedRoom } from "@/lib/liveQuizData";
+import { closeLiveQuizRoom, openLibraryLiveRoom, openLiveQuizRoom, type OpenedRoom } from "@/lib/liveQuizData";
 import { playSfx, startMusic, stopMusic, useSoundMuted } from "@/lib/liveQuizSound";
 import { choiceLetter, formatNumber, liveText, type LiveLang } from "@/lib/liveQuizText";
 import { answerVars, avatar, liveTheme, themeStyle, type LiveThemeId } from "@/lib/liveQuizThemes";
@@ -46,6 +46,7 @@ interface Result { points: number; correct: 1 | 0 | -1; change: number }
 export function LiveQuizHost({
   supabase,
   set,
+  libraryCode,
   lang,
   themeId,
   scoring,
@@ -56,6 +57,8 @@ export function LiveQuizHost({
 }: {
   supabase: SupabaseClient;
   set: LiveQuizSet;
+  /** A "เกมจากเพื่อนครู" set played without copying: the room opens from the library code. */
+  libraryCode?: string;
   lang: LiveLang;
   themeId: LiveThemeId;
   scoring: ScoringMode;
@@ -300,7 +303,7 @@ export function LiveQuizHost({
     };
 
     (async () => {
-      const opened = await openLiveQuizRoom(supabase, set.id);
+      const opened = libraryCode ? await openLibraryLiveRoom(supabase, libraryCode) : await openLiveQuizRoom(supabase, set.id);
       if (cancelled) {
         if (opened.ok) void closeLiveQuizRoom(supabase, opened.value.roomId, 0);
         return;

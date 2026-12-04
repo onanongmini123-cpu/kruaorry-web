@@ -40,6 +40,7 @@ view, a successful call).
 | `homework_create` | A teacher gives a set as homework | `source` (set or library), `mode` (practice or test) |
 | `homework_open` | A student opens a homework page (`/hw/...`) | `mode` |
 | `homework_submit` | A student sends homework | `stage` (first or replay), `mode` |
+| `library_live` | A teacher starts a live game from a library set without copying it | `stage` (click or start), `authenticated` |
 
 ## What is deliberately not reported
 
