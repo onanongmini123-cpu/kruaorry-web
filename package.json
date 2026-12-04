@@ -35,7 +35,7 @@
     "test:live-quiz-sql": "node scripts/test-live-quiz-sql.mjs && node scripts/test-live-quiz-share-sql.mjs && node scripts/test-live-quiz-library-sql.mjs && node scripts/test-live-quiz-library-previews-sql.mjs && node scripts/test-live-quiz-homework-sql.mjs && node scripts/test-live-quiz-library-live-sql.mjs && node scripts/test-live-quiz-pictures-sql.mjs && node scripts/test-live-quiz-sounds-sql.mjs"
   },
   "dependencies": {
-    "@breezystack/lamejs": "^1.2.7",
+    "@breezystack/lamejs": "1.2.7",
     "@supabase/ssr": "^0.12.5",
     "@supabase/supabase-js": "^2.112.4",
     "@vercel/analytics": "^2.0.1",
