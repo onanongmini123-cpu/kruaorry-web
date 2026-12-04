@@ -85,3 +85,8 @@
 .kru-hw__choiceimg { display: block; width: 100%; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: rgba(255, 255, 255, 0.6); font-style: normal; }
 .kru-hw__choiceimg img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .kru-hw__choiceimg:empty { aspect-ratio: auto; height: 0; }
+
+/* A choice without a picture next to choices with pictures: its word fills the tile, centred. */
+.kru-hw__choice--pic.kru-hw__choice--textonly { justify-content: center; }
+.kru-hw__choice--textonly .kru-hw__choiceimg { display: none; }
+.kru-hw__choice--textonly span { font-size: 22px; }

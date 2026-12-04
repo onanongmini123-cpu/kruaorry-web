@@ -265,7 +265,7 @@ function HomeworkRun({ info, lang, t }: { info: HomeworkInfo; lang: LiveLang; t:
             <button
               key={original}
               type="button"
-              className={`kru-hw__choice kru-hw__choice--${shown % 4}${withPictures ? " kru-hw__choice--pic" : ""}${state}`}
+              className={`kru-hw__choice kru-hw__choice--${shown % 4}${withPictures ? ` kru-hw__choice--pic${isMediaPath(question.imgs?.[original]) ? "" : " kru-hw__choice--textonly"}` : ""}${state}`}
               aria-pressed={shown === shownPick}
               disabled={locked && shown !== shownPick}
               onClick={() => pick(shown)}
