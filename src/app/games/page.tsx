@@ -26,7 +26,7 @@ function Hero({ params }: { params: LibraryParams }) {
       <Mascot size={64} decorative />
       <div>
         <h1>เกมจากเพื่อนครู</h1>
-        <p>เพื่อนครูทำแล้ว เราเปิดเล่นได้เลย</p>
+        <p>เลือกเกม แล้วกดเล่นได้เลย</p>
       </div>
       <form className="kru-fg-search" action="/games" method="get" role="search">
         <Search size={18} aria-hidden="true" />
