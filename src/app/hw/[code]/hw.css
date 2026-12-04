@@ -98,3 +98,7 @@
 .kru-hw__listen .kru-hw__listenbtn svg { width: 44px; height: 44px; }
 .kru-hw__listen small { color: #6f6584; font-size: 14px; }
 .kru-hw__soundtip { margin: 0; text-align: center; font-size: 14px; color: #e9e4ff; }
+/* A choice without a picture next to choices with pictures: its word fills the tile, centred. */
+.kru-hw__choice--pic.kru-hw__choice--textonly { justify-content: center; }
+.kru-hw__choice--textonly .kru-hw__choiceimg { display: none; }
+.kru-hw__choice--textonly span { font-size: 22px; }

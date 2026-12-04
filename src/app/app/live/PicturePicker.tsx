@@ -315,7 +315,7 @@ export function PicturePicker({
             )}
             {pictures === null && !loadFailed && <p className="kru-live-hint" role="status">{t.mineLoading}</p>}
             {loadFailed && <p className="kru-live-error">{t.mineLoadError}</p>}
-            {pictures && pictures.length === 0 && <p className="kru-live-hint">{t.mineEmpty}</p>}
+            {pictures && pictures.length === 0 && <p className="kru-live-hint">{mode === "manage" ? t.filesEmpty : t.mineEmpty}</p>}
             {pictures && pictures.length > 0 && (
               <ul className="kru-live-mine">
                 {pictures.filter((file) => filter === "all" || file.kind === filter).map((picture) => {
