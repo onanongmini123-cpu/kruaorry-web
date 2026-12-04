@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { code } = await params;
   const set = await loadSharedSet(code);
   return {
-    title: set ? `${set.title} — ชุดคำถามที่ครูแชร์` : "ลิงก์ชุดคำถาม",
+    title: set ? `${set.title} — เกมจาก KruAorry` : "ลิงก์ชุดคำถาม",
     description: set ? `${set.questions.length} ข้อ · เล่นบนจอได้ทันที พิมพ์เป็นใบงาน หรือคัดลอกไปแก้ใน KruAorry` : undefined,
     // Shared by link only: not listed in search engines.
     robots: { index: false, follow: false },

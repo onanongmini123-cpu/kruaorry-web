@@ -56,7 +56,7 @@ const ENTRY_CARDS = [
   { icon: Presentation, tone: "pink", title: "สื่อพร้อมสอน", desc: "เปิดใช้หรือดาวน์โหลดแล้วสอนได้เลย ไม่ต้องทำเอง", href: "/resources" },
   { icon: Wrench, tone: "blue", title: "เครื่องมือครู", desc: "จับเวลา สุ่มชื่อ จับกลุ่ม และเทมเพลต Google พร้อมใช้", href: resourceDiscoveryHref("/resources", { query: "เครื่องมือ" }) },
   { icon: Crown, tone: "gold", title: "Teacher Pro", desc: "ดูสิทธิ์และราคาของแพ็กสำหรับใช้สื่อและเกมอย่างเต็มรูปแบบ", href: "#pricing" },
-  { icon: Users, tone: "green", title: "เกมจากเพื่อนครู", desc: "ชุดคำถามที่เพื่อนครูแชร์ เปิดเล่นบนจอได้ทันที หรือแชร์ชุดของคุณครูเอง", href: "/games" },
+  { icon: Users, tone: "green", title: "เกมจากเพื่อนครู", desc: "เกมพร้อมเล่น เปิดบนจอได้ทันที", href: "/games" },
 ] as const;
 
 const ACCESS_LEGEND = ["free", "member", "pro"] as const;

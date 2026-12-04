@@ -85,7 +85,7 @@ export default async function ResourcesPage({ searchParams }: { searchParams: Se
             <p style={{ fontSize: "var(--fs-18)", color: "var(--text-body)", maxWidth: 670, marginTop: "var(--sp-4)" }}>ดูภาพปก รายละเอียด และวิชาของสื่อที่เผยแพร่จริงได้ฟรี ป้าย “ใช้ฟรี” เปิดได้ทันที “สมาชิกฟรี” ใช้บัญชีฟรี และ “Teacher Pro” สำหรับสมาชิกแพ็ก Teacher Pro</p>
             {result.status === "ready" && result.resources.length > 0 && <p style={{ marginTop: "var(--sp-5)", color: "var(--text-muted)" }}>สื่อพร้อมดู {result.resources.length} รายการ · ใช้ฟรีทันที {freeCount} รายการ</p>}
             <p style={{ marginTop: "var(--sp-4)" }}>
-              <Link href="/games" className="kru-home-gameslink" style={{ whiteSpace: "normal" }}>🤝 เกมจากเพื่อนครู · ชุดคำถามที่ครูแชร์ เปิดเล่นบนจอได้ทันที</Link>
+              <Link href="/games" className="kru-home-gameslink" style={{ whiteSpace: "normal" }}>🤝 เกมจากเพื่อนครู · เลือกเกม แล้วกดเล่นได้เลย</Link>
             </p>
           </div>
         </section>
