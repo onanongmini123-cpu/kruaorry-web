@@ -76,12 +76,56 @@ export interface LibraryCard {
   grade: LibraryGrade;
   questionCount: number;
   creatorName: string | null;
-  /** First picture in the set, or the subject's picture. */
+  /** First picture in the set, or the subject's picture (used when there is no preview). */
   cover: string;
+  /** The first question, drawn as a small game screen on the card (migration 072). */
+  preview?: LibraryPreview | null;
   plays: number;
   likes: number;
   weekPlays: number;
   publishedAt: string;
+}
+
+/** What a card cover shows: the first question as it looks in the game (never the answer). */
+export interface LibraryPreview {
+  text: string;
+  choices: string[];
+  pic: string | null;
+}
+
+export const PREVIEW_TEXT_MAX = 120;
+export const PREVIEW_CHOICE_MAX = 40;
+
+const clip = (text: string, max: number) => (text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text);
+
+/** A preview row from live_quiz_library_previews, or null when it does not look right. */
+export function toLibraryPreview(row: Record<string, unknown> | null | undefined): LibraryPreview | null {
+  if (!row || typeof row.question !== "string") return null;
+  const text = row.question.trim();
+  const choices = (Array.isArray(row.choices) ? row.choices : [])
+    .map((choice) => (typeof choice === "string" ? choice.trim() : typeof choice === "number" ? String(choice) : ""))
+    .filter((choice) => choice.length > 0)
+    .slice(0, 4)
+    .map((choice) => clip(choice, PREVIEW_CHOICE_MAX));
+  if (!text || choices.length < 2) return null;
+  return { text: clip(text, PREVIEW_TEXT_MAX), choices, pic: isPicture(row.pic) ? String(row.pic).trim() : null };
+}
+
+/** First-question previews for library cards, by code. Empty when 072 is not applied or the call fails. */
+export async function libraryPreviews(supabase: SupabaseClient, codes: string[]): Promise<Map<string, LibraryPreview>> {
+  const wanted = [...new Set(codes.filter(isShareCode))].slice(0, 60);
+  const previews = new Map<string, LibraryPreview>();
+  if (wanted.length === 0) return previews;
+  const { data, error } = await supabase.rpc("live_quiz_library_previews", { p_codes: wanted });
+  if (error) {
+    failure(error, "previews");
+    return previews;
+  }
+  for (const row of (Array.isArray(data) ? data : []) as Record<string, unknown>[]) {
+    const preview = toLibraryPreview(row);
+    if (preview && isShareCode(row.code)) previews.set(row.code, preview);
+  }
+  return previews;
 }
 
 export interface LibrarySet extends LibraryCard {
