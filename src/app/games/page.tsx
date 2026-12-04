@@ -13,8 +13,8 @@ import "./games.css";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "เกมจากเพื่อนครู — ชุดคำถามที่ครูแชร์ เปิดเล่นบนจอได้ทันที",
-  description: "ชุดคำถามจากเพื่อนครูทั่วประเทศ ไทย อังกฤษ คณิต วิทย์ สังคม ศิลปะ เลือกแล้วเปิดเล่นบนจอได้ทันที กล่องปริศนา วงล้อ บัตรคำ จับคู่ พิมพ์เป็นใบงานได้",
+  title: "เกมจากเพื่อนครู — เลือกเกม แล้วกดเล่นได้เลย",
+  description: "เกมพร้อมเล่น ไทย อังกฤษ คณิต วิทย์ สังคม ศิลปะ เลือกแล้วเปิดเล่นบนจอได้ทันที กล่องปริศนา วงล้อ บัตรคำ จับคู่ พิมพ์เป็นใบงานได้",
   alternates: { canonical: "/games" },
 };
 
@@ -26,7 +26,7 @@ function Hero({ params }: { params: LibraryParams }) {
       <Mascot size={64} decorative />
       <div>
         <h1>เกมจากเพื่อนครู</h1>
-        <p>เพื่อนครูทำแล้ว เราเปิดเล่นได้เลย</p>
+        <p>เลือกเกม แล้วกดเล่นได้เลย</p>
       </div>
       <form className="kru-fg-search" action="/games" method="get" role="search">
         <Search size={18} aria-hidden="true" />
