@@ -29,7 +29,7 @@ const th = {
   scoreOf: (name: string, no: number | null) => (no ? `${name} · เลขที่ ${no}` : name),
   wrongTitle: "ข้อที่ยังผิด ดูเฉลยกัน",
   allRight: "ถูกทุกข้อ เก่งมาก!",
-  yourAnswer: "คำตอบของหนู",
+  yourAnswer: "ตอบ",
   skipped: "ไม่ได้ตอบ",
   answerIs: "เฉลย",
   hiddenAnswers: "ครูปิดเฉลยไว้ ดูคะแนนได้อย่างเดียวนะ",

@@ -165,7 +165,7 @@ const th = {
   checking: "กำลังตรวจ…",
   continue: "ต่อไป",
   roomN: (pin: string) => `ห้อง ${pin}`,
-  yourName: "ชื่อเล่นของหนู",
+  yourName: "ชื่อเล่น",
   nickname: "ชื่อเล่น",
   namePlaceholder: "เช่น น้องมิว",
   nameMissing: "พิมพ์ชื่อเล่นก่อนนะ",
