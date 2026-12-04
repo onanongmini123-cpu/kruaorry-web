@@ -1,12 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, ClipboardPaste, ImagePlus, Plus, Save, Star, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ClipboardPaste, ImagePlus, Plus, Save, Star, Trash2, Volume2 } from "lucide-react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Button } from "@/components/ui";
 import { QuizImage } from "@/components/live/QuizImage";
 import { SpeakButton } from "@/components/live/SpeakButton";
 import { PicturePicker, type PickedPicture } from "./PicturePicker";
+import { SoundPicker, type PickedSound } from "./SoundPicker";
+import { SoundButton } from "@/components/live/SoundButton";
 import {
   CHOICE_COLORS,
   DEFAULT_SECONDS,
@@ -22,7 +24,7 @@ import {
 } from "@/lib/liveQuiz";
 import { saveLiveQuizSet } from "@/lib/liveQuizData";
 import { pictureUsage } from "@/lib/liveQuizMedia";
-import { isMediaPath } from "@/lib/liveQuizMediaPath";
+import { isMediaPath, isSoundPath } from "@/lib/liveQuizMediaPath";
 import {
   LIBRARY_GRADES,
   LIBRARY_SUBJECTS,
@@ -47,10 +49,15 @@ export interface LiveQuizDraft {
 function forEditing(question: LiveQuestion): LiveQuestion {
   const choices = [...question.choices];
   while (choices.length < LIVE_QUIZ_LIMITS.choicesMax) choices.push("");
-  if (!question.imgs) return { ...question, choices };
-  const imgs = [...question.imgs];
-  while (imgs.length < LIVE_QUIZ_LIMITS.choicesMax) imgs.push(null);
-  return { ...question, choices, imgs };
+  const pad = (list: (string | null)[] | undefined) => {
+    if (!list) return undefined;
+    const padded = [...list];
+    while (padded.length < LIVE_QUIZ_LIMITS.choicesMax) padded.push(null);
+    return padded;
+  };
+  const imgs = pad(question.imgs);
+  const snds = pad(question.snds);
+  return { ...question, choices, ...(imgs ? { imgs } : {}), ...(snds ? { snds } : {}) };
 }
 
 /** The question whose picture is the set's library cover: the starred one, else the first. */
@@ -95,6 +102,7 @@ export function LiveQuizEditor({
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [pickerFor, setPickerFor] = useState<{ question: number; choice: number | null } | null>(null);
+  const [soundFor, setSoundFor] = useState<{ question: number; choice: number | null } | null>(null);
   const usage = useMemo(() => pictureUsage([...otherSets, { questions }]), [otherSets, questions]);
   const cover = coverIndex(questions);
 
@@ -132,12 +140,28 @@ export function LiveQuizEditor({
       return { ...question, imgs };
     }));
 
-  /** A picture was deleted for good: nothing in this draft may keep pointing at it. */
+  const pickSound = (target: { question: number; choice: number | null }, picked: PickedSound) =>
+    setQuestions((current) => current.map((question, i) => {
+      if (i !== target.question) return question;
+      if (target.choice === null) {
+        // No question sound = no listening mode (the text would be hidden with nothing to hear).
+        return picked ? { ...question, snd: picked.snd } : { ...question, snd: undefined, listen: undefined };
+      }
+      const snds = [...(question.snds ?? question.choices.map(() => null))];
+      while (snds.length < question.choices.length) snds.push(null);
+      snds[target.choice] = picked ? picked.snd : null;
+      return { ...question, snds };
+    }));
+
+  /** A picture or sound was deleted for good: nothing in this draft may keep pointing at it. */
   const forgetPicture = (path: string) =>
     setQuestions((current) => current.map((question) => {
       const imgs = question.imgs?.map((img) => (img === path ? null : img));
-      if (question.img === path) return { ...question, img: undefined, cover: undefined, imgs };
-      return imgs ? { ...question, imgs } : question;
+      const snds = question.snds?.map((snd) => (snd === path ? null : snd));
+      let next: LiveQuestion = { ...question, ...(imgs ? { imgs } : {}), ...(snds ? { snds } : {}) };
+      if (question.img === path) next = { ...next, img: undefined, cover: undefined };
+      if (question.snd === path) next = { ...next, snd: undefined, listen: undefined };
+      return next;
     }));
 
   const makeCover = (index: number) =>
@@ -308,6 +332,29 @@ export function LiveQuizEditor({
                 />
                 {question.text.trim() && <SpeakButton text={question.text} label={t.speakLabel} stopLabel={t.stopSpeaking} size={20} />}
               </div>
+              <div className="kru-live-q__sound">
+                {isSoundPath(question.snd) ? (
+                  <>
+                    <SoundButton path={question.snd} label={t.playSound} stopLabel={t.stopSound} variant="chip" text={t.questionSound} />
+                    <button type="button" className="kru-live-q__soundedit" onClick={() => setSoundFor({ question: index, choice: null })}>
+                      {t.changeSoundHint}
+                    </button>
+                  </>
+                ) : (
+                  <button type="button" className="kru-live-q__soundadd" onClick={() => setSoundFor({ question: index, choice: null })}>
+                    <Volume2 size={16} aria-hidden="true" /> {t.addSound}
+                  </button>
+                )}
+                <label className="kru-live-q__listen" data-disabled={isSoundPath(question.snd) ? undefined : "true"} title={isSoundPath(question.snd) ? undefined : t.listenNeedsSound}>
+                  <input
+                    type="checkbox"
+                    checked={question.listen === true && isSoundPath(question.snd)}
+                    disabled={!isSoundPath(question.snd)}
+                    onChange={(event) => update(index, { listen: event.target.checked ? true : undefined })}
+                  />
+                  <span>{t.listenToggle}</span>
+                </label>
+              </div>
               <div className="kru-live-q__choices" role="radiogroup" aria-label={t.choicesGroup(number)}>
                 {question.choices.map((choice, choiceIndex) => {
                   const palette = CHOICE_COLORS[choiceIndex];
@@ -340,6 +387,30 @@ export function LiveQuizEditor({
                         aria-label={t.choiceLabel(choiceIndex + 1, number)}
                         onChange={(event) => updateChoice(index, choiceIndex, event.target.value)}
                       />
+                      {isSoundPath(question.snds?.[choiceIndex]) ? (
+                        <span className="kru-live-choice__sound">
+                          <SoundButton path={question.snds?.[choiceIndex]} label={t.playSound} stopLabel={t.stopSound} variant="mini" />
+                          <button
+                            type="button"
+                            className="kru-live-choice__soundedit"
+                            onClick={() => setSoundFor({ question: index, choice: choiceIndex })}
+                            aria-label={t.changeChoiceSound(choiceIndex + 1)}
+                            title={t.changeChoiceSound(choiceIndex + 1)}
+                          >
+                            •••
+                          </button>
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          className="kru-live-choice__soundadd"
+                          onClick={() => setSoundFor({ question: index, choice: choiceIndex })}
+                          aria-label={t.addChoiceSound(choiceIndex + 1)}
+                          title={t.addChoiceSound(choiceIndex + 1)}
+                        >
+                          <Volume2 size={16} aria-hidden="true" />+
+                        </button>
+                      )}
                       <label className="kru-live-choice__correct">
                         <input
                           type="radio"
@@ -380,6 +451,21 @@ export function LiveQuizEditor({
           }}
           onDeleted={forgetPicture}
           onClose={() => setPickerFor(null)}
+        />
+      )}
+      {soundFor !== null && questions[soundFor.question] && (
+        <SoundPicker
+          supabase={supabase}
+          lang={lang}
+          title={soundFor.choice === null ? t.soundFor(soundFor.question + 1) : t.choiceSoundFor(soundFor.question + 1, soundFor.choice + 1)}
+          value={soundFor.choice === null ? questions[soundFor.question].snd ?? null : questions[soundFor.question].snds?.[soundFor.choice] ?? null}
+          usage={usage}
+          onPick={(picked) => {
+            pickSound(soundFor, picked);
+            setSoundFor(null);
+          }}
+          onDeleted={forgetPicture}
+          onClose={() => setSoundFor(null)}
         />
       )}
       <div className="kru-live-edit__actions kru-live-edit__actions--bottom">

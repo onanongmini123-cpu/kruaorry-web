@@ -1,0 +1,15 @@
+/* 076: teachers' uploaded sounds */
+.kru-sound { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; cursor: pointer; font: inherit; line-height: 1; -webkit-tap-highlight-color: transparent; }
+.kru-sound:focus-visible { outline: 3px solid #f2699a; outline-offset: 2px; }
+.kru-sound--big { width: 56px; height: 56px; flex: none; border-radius: 999px; background: #7d5cee; color: #ffffff; box-shadow: 0 4px 0 #5c41b2; }
+.kru-sound--big[data-playing="true"] { background: #f2699a; box-shadow: 0 4px 0 #ae3b65; }
+.kru-sound--big:active { transform: translateY(2px); box-shadow: 0 2px 0 #5c41b2; }
+.kru-sound--mini { width: 40px; height: 40px; flex: none; border-radius: 999px; background: #ffffff; color: #5c41b2; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18); }
+.kru-sound--mini[data-playing="true"] { background: #f2699a; color: #ffffff; }
+.kru-sound--chip { padding: 6px 12px; border-radius: 12px; background: #7d5cee; color: #ffffff; font-weight: 700; font-size: 14px; }
+.kru-sound--chip[data-playing="true"] { background: #f2699a; }
+.kru-sound--tile { width: 52px; height: 52px; border-radius: 999px; background: #7d5cee; color: #ffffff; }
+.kru-sound--tile[data-playing="true"] { background: #f2699a; }
+@keyframes kru-sound-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+.kru-sound[data-playing="true"] { animation: kru-sound-pulse 0.9s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .kru-sound[data-playing="true"] { animation: none; } }

@@ -676,3 +676,46 @@
 .kru-live-question[data-phase="reveal"] .kru-live-question__photo { display: inline-block; max-height: 1.8em; margin: 0 var(--sp-3) 0 0; border-radius: 10px; vertical-align: middle; }
 .kru-live-answers__img { position: relative; z-index: 1; flex: none; width: clamp(64px, 9vh, 104px); height: clamp(64px, 9vh, 104px); border-radius: 16px; border: 3px solid #ffffff; object-fit: cover; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15); background: #ffffff; }
 .kru-live-question[data-phase="reveal"] .kru-live-answers__img { width: 48px; height: 48px; border-radius: 10px; border-width: 2px; }
+/* 076: sounds in the editor */
+.kru-live-q__sound { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-4); padding-left: calc(76px + var(--sp-3)); }
+.kru-live-q__soundadd { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 var(--sp-3); border: 1.5px dashed var(--purple-300); border-radius: 12px; background: var(--purple-50); color: var(--purple-700); font: inherit; font-size: var(--fs-14); font-weight: var(--fw-semibold); cursor: pointer; }
+.kru-live-q__soundadd:hover { border-style: solid; }
+.kru-live-q__soundedit { border: 0; background: none; padding: 4px; color: var(--text-muted); font: inherit; font-size: var(--fs-14); text-decoration: underline; cursor: pointer; }
+.kru-live-q__listen { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-14); font-weight: var(--fw-semibold); color: var(--purple-800); cursor: pointer; }
+.kru-live-q__listen input { width: 20px; height: 20px; accent-color: var(--purple-600); }
+.kru-live-q__listen[data-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.kru-live-choice__soundadd { flex: none; display: inline-flex; align-items: center; gap: 1px; height: 36px; padding: 0 8px; border: 1.5px dashed var(--purple-300); border-radius: 10px; background: var(--purple-50); color: var(--purple-700); font: inherit; font-size: var(--fs-14); font-weight: var(--fw-bold); cursor: pointer; }
+.kru-live-choice__sound { flex: none; display: inline-flex; align-items: center; gap: 2px; }
+.kru-live-choice__sound .kru-sound--mini { width: 36px; height: 36px; background: var(--purple-500); color: #ffffff; box-shadow: none; }
+.kru-live-choice__soundedit { border: 0; background: none; color: var(--text-muted); font: inherit; letter-spacing: -1px; cursor: pointer; padding: 4px 2px; }
+@media (max-width: 600px) {
+  .kru-live-q__sound { padding-left: 0; }
+  .kru-live-choice__input { min-width: 0; }
+}
+/* 076: the sound window */
+.kru-live-rec { display: grid; gap: var(--sp-4); }
+.kru-live-rec__box, .kru-live-rec__preview { display: grid; justify-items: center; gap: var(--sp-3); padding: var(--sp-5); border: 1px solid var(--border-subtle, #e5e1ee); border-radius: 18px; text-align: center; }
+.kru-live-rec__step { margin: 0; color: var(--text-muted); font-size: var(--fs-14); }
+.kru-live-rec__button { width: 96px; height: 96px; display: grid; place-items: center; border: 0; border-radius: 999px; background: #ef4444; box-shadow: 0 0 0 10px #fee2e2; cursor: pointer; }
+.kru-live-rec__button i { display: block; width: 38px; height: 38px; border-radius: 999px; background: #ffffff; }
+.kru-live-rec__button[data-recording="true"] i { width: 34px; height: 34px; border-radius: 8px; }
+.kru-live-rec__button[data-recording="true"] { animation: kru-rec-pulse 1.2s ease-in-out infinite; }
+.kru-live-rec__button:disabled { opacity: 0.5; cursor: not-allowed; }
+@keyframes kru-rec-pulse { 0%, 100% { box-shadow: 0 0 0 10px #fee2e2; } 50% { box-shadow: 0 0 0 16px #fecaca; } }
+@media (prefers-reduced-motion: reduce) { .kru-live-rec__button[data-recording="true"] { animation: none; } }
+.kru-live-rec__timer { margin: 0; font-family: var(--font-display); font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.kru-live-rec__timer small { font-size: 18px; color: var(--text-muted); font-weight: 600; }
+.kru-live-rec__player { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); border: 1px solid var(--purple-200); border-radius: 16px; background: var(--purple-50); }
+.kru-live-rec__len { font-variant-numeric: tabular-nums; color: var(--text-muted); }
+.kru-live-rec__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3); }
+.kru-live-sounds { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+.kru-live-sounds li { position: relative; display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2) var(--sp-3); border: 1px solid var(--border-subtle, #e5e1ee); border-radius: 14px; background: #ffffff; }
+.kru-live-sounds li[data-current="true"] { border-color: var(--purple-500); box-shadow: 0 0 0 2px var(--purple-200); }
+.kru-live-sounds .kru-sound--mini { background: var(--purple-500); color: #ffffff; box-shadow: none; }
+.kru-live-sounds__name { flex: 1; display: grid; line-height: 1.3; }
+.kru-live-sounds__name small { color: var(--text-muted); }
+.kru-live-sounds__confirm { position: absolute; inset: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--sp-2); padding: var(--sp-2); border-radius: 14px; background: rgba(255, 255, 255, 0.97); box-shadow: 0 0 0 2px #e4a1a1; font-size: var(--fs-14); }
+/* 076: "ไฟล์ของฉัน" - pictures and sounds together */
+.kru-live-files__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+.kru-live-mine__sound { position: relative; aspect-ratio: 1; display: grid; place-items: center; border-radius: 14px; background: linear-gradient(160deg, var(--purple-100, #ede7ff), #ffe4ef); box-shadow: 0 0 0 1px var(--border-subtle, #e5e1ee); }
+.kru-live-mine__kind { position: absolute; top: 6px; left: 6px; padding: 1px 8px; border-radius: 99px; background: #ffffff; color: var(--ink-700, #4a3f63); font-size: 12px; line-height: 1.5; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1); }

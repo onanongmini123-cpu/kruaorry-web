@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { withTimeout } from "@/lib/asyncTimeout";
 import { compressImageForUpload } from "@/lib/imageWebp";
 import { LIVE_QUIZ_MEDIA_BUCKET, isMediaPath, isSoundPath, mediaKind, type MediaKind } from "@/lib/liveQuizMediaPath";
-import { prepareSound } from "@/lib/soundEncode";
+import { prepareSound, type PreparedSound } from "@/lib/soundEncode";
 
 export { LIVE_QUIZ_MEDIA_BUCKET, isMediaPath, isSoundPath, mediaKind, mediaUrl, soundUrl, type MediaKind } from "@/lib/liveQuizMediaPath";
 
@@ -136,16 +136,21 @@ export interface UploadedSound {
   trimmed: boolean;
 }
 
-/** Turns a recording or a sound file into a small MP3 (first 30 s), then uploads it. Same limit as pictures. */
-export async function uploadSound(supabase: SupabaseClient, source: Blob): Promise<MediaResult<UploadedSound>> {
+/** Step 1 (browser only): a recording or a sound file -> small MP3 (first 30 s) for a preview. */
+export async function makeSound(source: Blob): Promise<MediaResult<PreparedSound>> {
   if (source.size <= 0 || source.size > LIVE_QUIZ_MEDIA_MAX_SOURCE_BYTES) return { ok: false, code: "size" };
   if (source.type && !/^(audio|video)\//i.test(source.type)) return { ok: false, code: "type" };
   const prepared = await prepareSound(source);
   if (!prepared.ok) return { ok: false, code: prepared.code };
   if (prepared.value.blob.size > LIVE_QUIZ_MEDIA_MAX_BYTES) return { ok: false, code: "size" };
+  return { ok: true, value: prepared.value };
+}
+
+/** Step 2: uploads a prepared MP3. Pictures and sounds share the plan limit. */
+export async function uploadPreparedSound(supabase: SupabaseClient, sound: PreparedSound): Promise<MediaResult<UploadedSound>> {
   const path = newMediaPath("mp3");
   const result = await withTimeout(
-    Promise.resolve(supabase.storage.from(LIVE_QUIZ_MEDIA_BUCKET).upload(path, prepared.value.blob, {
+    Promise.resolve(supabase.storage.from(LIVE_QUIZ_MEDIA_BUCKET).upload(path, sound.blob, {
       contentType: "audio/mpeg",
       cacheControl: "31536000",
       upsert: false,
@@ -159,7 +164,13 @@ export async function uploadSound(supabase: SupabaseClient, source: Blob): Promi
     const message = `${(error as { message?: string }).message ?? ""} ${(error as { statusCode?: string }).statusCode ?? ""}`;
     return { ok: false, code: /row-level security|403|Unauthorized/i.test(message) ? "quota" : "error" };
   }
-  return { ok: true, value: { path, seconds: prepared.value.seconds, trimmed: prepared.value.trimmed } };
+  return { ok: true, value: { path, seconds: sound.seconds, trimmed: sound.trimmed } };
+}
+
+/** Both steps at once. */
+export async function uploadSound(supabase: SupabaseClient, source: Blob): Promise<MediaResult<UploadedSound>> {
+  const made = await makeSound(source);
+  return made.ok ? uploadPreparedSound(supabase, made.value) : made;
 }
 
 /** Deletes one of the teacher's own pictures or sounds (frees one place in the limit). */

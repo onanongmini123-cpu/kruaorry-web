@@ -25,6 +25,7 @@ import { QuizPrintView } from "@/components/live/QuizPrintView";
 import { LiveQuizEditor, draftFromSet, type LiveQuizDraft } from "./LiveQuizEditor";
 import { LiveQuizHost } from "./LiveQuizHost";
 import { PicturePicker } from "./PicturePicker";
+import { SoundPicker } from "./SoundPicker";
 import { BoxesMode } from "./modes/BoxesMode";
 import { CardsMode } from "./modes/CardsMode";
 import { MatchMode } from "./modes/MatchMode";
@@ -79,7 +80,7 @@ export default function LiveQuizPage() {
   const t = liveText(lang);
   const [status, setStatus] = useState<"loading" | "ready" | "missing" | "error">("loading");
   const [sets, setSets] = useState<LiveQuizSet[]>([]);
-  const [picturesOpen, setPicturesOpen] = useState(false);
+  const [picturesOpen, setPicturesOpen] = useState<false | "files" | "sound">(false);
   const [maxPlayers, setMaxPlayers] = useState<number>(FALLBACK_MAX_PLAYERS);
   const [setLimit, setSetLimit] = useState<number | null>(null);
   const [screen, setScreen] = useState<Screen>({ kind: "list" });
@@ -332,16 +333,27 @@ export default function LiveQuizPage() {
                   {sets.length === 0 && (
                     <Button variant="secondary" icon={Sparkles} onClick={addSample} loading={busyId === "sample"} disabled={atLimit}>{t.trySample}</Button>
                   )}
-                  <Button variant="ghost" icon={ImageIcon} onClick={() => setPicturesOpen(true)}>{t.myPictures}</Button>
+                  <Button variant="ghost" icon={ImageIcon} onClick={() => setPicturesOpen("files")}>{t.myPictures}</Button>
                 </div>
-                {picturesOpen && (
+                {picturesOpen === "files" && (
                   <PicturePicker
                     supabase={supabase}
                     lang={lang}
                     title={t.myPictures}
                     mode="manage"
                     usage={pictureUsage(sets)}
+                    onRecordSound={() => setPicturesOpen("sound")}
                     onClose={() => setPicturesOpen(false)}
+                  />
+                )}
+                {picturesOpen === "sound" && (
+                  <SoundPicker
+                    supabase={supabase}
+                    lang={lang}
+                    title={t.recordSoundButton}
+                    mode="manage"
+                    usage={pictureUsage(sets)}
+                    onClose={() => setPicturesOpen("files")}
                   />
                 )}
                 <p className="kru-live-libcta">

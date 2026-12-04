@@ -1,16 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState, type DragEvent } from "react";
-import { Camera, ImageIcon, Smile, Star, Trash2, X } from "lucide-react";
+import { Camera, ImageIcon, Mic, Smile, Star, Trash2, X } from "lucide-react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Button } from "@/components/ui";
 import { QuizImage } from "@/components/live/QuizImage";
+import { SoundButton } from "@/components/live/SoundButton";
 import { isPicture } from "@/lib/liveQuiz";
 import {
   LIVE_QUIZ_MEDIA_CONSENT_KEY,
   deletePicture,
   fetchMediaQuota,
-  listMyPictures,
+  listMyFiles,
   uploadPicture,
   type MediaQuota,
   type MyPicture,
@@ -54,6 +55,7 @@ export function PicturePicker({
   usage,
   onPick,
   onDeleted,
+  onRecordSound,
   onClose,
 }: {
   supabase: SupabaseClient;
@@ -67,6 +69,8 @@ export function PicturePicker({
   onPick?: (picked: PickedPicture) => void;
   /** A picture was deleted for good: drop it from anything still pointing at it. */
   onDeleted?: (path: string) => void;
+  /** "ไฟล์ของฉัน" (manage mode, 076): open the sound window to record or upload a sound. */
+  onRecordSound?: () => void;
   onClose: () => void;
 }) {
   const t = liveText(lang);
@@ -83,6 +87,7 @@ export function PicturePicker({
   const [message, setMessage] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [filter, setFilter] = useState<"all" | "picture" | "sound">("all");
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   const group = PICTURE_GROUPS.find((item) => item.id === groupId) ?? PICTURE_GROUPS[0];
@@ -92,18 +97,19 @@ export function PicturePicker({
   useEffect(() => {
     let alive = true;
     const load = async () => {
-      const [q, list] = await Promise.all([fetchMediaQuota(supabase), listMyPictures(supabase)]);
+      const [q, list] = await Promise.all([fetchMediaQuota(supabase), listMyFiles(supabase)]);
       if (!alive) return;
       setConsent(readConsent());
       if (q.ok) setQuota(q.value);
-      if (list.ok) setPictures(list.value);
+      // Picking: pictures only. "ไฟล์ของฉัน" (manage): pictures and sounds (076).
+      if (list.ok) setPictures(mode === "manage" ? list.value : list.value.filter((file) => file.kind === "picture"));
       else setLoadFailed(true);
     };
     void load();
     return () => {
       alive = false;
     };
-  }, [supabase]);
+  }, [supabase, mode]);
 
   const errorText = (code: string) =>
     code === "quota" ? t.quotaFull(quota?.max ?? 10)
@@ -162,7 +168,7 @@ export function PicturePicker({
   const tabs: { id: Tab; label: string; icon: typeof Smile }[] = [
     ...(allowEmoji && mode === "pick" ? [{ id: "emoji" as const, label: t.tabEmoji, icon: Smile }] : []),
     { id: "upload", label: t.tabUpload, icon: Camera },
-    { id: "mine", label: t.tabMine(pictures?.length ?? quota?.used ?? 0), icon: ImageIcon },
+    { id: "mine", label: mode === "manage" ? t.tabMyFiles(pictures?.length ?? quota?.used ?? 0) : t.tabMine(pictures?.length ?? quota?.used ?? 0), icon: ImageIcon },
   ];
 
   const quotaLine = quota && (
@@ -293,15 +299,35 @@ export function PicturePicker({
         {tab === "mine" && (
           <>
             {quotaLine}
+            {mode === "manage" && pictures && (
+              <div className="kru-live-files__bar">
+                <div className="kru-live-picker__tabs" role="tablist" aria-label={t.myPictures}>
+                  {([
+                    ["all", t.filterAll(pictures.length)],
+                    ["picture", t.filterPictures(pictures.filter((file) => file.kind === "picture").length)],
+                    ["sound", t.filterSounds(pictures.filter((file) => file.kind === "sound").length)],
+                  ] as const).map(([id, label]) => (
+                    <button key={id} type="button" role="tab" aria-selected={filter === id} onClick={() => setFilter(id)}>{label}</button>
+                  ))}
+                </div>
+                {onRecordSound && <Button variant="secondary" size="sm" icon={Mic} onClick={onRecordSound}>{t.recordSoundButton}</Button>}
+              </div>
+            )}
             {pictures === null && !loadFailed && <p className="kru-live-hint" role="status">{t.mineLoading}</p>}
             {loadFailed && <p className="kru-live-error">{t.mineLoadError}</p>}
             {pictures && pictures.length === 0 && <p className="kru-live-hint">{t.mineEmpty}</p>}
             {pictures && pictures.length > 0 && (
               <ul className="kru-live-mine">
-                {pictures.map((picture) => {
+                {pictures.filter((file) => filter === "all" || file.kind === filter).map((picture) => {
                   const used = usage?.get(picture.path) ?? 0;
                   return (
                     <li key={picture.path} data-current={picture.path === currentImg ? "true" : undefined}>
+                      {picture.kind === "sound" ? (
+                        <span className="kru-live-mine__sound">
+                          <span className="kru-live-mine__kind">{t.kindSound}</span>
+                          <SoundButton path={picture.path} label={t.playSound} stopLabel={t.stopSound} variant="tile" />
+                        </span>
+                      ) : (
                       <button
                         type="button"
                         className="kru-live-mine__pick"
@@ -312,13 +338,15 @@ export function PicturePicker({
                       >
                         <QuizImage path={picture.path} />
                         {picture.path === currentImg && <Star size={16} fill="currentColor" aria-hidden="true" className="kru-live-mine__on" />}
+                        {mode === "manage" && <span className="kru-live-mine__kind">{t.kindPicture}</span>}
                       </button>
+                      )}
                       <span className="kru-live-mine__used">{t.mineUsed(used)}</span>
                       <button
                         type="button"
                         className="kru-live-mine__delete"
-                        aria-label={t.deletePicture}
-                        title={t.deletePicture}
+                        aria-label={mode === "manage" ? t.deleteFile : t.deletePicture}
+                        title={mode === "manage" ? t.deleteFile : t.deletePicture}
                         disabled={busy}
                         onClick={() => setConfirming(picture.path)}
                       >
@@ -326,7 +354,7 @@ export function PicturePicker({
                       </button>
                       {confirming === picture.path && (
                         <span className="kru-live-mine__confirm" role="alert">
-                          <span>{t.confirmDelete(used)}</span>
+                          <span>{mode === "manage" ? t.confirmDeleteFile(used) : t.confirmDelete(used)}</span>
                           <Button size="sm" className="kru-live-mine__yes" onClick={() => void remove(picture.path)} loading={busy}>{t.confirmDeleteYes}</Button>
                           <Button size="sm" variant="ghost" onClick={() => setConfirming(null)}>{t.cancel}</Button>
                         </span>
