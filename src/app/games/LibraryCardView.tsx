@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Heart, Play } from "lucide-react";
-import { SUBJECT_INFO, gradeLabel, type LibraryCard } from "@/lib/liveQuizLibrary";
+import { SUBJECT_INFO, gradeLabel, type LibraryCard, type LibraryPreview } from "@/lib/liveQuizLibrary";
 import { compactCount } from "./libraryParams";
 
 export function SubjectChips({ card }: { card: Pick<LibraryCard, "subject" | "grade"> }) {
@@ -22,12 +22,32 @@ export function CardStats({ card }: { card: Pick<LibraryCard, "plays" | "likes">
   );
 }
 
+const CHOICE_LETTERS = ["ก", "ข", "ค", "ง"];
+
+/** The first question drawn like the game's question screen: picture, question, answer cards. */
+export function GameThumb({ preview }: { preview: LibraryPreview }) {
+  return (
+    <span className={`kru-fg-thumb${preview.pic ? "" : " kru-fg-thumb--nopic"}`}>
+      {preview.pic ? <span className="kru-fg-thumb__pic">{preview.pic}</span> : null}
+      <span className="kru-fg-thumb__q">{preview.text}</span>
+      <span className={`kru-fg-thumb__choices${preview.choices.length === 3 ? " kru-fg-thumb__choices--3" : ""}`}>
+        {preview.choices.map((choice, index) => (
+          <span key={index} className={`kru-fg-thumb__c kru-fg-thumb__c--${index}`}>
+            <b>{CHOICE_LETTERS[index]}</b>
+            <span>{choice}</span>
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
 export function LibraryCardView({ card, rank, compact = false }: { card: LibraryCard; rank?: number; compact?: boolean }) {
   const tone = SUBJECT_INFO[card.subject].tone;
   return (
     <Link href={`/games/${card.code}`} className={`kru-fg-card${compact ? " kru-fg-card--rail" : ""}`}>
       <span className={`kru-fg-cover kru-fg-bg-${tone}`} aria-hidden="true">
-        <span className="kru-fg-cover__pic">{card.cover}</span>
+        {card.preview ? <GameThumb preview={card.preview} /> : <span className="kru-fg-cover__pic">{card.cover}</span>}
         {rank ? <em className="kru-fg-rank">#{rank}</em> : null}
       </span>
       <span className="kru-fg-card__body">

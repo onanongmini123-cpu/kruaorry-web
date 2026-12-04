@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { Mascot } from "@/components/Mascot";
 import { LiveLangToggle } from "@/components/LiveLangToggle";
@@ -20,6 +21,8 @@ import {
   type HostSnapshot,
 } from "@/lib/liveQuiz";
 import { isLiveQuizRoomOpen } from "@/lib/liveQuizData";
+import { homeworkCodeFromInput, isHomeworkCode } from "@/lib/liveQuizHomework";
+import { homeworkText } from "@/lib/liveQuizHomeworkText";
 import { choiceLetter, formatNumber, liveText, type LiveLang, type LiveText } from "@/lib/liveQuizText";
 import { AVATARS, answerVars, avatar, isAvatarIndex, liveTheme, themeStyle, type LiveTheme } from "@/lib/liveQuizThemes";
 import { useLiveLang } from "@/lib/useLiveLang";
@@ -80,6 +83,7 @@ export default function PlayPage() {
 
 function PlayGame() {
   const supabase = useMemo(() => createClient(), []);
+  const router = useRouter();
   const [deviceLang, setDeviceLang] = useLiveLang();
   const [arrival] = useState(arrivalStep);
   const [step, setStep] = useState<Step>(arrival.step);
@@ -193,6 +197,13 @@ function PlayGame() {
 
   const submitPin = async (event: React.FormEvent) => {
     event.preventDefault();
+    // A 7-digit code is homework (การบ้าน), not a live room.
+    const homework = homeworkCodeFromInput(pinInput);
+    if (isHomeworkCode(homework)) {
+      setChecking(true);
+      router.push(`/hw/${homework}`);
+      return;
+    }
     const pin = pinFromInput(pinInput);
     if (!isRoomPin(pin)) {
       setMessage("codeInvalid");
@@ -267,13 +278,13 @@ function PlayGame() {
         <form className="kru-play__card" onSubmit={submitPin}>
           <Mascot size={72} decorative />
           <h1>{t.enterCode}</h1>
-          <p className="kru-play__sub">{t.codeHint}</p>
+          <p className="kru-play__sub">{t.codeHint}<br />{homeworkText(lang).playHint}</p>
           <input
             className="kru-play__input kru-play__input--pin"
             inputMode="numeric"
             autoComplete="off"
             pattern="[0-9 ]*"
-            maxLength={7}
+            maxLength={9}
             placeholder="123 456"
             aria-label={t.codeLabel}
             value={pinInput}

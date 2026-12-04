@@ -1,0 +1,25 @@
+/* Give-as-homework form and share box (share window, library set page). Prefix kru-hwf-.
+   Same purple-and-white look as สร้างเกมเอง. */
+.kru-hwf { display: grid; gap: 12px; }
+.kru-hwf__hint { margin: 0; color: var(--text-muted); font-size: 14.5px; line-height: 1.5; }
+.kru-hwf__field { display: grid; gap: 6px; font-weight: 700; font-size: 15px; }
+.kru-hwf__field small { font-weight: 500; color: var(--text-muted); font-size: 13px; }
+.kru-hwf__check { display: flex; align-items: flex-start; gap: 10px; font-size: 15px; font-weight: 600; cursor: pointer; }
+.kru-hwf__check input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--purple-500); flex: none; }
+.kru-hwf__check span { display: grid; gap: 2px; }
+.kru-hwf__check small { font-weight: 500; color: var(--text-muted); font-size: 13px; }
+.kru-hwf__msg { margin: 0; border-radius: 12px; padding: 10px 12px; background: var(--pink-50); color: var(--pink-700); font-weight: 700; font-size: 14.5px; }
+.kru-hwf__msg a { color: inherit; }
+.kru-hwf__small { margin: 0; font-size: 13px; color: var(--text-muted); }
+.kru-hwf__ok { margin: 0; display: flex; align-items: center; gap: 6px; font-weight: 800; color: var(--green-700); }
+.kru-hwf__link { display: flex; gap: 8px; }
+.kru-hwf__link .kru-input { flex: 1; min-width: 0; }
+.kru-hwf__more { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.kru-hwf__qr { border-radius: 12px; border: 1px solid var(--ink-200); background: #fff; }
+.kru-hwf__code { display: grid; gap: 2px; }
+.kru-hwf__code > span { font-size: 13px; font-weight: 700; color: var(--text-muted); }
+.kru-hwf__code b { font-size: 34px; letter-spacing: 3px; line-height: 1.1; color: var(--purple-700); font-variant-numeric: tabular-nums; }
+.kru-hwf__code small { font-size: 13px; color: var(--text-muted); }
+.kru-hwf__code small span { font-weight: 700; color: var(--text-strong); }
+.kru-hwf__actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.kru-hwf__actions .kru-btn { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
