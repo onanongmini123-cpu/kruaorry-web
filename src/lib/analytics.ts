@@ -44,7 +44,8 @@ export type AnalyticsEventName =
   | "library_report"
   | "homework_create"
   | "homework_open"
-  | "homework_submit";
+  | "homework_submit"
+  | "library_live";
 
 export type AnalyticsValue = string | number | boolean;
 export type AnalyticsProperties = Record<string, AnalyticsValue>;
