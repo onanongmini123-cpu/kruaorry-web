@@ -13,6 +13,7 @@ import { loadLibrarySet } from "../data";
 import { SubjectChips } from "../LibraryCardView";
 import { compactCount } from "../libraryParams";
 import { LibraryActions, type CopyOffer } from "./LibraryActions";
+import { LibraryHomework } from "./LibraryHomework";
 import "../../teach/[slug]/teach.css";
 import "../games.css";
 
@@ -112,6 +113,8 @@ export default async function LibrarySetPage({ params }: Props) {
             save={offer.save}
           />
         </section>
+
+        <LibraryHomework code={set.code} title={set.title} authenticated={viewer.authenticated} />
 
         <section className="kru-fg-box" aria-labelledby="lib-preview-title">
           <h2 id="lib-preview-title">ตัวอย่างคำถาม</h2>

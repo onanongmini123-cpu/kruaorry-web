@@ -1,0 +1,79 @@
+/* การบ้าน (student page) — "สติกเกอร์" (ครูอรรี่ chose 4 Dec 2026): black page with pink and light-purple
+   sparkles, question card and buttons like stickers (thick white edge, pink / lilac shadow), pastel answer
+   tiles (pink, lilac, mint, peach) with numbers 1-4. Text on the dark page is always white or light. */
+.kru-hw { --hw-bg: #120e16; --hw-panel: #261b31; --hw-line: #4d3866; --hw-soft: #d9c8ff; --hw-go: #ff6fb0; --hw-lilac: #c8b2ff; --hw-pink: #ff8fc7;
+  min-height: 100dvh; background: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27120%27%20height%3D%27120%27%3E%3Cpath%20transform%3D%27translate%2820%2020%29%20scale%28.5%29%27%20d%3D%27M12%202l2.2%207.4L22%2012l-7.8%202.6L12%2022l-2.2-7.4L2%2012l7.8-2.6z%27%20fill%3D%27%23ff8fc7%27%20opacity%3D%27.35%27/%3E%3Cpath%20transform%3D%27translate%28100%2090%29%20scale%28.4%29%27%20d%3D%27M12%202l2.2%207.4L22%2012l-7.8%202.6L12%2022l-2.2-7.4L2%2012l7.8-2.6z%27%20fill%3D%27%23c8b2ff%27%20opacity%3D%27.35%27/%3E%3C/svg%3E"), var(--hw-bg); color: #fff; display: flex; flex-direction: column; }
+.kru-hw__bar { padding: 14px 18px 6px; }
+.kru-hw__bar-in { max-width: 560px; margin: 0 auto; display: grid; gap: 4px; }
+.kru-hw__from { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
+.kru-hw__from > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kru-hw__title { margin: 4px 0 0; font-size: clamp(19px, 5vw, 24px); line-height: 1.3; font-weight: 800; }
+.kru-hw__meta { margin: 0; font-size: 14px; color: var(--hw-soft); }
+.kru-hw .kru-langtoggle { background: var(--hw-panel); border-color: transparent; }
+.kru-hw .kru-langtoggle button { color: #fff; }
+.kru-hw .kru-langtoggle button[aria-pressed="true"] { background: #fff; color: var(--hw-bg); }
+
+.kru-hw__main { flex: 1; width: 100%; max-width: 560px; margin: 0 auto; padding: 14px 18px 28px; display: flex; flex-direction: column; gap: 14px; }
+.kru-hw__hero { font-size: 64px; line-height: 1.1; text-align: center; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.kru-hw__field { display: grid; gap: 6px; font-size: 15px; font-weight: 700; }
+.kru-hw__field small { font-weight: 500; color: var(--hw-soft); font-size: 14px; }
+.kru-hw__input { width: 100%; border: 2px solid var(--hw-line); border-radius: 14px; padding: 12px 14px; font: inherit; font-size: 18px; font-weight: 600; color: #fff; background: var(--hw-panel); }
+.kru-hw__input::placeholder { color: var(--hw-soft); opacity: 0.7; }
+.kru-hw__input:focus { outline: none; border-color: var(--hw-lilac); box-shadow: 0 0 0 3px rgba(183, 156, 255, 0.3); }
+.kru-hw__btn { appearance: none; border: 0; border-radius: 16px; padding: 15px 16px; font: inherit; font-size: 18px; font-weight: 800; color: #fff; background: var(--hw-go); cursor: pointer; width: 100%; text-align: center; border: 3px solid #fff; box-shadow: 5px 5px 0 var(--hw-lilac); }
+.kru-hw__btn:hover:not(:disabled) { filter: brightness(1.05); }
+.kru-hw__btn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 3px 3px 0 var(--hw-lilac); }
+.kru-hw__btn:disabled { background: var(--hw-panel); color: var(--hw-soft); border-color: rgba(255, 255, 255, 0.15); cursor: default; box-shadow: none; }
+.kru-hw__btn--ghost { background: transparent; color: #fff; border: 3px solid #fff; box-shadow: 5px 5px 0 var(--hw-pink); }
+.kru-hw__btn--ghost:active:not(:disabled) { box-shadow: 3px 3px 0 var(--hw-pink); }
+.kru-hw__note { margin: 0; text-align: center; font-size: 13.5px; color: var(--hw-soft); }
+.kru-hw__msg { margin: 0; border-radius: 12px; padding: 10px 12px; background: #e8559a; color: #fff; font-weight: 700; font-size: 15px; }
+
+.kru-hw__progress-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 700; }
+.kru-hw__progress { height: 14px; border-radius: 99px; background: var(--hw-panel); border: 2px solid #fff; overflow: hidden; }
+.kru-hw__progress i { display: block; height: 100%; background: var(--hw-pink); border-radius: 99px; transition: width 0.25s ease; }
+.kru-hw__card { background: #fff; color: var(--text-strong); border: 4px solid #fff; border-radius: 22px; box-shadow: 6px 6px 0 var(--hw-pink); padding: 12px 14px 14px; display: grid; gap: 6px; position: relative; }
+.kru-hw__card .kru-hw__speak { position: absolute; top: 10px; right: 10px; }
+.kru-hw__pic { font-size: 64px; line-height: 1.1; text-align: center; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.kru-hw__q { margin: 0; font-size: clamp(19px, 5.2vw, 24px); line-height: 1.35; font-weight: 800; text-align: center; overflow-wrap: anywhere; }
+.kru-hw__card--nopic .kru-hw__q { padding: 18px 28px 8px; }
+
+.kru-hw__choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.kru-hw__choices--3 .kru-hw__choice:last-child { grid-column: 1 / -1; }
+.kru-hw__choice { --c: #ffc4de; --t: #8c1d57; appearance: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 104px; padding: 12px 10px; border: 3px solid #fff; border-radius: 20px; background: var(--c); color: var(--t); font: inherit; font-size: 19px; font-weight: 800; text-align: center; cursor: pointer; box-shadow: 5px 5px 0 rgba(200, 178, 255, 0.75); transition: opacity 0.15s ease, transform 0.1s ease; }
+.kru-hw__choice:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 3px 3px 0 rgba(200, 178, 255, 0.75); }
+.kru-hw__choice:disabled { cursor: default; }
+.kru-hw__choice b { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 999px; background: #fff; color: var(--t); font-size: 17px; }
+.kru-hw__choice span { max-width: 100%; overflow-wrap: anywhere; line-height: 1.3; }
+/* Pastel tiles (light), so their words use a deep shade of the same colour. */
+.kru-hw__choice--1 { --c: #dacbff; --t: #4b2a99; } .kru-hw__choice--2 { --c: #bff0de; --t: #0f6b52; } .kru-hw__choice--3 { --c: #ffd9b8; --t: #8a4310; }
+/* After a pick the other tiles go quieter, but their letters stay white and readable (no fading). */
+.kru-hw__choices.has-pick .kru-hw__choice:not(.is-picked):not(.is-right):not(.is-wrong) { background: color-mix(in srgb, var(--c) 35%, var(--hw-bg)); color: #fff; border-color: rgba(255, 255, 255, 0.3); box-shadow: none; }
+.kru-hw__choices.has-pick .kru-hw__choice:not(.is-picked):not(.is-right):not(.is-wrong) b { background: rgba(255, 255, 255, 0.2); color: #fff; }
+.kru-hw__choice.is-picked { outline: 4px solid #fff; outline-offset: 2px; }
+.kru-hw__choice.is-right { outline: 4px solid #7ff0d6; outline-offset: 2px; }
+.kru-hw__choice.is-wrong { outline: 4px solid #ff9cc3; outline-offset: 2px; }
+.kru-hw__toast { margin: 0; border-radius: 16px; padding: 12px 14px; font-weight: 800; font-size: 17px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.kru-hw__toast--right { background: #19a98f; color: #fff; }
+.kru-hw__toast--wrong { background: #e8559a; color: #fff; }
+
+.kru-hw__score { text-align: center; display: grid; gap: 4px; }
+.kru-hw__score .kru-hw__note { color: var(--hw-soft); }
+.kru-hw__score-big { font-size: 64px; font-weight: 900; line-height: 1; }
+.kru-hw__stars { font-size: 30px; letter-spacing: 4px; }
+.kru-hw__stars .off { opacity: 0.25; }
+.kru-hw__sent { margin: 8px 0 0; background: #19a98f; color: #fff; }
+.kru-hw__review { display: grid; gap: 10px; }
+.kru-hw__review h2 { margin: 6px 0 0; font-size: 18px; }
+.kru-hw__wrong { border-radius: 14px; padding: 10px 12px; background: var(--hw-panel); display: grid; gap: 4px; font-size: 15px; }
+.kru-hw__wrong strong { font-size: 16px; }
+.kru-hw__no { color: #ff9cc3; text-decoration: line-through; font-weight: 700; }
+.kru-hw__ok { color: #7ff0d6; font-weight: 800; }
+.kru-hw__center { margin: auto 0; text-align: center; display: grid; gap: 10px; justify-items: center; }
+.kru-hw__center h1, .kru-hw__center h2 { margin: 0; font-size: 22px; }
+.kru-hw__center p { margin: 0; color: var(--hw-soft); }
+.kru-hw__foot { margin-top: auto; }
+
+@media (prefers-reduced-motion: reduce) { .kru-hw__progress i, .kru-hw__choice { transition: none; } }
+/* Site headings default to dark ink; on this dark page they are white (the question card stays dark text). */
+.kru-hw__title, .kru-hw__review h2, .kru-hw__center h1, .kru-hw__center h2 { color: #fff; }

@@ -127,7 +127,7 @@ create table if not exists public.live_quiz_homework_attempts (
   replays integer not null default 0,
   submitted_at timestamptz not null default now(),
   constraint live_quiz_homework_attempts_student_key unique (homework_id, student_key),
-  constraint live_quiz_homework_attempts_nickname_ok check (char_length(nickname) between 1 and 20),
+  constraint live_quiz_homework_attempts_nickname_ok check (char_length(nickname) between 1 and 64),
   constraint live_quiz_homework_attempts_no_ok check (student_no is null or student_no between 1 and 99),
   constraint live_quiz_homework_attempts_answers_ok check (jsonb_typeof(answers) = 'array')
 );
@@ -505,7 +505,7 @@ begin
   if not (v_hw.closed_at is null and v_hw.due_at > pg_catalog.now()) then
     raise exception 'Homework is closed' using errcode = '55000';
   end if;
-  if pg_catalog.char_length(v_nick) not between 1 and 20 or v_nick ~ '[[:cntrl:]]' then
+  if pg_catalog.char_length(v_nick) not between 1 and 64 or v_nick ~ '[[:cntrl:]]' then
     raise exception 'Type a nickname' using errcode = '22023';
   end if;
   if p_student_no is not null and p_student_no not between 1 and 99 then

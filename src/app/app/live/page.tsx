@@ -28,6 +28,7 @@ import { CardsMode } from "./modes/CardsMode";
 import { MatchMode } from "./modes/MatchMode";
 import { WheelMode } from "./modes/WheelMode";
 import { NamePickerTool, TeamMakerTool, type ClassTool } from "./tools/ClassTools";
+import { MyHomework } from "./MyHomework";
 import { CopyOffer, TemplateOffer } from "./TemplateOffer";
 import { SharePanel } from "./SharePanel";
 import type { TeachingQuestionSet } from "@/lib/teachingSets";
@@ -83,6 +84,7 @@ export default function LiveQuizPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [homeworkKey, setHomeworkKey] = useState(0);
   const dateFormat = useMemo(
     () => new Intl.DateTimeFormat(lang === "th" ? "th-TH" : "en-GB", { day: "numeric", month: "short", year: "2-digit" }),
     [lang],
@@ -375,6 +377,8 @@ export default function LiveQuizPage() {
                   </ul>
                 )}
 
+                <MyHomework supabase={supabase} lang={lang} refreshKey={homeworkKey} />
+
                 <details className="kru-live-howto">
                   <summary>{t.howTo}</summary>
                   <ol>
@@ -425,7 +429,7 @@ export default function LiveQuizPage() {
               setSharing({ ...sharing, subject, grade });
             }
           }}
-          onClose={() => setSharing(null)}
+          onClose={() => { setSharing(null); setHomeworkKey((key) => key + 1); }}
         />
       )}
     </div>

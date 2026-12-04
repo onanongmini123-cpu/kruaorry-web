@@ -613,3 +613,15 @@
 .kru-live-libbadge--hidden { background: var(--ink-100); color: var(--ink-700); }
 .kru-live-libcta { margin: 4px 0 0; }
 .kru-live-libcta a { font-weight: 700; color: var(--purple-700); }
+
+/* การบ้านของฉัน (homework list on the hub) */
+.kru-live-hw { margin-top: 20px; display: grid; gap: 10px; }
+.kru-live-hw h2 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 20px; }
+.kru-live-hw__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.kru-live-hw__item { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border: 1px solid var(--ink-200); border-radius: 14px; background: #fff; }
+.kru-live-hw__info { display: grid; gap: 4px; min-width: 0; }
+.kru-live-hw__info b { font-size: 16px; }
+.kru-live-hw__info span { font-size: 14px; color: var(--text-muted); }
+.kru-live-hw__badge { font-style: normal; font-weight: 800; font-size: 12.5px; padding: 2px 8px; border-radius: 999px; background: var(--ink-100); color: var(--ink-600); }
+.kru-live-hw__badge.is-open { background: var(--green-50); color: var(--green-700); }
+.kru-live-hw__item .kru-btn { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }

@@ -113,7 +113,7 @@ const sameNickOtherNo = await submit(code, "ต้น", 5, [0, 1, 0]);
 assert.equal(sameNickOtherNo.first, true, "same nickname, different number = another student");
 await submit(code, "มายด์", null, [null, 1, 0]);
 await fails(submit(code, "", null, [0, 0, 0]), /Type a nickname/, "nickname needed");
-await fails(submit(code, "ก".repeat(21), null, [0, 0, 0]), /Type a nickname/, "nickname at most 20");
+await fails(submit(code, "ก".repeat(65), null, [0, 0, 0]), /Type a nickname/, "nickname at most 64 characters");
 await fails(submit(code, "เอ", 100, [0, 0, 0]), /Class number/, "number 1-99");
 await fails(submit(code, "เอ", null, [0, 0]), /do not match/, "one answer per question");
 await fails(submit(code, "เอ", null, [0, 0, 9]), /do not match/, "answer must be a choice");

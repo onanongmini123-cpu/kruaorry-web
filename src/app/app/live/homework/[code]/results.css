@@ -1,0 +1,62 @@
+/* Homework results (teacher). Prefix kru-hwr-. Same purple-and-white look as สร้างเกมเอง
+   (ครูอรรี่ chose "หน้าครูแบบ A", 4 Dec 2026). */
+.kru-hwr { display: grid; gap: 16px; }
+.kru-hwr__back { display: inline-flex; align-items: center; gap: 4px; color: var(--purple-700); font-weight: 700; text-decoration: none; width: fit-content; }
+.kru-hwr__head { display: grid; gap: 8px; }
+.kru-hwr__kicker { margin: 0; font-size: 14px; font-weight: 800; color: var(--purple-600); }
+.kru-hwr__head h1 { margin: 0; font-size: clamp(22px, 4vw, 30px); line-height: 1.25; color: var(--purple-800); }
+.kru-hwr__meta { margin: 0; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; color: var(--text-muted); font-size: 14.5px; }
+.kru-hwr__meta span { display: inline-flex; align-items: center; gap: 4px; }
+.kru-hwr__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.kru-hwr__due { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.kru-hwr__due .kru-input { width: auto; }
+.kru-hwr__share { border: 1px solid var(--ink-200); border-radius: 14px; padding: 12px 16px; background: #fff; }
+.kru-hwr__share summary { cursor: pointer; font-weight: 800; color: var(--purple-700); }
+.kru-hwr__share[open] summary { margin-bottom: 12px; }
+.kru-hwr__stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.kru-hwr__stats > div { border-radius: 14px; background: var(--purple-50); padding: 14px 16px; display: grid; gap: 2px; }
+.kru-hwr__stats b { font-size: 28px; color: var(--purple-700); line-height: 1.1; }
+.kru-hwr__stats span { font-size: 14px; color: var(--text-muted); }
+.kru-hwr__box { border: 1px solid var(--ink-200); border-radius: 14px; padding: 16px; background: #fff; display: grid; gap: 10px; }
+.kru-hwr__box h2 { margin: 0; font-size: 19px; }
+.kru-hwr__box-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.kru-hwr__sort { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
+.kru-hwr__sort .kru-input { width: auto; padding-top: 6px; padding-bottom: 6px; }
+.kru-hwr__table-wrap { overflow-x: auto; }
+.kru-hwr__table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.kru-hwr__table th { text-align: left; font-size: 13px; color: var(--text-muted); font-weight: 700; padding: 6px 8px; border-bottom: 1px solid var(--ink-200); white-space: nowrap; }
+.kru-hwr__table td { padding: 8px; border-bottom: 1px solid var(--ink-100); vertical-align: middle; white-space: nowrap; }
+.kru-hwr__name { font-weight: 700; white-space: normal !important; }
+.kru-hwr__low { color: var(--pink-700); }
+.kru-hwr__detail td { background: #faf7ff; white-space: normal; }
+.kru-hwr__answers { margin: 0 0 8px; padding-left: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px 14px; font-size: 15px; }
+.kru-hwr__answers li { display: flex; gap: 6px; align-items: flex-start; overflow-wrap: anywhere; }
+.kru-hwr__answers b { color: var(--text-muted); font-weight: 700; }
+.kru-hwr__answers small { display: block; color: var(--green-700); font-weight: 700; font-size: 13.5px; }
+.kru-hwr__questions { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.kru-hwr__questions li { display: grid; grid-template-columns: minmax(0, 1fr) 120px 48px; grid-template-areas: "q bar pct" "q count count"; gap: 2px 10px; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--ink-100); }
+.kru-hwr__qtext { grid-area: q; font-size: 15px; font-weight: 600; display: grid; gap: 2px; overflow-wrap: anywhere; }
+.kru-hwr__qno { color: var(--text-muted); }
+.kru-hwr__qtext small { color: var(--text-muted); font-weight: 500; font-size: 13px; }
+.kru-hwr__bar { grid-area: bar; height: 10px; border-radius: 99px; background: var(--ink-200); overflow: hidden; }
+.kru-hwr__bar i { display: block; height: 100%; background: var(--purple-500); border-radius: 99px; }
+.kru-hwr__questions li.is-low .kru-hwr__bar i { background: var(--pink-500); }
+.kru-hwr__pct { grid-area: pct; text-align: right; font-size: 15px; }
+.kru-hwr__count { grid-area: count; font-size: 12.5px; color: var(--text-muted); text-align: right; }
+@media (max-width: 520px) {
+  .kru-hwr__questions li { grid-template-columns: minmax(0, 1fr) 48px; grid-template-areas: "q q" "bar pct" "count count"; }
+}
+.kru-hwr__danger { display: flex; justify-content: flex-end; }
+.kru-hwr__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media print {
+  .kru-live-top, .kru-hwr__back, .kru-hwr__actions, .kru-hwr__share, .kru-hwr__noprint, .kru-hwr__sort, .kru-hwr__due { display: none !important; }
+  .kru-hwr__box { border: 0; padding: 0; }
+  .kru-hwr__table td, .kru-hwr__table th { padding: 4px 6px; }
+}
+@media (max-width: 520px) {
+  .kru-hwr__box { padding: 12px 10px; }
+  .kru-hwr__table { font-size: 14px; }
+  .kru-hwr__table th, .kru-hwr__table td { padding: 6px 4px; }
+  .kru-hwr__table .kru-live-icon { width: 34px; height: 34px; }
+}

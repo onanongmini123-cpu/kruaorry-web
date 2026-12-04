@@ -5,6 +5,7 @@ import QRCode from "qrcode";
 import { Backpack, Check, Copy, ExternalLink, Globe2, Link2, Link2Off, Lock, Send, X } from "lucide-react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Button } from "@/components/ui";
+import { HomeworkForm } from "@/components/live/HomeworkForm";
 import { trackEvent } from "@/lib/analytics";
 import type { LiveQuizSet } from "@/lib/liveQuiz";
 import { shareLiveQuizSet } from "@/lib/liveQuizData";
@@ -251,7 +252,7 @@ function LibraryForm({
   );
 }
 
-/** The share window: a private link, the "เกมจากเพื่อนครู" library, or students (coming). */
+/** The share window: a private link, the "เกมจากเพื่อนครู" library, or homework for students. */
 export function SharePanel({
   supabase,
   set,
@@ -300,12 +301,12 @@ export function SharePanel({
         <div className="kru-live-ways">
           {option("private", <Lock size={22} aria-hidden="true" />, t.sharePrivate, t.sharePrivateHint, "purple")}
           {option("library", <Globe2 size={22} aria-hidden="true" />, t.shareLibrary, t.shareLibraryHint, "green")}
-          {option("students", <Backpack size={22} aria-hidden="true" />, t.shareStudents, t.shareStudentsHint, "amber", true)}
+          {option("students", <Backpack size={22} aria-hidden="true" />, t.shareStudents, t.shareStudentsHint, "amber")}
         </div>
 
         {way === "private" && <PrivateLink t={t} supabase={supabase} set={set} onChange={onChange} />}
         {way === "library" && <LibraryForm t={t} lang={lang} supabase={supabase} set={set} entry={entry} onLibraryChange={onLibraryChange} />}
-        {way === "students" && <div className="kru-live-way__body"><p className="kru-live-hint">{t.studentsSoon}</p></div>}
+        {way === "students" && <div className="kru-live-way__body"><HomeworkForm supabase={supabase} source={{ setId: set.id }} title={set.title} lang={lang} /></div>}
       </div>
     </div>
   );
