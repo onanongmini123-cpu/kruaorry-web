@@ -7,7 +7,8 @@ from (
       select b.public
         and b.file_size_limit = 307200
         and b.allowed_mime_types @> array['image/webp', 'image/jpeg']
-        and pg_catalog.cardinality(b.allowed_mime_types) = 2
+        -- 076 later adds audio/mpeg; nothing else is allowed.
+        and b.allowed_mime_types <@ array['image/webp', 'image/jpeg', 'audio/mpeg']
         and (
           select pg_catalog.count(*) from pg_catalog.pg_policies p
           where p.schemaname = 'storage' and p.tablename = 'objects'
