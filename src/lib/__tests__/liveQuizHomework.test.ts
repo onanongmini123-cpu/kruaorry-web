@@ -1,12 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  attemptSeconds,
   classNumber,
+  clockTime,
   dueFromDateInput,
   homeworkCodeFromInput,
   homeworkCsv,
   homeworkFailure,
   isHomeworkCode,
+  needsHelp,
   playPlan,
+  questionOrder,
   questionStats,
   sortAttempts,
   toHomeworkInfo,
@@ -86,22 +90,39 @@ describe("playPlan", () => {
 
 describe("teacher report", () => {
   const attempt = (id: string, nickname: string, studentNo: number | null, answers: (number | null)[], score: number, submittedAt: string): HomeworkAttempt =>
-    ({ id, nickname, studentNo, answers, score, total: 3, replays: 0, submittedAt });
+    ({ id, nickname, studentNo, answers, times: null, score, total: 3, replays: 0, submittedAt });
   const results = toHomeworkResults({
     code: "1234567", title: "สัตว์", due_at: "2026-12-11T16:59:00Z", is_open: true, max_students: 40,
     show_answers: true, questions,
     attempts: [
-      { id: "a", nickname: "ต้น", student_no: 12, answers: [0, 0, 1], score: 1, total: 3, replays: 1, submitted_at: "2026-12-04T03:00:00Z" },
-      { id: "b", nickname: "=มายด์", student_no: 3, answers: [0, 1, null], score: 2, total: 3, replays: 0, submitted_at: "2026-12-04T02:00:00Z" },
+      { id: "a", nickname: "ต้น", student_no: 12, answers: [0, 0, 1], times: [4, 10, 60], score: 1, total: 3, replays: 1, submitted_at: "2026-12-04T03:00:00Z" },
+      { id: "b", nickname: "=มายด์", student_no: 3, answers: [0, 1, null], times: [6, 20, null], score: 2, total: 3, replays: 0, submitted_at: "2026-12-04T02:00:00Z" },
     ],
   })!;
 
-  it("counts right answers per question", () => {
+  it("counts right answers, what was chosen and the average time per question", () => {
     expect(questionStats(results)).toEqual([
-      { right: 2, answered: 2, percent: 100 },
-      { right: 1, answered: 2, percent: 50 },
-      { right: 0, answered: 1, percent: 0 },
+      { right: 2, answered: 2, percent: 100, picks: [2, 0, 0], avgSeconds: 5 },
+      { right: 1, answered: 2, percent: 50, picks: [1, 1], avgSeconds: 15 },
+      { right: 0, answered: 1, percent: 0, picks: [0, 1, 0, 0], avgSeconds: 60 },
     ]);
+  });
+
+  it("puts the hardest questions first when asked", () => {
+    const stats = questionStats(results);
+    expect(questionOrder(stats, "number")).toEqual([0, 1, 2]);
+    expect(questionOrder(stats, "hardest")).toEqual([2, 1, 0]);
+  });
+
+  it("flags students with fewer than half right and adds up their time", () => {
+    expect(needsHelp({ score: 1, total: 3 })).toBe(true);
+    expect(needsHelp({ score: 5, total: 10 })).toBe(false);
+    expect(needsHelp({ score: 0, total: 0 })).toBe(false);
+    expect(attemptSeconds(results.attempts[0])).toBe(74);
+    expect(attemptSeconds({ times: null })).toBeNull();
+    expect(attemptSeconds({ times: [null, null] })).toBeNull();
+    expect(clockTime(74)).toBe("1:14");
+    expect(clockTime(5.4)).toBe("0:05");
   });
 
   it("sorts by number, name, score or time", () => {
@@ -110,15 +131,17 @@ describe("teacher report", () => {
     expect(sortAttempts(list, "score").map((a) => a.id)).toEqual(["2", "3", "1"]);
     expect(sortAttempts(list, "time").map((a) => a.id)).toEqual(["2", "3", "1"]);
     expect(sortAttempts(list, "name").map((a) => a.id)).toEqual(["2", "1", "3"]);
+    const timed = [{ ...list[0], times: [30] }, { ...list[1], times: null }, { ...list[2], times: [10] }];
+    expect(sortAttempts(timed, "spent").map((a) => a.id)).toEqual(["3", "1", "2"]);
   });
 
   it("writes a CSV Excel opens in Thai, with formula-looking names kept as text", () => {
-    const csv = homeworkCsv(results, { number: "เลขที่", nickname: "ชื่อเล่น", score: "คะแนน", time: "เวลาส่ง", replays: "ทำซ้ำ" }, () => "4 ธ.ค.");
+    const csv = homeworkCsv(results, { number: "เลขที่", nickname: "ชื่อเล่น", score: "คะแนน", spent: "ใช้เวลา", time: "เวลาส่ง", replays: "ทำซ้ำ" }, () => "4 ธ.ค.");
     expect(csv.startsWith("﻿")).toBe(true);
     const lines = csv.slice(1).trim().split("\r\n");
-    expect(lines[0]).toBe("เลขที่,ชื่อเล่น,คะแนน,เวลาส่ง,ทำซ้ำ,1,2,3");
-    expect(lines[1]).toBe("3,'=มายด์,2/3,4 ธ.ค.,0,1,1,");
-    expect(lines[2]).toBe("12,ต้น,1/3,4 ธ.ค.,1,1,0,0");
+    expect(lines[0]).toBe("เลขที่,ชื่อเล่น,คะแนน,ใช้เวลา,เวลาส่ง,ทำซ้ำ,1,2,3");
+    expect(lines[1]).toBe("3,'=มายด์,2/3,0:26,4 ธ.ค.,0,1,1,");
+    expect(lines[2]).toBe("12,ต้น,1/3,1:14,4 ธ.ค.,1,1,0,0");
   });
 });
 

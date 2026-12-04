@@ -122,6 +122,7 @@ create table if not exists public.live_quiz_homework_attempts (
   nickname text not null,
   student_no integer,
   answers jsonb not null,
+  times jsonb,
   score integer not null,
   total integer not null,
   replays integer not null default 0,
@@ -129,7 +130,8 @@ create table if not exists public.live_quiz_homework_attempts (
   constraint live_quiz_homework_attempts_student_key unique (homework_id, student_key),
   constraint live_quiz_homework_attempts_nickname_ok check (char_length(nickname) between 1 and 64),
   constraint live_quiz_homework_attempts_no_ok check (student_no is null or student_no between 1 and 99),
-  constraint live_quiz_homework_attempts_answers_ok check (jsonb_typeof(answers) = 'array')
+  constraint live_quiz_homework_attempts_answers_ok check (jsonb_typeof(answers) = 'array'),
+  constraint live_quiz_homework_attempts_times_ok check (times is null or jsonb_typeof(times) = 'array')
 );
 
 alter table public.live_quiz_homework enable row level security;
@@ -347,7 +349,7 @@ begin
     'questions', v_hw.questions,
     'attempts', coalesce((
       select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
-        'id', a.id, 'nickname', a.nickname, 'student_no', a.student_no, 'answers', a.answers,
+        'id', a.id, 'nickname', a.nickname, 'student_no', a.student_no, 'answers', a.answers, 'times', a.times,
         'score', a.score, 'total', a.total, 'replays', a.replays, 'submitted_at', a.submitted_at
       ) order by a.submitted_at)
       from public.live_quiz_homework_attempts a where a.homework_id = v_hw.id
@@ -467,12 +469,15 @@ end;
 $$;
 
 -- Send answers: p_answers[i] = the chosen choice index for question i (original order), or
--- null when skipped. The first send of a nickname + number is kept; later sends are replays.
+-- null when skipped. p_times[i] = seconds spent on question i (optional; anything that is not
+-- a whole number of seconds becomes null, and more than an hour counts as an hour). The first
+-- send of a nickname + number is kept; later sends are replays.
 create or replace function public.live_quiz_homework_submit(
   p_code text,
   p_nickname text,
   p_student_no integer,
-  p_answers jsonb
+  p_answers jsonb,
+  p_times jsonb default null
 )
 returns jsonb
 language plpgsql
@@ -492,6 +497,8 @@ declare
   v_ok boolean;
   v_index integer;
   v_first boolean := true;
+  v_times jsonb := null;
+  v_time jsonb;
 begin
   if p_code is null or p_code !~ '^[1-9][0-9]{6}$' then
     raise exception 'Homework not found' using errcode = 'P0002';
@@ -535,6 +542,18 @@ begin
     v_correct := v_correct || pg_catalog.to_jsonb((v_question ->> 'answer')::integer);
   end loop;
 
+  if p_times is not null and pg_catalog.jsonb_typeof(p_times) = 'array' and pg_catalog.jsonb_array_length(p_times) = v_total then
+    v_times := '[]'::jsonb;
+    for v_index in 0 .. v_total - 1 loop
+      v_time := p_times -> v_index;
+      if pg_catalog.jsonb_typeof(v_time) = 'number' and (v_time #>> '{}') ~ '^[0-9]{1,9}$' then
+        v_times := v_times || pg_catalog.to_jsonb(least((v_time #>> '{}')::integer, 3600));
+      else
+        v_times := v_times || 'null'::jsonb;
+      end if;
+    end loop;
+  end if;
+
   v_key := pg_catalog.lower(v_nick) || '#' || coalesce(p_student_no::text, '');
   update public.live_quiz_homework_attempts a set replays = a.replays + 1
   where a.homework_id = v_hw.id and a.student_key = v_key;
@@ -544,8 +563,8 @@ begin
     if (select count(*) from public.live_quiz_homework_attempts a where a.homework_id = v_hw.id) >= v_hw.max_students then
       raise exception 'Homework is full (%)', v_hw.max_students using errcode = '54000';
     end if;
-    insert into public.live_quiz_homework_attempts (homework_id, student_key, nickname, student_no, answers, score, total)
-    values (v_hw.id, v_key, v_nick, p_student_no, p_answers, v_score, v_total);
+    insert into public.live_quiz_homework_attempts (homework_id, student_key, nickname, student_no, answers, times, score, total)
+    values (v_hw.id, v_key, v_nick, p_student_no, p_answers, v_times, v_score, v_total);
   end if;
 
   return pg_catalog.jsonb_build_object(
@@ -567,7 +586,7 @@ revoke all on function public.live_quiz_homework_update(text, timestamptz, boole
 revoke all on function public.live_quiz_homework_delete(text) from public, anon;
 revoke all on function public.live_quiz_homework_remove_attempt(uuid) from public, anon;
 revoke all on function public.live_quiz_homework_open(text) from public;
-revoke all on function public.live_quiz_homework_submit(text, text, integer, jsonb) from public;
+revoke all on function public.live_quiz_homework_submit(text, text, integer, jsonb, jsonb) from public;
 
 grant execute on function public.live_quiz_homework_create(uuid, text, text, timestamptz, boolean, boolean, boolean) to authenticated;
 grant execute on function public.live_quiz_homework_mine() to authenticated;
@@ -576,4 +595,4 @@ grant execute on function public.live_quiz_homework_update(text, timestamptz, bo
 grant execute on function public.live_quiz_homework_delete(text) to authenticated;
 grant execute on function public.live_quiz_homework_remove_attempt(uuid) to authenticated;
 grant execute on function public.live_quiz_homework_open(text) to anon, authenticated;
-grant execute on function public.live_quiz_homework_submit(text, text, integer, jsonb) to anon, authenticated;
+grant execute on function public.live_quiz_homework_submit(text, text, integer, jsonb, jsonb) to anon, authenticated;

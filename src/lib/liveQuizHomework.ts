@@ -68,6 +68,8 @@ export interface HomeworkAttempt {
   nickname: string;
   studentNo: number | null;
   answers: (number | null)[];
+  /** Seconds spent on each question (original order); null when not recorded. */
+  times: (number | null)[] | null;
   score: number;
   total: number;
   replays: number;
@@ -190,6 +192,7 @@ export function toAttempt(raw: unknown): HomeworkAttempt | null {
     nickname: row.nickname,
     studentNo: typeof row.student_no === "number" ? row.student_no : null,
     answers: Array.isArray(row.answers) ? row.answers.map((item) => (typeof item === "number" ? item : null)) : [],
+    times: Array.isArray(row.times) ? row.times.map((item) => (typeof item === "number" && item >= 0 ? item : null)) : null,
     score: toCount(row.score),
     total: toCount(row.total),
     replays: toCount(row.replays),
@@ -251,13 +254,14 @@ export async function openHomework(supabase: SupabaseClient, code: string): Prom
 
 export async function submitHomework(
   supabase: SupabaseClient,
-  input: { code: string; nickname: string; studentNo: number | null; answers: (number | null)[] },
+  input: { code: string; nickname: string; studentNo: number | null; answers: (number | null)[]; times?: (number | null)[] },
 ): Promise<HomeworkResult<HomeworkSubmitResult>> {
   const { data, error } = await supabase.rpc("live_quiz_homework_submit", {
     p_code: input.code,
     p_nickname: input.nickname,
     p_student_no: input.studentNo,
     p_answers: input.answers,
+    ...(input.times ? { p_times: input.times } : {}),
   });
   if (error) return homeworkFailure(error, "send");
   const row = (data ?? {}) as Record<string, unknown>;
@@ -377,32 +381,85 @@ export function playPlan(info: Pick<HomeworkInfo, "questions" | "shuffleQuestion
 // ---------------------------------------------------------------------------------------
 // Teacher report helpers
 
-/** How many students got each question right (original order). */
-export function questionStats(results: Pick<HomeworkResults, "questions" | "attempts">): { right: number; answered: number; percent: number }[] {
+/** Kahoot-style "needs help": got fewer than half right. */
+export function needsHelp(attempt: Pick<HomeworkAttempt, "score" | "total">): boolean {
+  return attempt.total > 0 && attempt.score * 2 < attempt.total;
+}
+
+/** Total seconds the student spent answering, or null when no time was recorded. */
+export function attemptSeconds(attempt: Pick<HomeworkAttempt, "times">): number | null {
+  if (!attempt.times) return null;
+  const known = attempt.times.filter((item): item is number => item !== null);
+  return known.length > 0 ? known.reduce((sum, item) => sum + item, 0) : null;
+}
+
+export interface QuestionStat {
+  right: number;
+  answered: number;
+  percent: number;
+  /** How many students chose each choice (original choice order). */
+  picks: number[];
+  /** Average seconds on this question, or null when no time was recorded. */
+  avgSeconds: number | null;
+}
+
+/** How many students got each question right, what they chose and how long it took (original order). */
+export function questionStats(results: Pick<HomeworkResults, "questions" | "attempts">): QuestionStat[] {
   return results.questions.map((question, index) => {
     let right = 0;
     let answered = 0;
+    let seconds = 0;
+    let timed = 0;
+    const picks = question.choices.map(() => 0);
     for (const attempt of results.attempts) {
+      const time = attempt.times?.[index];
+      if (typeof time === "number") {
+        seconds += time;
+        timed += 1;
+      }
       const pick = attempt.answers[index];
       if (pick === null || pick === undefined) continue;
       answered += 1;
+      if (pick >= 0 && pick < picks.length) picks[pick] += 1;
       if (pick === question.answer) right += 1;
     }
     const total = results.attempts.length;
-    return { right, answered, percent: total > 0 ? Math.round((right / total) * 100) : 0 };
+    return {
+      right,
+      answered,
+      percent: total > 0 ? Math.round((right / total) * 100) : 0,
+      picks,
+      avgSeconds: timed > 0 ? Math.round(seconds / timed) : null,
+    };
   });
 }
 
-export type AttemptSort = "number" | "name" | "score" | "time";
+export type QuestionOrder = "number" | "hardest";
+
+/** Question indexes in order: as written, or the fewest right first (ties keep their order). */
+export function questionOrder(stats: readonly QuestionStat[], order: QuestionOrder): number[] {
+  const indexes = stats.map((_, index) => index);
+  if (order === "number") return indexes;
+  return indexes.sort((a, b) => stats[a].percent - stats[b].percent || a - b);
+}
+
+export type AttemptSort = "number" | "name" | "score" | "time" | "spent";
 
 export function sortAttempts(attempts: readonly HomeworkAttempt[], sort: AttemptSort): HomeworkAttempt[] {
   const byName = (a: HomeworkAttempt, b: HomeworkAttempt) => a.nickname.localeCompare(b.nickname, "th");
   return [...attempts].sort((a, b) => {
     if (sort === "score") return b.score - a.score || byName(a, b);
     if (sort === "time") return a.submittedAt.localeCompare(b.submittedAt);
+    if (sort === "spent") return (attemptSeconds(a) ?? Infinity) - (attemptSeconds(b) ?? Infinity) || byName(a, b);
     if (sort === "name") return byName(a, b) || (a.studentNo ?? 999) - (b.studentNo ?? 999);
     return (a.studentNo ?? 999) - (b.studentNo ?? 999) || byName(a, b);
   });
+}
+
+/** 75 → "1:15" (minutes:seconds). */
+export function clockTime(seconds: number): string {
+  const whole = Math.max(0, Math.round(seconds));
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
 }
 
 const csvCell = (value: string | number | null) => {
@@ -413,8 +470,8 @@ const csvCell = (value: string | number | null) => {
 };
 
 /** A CSV (UTF-8 with BOM so Excel shows Thai) of every student, one column per question. */
-export function homeworkCsv(results: HomeworkResults, labels: { number: string; nickname: string; score: string; time: string; replays: string }, formatTime: (iso: string) => string): string {
-  const header = [labels.number, labels.nickname, labels.score, labels.time, labels.replays, ...results.questions.map((_, index) => `${index + 1}`)];
+export function homeworkCsv(results: HomeworkResults, labels: { number: string; nickname: string; score: string; spent: string; time: string; replays: string }, formatTime: (iso: string) => string): string {
+  const header = [labels.number, labels.nickname, labels.score, labels.spent, labels.time, labels.replays, ...results.questions.map((_, index) => `${index + 1}`)];
   const lines = [header.map(csvCell).join(",")];
   for (const attempt of sortAttempts(results.attempts, "number")) {
     const marks = results.questions.map((question, index) => {
@@ -422,7 +479,8 @@ export function homeworkCsv(results: HomeworkResults, labels: { number: string; 
       if (pick === null || pick === undefined) return "";
       return pick === question.answer ? "1" : "0";
     });
-    lines.push([attempt.studentNo, attempt.nickname, `${attempt.score}/${attempt.total}`, formatTime(attempt.submittedAt), attempt.replays, ...marks].map(csvCell).join(","));
+    const spent = attemptSeconds(attempt);
+    lines.push([attempt.studentNo, attempt.nickname, `${attempt.score}/${attempt.total}`, spent === null ? null : clockTime(spent), formatTime(attempt.submittedAt), attempt.replays, ...marks].map(csvCell).join(","));
   }
   return `﻿${lines.join("\r\n")}\r\n`;
 }

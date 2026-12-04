@@ -27,8 +27,17 @@ interface Progress {
   seed: number;
   index: number;
   answers: (number | null)[];
+  /** Seconds spent on each question until it was answered (original order). */
+  times: number[];
+  /** When the question on screen was shown or last answered (ms). */
+  since: number;
   result: HomeworkSubmitResult | null;
 }
+
+const MAX_SECONDS = 3600;
+// Only called from event handlers (answer, next, start), never while rendering.
+const clock = () => Date.now();
+const fresh = (count: number) => ({ answers: Array.from({ length: count }, () => null), times: Array.from({ length: count }, () => 0), since: clock() });
 
 const storageKey = (code: string) => `kruaorry.homework.${code}`;
 const newSeed = () => {
@@ -55,6 +64,10 @@ function readProgress(info: HomeworkInfo): Progress | null {
       seed: saved.seed,
       index: Math.min(Math.max(Number(saved.index) || 0, 0), count - 1),
       answers: saved.answers.map((item) => (typeof item === "number" ? item : null)),
+      times: Array.isArray(saved.times) && saved.times.length === count
+        ? saved.times.map((item) => (typeof item === "number" && item >= 0 ? Math.min(item, MAX_SECONDS) : 0))
+        : Array.from({ length: count }, () => 0),
+      since: typeof saved.since === "number" ? saved.since : Date.now(),
       result: saved.stage === "done" && saved.result ? saved.result : null,
     };
   } catch {
@@ -140,7 +153,7 @@ function HomeworkRun({ info, lang, t }: { info: HomeworkInfo; lang: LiveLang; t:
       return;
     }
     setMessage(null);
-    save({ stage: "play", nickname, studentNo, seed: newSeed(), index: 0, answers: info.questions.map(() => null), result: null });
+    save({ stage: "play", nickname, studentNo, seed: newSeed(), index: 0, ...fresh(info.questions.length), result: null });
   };
 
   if (!progress || progress.stage === "join") {
@@ -180,7 +193,7 @@ function HomeworkRun({ info, lang, t }: { info: HomeworkInfo; lang: LiveLang; t:
 
   if (progress.stage === "done" && progress.result) {
     return <HomeworkDone info={info} lang={lang} t={t} progress={progress} plan={plan} onAgain={() => {
-      save({ ...progress, stage: "play", seed: newSeed(), index: 0, answers: info.questions.map(() => null), result: null });
+      save({ ...progress, stage: "play", seed: newSeed(), index: 0, ...fresh(info.questions.length), result: null });
     }} />;
   }
 
@@ -194,20 +207,25 @@ function HomeworkRun({ info, lang, t }: { info: HomeworkInfo; lang: LiveLang; t:
 
   const pick = (shown: number) => {
     if (locked) return;
+    const now = clock();
     const answers = [...progress.answers];
     answers[step.question] = step.choiceOrder[shown];
-    save({ ...progress, answers });
+    // Time until the (last) answer on this question; reading the feedback afterwards is not counted.
+    const times = [...progress.times];
+    times[step.question] = Math.min(MAX_SECONDS, times[step.question] + Math.max(0, (now - progress.since) / 1000));
+    save({ ...progress, answers, times, since: now });
     if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate?.(20);
   };
 
   const next = async () => {
     if (!isLast) {
-      save({ ...progress, index: progress.index + 1 });
+      save({ ...progress, index: progress.index + 1, since: clock() });
       return;
     }
     setSending(true);
     setMessage(null);
-    const sent = await submitHomework(supabase, { code: info.code, nickname: progress.nickname, studentNo: progress.studentNo, answers: progress.answers });
+    const times = progress.times.map((seconds, index) => (progress.answers[index] === null ? null : Math.round(seconds)));
+    const sent = await submitHomework(supabase, { code: info.code, nickname: progress.nickname, studentNo: progress.studentNo, answers: progress.answers, times });
     setSending(false);
     if (!sent.ok) {
       setMessage(sent.code === "closed" ? t.closed : sent.code === "full" ? t.full : sent.code === "notfound" ? t.notFound : t.sendFailed);

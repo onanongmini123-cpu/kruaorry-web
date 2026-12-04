@@ -40,7 +40,7 @@ from (
   select 4, 'students (anon) may only open and send; teacher functions are closed to anon',
     coalesce((
       select pg_catalog.has_function_privilege('anon', 'public.live_quiz_homework_open(text)', 'EXECUTE')
-        and pg_catalog.has_function_privilege('anon', 'public.live_quiz_homework_submit(text, text, integer, jsonb)', 'EXECUTE')
+        and pg_catalog.has_function_privilege('anon', 'public.live_quiz_homework_submit(text, text, integer, jsonb, jsonb)', 'EXECUTE')
         and not pg_catalog.has_function_privilege('anon', 'public.live_quiz_homework_create(uuid, text, text, timestamptz, boolean, boolean, boolean)', 'EXECUTE')
         and not pg_catalog.has_function_privilege('anon', 'public.live_quiz_homework_results(text)', 'EXECUTE')
         and not pg_catalog.has_function_privilege('anon', 'public.live_quiz_homework_mine()', 'EXECUTE')
@@ -48,7 +48,7 @@ from (
         and not pg_catalog.has_function_privilege('anon', 'public.live_quiz_homework_delete(text)', 'EXECUTE')
         and not pg_catalog.has_function_privilege('anon', 'public.live_quiz_homework_remove_attempt(uuid)', 'EXECUTE')
         and not pg_catalog.has_function_privilege('authenticated', 'public.live_quiz_homework_limits()', 'EXECUTE')
-      where pg_catalog.to_regprocedure('public.live_quiz_homework_submit(text, text, integer, jsonb)') is not null
+      where pg_catalog.to_regprocedure('public.live_quiz_homework_submit(text, text, integer, jsonb, jsonb)') is not null
         and pg_catalog.to_regprocedure('public.live_quiz_homework_create(uuid, text, text, timestamptz, boolean, boolean, boolean)') is not null
     ), false)
 ) checks

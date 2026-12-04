@@ -56,7 +56,9 @@ const create = (uid, args = {}) => one(call(uid,
   [args.set ?? null, args.library ?? null, args.name ?? "ครูออน", args.due ?? null, args.shuffleQ ?? true, args.shuffleC ?? true, args.show ?? true],
 )).then((r) => r.code);
 const open = (code) => one(anon("select public.live_quiz_homework_open($1) as hw", [code])).then((r) => r.hw);
-const submit = (code, nick, no, answers) => one(anon("select public.live_quiz_homework_submit($1, $2, $3, $4::jsonb) as r", [code, nick, no, JSON.stringify(answers)])).then((r) => r.r);
+const submit = (code, nick, no, answers, times) => one(times === undefined
+  ? anon("select public.live_quiz_homework_submit($1, $2, $3, $4::jsonb) as r", [code, nick, no, JSON.stringify(answers)])
+  : anon("select public.live_quiz_homework_submit($1, $2, $3, $4::jsonb, $5::jsonb) as r", [code, nick, no, JSON.stringify(answers), JSON.stringify(times)])).then((r) => r.r);
 const results = (uid, code) => one(call(uid, "select public.live_quiz_homework_results($1) as r", [code])).then((r) => r.r);
 
 // Giving homework: members only, own sets only, valid due dates.
@@ -102,7 +104,7 @@ assert.equal(await open("1234567"), null, "unknown code");
 assert.equal(await open("abc"), null, "bad code");
 
 // Sending: score is computed here; first send counts; replays only counted.
-const first = await submit(code, "  ต้น  ", 12, [0, 0, 1]);
+const first = await submit(code, "  ต้น  ", 12, [0, 0, 1], [4, 9000, "x"]);
 assert.deepEqual({ score: first.score, total: first.total, first: first.first }, { score: 1, total: 3, first: true });
 assert.deepEqual(first.right, [true, false, false]);
 assert.deepEqual(first.correct, [0, 1, 0]);
@@ -111,7 +113,7 @@ assert.equal(again.score, 3);
 assert.equal(again.first, false, "a replay");
 const sameNickOtherNo = await submit(code, "ต้น", 5, [0, 1, 0]);
 assert.equal(sameNickOtherNo.first, true, "same nickname, different number = another student");
-await submit(code, "มายด์", null, [null, 1, 0]);
+await submit(code, "มายด์", null, [null, 1, 0], [1, 2]);
 await fails(submit(code, "", null, [0, 0, 0]), /Type a nickname/, "nickname needed");
 await fails(submit(code, "ก".repeat(65), null, [0, 0, 0]), /Type a nickname/, "nickname at most 64 characters");
 await fails(submit(code, "เอ", 100, [0, 0, 0]), /Class number/, "number 1-99");
@@ -123,6 +125,9 @@ const report = await results(teacher, code);
 assert.equal(report.attempts.length, 3);
 const ton = report.attempts.find((a) => a.nickname === "ต้น" && a.student_no === 12);
 assert.deepEqual({ score: ton.score, replays: ton.replays, answers: ton.answers }, { score: 1, replays: 1, answers: [0, 0, 1] }, "first score and answers kept");
+assert.deepEqual(ton.times, [4, 3600, null], "seconds per question kept; over an hour counts as an hour; junk becomes null");
+assert.equal(report.attempts.find((a) => a.nickname === "มายด์").times, null, "times of the wrong length are dropped, the answers still count");
+assert.equal(report.attempts.find((a) => a.nickname === "ต้น" && a.student_no === 5).times, null, "times are optional");
 assert.equal(report.questions[1].answer, 1, "the teacher sees answers");
 assert.equal(await results(other, code), null, "only the owner sees results");
 await fails(anon("select public.live_quiz_homework_results($1)", [code]), /permission denied/, "anon cannot see results");

@@ -3,7 +3,7 @@
 
 set local lock_timeout = '5s';
 
-drop function if exists public.live_quiz_homework_submit(text, text, integer, jsonb);
+drop function if exists public.live_quiz_homework_submit(text, text, integer, jsonb, jsonb);
 drop function if exists public.live_quiz_homework_open(text);
 drop function if exists public.live_quiz_homework_remove_attempt(uuid);
 drop function if exists public.live_quiz_homework_delete(text);
