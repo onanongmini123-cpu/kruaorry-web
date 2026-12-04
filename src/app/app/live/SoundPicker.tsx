@@ -86,6 +86,8 @@ export function SoundPicker({
   const [note, setNote] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Closing with a recording or an unsaved sound asks first (4 Dec 2026: the teacher closed before saving). */
+  const [leaving, setLeaving] = useState(false);
   const recordingRef = useRef<Recording | null>(null);
   const timerRef = useRef<number | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
@@ -245,6 +247,15 @@ export function SoundPicker({
     setTab(next);
   };
 
+  const requestClose = () => {
+    if (phase === "recording" || phase === "preview" || phase === "processing") {
+      setLeaving(true);
+      return;
+    }
+    if (phase === "uploading") return;
+    onClose();
+  };
+
   const quotaLine = quota && (
     <div className="kru-live-quota">
       <span>{t.quotaUsed(quota.used, quota.max)}</span>
@@ -298,13 +309,37 @@ export function SoundPicker({
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      onKeyDown={(event) => { if (event.key === "Escape") onClose(); }}
+      onKeyDown={(event) => { if (event.key === "Escape") requestClose(); }}
     >
       <div className="kru-live-picker kru-live-sound">
         <div className="kru-live-picker__head">
           <h2>{title}</h2>
-          <button type="button" className="kru-live-icon" onClick={onClose} aria-label={t.close}><X size={20} aria-hidden="true" /></button>
+          <button type="button" className="kru-live-icon" onClick={requestClose} aria-label={t.close}><X size={20} aria-hidden="true" /></button>
         </div>
+
+        {leaving && (
+          <div className="kru-live-sound__leave" role="alertdialog" aria-label={phase === "recording" ? t.unsavedRecording : t.unsavedSound}>
+            <p>{phase === "recording" ? t.unsavedRecording : t.unsavedSound}</p>
+            <div>
+              {phase === "recording" ? (
+                <Button size="sm" variant="secondary" onClick={() => setLeaving(false)}>{t.keepRecording}</Button>
+              ) : (
+                <Button
+                  size="sm"
+                  icon={Check}
+                  disabled={!prepared}
+                  onClick={() => {
+                    setLeaving(false);
+                    void acceptSound();
+                  }}
+                >
+                  {picking ? t.useSound : t.keepSound}
+                </Button>
+              )}
+              <Button size="sm" variant="ghost" onClick={onClose}>{t.closeAnyway}</Button>
+            </div>
+          </div>
+        )}
 
         <div className="kru-live-picker__modes" role="tablist" aria-label={title}>
           {([
