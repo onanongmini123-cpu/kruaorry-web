@@ -82,14 +82,14 @@ export async function uploadPicture(supabase: SupabaseClient, file: File): Promi
   if (file.size <= 0 || file.size > LIVE_QUIZ_MEDIA_MAX_SOURCE_BYTES) return { ok: false, code: "size" };
   let image;
   try {
-    image = await compressImageForUpload(file, LIVE_QUIZ_MEDIA_MAX_SIDE, 0.8, 0.82);
+    image = await compressImageForUpload(file, LIVE_QUIZ_MEDIA_MAX_SIDE, 0.8, 0.82, { longestSide: true });
   } catch {
     return { ok: false, code: "type" };
   }
   if (image.blob.size > LIVE_QUIZ_MEDIA_MAX_BYTES) {
     // A very detailed photo: try once more, smaller.
     try {
-      image = await compressImageForUpload(file, 720, 0.7, 0.72);
+      image = await compressImageForUpload(file, 720, 0.7, 0.72, { longestSide: true });
     } catch {
       return { ok: false, code: "type" };
     }

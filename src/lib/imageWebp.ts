@@ -8,6 +8,13 @@ export function fitSize(width: number, height: number, maxWidth: number): { widt
   return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
 }
 
+/** Like fitSize, but caps the longest side, so tall phone photos and screenshots shrink too. */
+export function fitLongestSide(width: number, height: number, maxSide: number): { width: number; height: number } {
+  if (!(width > 0) || !(height > 0)) return { width: 0, height: 0 };
+  const scale = Math.min(1, maxSide / Math.max(width, height));
+  return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
+}
+
 export async function compressToWebp(file: File, maxWidth: number, quality = 0.82): Promise<Blob> {
   if (!file.type.startsWith("image/")) throw new Error("ไฟล์นี้ไม่ใช่รูปภาพ");
   const bitmap = await createImageBitmap(file);
@@ -45,11 +52,17 @@ export function pickCompressedFormat(webp: Blob | null, jpeg: Blob | null): Comp
 }
 
 /** Same shrinking as compressToWebp, but falls back to JPEG where WebP cannot be encoded (iPhone/iPad). */
-export async function compressImageForUpload(file: File, maxWidth: number, quality = 0.82, jpegQuality = 0.85): Promise<CompressedImage> {
+export async function compressImageForUpload(
+  file: File,
+  maxWidth: number,
+  quality = 0.82,
+  jpegQuality = 0.85,
+  options: { longestSide?: boolean } = {},
+): Promise<CompressedImage> {
   if (!file.type.startsWith("image/")) throw new Error("ไฟล์นี้ไม่ใช่รูปภาพ");
   const bitmap = await createImageBitmap(file);
   try {
-    const { width, height } = fitSize(bitmap.width, bitmap.height, maxWidth);
+    const { width, height } = (options.longestSide ? fitLongestSide : fitSize)(bitmap.width, bitmap.height, maxWidth);
     if (width === 0) throw new Error("อ่านรูปไม่ได้");
     const canvas = document.createElement("canvas");
     canvas.width = width;

@@ -25,3 +25,17 @@ describe("pickCompressedFormat (WebP, or JPEG on iPhone/iPad)", () => {
     expect(pickCompressedFormat(null, null)).toBeNull();
   });
 });
+
+describe("fitLongestSide", () => {
+  it("caps the longest side for tall phone photos and screenshots", async () => {
+    const { fitLongestSide } = await import("@/lib/imageWebp");
+    expect(fitLongestSide(3024, 4032, 960)).toEqual({ width: 720, height: 960 });
+    expect(fitLongestSide(1170, 2532, 960)).toEqual({ width: 444, height: 960 });
+    expect(fitLongestSide(4032, 3024, 960)).toEqual({ width: 960, height: 720 });
+  });
+  it("never enlarges a small picture and rejects empty sizes", async () => {
+    const { fitLongestSide } = await import("@/lib/imageWebp");
+    expect(fitLongestSide(400, 300, 960)).toEqual({ width: 400, height: 300 });
+    expect(fitLongestSide(0, 300, 960)).toEqual({ width: 0, height: 0 });
+  });
+});
