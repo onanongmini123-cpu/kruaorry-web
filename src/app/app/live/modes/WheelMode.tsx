@@ -167,6 +167,8 @@ export function WheelMode({
           label={t.questionN(picked + 1)}
           text={question.text}
           pic={question.pic}
+          img={question.img}
+          imgs={question.imgs}
           choices={question.choices}
           answer={question.answer}
           revealed={revealed}

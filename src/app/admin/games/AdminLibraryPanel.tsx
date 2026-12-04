@@ -11,6 +11,7 @@ import {
   REJECT_REASON_TEXT,
   REPORT_REASON_TEXT,
   SUBJECT_INFO,
+  coverFromQuestions,
   gradeLabel,
   libraryOpenReports,
   libraryPublished,
@@ -24,6 +25,7 @@ import {
   type RejectReason,
 } from "@/lib/liveQuizLibrary";
 import "./adminLibrary.css";
+import { QuizImage } from "@/components/live/QuizImage";
 
 type Tab = "queue" | "reports" | "published";
 
@@ -69,7 +71,11 @@ function QueueCard({ item, supabase, onDone }: { item: QueueItem; supabase: Supa
   return (
     <article className="kru-alib-card">
       <header className="kru-alib-card__head">
-        <span className="kru-alib-cover" aria-hidden="true">{item.questions.find((q) => q.pic)?.pic ?? SUBJECT_INFO[item.subject].pic}</span>
+        <span className="kru-alib-cover" aria-hidden="true">
+          {coverFromQuestions(item.questions)
+            ? <QuizImage path={coverFromQuestions(item.questions)} className="kru-alib-coverimg" />
+            : item.questions.find((q) => q.pic)?.pic ?? SUBJECT_INFO[item.subject].pic}
+        </span>
         <div>
           <Chips subject={item.subject} grade={item.grade} />
           <h2>{item.title}</h2>
@@ -84,11 +90,12 @@ function QueueCard({ item, supabase, onDone }: { item: QueueItem; supabase: Supa
       <ol className="kru-alib-questions">
         {item.questions.map((question, index) => (
           <li key={index}>
-            <p>{question.pic && <span className="kru-alib-pic" aria-hidden="true">{question.pic}</span>}{question.text}</p>
+            <p>{question.pic && !question.img && <span className="kru-alib-pic" aria-hidden="true">{question.pic}</span>}{question.text}</p>
+            {question.img && <QuizImage path={question.img} className="kru-alib-photo" />}
             <ul>
               {question.choices.map((choice, choiceIndex) => (
                 <li key={choiceIndex} className={choiceIndex === question.answer ? "is-answer" : ""}>
-                  <b>{choiceLetter(choiceIndex, "th")}.</b> {choice}{choiceIndex === question.answer ? " ✓" : ""}
+                  <b>{choiceLetter(choiceIndex, "th")}.</b> {question.imgs?.[choiceIndex] && <QuizImage path={question.imgs[choiceIndex]} className="kru-alib-img" />} {choice}{choiceIndex === question.answer ? " ✓" : ""}
                 </li>
               ))}
             </ul>

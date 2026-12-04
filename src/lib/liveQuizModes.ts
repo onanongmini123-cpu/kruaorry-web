@@ -29,6 +29,8 @@ export interface CardPair {
   back: string;
   /** The question's picture, if it has one. */
   pic?: string;
+  /** The question's uploaded picture (075), if it has one. */
+  img?: string;
 }
 
 /** Question on the front, its correct answer on the back. */
@@ -39,6 +41,7 @@ export function cardPairs(questions: readonly LiveQuestion[]): CardPair[] {
       front: question.text.trim(),
       back: (question.choices[question.answer] ?? "").trim(),
       ...(question.pic ? { pic: question.pic } : {}),
+      ...(question.img ? { img: question.img } : {}),
     }))
     .filter((pair) => pair.front && pair.back);
 }

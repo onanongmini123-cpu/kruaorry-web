@@ -8,6 +8,7 @@ import { answerVars, liveTheme, type LiveThemeId } from "@/lib/liveQuizThemes";
 import { isMatch, matchRounds, shuffle, type CardPair } from "@/lib/liveQuizModes";
 import { liveText, type LiveLang } from "@/lib/liveQuizText";
 import { ModeFrame } from "./ModeFrame";
+import { QuestionPicture } from "@/components/live/QuizImage";
 
 interface AnswerTile { key: string; text: string }
 
@@ -174,7 +175,7 @@ export function MatchMode({
                       disabled={state === "solved"}
                       aria-pressed={state === "selected"}
                     >
-                      {pair.pic && <span className="kru-pic kru-match__pic" aria-hidden="true">{pair.pic}</span>}
+                      <QuestionPicture question={pair} className="kru-pic kru-match__pic" imageClassName="kru-match__photo" />
                       {pair.front}
                     </button>
                   </li>

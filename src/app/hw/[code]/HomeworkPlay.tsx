@@ -17,6 +17,8 @@ import {
 import { formatDue, homeworkText, type HomeworkText } from "@/lib/liveQuizHomeworkText";
 import type { LiveLang } from "@/lib/liveQuizText";
 import { useLiveLang } from "@/lib/useLiveLang";
+import { QuestionPicture, QuizImage } from "@/components/live/QuizImage";
+import { isMediaPath } from "@/lib/liveQuizMediaPath";
 
 type Stage = "join" | "play" | "done";
 
@@ -237,6 +239,7 @@ function HomeworkRun({ info, lang, t }: { info: HomeworkInfo; lang: LiveLang; t:
 
   const rightNow = practice && chosen !== null ? chosen === question.answer : null;
   const percent = Math.round(((progress.index + (chosen === null ? 0 : 1)) / plan.length) * 100);
+  const withPictures = Boolean(question.imgs?.some((img) => isMediaPath(img)));
 
   return (
     <main className="kru-hw__main">
@@ -244,9 +247,9 @@ function HomeworkRun({ info, lang, t }: { info: HomeworkInfo; lang: LiveLang; t:
         <span>{t.questionN(progress.index + 1, plan.length)}</span>
       </div>
       <div className="kru-hw__progress" aria-hidden="true"><i style={{ width: `${percent}%` }} /></div>
-      <div className={`kru-hw__card${question.pic ? "" : " kru-hw__card--nopic"}`}>
+      <div className={`kru-hw__card${question.pic || isMediaPath(question.img) ? "" : " kru-hw__card--nopic"}`}>
         <SpeakButton text={question.text} label={t.listen} stopLabel={t.stop} className="kru-hw__speak" />
-        {question.pic && <div className="kru-hw__pic" aria-hidden="true">{question.pic}</div>}
+        <QuestionPicture question={question} className="kru-hw__pic" imageClassName="kru-hw__photo" eager />
         <p className="kru-hw__q">{question.text}</p>
       </div>
       <div
@@ -262,12 +265,17 @@ function HomeworkRun({ info, lang, t }: { info: HomeworkInfo; lang: LiveLang; t:
             <button
               key={original}
               type="button"
-              className={`kru-hw__choice kru-hw__choice--${shown % 4}${state}`}
+              className={`kru-hw__choice kru-hw__choice--${shown % 4}${withPictures ? " kru-hw__choice--pic" : ""}${state}`}
               aria-pressed={shown === shownPick}
               disabled={locked && shown !== shownPick}
               onClick={() => pick(shown)}
             >
               <b aria-hidden="true">{shown + 1}</b>
+              {withPictures && (
+                <i className="kru-hw__choiceimg">
+                  {isMediaPath(question.imgs?.[original]) ? <QuizImage path={question.imgs?.[original]} eager /> : null}
+                </i>
+              )}
               <span>{question.choices[original]}{shown === shownPick && rightNow !== null ? (rightNow ? " ✓" : " ✗") : ""}</span>
             </button>
           );
@@ -328,7 +336,7 @@ function HomeworkDone({
             const correct = result.correct?.[step.question] ?? -1;
             return (
               <div key={step.question} className="kru-hw__wrong">
-                <strong>{lang === "th" ? `ข้อ ${position + 1}` : `Q${position + 1}`} {question.pic ? `${question.pic} ` : ""}{question.text}</strong>
+                <strong>{lang === "th" ? `ข้อ ${position + 1}` : `Q${position + 1}`} {question.pic && !question.img ? `${question.pic} ` : ""}{question.text}</strong>
                 <span>
                   {t.yourAnswer}: {mine === null ? <span className="kru-hw__no">{t.skipped}</span> : <span className="kru-hw__no">{question.choices[mine]}</span>}
                   {" · "}{t.answerIs}: <span className="kru-hw__ok">{question.choices[correct] ?? ""}</span>

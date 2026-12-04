@@ -1,5 +1,6 @@
 import { liveText, type LiveLang } from "@/lib/liveQuizText";
 import { isAvatarIndex, isLiveThemeId, type LiveThemeId } from "@/lib/liveQuizThemes";
+import { isMediaPath } from "@/lib/liveQuizMediaPath";
 
 /**
  * Live quiz ("เกมแข่งสด"): a teacher shows questions on the classroom screen and
@@ -43,6 +44,12 @@ export interface LiveQuestion {
   seconds: number;
   /** Optional picture shown large above the question: an emoji from the picture library. */
   pic?: string;
+  /** Optional uploaded picture (075): a `live-quiz-media` path; shown instead of `pic`. */
+  img?: string;
+  /** Optional uploaded picture per choice (075): same length as `choices`, null = none. */
+  imgs?: (string | null)[];
+  /** This question's `img` is the set's cover in the library (075). At most one per set. */
+  cover?: true;
 }
 
 const PICTURE = /\p{Extended_Pictographic}|\p{Regional_Indicator}/u;
@@ -102,12 +109,15 @@ function clampSeconds(value: number): number {
 export function cleanQuestion(question: LiveQuestion): LiveQuestion {
   const correctText = question.choices[question.answer]?.trim() ?? "";
   const kept: string[] = [];
+  const keptImgs: (string | null)[] = [];
   let answer = -1;
   question.choices.forEach((choice, index) => {
     const text = choice.trim();
     if (!text) return;
     if (index === question.answer) answer = kept.length;
     kept.push(text);
+    const img = question.imgs?.[index];
+    keptImgs.push(isMediaPath(img) ? img : null);
   });
   if (answer < 0 && correctText) answer = kept.indexOf(correctText);
   const cleaned: LiveQuestion = {
@@ -116,7 +126,13 @@ export function cleanQuestion(question: LiveQuestion): LiveQuestion {
     answer,
     seconds: clampSeconds(question.seconds),
   };
-  if (isPicture(question.pic)) cleaned.pic = question.pic.trim();
+  if (isMediaPath(question.img)) {
+    cleaned.img = question.img;
+    if (question.cover === true) cleaned.cover = true;
+  } else if (isPicture(question.pic)) {
+    cleaned.pic = question.pic.trim();
+  }
+  if (keptImgs.some((img) => img !== null)) cleaned.imgs = keptImgs;
   return cleaned;
 }
 
@@ -165,7 +181,20 @@ export function questionsFromJson(value: unknown): LiveQuestion[] {
     const answer = typeof row.answer === "number" ? row.answer : 0;
     const seconds = typeof row.seconds === "number" ? row.seconds : DEFAULT_SECONDS;
     const question: LiveQuestion = { text: row.text, choices, answer, seconds };
-    if (isPicture(row.pic)) question.pic = row.pic.trim();
+    if (isMediaPath(row.img)) {
+      question.img = row.img;
+      if (row.cover === true && !result.some((earlier) => earlier.cover)) question.cover = true;
+    } else if (isPicture(row.pic)) {
+      question.pic = row.pic.trim();
+    }
+    if (Array.isArray(row.imgs)) {
+      const saved = row.imgs as unknown[];
+      const imgs = choices.map((_, index) => {
+        const img = saved[index];
+        return isMediaPath(img) ? img : null;
+      });
+      if (imgs.some((img) => img !== null)) question.imgs = imgs;
+    }
     result.push(question);
   }
   return result;
@@ -431,7 +460,7 @@ export interface HostSnapshot {
   roster: [string, string, number][];
   /** Tags refused (room full or removed by the teacher). */
   refused: string[];
-  question?: { i: number; text: string; choices: string[]; seconds: number; remainingMs: number; pic?: string };
+  question?: { i: number; text: string; choices: string[]; seconds: number; remainingMs: number; pic?: string; img?: string; imgs?: (string | null)[] };
   reveal?: { i: number; answer: number; counts: number[] };
   scores?: Record<string, ScoreLine>;
   podium?: [string, number, number][];
@@ -467,6 +496,8 @@ export function readSnapshot(payload: unknown): HostSnapshot | null {
   if (row.theme !== undefined && !isLiveThemeId(row.theme)) return null;
   if (row.scoring !== undefined && !isScoringMode(row.scoring)) return null;
   if (row.question?.pic !== undefined && !isPicture(row.question.pic)) return null;
+  if (row.question?.img !== undefined && !isMediaPath(row.question.img)) return null;
+  if (row.question?.imgs !== undefined && (!Array.isArray(row.question.imgs) || row.question.imgs.some((img) => img !== null && !isMediaPath(img)))) return null;
   return row as HostSnapshot;
 }
 

@@ -27,6 +27,8 @@ import { choiceLetter, formatNumber, liveText, type LiveLang, type LiveText } fr
 import { AVATARS, answerVars, avatar, isAvatarIndex, liveTheme, themeStyle, type LiveTheme } from "@/lib/liveQuizThemes";
 import { useLiveLang } from "@/lib/useLiveLang";
 import "./play.css";
+import { QuestionPicture, QuizImage } from "@/components/live/QuizImage";
+import { isMediaPath } from "@/lib/liveQuizMediaPath";
 
 const SESSION_KEY = "kruaorry.liveQuiz.player";
 const JOIN_RETRY_MS = 3000;
@@ -417,6 +419,7 @@ function InRoom({
     const question = state.question;
     const left = Math.max(0, Math.ceil((deadline - now) / 1000));
     const share = question.seconds > 0 ? Math.min(1, Math.max(0, (deadline - now) / (question.seconds * 1000))) : 0;
+    const withPictures = Boolean(question.imgs?.some((img) => isMediaPath(img)));
     const mine = picked && picked.i === question.i ? picked.c : null;
     if (mine !== null) {
       return (
@@ -449,20 +452,27 @@ function InRoom({
           <span style={{ width: `${share * 100}%` }}><i>{theme.runner}</i></span>
         </div>
         <p className="kru-play__qtext">
-          {question.pic && <span className="kru-pic kru-play__pic" aria-hidden="true">{question.pic}</span>}
+          <QuestionPicture question={question} className="kru-pic kru-play__pic" imageClassName="kru-play__photo" eager />
           {question.text}
         </p>
-        <div className="kru-play__choices">
+        <div className={`kru-play__choices${withPictures ? " kru-play__choices--pics" : ""}`}>
           {question.choices.map((choice, index) => (
             <button
               key={index}
               type="button"
-              className="kru-play__choice"
+              className={`kru-play__choice${withPictures ? " kru-play__choice--pic" : ""}`}
               style={answerVars(theme, index)}
               onClick={() => onAnswer(index)}
             >
               <span className="kru-play__letter" aria-hidden="true">{choiceLetter(index, lang)}</span>
-              <span className="kru-play__choicetext">{choice}</span>
+              {withPictures && (
+                <span className="kru-play__choiceimg">
+                  {isMediaPath(question.imgs?.[index])
+                    ? <QuizImage path={question.imgs?.[index]} eager />
+                    : <span aria-hidden="true">{choice}</span>}
+                </span>
+              )}
+              {(!withPictures || isMediaPath(question.imgs?.[index])) && <span className="kru-play__choicetext">{choice}</span>}
             </button>
           ))}
         </div>

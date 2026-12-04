@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowDown, ArrowUp, ClipboardPaste, ImagePlus, Plus, Save, Trash2 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ArrowDown, ArrowUp, ClipboardPaste, ImagePlus, Plus, Save, Star, Trash2 } from "lucide-react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Button } from "@/components/ui";
+import { QuizImage } from "@/components/live/QuizImage";
 import { SpeakButton } from "@/components/live/SpeakButton";
-import { PicturePicker } from "./PicturePicker";
+import { PicturePicker, type PickedPicture } from "./PicturePicker";
 import {
   CHOICE_COLORS,
   DEFAULT_SECONDS,
@@ -20,6 +21,8 @@ import {
   type LiveQuizSet,
 } from "@/lib/liveQuiz";
 import { saveLiveQuizSet } from "@/lib/liveQuizData";
+import { pictureUsage } from "@/lib/liveQuizMedia";
+import { isMediaPath } from "@/lib/liveQuizMediaPath";
 import {
   LIBRARY_GRADES,
   LIBRARY_SUBJECTS,
@@ -44,7 +47,16 @@ export interface LiveQuizDraft {
 function forEditing(question: LiveQuestion): LiveQuestion {
   const choices = [...question.choices];
   while (choices.length < LIVE_QUIZ_LIMITS.choicesMax) choices.push("");
-  return { ...question, choices };
+  if (!question.imgs) return { ...question, choices };
+  const imgs = [...question.imgs];
+  while (imgs.length < LIVE_QUIZ_LIMITS.choicesMax) imgs.push(null);
+  return { ...question, choices, imgs };
+}
+
+/** The question whose picture is the set's library cover: the starred one, else the first. */
+function coverIndex(questions: readonly LiveQuestion[]): number {
+  const starred = questions.findIndex((question) => question.cover && isMediaPath(question.img));
+  return starred >= 0 ? starred : questions.findIndex((question) => isMediaPath(question.img));
 }
 
 export function draftFromSet(set: LiveQuizSet | null): LiveQuizDraft {
@@ -56,6 +68,7 @@ export function LiveQuizEditor({
   supabase,
   lang,
   initial,
+  otherSets = [],
   limitMessage,
   onCancel,
   onSaved,
@@ -63,6 +76,8 @@ export function LiveQuizEditor({
   supabase: SupabaseClient;
   lang: LiveLang;
   initial: LiveQuizDraft;
+  /** The teacher's other saved sets (to show where each picture is used). */
+  otherSets?: readonly LiveQuizSet[];
   /** Shown when the plan's set limit stops a new set (free accounts). */
   limitMessage: string | null;
   onCancel: () => void;
@@ -79,7 +94,9 @@ export function LiveQuizEditor({
   const [checked, setChecked] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [pickerFor, setPickerFor] = useState<number | null>(null);
+  const [pickerFor, setPickerFor] = useState<{ question: number; choice: number | null } | null>(null);
+  const usage = useMemo(() => pictureUsage([...otherSets, { questions }]), [otherSets, questions]);
+  const cover = coverIndex(questions);
 
   const update = (index: number, change: Partial<LiveQuestion>) =>
     setQuestions((current) => current.map((question, i) => (i === index ? { ...question, ...change } : question)));
@@ -100,6 +117,31 @@ export function LiveQuizEditor({
       [next[index], next[target]] = [next[target], next[index]];
       return next;
     });
+
+  const pickPicture = (target: { question: number; choice: number | null }, picked: PickedPicture) =>
+    setQuestions((current) => current.map((question, i) => {
+      if (i !== target.question) return question;
+      if (target.choice === null) {
+        if (picked && "img" in picked) return { ...question, img: picked.img, pic: undefined };
+        if (picked && "pic" in picked) return { ...question, pic: picked.pic, img: undefined, cover: undefined };
+        return { ...question, pic: undefined, img: undefined, cover: undefined };
+      }
+      const imgs = [...(question.imgs ?? question.choices.map(() => null))];
+      while (imgs.length < question.choices.length) imgs.push(null);
+      imgs[target.choice] = picked && "img" in picked ? picked.img : null;
+      return { ...question, imgs };
+    }));
+
+  /** A picture was deleted for good: nothing in this draft may keep pointing at it. */
+  const forgetPicture = (path: string) =>
+    setQuestions((current) => current.map((question) => {
+      const imgs = question.imgs?.map((img) => (img === path ? null : img));
+      if (question.img === path) return { ...question, img: undefined, cover: undefined, imgs };
+      return imgs ? { ...question, imgs } : question;
+    }));
+
+  const makeCover = (index: number) =>
+    setQuestions((current) => current.map((question, i) => ({ ...question, cover: i === index ? true : undefined })));
 
   const remove = (index: number) =>
     setQuestions((current) => (current.length <= 1 ? [blankQuestion()] : current.filter((_, i) => i !== index)));
@@ -229,18 +271,32 @@ export function LiveQuizEditor({
                 </div>
               </div>
               <div className="kru-live-q__body">
-                <button
-                  type="button"
-                  className="kru-live-q__pic"
-                  data-empty={question.pic ? "false" : "true"}
-                  onClick={() => setPickerFor(index)}
-                  aria-label={question.pic ? `${t.changePicture} ${question.pic}` : t.addPicture}
-                  title={question.pic ? t.changePicture : t.addPicture}
-                >
-                  {question.pic
-                    ? <span className="kru-pic" aria-hidden="true">{question.pic}</span>
-                    : <><ImagePlus size={22} aria-hidden="true" /><span>{t.addPicture}</span></>}
-                </button>
+                <div className="kru-live-q__picwrap">
+                  <button
+                    type="button"
+                    className="kru-live-q__pic"
+                    data-empty={question.pic || isMediaPath(question.img) ? "false" : "true"}
+                    data-photo={isMediaPath(question.img) ? "true" : undefined}
+                    onClick={() => setPickerFor({ question: index, choice: null })}
+                    aria-label={question.pic || question.img ? `${t.changePicture}${question.pic ? ` ${question.pic}` : ""}` : t.addPicture}
+                    title={question.pic || question.img ? t.changePicture : t.addPicture}
+                  >
+                    {isMediaPath(question.img)
+                      ? <QuizImage path={question.img} />
+                      : question.pic
+                        ? <span className="kru-pic" aria-hidden="true">{question.pic}</span>
+                        : <><ImagePlus size={22} aria-hidden="true" /><span>{t.addPicture}</span></>}
+                  </button>
+                  {isMediaPath(question.img) && (
+                    cover === index
+                      ? <span className="kru-live-q__cover" title={t.coverHint}><Star size={12} fill="currentColor" aria-hidden="true" /> {t.coverBadge}</span>
+                      : (
+                        <button type="button" className="kru-live-q__star" onClick={() => makeCover(index)} aria-label={t.makeCover} title={t.makeCover}>
+                          <Star size={14} aria-hidden="true" />
+                        </button>
+                      )
+                  )}
+                </div>
                 <textarea
                   className="kru-input kru-live-q__text"
                   value={question.text}
@@ -264,6 +320,18 @@ export function LiveQuizEditor({
                       style={{ ["--choice" as string]: palette.color, ["--choice-soft" as string]: palette.soft }}
                     >
                       <span className="kru-live-choice__letter" aria-hidden="true">{choiceLetter(choiceIndex, lang)}</span>
+                      <button
+                        type="button"
+                        className="kru-live-choice__pic"
+                        data-empty={isMediaPath(question.imgs?.[choiceIndex]) ? "false" : "true"}
+                        onClick={() => setPickerFor({ question: index, choice: choiceIndex })}
+                        aria-label={isMediaPath(question.imgs?.[choiceIndex]) ? t.changeChoicePicture(choiceIndex + 1) : t.addChoicePicture(choiceIndex + 1)}
+                        title={isMediaPath(question.imgs?.[choiceIndex]) ? t.changeChoicePicture(choiceIndex + 1) : t.addChoicePicture(choiceIndex + 1)}
+                      >
+                        {isMediaPath(question.imgs?.[choiceIndex])
+                          ? <QuizImage path={question.imgs?.[choiceIndex]} />
+                          : <ImagePlus size={16} aria-hidden="true" />}
+                      </button>
                       <input
                         className="kru-live-choice__input"
                         value={choice}
@@ -296,15 +364,21 @@ export function LiveQuizEditor({
         <span className="kru-live-hint">{t.questionCount(questions.length, LIVE_QUIZ_LIMITS.questionsMax)}</span>
       </div>
       {(problem || saveError) && <p className="kru-live-error" role="alert">{problem ?? saveError}</p>}
-      {pickerFor !== null && questions[pickerFor] && (
+      {pickerFor !== null && questions[pickerFor.question] && (
         <PicturePicker
+          supabase={supabase}
           lang={lang}
-          title={t.pictureFor(pickerFor + 1)}
-          value={questions[pickerFor].pic}
-          onPick={(picture) => {
-            update(pickerFor, { pic: picture });
+          title={pickerFor.choice === null ? t.pictureFor(pickerFor.question + 1) : t.choicePictureFor(pickerFor.question + 1, pickerFor.choice + 1)}
+          value={pickerFor.choice === null
+            ? { pic: questions[pickerFor.question].pic, img: questions[pickerFor.question].img }
+            : { img: questions[pickerFor.question].imgs?.[pickerFor.choice] ?? null }}
+          allowEmoji={pickerFor.choice === null}
+          usage={usage}
+          onPick={(picked) => {
+            pickPicture(pickerFor, picked);
             setPickerFor(null);
           }}
+          onDeleted={forgetPicture}
           onClose={() => setPickerFor(null)}
         />
       )}

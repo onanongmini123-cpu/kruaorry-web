@@ -9,6 +9,7 @@ import { cardPairs, shuffle } from "@/lib/liveQuizModes";
 import { liveText, type LiveLang } from "@/lib/liveQuizText";
 import { SpeakButton } from "@/components/live/SpeakButton";
 import { ModeFrame } from "./ModeFrame";
+import { QuestionPicture } from "@/components/live/QuizImage";
 
 export function CardsMode({
   set,
@@ -87,7 +88,7 @@ export function CardsMode({
               <span className="kru-cards__face kru-cards__face--front">
                 <span className="kru-cards__label">{t.front}</span>
                 <span className="kru-cards__main">
-                  {card.pic && <span className="kru-pic kru-cards__pic" aria-hidden="true">{card.pic}</span>}
+                  <QuestionPicture question={card} className="kru-pic kru-cards__pic" imageClassName="kru-cards__photo" eager />
                   <span className="kru-cards__text">{card.front}</span>
                 </span>
                 <span className="kru-cards__hint">{t.tapToFlip}</span>

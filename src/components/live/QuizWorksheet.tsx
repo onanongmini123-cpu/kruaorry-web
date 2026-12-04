@@ -1,4 +1,5 @@
 import { Mascot } from "@/components/Mascot";
+import { QuizImage } from "@/components/live/QuizImage";
 import type { LiveQuestion } from "@/lib/liveQuiz";
 import { choiceLetter, liveText, type LiveLang } from "@/lib/liveQuizText";
 import "./quizWorksheet.css";
@@ -40,14 +41,17 @@ export function QuizWorksheet({
             <li key={index}>
               <p className="kru-qsheet__q">
                 <b>{index + 1}.</b>
-                {question.pic && <span className="kru-qsheet__pic" aria-hidden="true">{question.pic}</span>}
+                {question.pic && !question.img && <span className="kru-qsheet__pic" aria-hidden="true">{question.pic}</span>}
                 <span>{question.text}</span>
               </p>
-              <ul className="kru-qsheet__choices" data-long={question.choices.some((choice) => choice.length > 28) ? "true" : "false"}>
+              {question.img && <QuizImage path={question.img} className="kru-qsheet__photo" eager />}
+              <ul className="kru-qsheet__choices" data-long={question.choices.some((choice) => choice.length > 28) ? "true" : "false"} data-pics={question.imgs?.some(Boolean) ? "true" : undefined}>
                 {question.choices.map((choice, choiceIndex) => (
                   <li key={choiceIndex}>
                     <span className="kru-qsheet__bubble" aria-hidden="true">○</span>
-                    <b>{choiceLetter(choiceIndex, lang)}.</b> {choice}
+                    <b>{choiceLetter(choiceIndex, lang)}.</b>
+                    {question.imgs?.[choiceIndex] && <QuizImage path={question.imgs[choiceIndex]} className="kru-qsheet__img" eager />}
+                    {choice}
                   </li>
                 ))}
               </ul>

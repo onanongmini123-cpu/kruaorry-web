@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Pencil, Play, Plus, Printer, Share2, Sparkles, Trash2, Zap } from "lucide-react";
+import { ImageIcon, Pencil, Play, Plus, Printer, Share2, Sparkles, Trash2, Zap } from "lucide-react";
 import { Mascot } from "@/components/Mascot";
 import { LiveLangToggle } from "@/components/LiveLangToggle";
 import { Button } from "@/components/ui";
@@ -16,6 +16,7 @@ import { deleteLiveQuizSet, listLiveQuizSets, saveLiveQuizSet } from "@/lib/live
 import { copySharedSet, libraryStatus, myLibraryEntries, type MyLibraryEntry } from "@/lib/liveQuizLibrary";
 import { PLAY_MODES, type PlayMode } from "@/lib/liveQuizModes";
 import { liveText, type LiveText } from "@/lib/liveQuizText";
+import { pictureUsage } from "@/lib/liveQuizMedia";
 import { useLiveLang } from "@/lib/useLiveLang";
 import { useLiveTheme } from "@/lib/useLiveTheme";
 import { useLiveScoring } from "@/lib/useLiveScoring";
@@ -23,6 +24,7 @@ import { ThemePicker } from "@/components/live/ThemePicker";
 import { QuizPrintView } from "@/components/live/QuizPrintView";
 import { LiveQuizEditor, draftFromSet, type LiveQuizDraft } from "./LiveQuizEditor";
 import { LiveQuizHost } from "./LiveQuizHost";
+import { PicturePicker } from "./PicturePicker";
 import { BoxesMode } from "./modes/BoxesMode";
 import { CardsMode } from "./modes/CardsMode";
 import { MatchMode } from "./modes/MatchMode";
@@ -77,6 +79,7 @@ export default function LiveQuizPage() {
   const t = liveText(lang);
   const [status, setStatus] = useState<"loading" | "ready" | "missing" | "error">("loading");
   const [sets, setSets] = useState<LiveQuizSet[]>([]);
+  const [picturesOpen, setPicturesOpen] = useState(false);
   const [maxPlayers, setMaxPlayers] = useState<number>(FALLBACK_MAX_PLAYERS);
   const [setLimit, setSetLimit] = useState<number | null>(null);
   const [screen, setScreen] = useState<Screen>({ kind: "list" });
@@ -245,6 +248,7 @@ export default function LiveQuizPage() {
             supabase={supabase}
             lang={lang}
             initial={screen.draft}
+            otherSets={sets.filter((set) => set.id !== screen.draft.id)}
             limitMessage={setLimit !== null ? t.setLimitReached(setLimit) : null}
             onCancel={backToList}
             onSaved={(saved) => {
@@ -328,7 +332,18 @@ export default function LiveQuizPage() {
                   {sets.length === 0 && (
                     <Button variant="secondary" icon={Sparkles} onClick={addSample} loading={busyId === "sample"} disabled={atLimit}>{t.trySample}</Button>
                   )}
+                  <Button variant="ghost" icon={ImageIcon} onClick={() => setPicturesOpen(true)}>{t.myPictures}</Button>
                 </div>
+                {picturesOpen && (
+                  <PicturePicker
+                    supabase={supabase}
+                    lang={lang}
+                    title={t.myPictures}
+                    mode="manage"
+                    usage={pictureUsage(sets)}
+                    onClose={() => setPicturesOpen(false)}
+                  />
+                )}
                 <p className="kru-live-libcta">
                   <Link href="/games">🌈 {t.libraryCta}</Link>
                 </p>

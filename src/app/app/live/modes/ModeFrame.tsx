@@ -11,6 +11,7 @@ import { ThemeBackdrop } from "@/components/live/ThemeBackdrop";
 import { choiceLetter, liveText, type LiveLang } from "@/lib/liveQuizText";
 import { LIVE_THEME_IDS, answerVars, themeStyle, type LiveTheme, type LiveThemeId } from "@/lib/liveQuizThemes";
 import "./modes.css";
+import { QuestionPicture, QuizImage } from "@/components/live/QuizImage";
 
 /** Shared top bar for the on-screen modes (no phones, nothing stored). */
 export function ModeFrame({
@@ -89,6 +90,8 @@ export function QuestionCard({
   label,
   text,
   pic,
+  img,
+  imgs,
   choices,
   answer,
   revealed,
@@ -100,6 +103,8 @@ export function QuestionCard({
   label: string;
   text: string;
   pic?: string;
+  img?: string;
+  imgs?: readonly (string | null)[];
   choices: readonly string[];
   answer: number;
   revealed: boolean;
@@ -111,7 +116,7 @@ export function QuestionCard({
     <div className="kru-mode-overlay" role="dialog" aria-modal="true" aria-label={label}>
       <div className="kru-mode-qcard">
         <span className="kru-live-chip">{label}</span>
-        {pic && <span className="kru-pic kru-mode-qcard__pic" aria-hidden="true">{pic}</span>}
+        <QuestionPicture question={{ pic, img }} className="kru-pic kru-mode-qcard__pic" imageClassName="kru-mode-qcard__photo" eager />
         <div className="kru-mode-qcard__textrow">
           <h2 className="kru-mode-qcard__text">{text}</h2>
           <SpeakButton text={text} label={t.speakLabel} stopLabel={t.stopSpeaking} />
@@ -120,6 +125,7 @@ export function QuestionCard({
           {choices.map((choice, index) => (
             <li key={index} data-correct={revealed ? String(index === answer) : undefined} style={answerVars(theme, index)}>
               <span className="kru-mode-qcard__letter">{revealed && index === answer ? "✓" : choiceLetter(index, lang)}</span>
+              {imgs?.[index] && <QuizImage path={imgs[index]} className="kru-mode-qcard__img" eager />}
               <span>{choice}</span>
             </li>
           ))}

@@ -625,3 +625,54 @@
 .kru-live-hw__badge { font-style: normal; font-weight: 800; font-size: 12.5px; padding: 2px 8px; border-radius: 999px; background: var(--ink-100); color: var(--ink-600); }
 .kru-live-hw__badge.is-open { background: var(--green-50); color: var(--green-700); }
 .kru-live-hw__item .kru-btn { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+
+/* 075: uploaded pictures - picker tabs (design A), upload box, my pictures, editor slots */
+.kru-live-picker__modes { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--ink-100, #f1eff7); }
+.kru-live-picker__modes button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: 44px; padding: 0 var(--sp-3); border: 0; border-radius: 11px; background: transparent; color: var(--ink-600, #665b7e); font: inherit; font-family: var(--font-display); font-weight: var(--fw-bold); font-size: var(--fs-16); cursor: pointer; }
+.kru-live-picker__modes button[aria-selected="true"] { background: #ffffff; color: var(--purple-700); box-shadow: 0 1px 3px rgba(20, 14, 50, 0.12); }
+.kru-live-drop { display: grid; justify-items: center; gap: var(--sp-2); padding: var(--sp-6) var(--sp-5); border: 2px dashed var(--purple-300); border-radius: 18px; background: var(--purple-50); text-align: center; }
+.kru-live-drop > svg { color: var(--purple-500); }
+.kru-live-drop b { font-family: var(--font-display); font-size: var(--fs-20); color: var(--purple-700); }
+.kru-live-drop > span { font-size: var(--fs-14); color: var(--text-muted); }
+.kru-live-drop .kru-btn { margin-top: var(--sp-2); }
+.kru-live-drop[data-dragging="true"] { border-style: solid; border-color: var(--purple-500); background: #ffffff; }
+.kru-live-consent { display: flex; gap: var(--sp-3); align-items: flex-start; padding: var(--sp-3) var(--sp-4); border: 1px solid #f5d98a; border-radius: 14px; background: #fff8e6; color: #6b4e00; font-size: var(--fs-14); cursor: pointer; }
+.kru-live-consent input { flex: none; width: 22px; height: 22px; margin-top: 1px; accent-color: var(--purple-600); }
+.kru-live-quota { display: flex; align-items: center; gap: var(--sp-3); font-size: var(--fs-14); color: var(--text-muted); }
+.kru-live-quota__bar { flex: 1; height: 8px; border-radius: 99px; background: var(--ink-100, #f1eff7); overflow: hidden; }
+.kru-live-quota__bar i { display: block; height: 100%; border-radius: inherit; background: var(--purple-500); }
+.kru-live-mine { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--sp-3); }
+.kru-live-mine li { position: relative; display: grid; gap: 4px; }
+.kru-live-mine__pick { position: relative; aspect-ratio: 1; padding: 0; border: 2px solid #ffffff; border-radius: 14px; overflow: hidden; background: var(--purple-50); box-shadow: 0 0 0 1px var(--border-subtle, #e5e1ee); cursor: pointer; }
+.kru-live-mine__pick:disabled { cursor: default; }
+.kru-live-mine__pick img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.kru-live-mine__pick[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--purple-600); }
+.kru-live-mine__pick:not(:disabled):hover { box-shadow: 0 0 0 2px var(--purple-300); }
+.kru-live-mine__on { position: absolute; left: 6px; top: 6px; color: #f5b400; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3)); }
+.kru-live-mine__used { font-size: var(--fs-12, 12px); color: var(--text-muted); }
+.kru-live-mine__delete { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 99px; background: rgba(34, 27, 51, 0.72); color: #ffffff; cursor: pointer; }
+.kru-live-mine__delete:hover { background: #c0392b; }
+.kru-live-mine__confirm { position: absolute; inset: 0 0 auto 0; aspect-ratio: 1; display: grid; align-content: center; justify-items: center; gap: 4px; padding: 6px; border-radius: 14px; background: rgba(255, 255, 255, 0.96); box-shadow: 0 0 0 2px #e4a1a1; text-align: center; font-size: var(--fs-12, 12px); color: var(--text-strong); }
+.kru-live-mine__confirm .kru-btn { min-height: 32px; padding: 0 10px; }
+.kru-live-mine__yes { background: #c0392b; border-color: #c0392b; }
+
+.kru-live-q__picwrap { position: relative; }
+.kru-live-q__pic[data-photo="true"] { padding: 0; overflow: hidden; }
+.kru-live-q__pic img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 14px; }
+.kru-live-q__cover { position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 2px; padding: 1px 8px; border-radius: 99px; background: #ffe58a; color: #6b4e00; font-size: 11px; font-weight: var(--fw-bold); white-space: nowrap; }
+.kru-live-q__star { position: absolute; top: -8px; right: -8px; width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--border-subtle, #e5e1ee); border-radius: 99px; background: #ffffff; color: var(--ink-500, #6f6584); cursor: pointer; }
+.kru-live-q__star:hover { color: #d49b00; border-color: #f5d98a; }
+.kru-live-choice__pic { flex: none; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 1.5px dashed var(--border-default, #d9d3ea); border-radius: 10px; background: #ffffff; color: var(--text-muted); cursor: pointer; overflow: hidden; }
+.kru-live-choice__pic[data-empty="false"] { border-style: solid; border-color: var(--purple-200); }
+.kru-live-choice__pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.kru-live-choice__pic:hover { border-color: var(--purple-400); }
+@media (max-width: 600px) {
+  .kru-live-picker { padding: var(--sp-4); }
+  .kru-live-picker__modes button { font-size: var(--fs-14); padding: 0 var(--sp-2); }
+  .kru-live-choice { gap: var(--sp-2); }
+}
+/* 075: uploaded pictures on the projector */
+.kru-live-question__photo { display: block; max-width: 100%; max-height: clamp(140px, 30vh, 340px); margin: 0 auto var(--sp-4); border-radius: 18px; object-fit: contain; }
+.kru-live-question[data-phase="reveal"] .kru-live-question__photo { display: inline-block; max-height: 1.8em; margin: 0 var(--sp-3) 0 0; border-radius: 10px; vertical-align: middle; }
+.kru-live-answers__img { position: relative; z-index: 1; flex: none; width: clamp(64px, 9vh, 104px); height: clamp(64px, 9vh, 104px); border-radius: 16px; border: 3px solid #ffffff; object-fit: cover; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15); background: #ffffff; }
+.kru-live-question[data-phase="reveal"] .kru-live-answers__img { width: 48px; height: 48px; border-radius: 10px; border-width: 2px; }

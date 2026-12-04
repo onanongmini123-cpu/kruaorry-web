@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { isPicture, isShareCode, questionsFromJson, type LiveQuestion } from "@/lib/liveQuiz";
+import { isMediaPath } from "@/lib/liveQuizMediaPath";
 
 /**
  * "เกมจากเพื่อนครู": the public library of question sets teachers share (migration 071).
@@ -80,6 +81,8 @@ export interface LibraryCard {
   cover: string;
   /** The first question, drawn as a small game screen on the card (migration 072). */
   preview?: LibraryPreview | null;
+  /** Uploaded cover picture (075): the starred question picture, else the first one. */
+  coverImg?: string | null;
   plays: number;
   likes: number;
   weekPlays: number;
@@ -126,6 +129,29 @@ export async function libraryPreviews(supabase: SupabaseClient, codes: string[])
     if (preview && isShareCode(row.code)) previews.set(row.code, preview);
   }
   return previews;
+}
+
+/** Uploaded cover pictures for library cards, by code. Empty when 075 is not applied or the call fails. */
+export async function libraryCovers(supabase: SupabaseClient, codes: string[]): Promise<Map<string, string>> {
+  const wanted = [...new Set(codes.filter(isShareCode))].slice(0, 60);
+  const covers = new Map<string, string>();
+  if (wanted.length === 0) return covers;
+  const { data, error } = await supabase.rpc("live_quiz_library_covers", { p_codes: wanted });
+  if (error) {
+    failure(error, "covers");
+    return covers;
+  }
+  for (const row of (Array.isArray(data) ? data : []) as Record<string, unknown>[]) {
+    if (isShareCode(row.code) && isMediaPath(row.img)) covers.set(row.code, row.img);
+  }
+  return covers;
+}
+
+/** The set's cover picture from its questions: the starred picture, else the first one. */
+export function coverFromQuestions(questions: readonly LiveQuestion[]): string | null {
+  return questions.find((question) => question.cover && isMediaPath(question.img))?.img
+    ?? questions.find((question) => isMediaPath(question.img))?.img
+    ?? null;
 }
 
 export interface LibrarySet extends LibraryCard {

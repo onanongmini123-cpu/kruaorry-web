@@ -77,3 +77,11 @@
 @media (prefers-reduced-motion: reduce) { .kru-hw__progress i, .kru-hw__choice { transition: none; } }
 /* Site headings default to dark ink; on this dark page they are white (the question card stays dark text). */
 .kru-hw__title, .kru-hw__review h2, .kru-hw__center h1, .kru-hw__center h2 { color: #fff; }
+
+/* 075: uploaded pictures (design 1: picture fills the tile, number in the corner, words below) */
+.kru-hw__photo { display: block; width: 100%; max-height: 210px; margin: 0 auto; border-radius: 14px; object-fit: contain; }
+.kru-hw__choice--pic { position: relative; justify-content: flex-start; gap: 6px; min-height: 0; padding: 8px 8px 10px; }
+.kru-hw__choice--pic b { position: absolute; z-index: 1; top: 2px; left: 2px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); }
+.kru-hw__choiceimg { display: block; width: 100%; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: rgba(255, 255, 255, 0.6); font-style: normal; }
+.kru-hw__choiceimg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.kru-hw__choiceimg:empty { aspect-ratio: auto; height: 0; }

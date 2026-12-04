@@ -34,6 +34,7 @@ import { closeLiveQuizRoom, openLibraryLiveRoom, openLiveQuizRoom, type OpenedRo
 import { playSfx, startMusic, stopMusic, useSoundMuted } from "@/lib/liveQuizSound";
 import { choiceLetter, formatNumber, liveText, type LiveLang } from "@/lib/liveQuizText";
 import { answerVars, avatar, liveTheme, themeStyle, type LiveThemeId } from "@/lib/liveQuizThemes";
+import { QuestionPicture, QuizImage } from "@/components/live/QuizImage";
 
 /** Late answers within this margin still count (network delay after the buzzer). */
 const ANSWER_GRACE_MS = 1500;
@@ -131,7 +132,8 @@ export function LiveQuizHost({
         choices: question.choices,
         seconds: question.seconds,
         remainingMs: Math.max(0, startedAt.current + question.seconds * 1000 - Date.now()),
-        ...(question.pic ? { pic: question.pic } : {}),
+        ...(question.img ? { img: question.img } : question.pic ? { pic: question.pic } : {}),
+        ...(question.imgs?.some(Boolean) ? { imgs: question.imgs } : {}),
       };
     }
     if ((phaseRef.current === "reveal" || phaseRef.current === "end") && question) {
@@ -593,7 +595,7 @@ export function LiveQuizHost({
           )}
           <div className="kru-live-question__textwrap">
             <h1 className="kru-live-question__text">
-              {question.pic && <span className="kru-pic kru-live-question__pic" aria-hidden="true">{question.pic}</span>}
+              <QuestionPicture question={question} className="kru-pic kru-live-question__pic" imageClassName="kru-live-question__photo" eager />
               {question.text}
             </h1>
             <SpeakButton text={question.text} label={t.speakLabel} stopLabel={t.stopSpeaking} />
@@ -606,6 +608,7 @@ export function LiveQuizHost({
                   <span className="kru-live-answers__letter" aria-hidden="true">
                     {phase === "reveal" && isCorrect ? <Check size={30} strokeWidth={3.5} /> : choiceLetter(index, lang)}
                   </span>
+                  {question.imgs?.[index] && <QuizImage path={question.imgs[index]} className="kru-live-answers__img" eager />}
                   <span className="kru-live-answers__text">{choice}</span>
                   {phase === "reveal" && (
                     <>
