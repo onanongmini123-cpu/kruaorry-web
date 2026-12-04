@@ -1,6 +1,6 @@
 import { liveText, type LiveLang } from "@/lib/liveQuizText";
 import { isAvatarIndex, isLiveThemeId, type LiveThemeId } from "@/lib/liveQuizThemes";
-import { isMediaPath } from "@/lib/liveQuizMediaPath";
+import { isMediaPath, isSoundPath } from "@/lib/liveQuizMediaPath";
 
 /**
  * Live quiz ("เกมแข่งสด"): a teacher shows questions on the classroom screen and
@@ -50,6 +50,12 @@ export interface LiveQuestion {
   imgs?: (string | null)[];
   /** This question's `img` is the set's cover in the library (075). At most one per set. */
   cover?: true;
+  /** Optional sound for the question (076): a `live-quiz-media` .mp3 path. */
+  snd?: string;
+  /** Optional sound per choice (076): same length as `choices`, null = none. */
+  snds?: (string | null)[];
+  /** Listening question (076): the question text is hidden from students; needs `snd`. */
+  listen?: true;
 }
 
 const PICTURE = /\p{Extended_Pictographic}|\p{Regional_Indicator}/u;
@@ -110,6 +116,7 @@ export function cleanQuestion(question: LiveQuestion): LiveQuestion {
   const correctText = question.choices[question.answer]?.trim() ?? "";
   const kept: string[] = [];
   const keptImgs: (string | null)[] = [];
+  const keptSnds: (string | null)[] = [];
   let answer = -1;
   question.choices.forEach((choice, index) => {
     const text = choice.trim();
@@ -118,6 +125,8 @@ export function cleanQuestion(question: LiveQuestion): LiveQuestion {
     kept.push(text);
     const img = question.imgs?.[index];
     keptImgs.push(isMediaPath(img) ? img : null);
+    const snd = question.snds?.[index];
+    keptSnds.push(isSoundPath(snd) ? snd : null);
   });
   if (answer < 0 && correctText) answer = kept.indexOf(correctText);
   const cleaned: LiveQuestion = {
@@ -133,6 +142,11 @@ export function cleanQuestion(question: LiveQuestion): LiveQuestion {
     cleaned.pic = question.pic.trim();
   }
   if (keptImgs.some((img) => img !== null)) cleaned.imgs = keptImgs;
+  if (isSoundPath(question.snd)) {
+    cleaned.snd = question.snd;
+    if (question.listen === true) cleaned.listen = true;
+  }
+  if (keptSnds.some((snd) => snd !== null)) cleaned.snds = keptSnds;
   return cleaned;
 }
 
@@ -194,6 +208,18 @@ export function questionsFromJson(value: unknown): LiveQuestion[] {
         return isMediaPath(img) ? img : null;
       });
       if (imgs.some((img) => img !== null)) question.imgs = imgs;
+    }
+    if (isSoundPath(row.snd)) {
+      question.snd = row.snd;
+      if (row.listen === true) question.listen = true;
+    }
+    if (Array.isArray(row.snds)) {
+      const saved = row.snds as unknown[];
+      const snds = choices.map((_, index) => {
+        const snd = saved[index];
+        return isSoundPath(snd) ? snd : null;
+      });
+      if (snds.some((snd) => snd !== null)) question.snds = snds;
     }
     result.push(question);
   }
@@ -460,7 +486,21 @@ export interface HostSnapshot {
   roster: [string, string, number][];
   /** Tags refused (room full or removed by the teacher). */
   refused: string[];
-  question?: { i: number; text: string; choices: string[]; seconds: number; remainingMs: number; pic?: string; img?: string; imgs?: (string | null)[] };
+  question?: {
+    i: number;
+    text: string;
+    choices: string[];
+    seconds: number;
+    remainingMs: number;
+    pic?: string;
+    img?: string;
+    imgs?: (string | null)[];
+    /** Sounds reach the phones only when the teacher chose "phones" (076). */
+    snd?: string;
+    snds?: (string | null)[];
+    /** Listening question: phones hide the question text. */
+    listen?: true;
+  };
   reveal?: { i: number; answer: number; counts: number[] };
   scores?: Record<string, ScoreLine>;
   podium?: [string, number, number][];
@@ -498,6 +538,9 @@ export function readSnapshot(payload: unknown): HostSnapshot | null {
   if (row.question?.pic !== undefined && !isPicture(row.question.pic)) return null;
   if (row.question?.img !== undefined && !isMediaPath(row.question.img)) return null;
   if (row.question?.imgs !== undefined && (!Array.isArray(row.question.imgs) || row.question.imgs.some((img) => img !== null && !isMediaPath(img)))) return null;
+  if (row.question?.snd !== undefined && !isSoundPath(row.question.snd)) return null;
+  if (row.question?.snds !== undefined && (!Array.isArray(row.question.snds) || row.question.snds.some((snd) => snd !== null && !isSoundPath(snd)))) return null;
+  if (row.question?.listen !== undefined && row.question.listen !== true) return null;
   return row as HostSnapshot;
 }
 

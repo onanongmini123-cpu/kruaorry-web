@@ -1,9 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { withTimeout } from "@/lib/asyncTimeout";
 import { compressImageForUpload } from "@/lib/imageWebp";
-import { LIVE_QUIZ_MEDIA_BUCKET, isMediaPath } from "@/lib/liveQuizMediaPath";
+import { LIVE_QUIZ_MEDIA_BUCKET, isMediaPath, isSoundPath, mediaKind, type MediaKind } from "@/lib/liveQuizMediaPath";
+import { prepareSound } from "@/lib/soundEncode";
 
-export { LIVE_QUIZ_MEDIA_BUCKET, isMediaPath, mediaUrl } from "@/lib/liveQuizMediaPath";
+export { LIVE_QUIZ_MEDIA_BUCKET, isMediaPath, isSoundPath, mediaKind, mediaUrl, soundUrl, type MediaKind } from "@/lib/liveQuizMediaPath";
 
 /**
  * Teachers' own pictures for "สร้างเกมเอง" (migration 075).
@@ -23,13 +24,16 @@ export const LIVE_QUIZ_MEDIA_MAX_SOURCE_BYTES = 25 * 1024 * 1024;
 export const LIVE_QUIZ_MEDIA_FEATURE_ID = "live_quiz.media_max";
 /** The teacher ticked "no student faces or real names" once on this device. */
 export const LIVE_QUIZ_MEDIA_CONSENT_KEY = "kruaorry.liveQuiz.pictureConsent";
+/** The teacher ticked "no real names, no voice that identifies a student" once on this device (076). */
+export const LIVE_QUIZ_SOUND_CONSENT_KEY = "kruaorry.liveQuiz.soundConsent";
 
 export interface MediaQuota {
   used: number;
   max: number;
 }
 
-export type MediaResult<T> = { ok: true; value: T } | { ok: false; code: "auth" | "quota" | "type" | "size" | "network" | "error" };
+export type MediaErrorCode = "auth" | "quota" | "type" | "size" | "network" | "error" | "empty";
+export type MediaResult<T> = { ok: true; value: T } | { ok: false; code: MediaErrorCode };
 
 export function quotaLeft(quota: MediaQuota | null): number {
   if (!quota) return 0;
@@ -49,12 +53,15 @@ export async function fetchMediaQuota(supabase: SupabaseClient): Promise<MediaRe
 
 export interface MyPicture {
   path: string;
+  /** Picture (075) or sound (076); both count toward the same limit. */
+  kind: MediaKind;
   createdAt: string;
   bytes: number;
 }
+export type MyFile = MyPicture;
 
-/** The signed-in teacher's own pictures, newest first (storage only lists the owner's files). */
-export async function listMyPictures(supabase: SupabaseClient): Promise<MediaResult<MyPicture[]>> {
+/** The signed-in teacher's own pictures AND sounds, newest first (storage only lists the owner's files). */
+export async function listMyFiles(supabase: SupabaseClient): Promise<MediaResult<MyFile[]>> {
   const result = await withTimeout(
     Promise.resolve(supabase.storage.from(LIVE_QUIZ_MEDIA_BUCKET).list("q", { limit: 1000, sortBy: { column: "created_at", order: "desc" } })),
     "my pictures",
@@ -62,17 +69,24 @@ export async function listMyPictures(supabase: SupabaseClient): Promise<MediaRes
   if (!result.ok) return { ok: false, code: "network" };
   const { data, error } = result.value;
   if (error || !data) return { ok: false, code: "error" };
-  const pictures: MyPicture[] = [];
+  const files: MyFile[] = [];
   for (const item of data) {
     const path = `q/${item.name}`;
-    if (!isMediaPath(path)) continue;
+    const kind = mediaKind(path);
+    if (!kind) continue;
     const size = Number((item.metadata as { size?: unknown } | null)?.size);
-    pictures.push({ path, createdAt: item.created_at ?? "", bytes: Number.isFinite(size) ? size : 0 });
+    files.push({ path, kind, createdAt: item.created_at ?? "", bytes: Number.isFinite(size) ? size : 0 });
   }
-  return { ok: true, value: pictures };
+  return { ok: true, value: files };
 }
 
-function newMediaPath(extension: "webp" | "jpg"): string {
+/** Pictures only (the picture window's "รูปของฉัน" tab). */
+export async function listMyPictures(supabase: SupabaseClient): Promise<MediaResult<MyFile[]>> {
+  const result = await listMyFiles(supabase);
+  return result.ok ? { ok: true, value: result.value.filter((file) => file.kind === "picture") } : result;
+}
+
+function newMediaPath(extension: "webp" | "jpg" | "mp3"): string {
   return `q/${crypto.randomUUID()}.${extension}`;
 }
 
@@ -115,8 +129,42 @@ export async function uploadPicture(supabase: SupabaseClient, file: File): Promi
   return { ok: true, value: path };
 }
 
+export interface UploadedSound {
+  path: string;
+  seconds: number;
+  /** The source was longer than 30 s and only the first 30 s were kept. */
+  trimmed: boolean;
+}
+
+/** Turns a recording or a sound file into a small MP3 (first 30 s), then uploads it. Same limit as pictures. */
+export async function uploadSound(supabase: SupabaseClient, source: Blob): Promise<MediaResult<UploadedSound>> {
+  if (source.size <= 0 || source.size > LIVE_QUIZ_MEDIA_MAX_SOURCE_BYTES) return { ok: false, code: "size" };
+  if (source.type && !/^(audio|video)\//i.test(source.type)) return { ok: false, code: "type" };
+  const prepared = await prepareSound(source);
+  if (!prepared.ok) return { ok: false, code: prepared.code };
+  if (prepared.value.blob.size > LIVE_QUIZ_MEDIA_MAX_BYTES) return { ok: false, code: "size" };
+  const path = newMediaPath("mp3");
+  const result = await withTimeout(
+    Promise.resolve(supabase.storage.from(LIVE_QUIZ_MEDIA_BUCKET).upload(path, prepared.value.blob, {
+      contentType: "audio/mpeg",
+      cacheControl: "31536000",
+      upsert: false,
+    })),
+    "sound upload",
+    20000,
+  );
+  if (!result.ok) return { ok: false, code: "network" };
+  const { error } = result.value;
+  if (error) {
+    const message = `${(error as { message?: string }).message ?? ""} ${(error as { statusCode?: string }).statusCode ?? ""}`;
+    return { ok: false, code: /row-level security|403|Unauthorized/i.test(message) ? "quota" : "error" };
+  }
+  return { ok: true, value: { path, seconds: prepared.value.seconds, trimmed: prepared.value.trimmed } };
+}
+
+/** Deletes one of the teacher's own pictures or sounds (frees one place in the limit). */
 export async function deletePicture(supabase: SupabaseClient, path: string): Promise<MediaResult<true>> {
-  if (!isMediaPath(path)) return { ok: false, code: "error" };
+  if (!mediaKind(path)) return { ok: false, code: "error" };
   const result = await withTimeout(Promise.resolve(supabase.storage.from(LIVE_QUIZ_MEDIA_BUCKET).remove([path])), "picture delete");
   if (!result.ok) return { ok: false, code: "network" };
   const { data, error } = result.value;
@@ -124,16 +172,20 @@ export async function deletePicture(supabase: SupabaseClient, path: string): Pro
   return { ok: true, value: true };
 }
 
-/** Every picture path a question uses (question picture first, then choice pictures). */
-export function picturesInQuestion(question: { img?: string; imgs?: (string | null)[] }): string[] {
+type MediaQuestion = { img?: string; imgs?: (string | null)[]; snd?: string; snds?: (string | null)[] };
+
+/** Every uploaded file a question uses: pictures first (question, choices), then sounds. */
+export function picturesInQuestion(question: MediaQuestion): string[] {
   const found: string[] = [];
   if (isMediaPath(question.img)) found.push(question.img);
   for (const path of question.imgs ?? []) if (isMediaPath(path)) found.push(path);
+  if (isSoundPath(question.snd)) found.push(question.snd);
+  for (const path of question.snds ?? []) if (isSoundPath(path)) found.push(path);
   return found;
 }
 
-/** How many of the teacher's sets use each picture (for "ใช้ใน n ชุด" and safe deleting). */
-export function pictureUsage(sets: readonly { questions: readonly { img?: string; imgs?: (string | null)[] }[] }[]): Map<string, number> {
+/** How many of the teacher's sets use each picture or sound (for "ใช้ใน n ชุด" and safe deleting). */
+export function pictureUsage(sets: readonly { questions: readonly MediaQuestion[] }[]): Map<string, number> {
   const usage = new Map<string, number>();
   for (const set of sets) {
     const inSet = new Set<string>();

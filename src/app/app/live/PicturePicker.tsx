@@ -131,7 +131,7 @@ export function PicturePicker({
       if (result.code === "quota") setQuota((current) => (current ? { ...current, used: current.max } : current));
       return;
     }
-    const added: MyPicture = { path: result.value, createdAt: new Date().toISOString(), bytes: 0 };
+    const added: MyPicture = { path: result.value, kind: "picture", createdAt: new Date().toISOString(), bytes: 0 };
     setPictures((current) => [added, ...(current ?? [])]);
     setQuota((current) => (current ? { ...current, used: current.used + 1 } : current));
     if (picking) onPick?.({ img: result.value });
