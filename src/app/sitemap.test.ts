@@ -2,8 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 import type { PublicResource } from "./resources/catalog";
 
 vi.mock("./resources/data", () => ({ loadPublicResources: vi.fn() }));
+vi.mock("./games/data", () => ({ loadLibrarySitemap: vi.fn(async () => null) }));
 
 import { loadPublicResources } from "./resources/data";
+import { loadLibrarySitemap } from "./games/data";
 import sitemap, * as sitemapModule from "./sitemap";
 
 const UUID = "4cf231ef-9488-4239-b633-96393c251a72";
@@ -80,5 +82,47 @@ describe("sitemap", () => {
       expect(entries.find((entry) => entry.url === languages.th)?.alternates).toEqual({ languages });
       expect(entries.find((entry) => entry.url === languages.en)?.alternates).toEqual({ languages });
     }
+  });
+
+  describe("เกมจากเพื่อนครู sets (ครูเลือก 5 ธ.ค.: ใส่ทั้งไทยและอังกฤษ)", () => {
+    const library = {
+      sets: [
+        { code: "68709722488e", publishedAt: "2026-12-03T15:15:12.767Z" },
+        { code: "0123456789ab", publishedAt: "2026-12-03T15:16:12.767Z" },
+      ],
+      english: new Set(["68709722488e"]),
+    };
+
+    it("lists every set's Thai page, and the English page of an English set, paired", async () => {
+      vi.mocked(loadPublicResources).mockResolvedValue({ status: "ready", resources: [] });
+      vi.mocked(loadLibrarySitemap).mockResolvedValueOnce(library);
+      const entries = await sitemap();
+      const urls = entries.map((entry) => entry.url);
+      expect(urls.slice(STATIC_PAGES.length)).toEqual([
+        "https://kruaorry.com/games/68709722488e",
+        "https://kruaorry.com/en/games/68709722488e",
+        "https://kruaorry.com/games/0123456789ab",
+      ]);
+      const languages = { th: "https://kruaorry.com/games/68709722488e", en: "https://kruaorry.com/en/games/68709722488e", "x-default": "https://kruaorry.com/games/68709722488e" };
+      expect(entries.find((entry) => entry.url === languages.th)?.alternates).toEqual({ languages });
+      expect(entries.find((entry) => entry.url === languages.en)?.alternates).toEqual({ languages });
+      expect(entries.find((entry) => entry.url === "https://kruaorry.com/games/0123456789ab")?.alternates).toBeUndefined();
+      expect(urls).not.toContain("https://kruaorry.com/en/games/0123456789ab");
+      expect(entries.find((entry) => entry.url === languages.th)?.lastModified).toBe("2026-12-03T15:15:12.767Z");
+    });
+
+    it("keeps the sets even when the resource catalogue cannot be read", async () => {
+      vi.mocked(loadPublicResources).mockResolvedValue({ status: "unavailable", resources: [] });
+      vi.mocked(loadLibrarySitemap).mockResolvedValueOnce(library);
+      const urls = (await sitemap()).map((entry) => entry.url);
+      expect(urls).toContain("https://kruaorry.com/games/0123456789ab");
+    });
+
+    it("leaves the sets out when the list cannot be read", async () => {
+      vi.mocked(loadPublicResources).mockResolvedValue({ status: "ready", resources: [] });
+      vi.mocked(loadLibrarySitemap).mockResolvedValueOnce(null);
+      const urls = (await sitemap()).map((entry) => entry.url);
+      expect(urls).toEqual(STATIC_PAGES);
+    });
   });
 });

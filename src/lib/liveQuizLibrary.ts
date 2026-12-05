@@ -218,6 +218,8 @@ export interface LibraryQuery {
   offset?: number;
   /** Only sets written in this language (084). Left out = every language, as before 084. */
   lang?: "th" | "en" | null;
+  /** With lang: fail instead of listing every set when the database has no 084 yet (the sitemap). */
+  strictLang?: boolean;
 }
 
 export async function listLibrary(
@@ -235,7 +237,7 @@ export async function listLibrary(
   };
   // p_lang is sent only when asked for, so the Thai pages make exactly the call they made before 084.
   let { data, error } = await supabase.rpc("live_quiz_library_list", query.lang ? { ...base, p_lang: query.lang } : base);
-  if (error && query.lang && error.code === "PGRST202") {
+  if (error && query.lang && !query.strictLang && error.code === "PGRST202") {
     // A database without 084 has no p_lang: show every set rather than an error page.
     ({ data, error } = await supabase.rpc("live_quiz_library_list", base));
   }
