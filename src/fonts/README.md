@@ -15,3 +15,14 @@ subsets, the same two subsets the site used before). Each file is declared with 
 characters as before. The license texts must stay with the font files (OFL requires it).
 Fonts are not modified. To update, download the newer woff2 files the same way and keep the
 file names.
+
+## Link-preview fonts (`og/`)
+
+`og/anuphan-og-thai-700.ttf` and `og/anuphan-og-latin-700.ttf` are used only to draw the
+share pictures of "เกมจากเพื่อนครู" sets (`src/app/games/[code]/opengraph-image.tsx`). They are
+the bold (700) instance of the Anuphan files above, made by `scripts/og-font/build_og_font.py`,
+renamed "Anuphan OG". The Thai file also gives private-use code points to Anuphan's own
+alternate glyphs (and five tone marks moved left the way the font's positioning rules move
+them) plus an empty zero-width space, because the picture renderer does not apply the font's
+Thai rules; `src/lib/thaiOgShaping.ts` picks them. Same license as Anuphan
+(`licenses/OFL-Anuphan.txt`). To rebuild after updating Anuphan, run the script.

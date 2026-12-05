@@ -13,6 +13,7 @@ import {
   reportLibrarySet,
   type ReportReason,
 } from "@/lib/liveQuizLibrary";
+import { ShareButton } from "./ShareSheet";
 
 export interface CopyOffer {
   href: string;
@@ -20,15 +21,19 @@ export interface CopyOffer {
   note: string | null;
 }
 
-/** Like, print, copy and report for one library set. Counts one play per visit. */
+/** Share, like, print, copy and report for one library set. Counts one play per visit. */
 export function LibraryActions({
   code,
+  title,
+  cover,
   liked: initialLiked,
   likes: initialLikes,
   authenticated,
   copy,
 }: {
   code: string;
+  title: string;
+  cover: string;
   liked: boolean;
   likes: number;
   authenticated: boolean;
@@ -89,6 +94,7 @@ export function LibraryActions({
   return (
     <>
       <div className="kru-fg-actions">
+        <ShareButton code={code} title={title} cover={cover} />
         {authenticated ? (
           <button type="button" className="kru-btn kru-btn--secondary kru-fg-like" aria-pressed={liked} onClick={toggleLike} disabled={busy}>
             <Heart size={18} aria-hidden="true" /> {liked ? "ถูกใจแล้ว" : "ถูกใจ"} · {likes}

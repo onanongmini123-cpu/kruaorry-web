@@ -42,6 +42,7 @@ export type AnalyticsEventName =
   | "library_submit"
   | "library_like"
   | "library_report"
+  | "library_share"
   | "homework_create"
   | "homework_open"
   | "homework_submit"
