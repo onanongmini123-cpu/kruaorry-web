@@ -1,4 +1,4 @@
--- ROLLBACK of 082 (language of each library set). Puts back the 071 list function exactly and
+-- ROLLBACK of 083 (language of each library set). Puts back the 071 list function exactly and
 -- drops the generated column. No row changes. Roll back the site code that passes p_lang first,
 -- or the English library page shows its load error until it is.
 

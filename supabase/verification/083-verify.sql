@@ -1,5 +1,5 @@
--- READ-ONLY verification for migration 082. After applying 082 every row must return ok = true.
--- Before 082 (and after its ROLLBACK) rows 1–3 return ok = false (never an error).
+-- READ-ONLY verification for migration 083. After applying 083 every row must return ok = true.
+-- Before 083 (and after its ROLLBACK) rows 1–3 return ok = false (never an error).
 select check_name, ok
 from (
   select 1 as sort, 'live_quiz_library.lang is a stored generated column' as check_name,
