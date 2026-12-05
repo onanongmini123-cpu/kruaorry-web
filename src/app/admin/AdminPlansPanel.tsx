@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useRef, useState } from "react";
+import { FOUNDER_CAPACITY_LIMIT } from "@/lib/founderCapacity";
 import { Check, ListChecks, PackageCheck, X } from "lucide-react";
 import { Badge, Button, EmptyState, Input } from "@/components/ui";
 import { customerBenefitCopy, hasFixedCustomerBenefitCopy } from "@/lib/benefitCopy";
@@ -96,7 +97,7 @@ function PlanCard({
       )}
       {plan.id === "founder" && (
         <p className="kru-admin-plan-founder">
-          ที่นั่ง Founder: {founderSeatsUsed === null ? "ยังตรวจสอบไม่ได้" : `ใช้ไปแล้ว ${founderSeatsUsed}/100`}
+          ที่นั่ง Founder: {founderSeatsUsed === null ? "ยังตรวจสอบไม่ได้" : `ใช้ไปแล้ว ${founderSeatsUsed}/${FOUNDER_CAPACITY_LIMIT}`}
         </p>
       )}
       {plan.lifecycle_status === "legacy" && count && count.active > 0 && (

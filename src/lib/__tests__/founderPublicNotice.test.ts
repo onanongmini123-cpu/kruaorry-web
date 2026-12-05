@@ -6,8 +6,8 @@ const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf
 
 describe("Founder public notice", () => {
   it("shows neutral limit copy while places remain, and plain full copy when sold out", () => {
-    expect(FOUNDER_LIMIT_NOTICE).toBe("จำกัด 100 บัญชีแรก");
-    expect(founderPublicNotice({ isFull: false })).toBe("จำกัด 100 บัญชีแรก");
+    expect(FOUNDER_LIMIT_NOTICE).toBe("รอบสุดท้าย จำนวนจำกัด");
+    expect(founderPublicNotice({ isFull: false })).toBe("รอบสุดท้าย จำนวนจำกัด");
     expect(founderPublicNotice({ isFull: true })).toBe(FOUNDER_FULL_NOTICE);
     expect(founderPublicNotice({ isFull: false })).not.toMatch(/\d+\s*\/\s*\d+|เหลือ/);
   });
@@ -25,9 +25,10 @@ describe("Founder public notice", () => {
 
   it("the Founder card badge: the neutral limit normally, the places left only when 20 or fewer remain, full when none", () => {
     expect(FOUNDER_LOW_SEATS_THRESHOLD).toBe(20);
-    expect(founderSeatsBadge({ isFull: false, remaining: 100 })).toBe("จำกัด 100 บัญชีแรก");
+    expect(founderSeatsBadge({ isFull: false, remaining: 100 })).toBe(FOUNDER_LIMIT_NOTICE);
     expect(founderSeatsBadge({ isFull: false, remaining: 90 })).toBe(FOUNDER_LIMIT_NOTICE);
-    expect(founderSeatsBadge({ isFull: false, remaining: 21 })).toBe("จำกัด 100 บัญชีแรก");
+    expect(founderSeatsBadge({ isFull: false, remaining: 21 })).toBe(FOUNDER_LIMIT_NOTICE);
+    expect(founderSeatsBadge({ isFull: false, remaining: 10 })).toBe("เหลืออีก 10 ที่");
     expect(founderSeatsBadge({ isFull: false, remaining: 20 })).toBe("เหลืออีก 20 ที่");
     expect(founderSeatsBadge({ isFull: false, remaining: 5 })).toBe("เหลืออีก 5 ที่");
     expect(founderSeatsBadge({ isFull: false, remaining: 1 })).toBe("เหลืออีก 1 ที่");
@@ -40,8 +41,8 @@ describe("Founder public notice", () => {
       const badge = founderSeatsBadge({ isFull: remaining === 0, remaining });
       expect(badge, String(remaining)).not.toMatch(/ใช้ไป|\d+\s*\/\s*\d+/);
       const numbers = badge.match(/\d+/g) ?? [];
-      // the only numbers that may appear are the limit (100) or the places left
-      for (const n of numbers) expect([100, remaining]).toContain(Number(n));
+      // the only number that may appear is the places left
+      for (const n of numbers) expect([remaining]).toContain(Number(n));
     }
   });
 
