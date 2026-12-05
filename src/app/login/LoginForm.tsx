@@ -43,6 +43,9 @@ import { authMessage, authText } from "@/lib/authText";
 import type { LiveLang } from "@/lib/liveQuizText";
 import { rememberLiveLang } from "@/lib/useLiveLang";
 
+/** Google's official "G" logo for sign-in buttons, hosted by Google. */
+const GOOGLE_G_LOGO_URL = "https://www.gstatic.com/images/branding/product/2x/googleg_48dp.png";
+
 const isSupabaseConfigured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 
 /** Where a member goes after signing in or up: the Thai page's allowlist, or the English page's start (/app/live). */
@@ -376,6 +379,17 @@ export function LoginForm({ lang = "th" }: { lang?: LiveLang }) {
             disabled={googleBusy}
             block
           >
+            {/* Google's own "G" mark, served by Google for sign-in buttons (not redrawn here). */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={GOOGLE_G_LOGO_URL}
+              alt=""
+              width={18}
+              height={18}
+              loading="eager"
+              referrerPolicy="no-referrer"
+              style={{ marginRight: "var(--sp-3)", flex: "0 0 auto" }}
+            />
             {t.google}
           </Button>
           <div aria-hidden="true" style={{ display: "flex", alignItems: "center", gap: "var(--sp-3)", margin: "var(--sp-5) 0", color: "var(--text-muted)", fontSize: "var(--fs-13)" }}>
