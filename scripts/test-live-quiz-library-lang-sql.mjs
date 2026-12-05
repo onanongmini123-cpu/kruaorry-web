@@ -3,11 +3,11 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { asRole, chainDb, migrationSql, rollbackSql, rows } from "./lib/real-chain.mjs";
 
-// 081 (language of each "เกมจากเพื่อนครู" set) on the REAL migration chain in PGlite. Local only.
+// 082 (language of each "เกมจากเพื่อนครู" set) on the REAL migration chain in PGlite. Local only.
 // Owner decision 5 Dec 2026: the English library (/en/games) lists English sets only.
-const m081 = migrationSql("081");
-const rollback = rollbackSql("081");
-const verification = readFileSync(new URL("../supabase/verification/081-verify.sql", import.meta.url), "utf8");
+const m082 = migrationSql("082");
+const rollback = rollbackSql("082");
+const verification = readFileSync(new URL("../supabase/verification/082-verify.sql", import.meta.url), "utf8");
 
 // 078–080 (LINE alerts, Founder cap) touch no library object, and 078 needs pg_net, which PGlite
 // does not have: the chain stops at 077, the last migration that shaped the library.
@@ -15,15 +15,15 @@ const db = await chainDb("077");
 const checks = async () => rows(db, verification);
 const okOf = async () => Object.fromEntries((await checks()).map((check) => [check.check_name, check.ok]));
 
-for (const check of await checks()) assert.equal(check.ok, false, `before 081: ${check.check_name} is false, not an error`);
+for (const check of await checks()) assert.equal(check.ok, false, `before 082: ${check.check_name} is false, not an error`);
 
-// The 6-argument function that 081 replaces is the one in production (md5 of its body read
+// The 6-argument function that 082 replaces is the one in production (md5 of its body read
 // on 2026-12-05), so the rollback puts back exactly what was there.
 const PRODUCTION_LIST_MD5 = "79da257a5359d7a3b31466768c724541";
 const listMd5 = async (signature) => (await rows(db, "select md5(prosrc) as md5 from pg_proc where oid = to_regprocedure($1)", [signature]))[0]?.md5;
 assert.equal(await listMd5("public.live_quiz_library_list(text,text,text,text,integer,integer)"), PRODUCTION_LIST_MD5, "chain list function = production");
 
-// --- data written before 081, as in production ---------------------------------------------
+// --- data written before 082, as in production ---------------------------------------------
 async function addUser(label, role = "member") {
   const id = randomUUID();
   await db.query("insert into auth.users (id, email) values ($1, $2)", [id, `${label}@test.invalid`]);
@@ -57,7 +57,7 @@ const [pendingSet] = await call(teacher, "insert into public.live_quiz_sets (tit
 await call(teacher, "select public.live_quiz_library_submit($1, 'english', 'p1', null)", [pendingSet.id]);
 
 // --- apply (twice: it must be safe to run again) ---------------------------------------------
-for (let run = 0; run < 2; run += 1) await db.exec(m081);
+for (let run = 0; run < 2; run += 1) await db.exec(m082);
 for (const check of await checks()) assert.equal(check.ok, true, `verification: ${check.check_name}`);
 
 const langOf = async (setId) => (await rows(db, "select lang from public.live_quiz_library where set_id = $1", [setId]))[0].lang;
@@ -114,8 +114,8 @@ assert.deepEqual(codes(await anon("select code from public.live_quiz_library_lis
 const [acl] = await rows(db, "select has_function_privilege('anon', to_regprocedure('public.live_quiz_library_list(text,text,text,text,integer,integer)'), 'EXECUTE') as anon_ok");
 assert.equal(acl.anon_ok, true, "anon may call it again after the rollback");
 
-await db.exec(m081);
+await db.exec(m082);
 const after = await okOf();
-assert.ok(Object.values(after).every(Boolean), "081 applies again after its rollback");
+assert.ok(Object.values(after).every(Boolean), "082 applies again after its rollback");
 
-console.log("081 live quiz library language: all checks passed");
+console.log("082 live quiz library language: all checks passed");

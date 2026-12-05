@@ -38,7 +38,7 @@ export function libraryHomeMetadata(lang: LiveLang): Metadata {
 }
 
 /**
- * The English library lists the sets written in English (081, ครูเลือก 5 ธ.ค.); the Thai library
+ * The English library lists the sets written in English (082, ครูเลือก 5 ธ.ค.); the Thai library
  * keeps every set, English ones included, as Thai teachers use those too.
  */
 function onlyLang(lang: LiveLang): "en" | null {

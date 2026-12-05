@@ -216,7 +216,7 @@ export interface LibraryQuery {
   sort?: LibrarySort;
   limit?: number;
   offset?: number;
-  /** Only sets written in this language (081). Left out = every language, as before 081. */
+  /** Only sets written in this language (082). Left out = every language, as before 082. */
   lang?: "th" | "en" | null;
 }
 
@@ -233,10 +233,10 @@ export async function listLibrary(
     p_limit: query.limit ?? 24,
     p_offset: query.offset ?? 0,
   };
-  // p_lang is sent only when asked for, so the Thai pages make exactly the call they made before 081.
+  // p_lang is sent only when asked for, so the Thai pages make exactly the call they made before 082.
   let { data, error } = await supabase.rpc("live_quiz_library_list", query.lang ? { ...base, p_lang: query.lang } : base);
   if (error && query.lang && error.code === "PGRST202") {
-    // A database without 081 has no p_lang: show every set rather than an error page.
+    // A database without 082 has no p_lang: show every set rather than an error page.
     ({ data, error } = await supabase.rpc("live_quiz_library_list", base));
   }
   if (error) return failure(error, "list");
