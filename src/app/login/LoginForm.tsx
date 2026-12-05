@@ -388,7 +388,7 @@ export function LoginForm({ lang = "th" }: { lang?: LiveLang }) {
               height={18}
               loading="eager"
               referrerPolicy="no-referrer"
-              style={{ marginRight: "var(--sp-3)", flex: "0 0 auto" }}
+              style={{ display: "inline-block", verticalAlign: "middle", marginRight: "var(--sp-3)", marginTop: -2 }}
             />
             {t.google}
           </Button>
