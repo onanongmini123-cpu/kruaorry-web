@@ -7,6 +7,7 @@ import {
   Crown,
   Gamepad2,
   Gift,
+  Globe,
   Presentation,
   Search,
   Sparkles,
@@ -38,6 +39,7 @@ import { PricingSection, type PricingCta } from "@/app/landing/PricingSection";
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
 import { TrackOnVisible } from "@/components/analytics/TrackOnVisible";
 import { trackEvent } from "@/lib/analytics";
+import { rememberLiveLang } from "@/lib/useLiveLang";
 import { FREE_SIGNUP_HREF } from "@/lib/authReturnPath";
 import { ACCESS_TIER_DESCRIPTION, ACCESS_TIER_LABEL, accessTier } from "@/lib/resourceAccess";
 import { resourceHref } from "@/lib/resourceUrl";
@@ -263,6 +265,10 @@ export function LandingExperience({ initial }: { initial: LandingData }) {
             KruAorry
           </span>
           <div style={{ flex: 1 }} />
+          {/* The English games library (ครูเลือก 5 ธ.ค.: ปุ่ม English เล็ก ๆ บนหน้าแรก). The rest of the page stays Thai. */}
+          <Link href="/en/games" lang="en" hrefLang="en" className="kru-home-englishlink" onClick={() => rememberLiveLang("en")}>
+            <Globe size={16} aria-hidden="true" /> English
+          </Link>
           <Link href="/games" className="kru-home-gameslink">
             <Users size={18} aria-hidden="true" /> เกมจากเพื่อนครู
           </Link>

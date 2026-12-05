@@ -763,8 +763,14 @@ p > a:not(.kru-btn) {
 /* Homepage header: link to "เกมจากเพื่อนครู" (/games) */
 .kru-home-gameslink { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--purple-50); color: var(--purple-700); font-weight: 700; font-size: var(--fs-14, 14px); text-decoration: none; white-space: nowrap; }
 .kru-home-gameslink:hover { background: var(--purple-100); }
-/* Phones: the header has no room left, so the link takes its own row under it. */
+/* Homepage header: small "English" link to the English games library (/en/games) */
+.kru-home-englishlink { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border-subtle); background: #fff; color: var(--purple-700); font-weight: 700; font-size: var(--fs-14, 14px); text-decoration: none; white-space: nowrap; }
+.kru-home-englishlink:hover { background: var(--purple-50); }
+@media (max-width: 767px), (pointer: coarse) { .kru-home-englishlink { min-height: var(--tap-min, 44px); } }
+/* Phones: the header has no room left, so the links take their own row under it
+   ("เกมจากเพื่อนครู" stretches, "English" keeps its size beside it). */
 @media (max-width: 480px) {
   .kru-public-header__inner { flex-wrap: wrap; row-gap: 8px; }
-  .kru-home-gameslink { order: 10; flex: 1 1 100%; justify-content: center; }
+  .kru-home-gameslink { order: 10; flex: 1 1 0; justify-content: center; }
+  .kru-home-englishlink { order: 11; }
 }
