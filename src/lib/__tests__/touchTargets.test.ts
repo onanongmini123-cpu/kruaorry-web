@@ -45,4 +45,8 @@ describe("touch target sizes", () => {
     expect(source).toContain("@container kru-discovery (min-width: 900px)");
     expect(source).not.toMatch(/@media \(min-width: 900px\) \{\s*\.kru-discovery-controls/);
   });
+
+  it("the homepage English link grows to the full tap size on phones and touch screens", () => {
+    expect(read("src/app/globals.css")).toMatch(/@media \(max-width: 767px\), \(pointer: coarse\) \{ \.kru-home-englishlink \{ min-height: var\(--tap-min, 44px\); \} \}/);
+  });
 });
