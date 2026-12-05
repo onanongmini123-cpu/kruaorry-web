@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { FOUNDER_CAPACITY_LIMIT } from "@/lib/founderCapacity";
 import { MailWarning, ShieldCheck, Users } from "lucide-react";
 import { Badge, Button, EmptyState, SearchField, Select } from "@/components/ui";
 import {
@@ -229,7 +230,7 @@ export function AdminMembersPanel({
       <h1>สมาชิก</h1>
       <p className="kru-admin-members-panel__intro">รายชื่อผู้ใช้ที่สมัครจริง · แพ็กที่แสดงคำนวณจากสิทธิ์ที่ยังมีผล ไม่ใช่ค่าแคชในโปรไฟล์</p>
       <p className="kru-admin-members-panel__founder">
-        ยืนยันชำระ Founder แล้ว: {founderSeatsUsed === null ? "ยังตรวจสอบไม่ได้" : founderSeatsUsed + "/100"}
+        ยืนยันชำระ Founder แล้ว: {founderSeatsUsed === null ? "ยังตรวจสอบไม่ได้" : founderSeatsUsed + "/" + FOUNDER_CAPACITY_LIMIT}
       </p>
       {membershipDataError && <p role="alert" className="kru-admin-members-panel__error">{membershipDataError}</p>}
       {!premiumPlanIds && (
