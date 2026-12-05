@@ -37,6 +37,7 @@ view, a successful call).
 | `library_submit` | A teacher sends a set (or an update) to the library for review | `update` |
 | `library_like` | A member likes or unlikes a library set | `on` |
 | `library_report` | A member reports a library set | `reason` |
+| `library_share` | The share sheet of a library set is opened (`stage: open`) or a way to share is pressed | `stage` or `source` (line, facebook, copy, more) |
 | `homework_create` | A teacher gives a set as homework | `source` (set or library), `mode` (practice or test) |
 | `homework_open` | A student opens a homework page (`/hw/...`) | `mode` |
 | `homework_submit` | A student sends homework | `stage` (first or replay), `mode` |

@@ -14,6 +14,7 @@ import { SubjectChips } from "../LibraryCardView";
 import { compactCount } from "../libraryParams";
 import { LibraryActions, type CopyOffer } from "./LibraryActions";
 import { LibraryHomework } from "./LibraryHomework";
+import { SignupBanner } from "./SignupBanner";
 import "../../teach/[slug]/teach.css";
 import "../games.css";
 import { QuestionPicture, QuizImage } from "@/components/live/QuizImage";
@@ -29,10 +30,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const set = loaded.state === "ok" ? loaded.value : null;
   if (!set) return { title: "ไม่พบชุดคำถาม", robots: { index: false, follow: false } };
   const subject = SUBJECT_INFO[set.subject].th;
+  const title = `${set.title} — ${subject} ${gradeLabel(set.grade)} | เกมจากเพื่อนครู`;
+  const description = `${set.questionCount} ข้อ · ${subject} ${gradeLabel(set.grade)} · เปิดเล่นบนจอได้ทันที ไม่ต้องสมัคร กล่องปริศนา วงล้อ บัตรคำ จับคู่ หรือพิมพ์เป็นใบงาน`;
   return {
-    title: `${set.title} — ${subject} ${gradeLabel(set.grade)} | เกมจากเพื่อนครู`,
-    description: `${set.questionCount} ข้อ · ${subject} ${gradeLabel(set.grade)} · เปิดเล่นบนจอได้ทันที กล่องปริศนา วงล้อ บัตรคำ จับคู่ หรือพิมพ์เป็นใบงาน`,
+    title,
+    description,
     alternates: { canonical: `/games/${set.code}` },
+    // The name and picture LINE / Facebook show when the link is pasted. The picture comes
+    // from opengraph-image.tsx / twitter-image.tsx next to this page.
+    openGraph: { type: "website", locale: "th_TH", siteName: "KruAorry", title, description, url: `/games/${set.code}` },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 
@@ -85,6 +92,7 @@ export default async function LibrarySetPage({ params }: Props) {
     <div className="kru-fg kru-teach">
       <TrackOnMount event="library_set_view" properties={{ subject: set.subject, grade: set.grade }} />
       <PublicTopBar actionHref="/app/live" actionLabel="สร้างเกมเอง" />
+      {!viewer.authenticated && <SignupBanner code={set.code} />}
       <main className="kru-fg__main">
         <Link href="/games" className="kru-fg-back"><ChevronLeft size={18} aria-hidden="true" /> เกมจากเพื่อนครู</Link>
 
@@ -99,7 +107,7 @@ export default async function LibrarySetPage({ params }: Props) {
               <span><Heart size={14} aria-hidden="true" /> {compactCount(set.likes)}</span>
             </p>
           </div>
-          <LibraryActions code={set.code} liked={set.liked} likes={set.likes} authenticated={viewer.authenticated} copy={offer.button} />
+          <LibraryActions code={set.code} title={set.title} cover={set.cover} liked={set.liked} likes={set.likes} authenticated={viewer.authenticated} copy={offer.button} />
           {set.isMine && <p className="kru-fg-note">ชุดนี้เป็นของคุณครูเอง · แก้ไขได้ที่ <Link href="/app/live">สร้างเกมเอง</Link> แล้วกดแชร์เพื่อส่งอัปเดต</p>}
         </header>
 
