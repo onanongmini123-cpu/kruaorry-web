@@ -723,6 +723,34 @@ describe("public catalog reads", () => {
     expect(query.order).toHaveBeenNthCalledWith(2, "id", { ascending: true });
   });
 
+  it("asks for the English text first (085) and reads it the same without it on an older database", async () => {
+    const base = { id: "one", title: "รถไฟเรียงประโยค", meta: null, description: null, category: null, delivery_mode: "web_app", cover_image_url: null,
+      tags: [], grade_levels: [], access_mode: "public", required_plan_ids: [], required_plan_names: [], is_free: true, is_new: false,
+      file_size: null, featured_rank: null, review_average: null, review_count: 0, published_at: null };
+    const selects: string[] = [];
+    const query = {
+      select: vi.fn((select: string) => { selects.push(select); return query; }),
+      order: vi.fn().mockReturnThis(),
+      range: vi.fn(async () => (/title_en/.test(selects[selects.length - 1])
+        ? { data: null, error: { code: "42703", message: "column resource_catalog.title_en does not exist" } }
+        : { data: [base], error: null })),
+    };
+    const client = { from: vi.fn().mockReturnValue(query) } as unknown as SupabaseClient;
+    await expect(fetchPublishedResources(client)).resolves.toMatchObject([{ id: "one", title: "รถไฟเรียงประโยค", english: null }]);
+    // (the third select is the preview view's, answered by the same fake)
+    expect(selects[0]).toMatch(/title_en, meta_en, description_en, category_en, tags_en/);
+    expect(selects[1]).toMatch(/^id, title, meta/);
+    expect(selects[1]).not.toMatch(/_en\b/);
+
+    const withEnglish = {
+      select: vi.fn().mockReturnThis(),
+      order: vi.fn().mockReturnThis(),
+      range: vi.fn(async () => ({ data: [{ ...base, title_en: "Sentence Order Train", tags_en: ["Game"] }], error: null })),
+    };
+    const client2 = { from: vi.fn().mockReturnValue(withEnglish) } as unknown as SupabaseClient;
+    await expect(fetchPublishedResources(client2)).resolves.toMatchObject([{ title: "รถไฟเรียงประโยค", english: { title: "Sentence Order Train", tags: ["Game"] } }]);
+  });
+
   it("marks only Pro resources that have previews as trial-able, reading just the public preview view", async () => {
     const row = (id: string, accessMode: string) => ({
       id, title: id, meta: null, description: null, category: null, delivery_mode: "file_download", cover_image_url: null,

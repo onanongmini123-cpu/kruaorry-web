@@ -7,9 +7,10 @@ import { relatedResources } from "@/lib/relatedResources";
 import { isResourceUuid, isValidSlug } from "@/lib/resourceSlug";
 import { isPermanentAuthUser } from "@/lib/authIdentity";
 import { EMPTY_ENTITLEMENTS, type EntitlementSnapshot } from "@/lib/entitlement";
-import { PUBLIC_RESOURCE_SELECT, PUBLIC_RESOURCE_SELECT_WITH_SLUG, PUBLIC_RESOURCE_SELECT_WITH_VIDEO, resourceHref, toPublicResource, type PublicResource, type PublicResourceViewer } from "./catalog";
+import { PUBLIC_RESOURCE_SELECT, PUBLIC_RESOURCE_SELECT_WITH_ENGLISH, PUBLIC_RESOURCE_SELECT_WITH_SLUG, PUBLIC_RESOURCE_SELECT_WITH_VIDEO, resourceHref, toPublicResource, type PublicResource, type PublicResourceViewer } from "./catalog";
 import { collectResourcePages } from "./pagination";
 import { groupPreviewRows } from "@/lib/resourcePreviews";
+import { isMissingEnglishColumns } from "@/lib/resourceEnglish";
 
 type LoadResult = { status: "ready"; resources: PublicResource[] } | { status: "unavailable"; resources: [] };
 
@@ -117,7 +118,10 @@ async function readCatalog(): Promise<CatalogRead> {
   if (!client) throw new Error("catalog unavailable: no Supabase configuration");
 
   let slugsLive = true;
-  let result = await readCatalogRows(client, PUBLIC_RESOURCE_SELECT_WITH_VIDEO);
+  let result = await readCatalogRows(client, PUBLIC_RESOURCE_SELECT_WITH_ENGLISH);
+  if (!result.rows && isMissingEnglishColumns(result.error)) {
+    result = await readCatalogRows(client, PUBLIC_RESOURCE_SELECT_WITH_VIDEO);
+  }
   if (!result.rows && isMissingVideoColumn(result.error)) {
     result = await readCatalogRows(client, PUBLIC_RESOURCE_SELECT_WITH_SLUG);
   }

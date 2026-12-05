@@ -10,6 +10,7 @@ import { ACCESS_TIER_LABEL } from "@/lib/resourceAccess";
 import { parseDetailContent, type ResourceDetailContent } from "@/lib/resourceDetail";
 import { isValidSlug } from "@/lib/resourceSlug";
 import { isYouTubeVideoId } from "@/lib/youtube";
+import { RESOURCE_ENGLISH_COLUMNS, parseResourceEnglish, type ResourceEnglish } from "@/lib/resourceEnglish";
 
 export type PublicResource = {
   id: string;
@@ -41,6 +42,8 @@ export type PublicResource = {
   previewImages: string[];
   /** A Pro resource a visitor can try through its previews: drives the "ทดลองได้" badge. */
   trialAvailable: boolean;
+  /** English text (migration 085) for English pages; null until it is written. Thai pages never read it. */
+  english?: ResourceEnglish | null;
 };
 
 export interface PublicResourceViewer {
@@ -107,6 +110,7 @@ export function toPublicResource(value: unknown): PublicResource | null {
     youtubeVideoId: isYouTubeVideoId(row.youtube_video_id) ? row.youtube_video_id : null,
     previewImages: [],
     trialAvailable: false,
+    english: parseResourceEnglish(row as Record<string, unknown>),
   };
 }
 
@@ -134,6 +138,9 @@ export const PUBLIC_RESOURCE_SELECT_WITH_SLUG = `${PUBLIC_RESOURCE_SELECT}, slug
  * does not exist yet, so the app is safe to deploy before the migration.
  */
 export const PUBLIC_RESOURCE_SELECT_WITH_VIDEO = `${PUBLIC_RESOURCE_SELECT_WITH_SLUG}, youtube_video_id`;
+
+/** Same again plus the English text (migration 085), tried before all the others. */
+export const PUBLIC_RESOURCE_SELECT_WITH_ENGLISH = `${PUBLIC_RESOURCE_SELECT_WITH_VIDEO}, ${RESOURCE_ENGLISH_COLUMNS}`;
 
 export function signupHref(): string {
   // Account creation always lands at the member-app root. Opening a resource

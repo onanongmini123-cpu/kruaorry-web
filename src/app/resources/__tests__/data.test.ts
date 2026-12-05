@@ -252,6 +252,36 @@ describe("public resource listing", () => {
     expect(selects[selects.length - 1]).not.toMatch(/\bslug\b|youtube_video_id/);
   });
 
+  it("keeps working before the English migration (085): retries without the English columns, keeping slugs and videos", async () => {
+    const { selects } = anonCatalog((select) => (
+      /title_en/.test(select)
+        ? { data: null, error: { code: "42703", message: "column resource_catalog.title_en does not exist" } }
+        : { data: [row(ID_A, { slug: "sentence-train", youtube_video_id: "dQw4w9WgXcQ" })], error: null }
+    ));
+    const result = await loadPublicResources();
+    expect(result.status).toBe("ready");
+    expect(result.resources[0]).toMatchObject({ slug: "sentence-train", youtubeVideoId: "dQw4w9WgXcQ", english: null });
+    expect(selects).toHaveLength(2);
+    expect(selects[0]).toMatch(/title_en, meta_en, description_en, category_en, tags_en/);
+    expect(selects[1]).toMatch(/youtube_video_id/);
+    expect(selects[1]).not.toMatch(/_en\b/);
+  });
+
+  it("reads the English text when it is there, and none when the English title is blank", async () => {
+    anonCatalog(() => ({
+      data: [
+        row(ID_A, { title_en: " Sentence Train ", meta_en: "English web game", description_en: null, category_en: "English", tags_en: ["Game", " Game ", ""] }),
+        row(ID_B, { title_en: "   ", meta_en: "orphan meta" }),
+      ],
+      error: null,
+    }));
+    const result = await loadPublicResources();
+    expect(result.resources.find((item) => item.id === ID_A)?.english).toEqual({
+      title: "Sentence Train", meta: "English web game", description: null, category: "English", tags: ["Game"],
+    });
+    expect(result.resources.find((item) => item.id === ID_B)?.english).toBeNull();
+  });
+
   it("exposes a stored video id, and ignores a malformed one so old resources look exactly as before", async () => {
     anonCatalog(() => ({
       data: [row(ID_A, { youtube_video_id: "dQw4w9WgXcQ" }), row(ID_B, { youtube_video_id: "<script>alert(1)</script>" })],

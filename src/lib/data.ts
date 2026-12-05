@@ -13,6 +13,7 @@ import {
 } from "@/lib/membershipSchemaReadiness";
 import { planDisplayName, planDisplayNames } from "@/lib/planDisplay";
 import { groupPreviewRows } from "@/lib/resourcePreviews";
+import { RESOURCE_ENGLISH_COLUMNS, isMissingEnglishColumns, parseResourceEnglish, type ResourceEnglish } from "@/lib/resourceEnglish";
 import { friendlyErrorMessage } from "@/lib/userMessages";
 import { customerBenefitCopy } from "@/lib/benefitCopy";
 import type { IssueContext } from "@/lib/issueContext";
@@ -50,6 +51,8 @@ export interface Resource {
   featuredRank: number | null;
   reviewAverage: number | null;
   reviewCount: number;
+  /** English text (migration 085) for English pages; null until it is written. */
+  english?: ResourceEnglish | null;
 }
 
 interface ResourceCatalogRow {
@@ -126,13 +129,18 @@ async function fetchResourcesWithPreviews(supabase: SupabaseClient): Promise<Set
   }
 }
 
+const PUBLISHED_RESOURCE_SELECT = "id, title, meta, description, category, delivery_mode, cover_image_url, tags, grade_levels, access_mode, required_plan_ids, required_plan_names, is_free, is_new, file_size, featured_rank, review_average, review_count, published_at";
+
 export async function fetchPublishedResources(supabase: SupabaseClient): Promise<Resource[]> {
   const pageSize = 500;
   const rows: ResourceCatalogRow[] = [];
+  // The English text (migration 085) is asked for first; a database without it answers
+  // the same read without those columns.
+  let withEnglish = true;
   for (let from = 0; ; from += pageSize) {
     const outcome = await withTimeout(Promise.resolve(supabase
       .from("resource_catalog")
-      .select("id, title, meta, description, category, delivery_mode, cover_image_url, tags, grade_levels, access_mode, required_plan_ids, required_plan_names, is_free, is_new, file_size, featured_rank, review_average, review_count, published_at")
+      .select(withEnglish ? `${PUBLISHED_RESOURCE_SELECT}, ${RESOURCE_ENGLISH_COLUMNS}` : PUBLISHED_RESOURCE_SELECT)
       .order("published_at", { ascending: false, nullsFirst: false })
       .order("id", { ascending: true })
       .range(from, from + pageSize - 1)), "published resource listing");
@@ -142,9 +150,14 @@ export async function fetchPublishedResources(supabase: SupabaseClient): Promise
       return [];
     }
     const { data, error } = outcome.value;
+    if (error && withEnglish && from === 0 && isMissingEnglishColumns(error)) {
+      withEnglish = false;
+      from = -pageSize;
+      continue;
+    }
     if (error) logError("fetchPublishedResources failed", error);
     if (error || !data) return [];
-    rows.push(...data as ResourceCatalogRow[]);
+    rows.push(...data as unknown as ResourceCatalogRow[]);
     if (data.length < pageSize) break;
   }
 
@@ -173,6 +186,7 @@ export async function fetchPublishedResources(supabase: SupabaseClient): Promise
       featuredRank: typeof r.featured_rank === "number" ? r.featured_rank : null,
       reviewAverage: r.review_average === null ? null : Number(r.review_average),
       reviewCount: Number(r.review_count ?? 0),
+      english: parseResourceEnglish(r as unknown as Record<string, unknown>),
     };
   });
 }
