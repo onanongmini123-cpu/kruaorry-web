@@ -165,3 +165,6 @@
   .kru-fg-join { justify-content: center; }
   .kru-fg-join p { flex: none; display: flex; gap: 10px; align-items: baseline; }
 }
+
+/* English pages: a set written in Thai says so on its card (ครูเลือก 5 ธ.ค.). */
+.kru-fg-langtag { margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--ink-100); color: var(--ink-700); font-size: 11px; font-weight: 700; white-space: nowrap; }

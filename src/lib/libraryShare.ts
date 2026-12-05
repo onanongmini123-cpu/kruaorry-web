@@ -1,12 +1,40 @@
 /** Links for sharing a "เกมจากเพื่อนครู" set (ครูเลือก 5 ธ.ค.: ปุ่มแชร์ + ภาพตอนวางลิงก์ + แถบชวนสมัคร). */
 
-export function libraryPath(code: string): string {
-  return `/games/${encodeURIComponent(code)}`;
+import type { LiveLang } from "@/lib/liveQuizText";
+
+/** "" for the Thai pages, "/en" for their English copies (ครูเลือก 5 ธ.ค.: ลิงก์อังกฤษแยก /en). */
+export function langPrefix(lang: LiveLang = "th"): string {
+  return lang === "en" ? "/en" : "";
+}
+
+/** The library home: /games or /en/games. */
+export function libraryHomePath(lang: LiveLang = "th"): string {
+  return `${langPrefix(lang)}/games`;
+}
+
+export function libraryPath(code: string, lang: LiveLang = "th"): string {
+  return `${libraryHomePath(lang)}/${encodeURIComponent(code)}`;
+}
+
+/** A set shared by private link: /s/<code> or /en/s/<code>. */
+export function sharedSetPath(code: string, lang: LiveLang = "th"): string {
+  return `${langPrefix(lang)}/s/${encodeURIComponent(code)}`;
+}
+
+/**
+ * The same page in the other language, for the language switch: /games… ↔ /en/games…, /s… ↔ /en/s….
+ * Any other path is returned as it is.
+ */
+export function pathInLang(path: string, lang: LiveLang): string {
+  const english = path === "/en" || path.startsWith("/en/") || path.startsWith("/en?");
+  const base = english ? path.slice(3) || "/" : path;
+  if (!/^\/(games|s)(\/|\?|$)/.test(base)) return path;
+  return lang === "en" ? `/en${base}` : base;
 }
 
 /** The set's address on whatever site the visitor is on (the real site, or a test preview). */
-export function libraryShareUrl(origin: string, code: string): string {
-  return `${origin.replace(/\/+$/, "")}${libraryPath(code)}`;
+export function libraryShareUrl(origin: string, code: string, lang: LiveLang = "th"): string {
+  return `${origin.replace(/\/+$/, "")}${libraryPath(code, lang)}`;
 }
 
 /** LINE's own share page: the visitor picks a chat or group in LINE. */
@@ -20,8 +48,8 @@ export function facebookShareUrl(url: string): string {
 }
 
 /** The line that goes with the link in the phone's own share menu. */
-export function libraryShareText(title: string): string {
-  return `เกม "${title.trim()}" เปิดเล่นบนจอได้เลย ไม่ต้องสมัคร`;
+export function libraryShareText(title: string, lang: LiveLang = "th"): string {
+  return lang === "en" ? `"${title.trim()}" — a free game to play on the board, no sign-up` : `เกม "${title.trim()}" เปิดเล่นบนจอได้เลย ไม่ต้องสมัคร`;
 }
 
 /** Free sign-up that comes back to the same set afterwards. */

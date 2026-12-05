@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { createAnonClient } from "@/lib/supabase/anon";
 import { withTimeout } from "@/lib/asyncTimeout";
 import { SUBJECT_INFO, gradeLabel, getLibrarySet, type LibrarySet } from "@/lib/liveQuizLibrary";
-import { choiceLetter } from "@/lib/liveQuizText";
+import { choiceLetter, type LiveLang } from "@/lib/liveQuizText";
 import { shapeThaiForOg } from "@/lib/thaiOgShaping";
 import { clipText as clip, shareTitleSize as titleSize } from "@/lib/libraryShare";
 
@@ -17,6 +17,12 @@ import { clipText as clip, shareTitleSize as titleSize } from "@/lib/libraryShar
 
 export const SHARE_IMAGE_SIZE = { width: 1200, height: 630 };
 export const SHARE_IMAGE_ALT = "ตัวอย่างเกมจาก KruAorry";
+export const SHARE_IMAGE_ALT_EN = "A game from KruAorry";
+
+const WORDS = {
+  th: { library: "เกมจากเพื่อนครู", tagline: "เลือกเกม แล้วกดเล่นได้เลย ไม่ต้องสมัคร", picture: "รูปภาพ", count: (n: number) => `${n} ข้อ · เกมจากเพื่อนครู`, play: "เล่นฟรี ไม่ต้องสมัคร" },
+  en: { library: "Teacher Games", tagline: "Pick a game and play right away, no sign-up", picture: "Picture", count: (n: number) => `${n} questions · Teacher Games`, play: "Play free, no sign-up" },
+};
 
 const fontsReady = Promise.all([
   readFile(join(process.cwd(), "src/fonts/og/anuphan-og-latin-700.ttf")),
@@ -56,17 +62,19 @@ function Logo({ mascot }: { mascot: string }) {
   );
 }
 
-function GenericCard({ mascot }: { mascot: string }) {
+function GenericCard({ mascot, lang }: { mascot: string; lang: LiveLang }) {
+  const w = WORDS[lang];
   return (
     <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 80px", background: "linear-gradient(135deg, #f6f3ff 0%, #ffe4ef 100%)", fontFamily: "OgLatin, OgThai", color: INK, position: "relative" }}>
-      <div style={{ fontSize: 72 }}>{t("เกมจากเพื่อนครู")}</div>
-      <div style={{ fontSize: 36, color: "#4a3f63", marginTop: 12 }}>{t("เลือกเกม แล้วกดเล่นได้เลย ไม่ต้องสมัคร")}</div>
+      <div style={{ fontSize: 72 }}>{t(w.library)}</div>
+      <div style={{ fontSize: 36, color: "#4a3f63", marginTop: 12 }}>{t(w.tagline)}</div>
       <Logo mascot={mascot} />
     </div>
   );
 }
 
-function SetCard({ set, mascot }: { set: LibrarySet; mascot: string }) {
+function SetCard({ set, mascot, lang }: { set: LibrarySet; mascot: string; lang: LiveLang }) {
+  const w = WORDS[lang];
   const info = SUBJECT_INFO[set.subject];
   const tone = TONES[info.tone] ?? TONES.ink;
   const first = set.questions[0];
@@ -82,23 +90,23 @@ function SetCard({ set, mascot }: { set: LibrarySet; mascot: string }) {
           {choices.map((choice, index) => (
             <div key={index} style={{ width: 242, minHeight: 88, display: "flex", alignItems: "center", gap: 12, background: CHOICE_COLORS[index], borderRadius: 20, padding: "16px 16px", fontSize: 26, lineHeight: 1.25 }}>
               <div style={{ width: 40, height: 40, borderRadius: 20, background: "#fff", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontSize: 24 }}>
-                {t(choiceLetter(index, "th"))}
+                {t(choiceLetter(index, lang))}
               </div>
-              <div style={{ display: "flex", flex: 1 }}>{t(clip(choice || "รูปภาพ", 22))}</div>
+              <div style={{ display: "flex", flex: 1 }}>{t(clip(choice || w.picture, 22))}</div>
             </div>
           ))}
         </div>
       </div>
       <div style={{ flex: 1, display: "flex", flexDirection: "column", marginLeft: 46, marginBottom: 40 }}>
         <div style={{ display: "flex", gap: 10, marginBottom: 14 }}>
-          <div style={{ background: tone.bg, color: tone.fg, borderRadius: 99, padding: "6px 18px", fontSize: 26 }}>{t(info.th)}</div>
-          <div style={{ background: "#ede7ff", color: "#4a3f63", borderRadius: 99, padding: "6px 18px", fontSize: 26 }}>{t(gradeLabel(set.grade))}</div>
+          <div style={{ background: tone.bg, color: tone.fg, borderRadius: 99, padding: "6px 18px", fontSize: 26 }}>{t(info[lang])}</div>
+          <div style={{ background: "#ede7ff", color: "#4a3f63", borderRadius: 99, padding: "6px 18px", fontSize: 26 }}>{t(gradeLabel(set.grade, lang))}</div>
         </div>
         <div style={{ display: "flex", fontSize: titleSize(title), lineHeight: 1.18 }}>{t(title)}</div>
-        <div style={{ display: "flex", fontSize: 28, color: "#4a3f63", margin: "12px 0 26px" }}>{t(`${set.questionCount} ข้อ · เกมจากเพื่อนครู`)}</div>
+        <div style={{ display: "flex", fontSize: 28, color: "#4a3f63", margin: "12px 0 26px" }}>{t(w.count(set.questionCount))}</div>
         <div style={{ display: "flex", alignSelf: "flex-start", alignItems: "center", gap: 12, background: "#7d5cee", color: "#fff", borderRadius: 99, padding: "14px 30px", fontSize: 30 }}>
           <svg width="26" height="26" viewBox="0 0 24 24"><path d="M6 3.5 L20.5 12 L6 20.5 Z" fill="#fff" /></svg>
-          {t("เล่นฟรี ไม่ต้องสมัคร")}
+          {t(w.play)}
         </div>
       </div>
       <Logo mascot={mascot} />
@@ -106,16 +114,16 @@ function SetCard({ set, mascot }: { set: LibrarySet; mascot: string }) {
   );
 }
 
-/** The share picture for /games/<code>. Falls back to a plain "เกมจากเพื่อนครู" card. */
-export async function renderShareImage(code: string): Promise<ImageResponse> {
-  return drawShareImage(await loadSet(code).catch(() => null));
+/** The share picture for /games/<code> (or /en/games/<code>). Falls back to a plain "เกมจากเพื่อนครู" card. */
+export async function renderShareImage(code: string, lang: LiveLang = "th"): Promise<ImageResponse> {
+  return drawShareImage(await loadSet(code).catch(() => null), lang);
 }
 
 /** Draws the picture for one set (or the plain card when there is none). */
-export async function drawShareImage(set: LibrarySet | null): Promise<ImageResponse> {
+export async function drawShareImage(set: LibrarySet | null, lang: LiveLang = "th"): Promise<ImageResponse> {
   const [latin, thai, mascotPng] = await fontsReady;
   const mascot = `data:image/png;base64,${mascotPng.toString("base64")}`;
-  return new ImageResponse(set ? <SetCard set={set} mascot={mascot} /> : <GenericCard mascot={mascot} />, {
+  return new ImageResponse(set ? <SetCard set={set} mascot={mascot} lang={lang} /> : <GenericCard mascot={mascot} lang={lang} />, {
     ...SHARE_IMAGE_SIZE,
     fonts: [
       { name: "OgLatin", data: latin, weight: 700, style: "normal" },

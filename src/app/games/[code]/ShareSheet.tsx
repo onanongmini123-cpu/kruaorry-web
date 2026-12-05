@@ -7,9 +7,11 @@ import { SITE_ORIGIN } from "@/lib/site";
 import { facebookShareUrl, libraryShareText, libraryShareUrl, lineShareUrl } from "@/lib/libraryShare";
 import { QuizImage } from "@/components/live/QuizImage";
 import { isMediaPath } from "@/lib/liveQuizMediaPath";
+import { libraryText } from "@/lib/libraryText";
+import type { LiveLang } from "@/lib/liveQuizText";
 
 /** "แชร์" in the action row of a library set (ครูเลือกแบบ A, 5 ธ.ค.): opens a sheet with LINE, Facebook, copy and more. */
-export function ShareButton({ code, title, cover }: { code: string; title: string; cover: string }) {
+export function ShareButton({ code, title, cover, lang = "th" }: { code: string; title: string; cover: string; lang?: LiveLang }) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -22,15 +24,16 @@ export function ShareButton({ code, title, cover }: { code: string; title: strin
           trackEvent("library_share", { stage: "open" });
         }}
       >
-        <Share2 size={18} aria-hidden="true" /> แชร์
+        <Share2 size={18} aria-hidden="true" /> {libraryText(lang).share}
       </button>
-      {open && <ShareSheet code={code} title={title} cover={cover} onClose={() => setOpen(false)} />}
+      {open && <ShareSheet code={code} title={title} cover={cover} lang={lang} onClose={() => setOpen(false)} />}
     </>
   );
 }
 
-function ShareSheet({ code, title, cover, onClose }: { code: string; title: string; cover: string; onClose: () => void }) {
-  const url = libraryShareUrl(typeof window === "undefined" ? SITE_ORIGIN : window.location.origin, code);
+function ShareSheet({ code, title, cover, lang, onClose }: { code: string; title: string; cover: string; lang: LiveLang; onClose: () => void }) {
+  const t = libraryText(lang);
+  const url = libraryShareUrl(typeof window === "undefined" ? SITE_ORIGIN : window.location.origin, code, lang);
   const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
   const [copied, setCopied] = useState<"yes" | "manual" | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -59,7 +62,7 @@ function ShareSheet({ code, title, cover, onClose }: { code: string; title: stri
   const more = async () => {
     trackEvent("library_share", { source: "more" });
     try {
-      await navigator.share({ title, text: libraryShareText(title), url });
+      await navigator.share({ title, text: libraryShareText(title, lang), url });
     } catch {
       // Closed the phone's menu: nothing to do.
     }
@@ -70,8 +73,8 @@ function ShareSheet({ code, title, cover, onClose }: { code: string; title: stri
       <div className="kru-fg-sheet__panel" role="dialog" aria-modal="true" aria-labelledby="kru-fg-share-title" onClick={(event) => event.stopPropagation()}>
         <span className="kru-fg-sheet__grab" aria-hidden="true" />
         <div className="kru-fg-sheet__head">
-          <h2 id="kru-fg-share-title">แชร์เกมนี้ให้เพื่อนครู</h2>
-          <button ref={closeRef} type="button" className="kru-fg-sheet__close" onClick={onClose} aria-label="ปิด">
+          <h2 id="kru-fg-share-title">{t.shareTitle}</h2>
+          <button ref={closeRef} type="button" className="kru-fg-sheet__close" onClick={onClose} aria-label={t.close}>
             <X size={20} aria-hidden="true" />
           </button>
         </div>
@@ -81,7 +84,7 @@ function ShareSheet({ code, title, cover, onClose }: { code: string; title: stri
           </span>
           <span>
             <b>{title}</b>
-            <small>kruaorry.com · กดเล่นได้เลย ไม่ต้องสมัคร</small>
+            <small>{t.shareSub}</small>
           </span>
         </div>
         <div className="kru-fg-sheet__targets">
@@ -95,21 +98,21 @@ function ShareSheet({ code, title, cover, onClose }: { code: string; title: stri
           </a>
           <button type="button" className="kru-fg-target" onClick={copy}>
             <span className="kru-fg-target__dot kru-fg-target__dot--copy">{copied === "yes" ? <Check size={22} aria-hidden="true" /> : <Copy size={20} aria-hidden="true" />}</span>
-            {copied === "yes" ? "คัดลอกแล้ว" : "คัดลอกลิงก์"}
+            {copied === "yes" ? t.copied : t.copyLink}
           </button>
           {canShare && (
             <button type="button" className="kru-fg-target" onClick={more}>
               <span className="kru-fg-target__dot kru-fg-target__dot--more"><MoreHorizontal size={22} aria-hidden="true" /></span>
-              อื่น ๆ
+              {t.moreApps}
             </button>
           )}
         </div>
         <div className="kru-fg-sheet__link">
-          <input ref={linkRef} readOnly value={url} aria-label="ลิงก์เกมนี้" onFocus={(event) => event.currentTarget.select()} />
-          <button type="button" onClick={copy}>{copied === "yes" ? "คัดลอกแล้ว ✓" : "คัดลอก"}</button>
+          <input ref={linkRef} readOnly value={url} aria-label={t.linkLabel} onFocus={(event) => event.currentTarget.select()} />
+          <button type="button" onClick={copy}>{copied === "yes" ? t.copiedShort : t.copyShort}</button>
         </div>
-        {copied === "manual" && <p className="kru-fg-sheet__hint" role="status">กดค้างที่ลิงก์ แล้วเลือก “คัดลอก”</p>}
-        {copied === "yes" && <p className="kru-fg-sheet__hint" role="status">คัดลอกลิงก์แล้ว วางในแชตได้เลย</p>}
+        {copied === "manual" && <p className="kru-fg-sheet__hint" role="status">{t.copyManualHint}</p>}
+        {copied === "yes" && <p className="kru-fg-sheet__hint" role="status">{t.copiedHint}</p>}
       </div>
     </div>
   );

@@ -33,16 +33,30 @@ function subscribe(listener: () => void) {
 }
 
 /** The live quiz language for this browser, and a setter that remembers it. */
+/** Remembers a language the visitor chose (the live quiz, or the ไทย | English switch on the library pages). */
+export function rememberLiveLang(next: LiveLang): void {
+  remembered = next;
+  try {
+    window.localStorage.setItem(LIVE_LANG_STORAGE_KEY, next);
+  } catch {
+    // keep the in-memory choice
+  }
+  listeners.forEach((listener) => listener());
+}
+
+/** The language the visitor chose before, or null when they never chose one. */
+export function chosenLiveLang(): LiveLang | null {
+  try {
+    const stored = window.localStorage.getItem(LIVE_LANG_STORAGE_KEY);
+    if (isLiveLang(stored)) return stored;
+  } catch {
+    // fall through
+  }
+  return remembered;
+}
+
 export function useLiveLang(): [LiveLang, (lang: LiveLang) => void] {
   const lang = useSyncExternalStore(subscribe, read, () => "th" as const);
-  const setLang = useCallback((next: LiveLang) => {
-    remembered = next;
-    try {
-      window.localStorage.setItem(LIVE_LANG_STORAGE_KEY, next);
-    } catch {
-      // keep the in-memory choice
-    }
-    listeners.forEach((listener) => listener());
-  }, []);
+  const setLang = useCallback((next: LiveLang) => rememberLiveLang(next), []);
   return [lang, setLang];
 }

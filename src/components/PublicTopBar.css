@@ -31,3 +31,17 @@
   color: var(--text-link);
   font-weight: var(--fw-semibold);
 }
+
+.kru-topbar__end {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+@media (max-width: 479px) {
+  /* Narrow phones: the brand keeps its name, the switch and the action share the rest. */
+  .kru-topbar__inner { padding-inline: var(--sp-3); }
+  .kru-topbar__end { gap: var(--sp-2); }
+  .kru-topbar__end .kru-topbar__action { font-size: 14px; }
+}

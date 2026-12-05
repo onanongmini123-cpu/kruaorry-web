@@ -31,10 +31,12 @@ export function isLibraryGrade(value: unknown): value is LibraryGrade {
   return typeof value === "string" && (LIBRARY_GRADES as readonly string[]).includes(value);
 }
 
+/** ป.1 / ม.1 in Thai; in English the international Grade 1–12 (ป.1 = Grade 1, ม.1 = Grade 7; ครูเลือก 5 ธ.ค.). */
 export function gradeLabel(grade: LibraryGrade, lang: "th" | "en" = "th"): string {
   if (grade === "k") return lang === "th" ? "อนุบาล" : "Kindergarten";
-  const level = grade[0] === "p" ? (lang === "th" ? "ป." : "P") : lang === "th" ? "ม." : "M";
-  return `${level}${grade.slice(1)}`;
+  const year = Number(grade.slice(1));
+  if (lang === "en") return `Grade ${grade[0] === "p" ? year : year + 6}`;
+  return `${grade[0] === "p" ? "ป." : "ม."}${year}`;
 }
 
 export const REJECT_REASONS = ["wrong_answer", "typo", "unsuitable", "duplicate", "too_short", "copyright", "other"] as const;
@@ -214,6 +216,8 @@ export interface LibraryQuery {
   sort?: LibrarySort;
   limit?: number;
   offset?: number;
+  /** Only sets written in this language (084). Left out = every language, as before 084. */
+  lang?: "th" | "en" | null;
 }
 
 export async function listLibrary(
@@ -221,14 +225,20 @@ export async function listLibrary(
   query: LibraryQuery,
 ): Promise<LibraryResult<{ cards: LibraryCard[]; total: number }>> {
   const text = query.query?.trim() ?? "";
-  const { data, error } = await supabase.rpc("live_quiz_library_list", {
+  const base = {
     p_query: text.length > 0 && text.length <= 60 ? text : null,
     p_subject: query.subject ?? null,
     p_grade: query.grade ?? null,
     p_sort: query.sort ?? "new",
     p_limit: query.limit ?? 24,
     p_offset: query.offset ?? 0,
-  });
+  };
+  // p_lang is sent only when asked for, so the Thai pages make exactly the call they made before 084.
+  let { data, error } = await supabase.rpc("live_quiz_library_list", query.lang ? { ...base, p_lang: query.lang } : base);
+  if (error && query.lang && error.code === "PGRST202") {
+    // A database without 084 has no p_lang: show every set rather than an error page.
+    ({ data, error } = await supabase.rpc("live_quiz_library_list", base));
+  }
   if (error) return failure(error, "list");
   const rows = (Array.isArray(data) ? data : []) as Record<string, unknown>[];
   const cards = rows.map(toLibraryCard).filter((card): card is LibraryCard => card !== null);
