@@ -5,8 +5,9 @@
 //        node scripts/library-samples/make-seed-sql.mjs 0 10   (only sets 1-10, for a small SQL editor paste)
 //        node scripts/library-samples/make-seed-sql.mjs --approve   (also approve them: for production, after
 //        ครูอรรี่ has reviewed the same sets on staging, so they go straight into the library)
-//        node scripts/library-samples/make-seed-sql.mjs --english   (the 19 English starter sets in
-//        samples-en.json instead of the 30 Thai samples; ครูเลือก 5 ธ.ค. — only after ครูอรรี่ has checked them)
+//        node scripts/library-samples/make-seed-sql.mjs --english   (the English sets in samples-en.json
+//        instead of the 30 Thai samples: 19 starter sets + 12 more from 5 ธ.ค. 20:40, so
+//        `--english --approve 19 31` = only the 12 new ones; ครูอรรี่ okays the list first)
 import { readFileSync } from "node:fs";
 
 const args = process.argv.slice(2);
