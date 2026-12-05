@@ -28,3 +28,13 @@ export const TEACHER_BILLING_OPTIONS: { value: MembershipBillingInterval; label:
 export function membershipPlanWithInterval(planLabel: string, interval: MembershipBillingInterval | null | undefined): string {
   return interval === "month" ? `${planLabel} รายเดือน` : planLabel;
 }
+
+/** 083: free trial wording (one place so tests and pages agree). */
+export const TRIAL_BUTTON_LABEL = "ทดลองฟรี 7 วัน";
+export const TRIAL_HINT = "ใช้ได้ทุกอย่างเหมือน Teacher Pro · ไม่ต้องโอนเงิน · ครบ 7 วันกลับเป็นบัญชีฟรีเอง · ได้ครั้งเดียวต่อบัญชี";
+export const TRIAL_SIGNED_OUT_HINT = "สมาชิกใหม่ทดลอง Teacher Pro ฟรี 7 วัน — สมัครฟรีแล้วกดทดลองได้เลย";
+
+export function trialUnavailableMessage(status: string | null): string | null {
+  if (status === "unconfirmed") return "ยืนยันอีเมลก่อน แล้วจะทดลองใช้ฟรี 7 วันได้";
+  return null;
+}

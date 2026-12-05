@@ -10,7 +10,7 @@ export interface MemberSubscription {
   planId: string;
   planName: string | null;
   status: MemberSubscriptionStatus;
-  source: "legacy" | "upgrade_request" | "admin" | "renewal";
+  source: "legacy" | "upgrade_request" | "admin" | "renewal" | "trial";
   billingInterval: "none" | "year" | "one_time" | "month";
   currentPeriodEnd: string | null;
   createdAt: string;
