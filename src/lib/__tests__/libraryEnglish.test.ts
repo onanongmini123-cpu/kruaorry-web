@@ -201,7 +201,7 @@ describe("play on the board", () => {
   });
 });
 
-describe("library list language (083)", () => {
+describe("library list language (084)", () => {
   async function argsOf(query: Parameters<typeof listLibrary>[1]) {
     let sent: Record<string, unknown> | undefined;
     const fake = { rpc: async (_name: string, args: Record<string, unknown>) => { sent = args; return { data: [], error: null }; } };
@@ -213,13 +213,13 @@ describe("library list language (083)", () => {
     expect((await argsOf({ sort: "new", lang: "en" })).p_lang).toBe("en");
   });
 
-  it("makes the Thai page's call exactly as before 083 (no p_lang at all)", async () => {
+  it("makes the Thai page's call exactly as before 084 (no p_lang at all)", async () => {
     expect("p_lang" in (await argsOf({ sort: "new" }))).toBe(false);
     expect("p_lang" in (await argsOf({ sort: "week", lang: null }))).toBe(false);
   });
 });
 
-describe("library list before 083 is in the database", () => {
+describe("library list before 084 is in the database", () => {
   it("falls back to every set when the database has no p_lang yet", async () => {
     const calls: Record<string, unknown>[] = [];
     const fake = {

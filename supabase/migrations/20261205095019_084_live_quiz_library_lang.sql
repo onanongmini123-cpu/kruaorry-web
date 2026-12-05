@@ -1,4 +1,4 @@
--- 083: the language of each "เกมจากเพื่อนครู" set, so the English library (/en/games) lists
+-- 084: the language of each "เกมจากเพื่อนครู" set, so the English library (/en/games) lists
 -- the sets written in English only.
 -- ADDITIVE: one generated column and one function re-created with an extra, optional parameter.
 -- No row, price, plan or other function changes. Old callers (no p_lang) get exactly what they got.
@@ -19,13 +19,13 @@
 --     because a second overload would make calls without p_lang ambiguous. Grants as in 071.
 --
 -- ROLLBACK
---   supabase/rollbacks/20261205100000_083_live_quiz_library_lang.rollback.sql (re-creates the
---   071 function and drops the column). The English page then fails to load its list until the
---   site code that passes p_lang is rolled back too; Thai pages keep working.
+--   supabase/rollbacks/20261205100000_084_live_quiz_library_lang.rollback.sql (re-creates the
+--   071 function and drops the column). The English page then lists every set again (the site
+--   code retries without p_lang); Thai pages keep working.
 --
 -- APPLY
 --   dry-run in a transaction that is rolled back; then apply; then
---   supabase/verification/083-verify.sql (every row ok = true).
+--   supabase/verification/084-verify.sql (every row ok = true).
 
 set local lock_timeout = '5s';
 
@@ -39,7 +39,7 @@ alter table public.live_quiz_library
   ) stored;
 
 comment on column public.live_quiz_library.lang is
-  'th when the published set has a Thai letter in its name, questions or answers; en otherwise; null before the first approval (083).';
+  'th when the published set has a Thai letter in its name, questions or answers; en otherwise; null before the first approval (084).';
 
 drop function if exists public.live_quiz_library_list(text, text, text, text, integer, integer);
 
