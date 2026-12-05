@@ -243,3 +243,13 @@ describe("library list before 084 is in the database", () => {
     expect(n).toBe(1);
   });
 });
+
+describe("strict language list (the sitemap)", () => {
+  it("does not fall back to every set when the database has no p_lang", async () => {
+    let n = 0;
+    const fake = { rpc: async () => { n += 1; return { data: null, error: { code: "PGRST202", message: "not found" } }; } };
+    const result = await listLibrary(fake as unknown as Parameters<typeof listLibrary>[0], { sort: "new", lang: "en", strictLang: true });
+    expect(result.ok).toBe(false);
+    expect(n).toBe(1);
+  });
+});

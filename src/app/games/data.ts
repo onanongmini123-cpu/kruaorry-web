@@ -53,7 +53,7 @@ export async function loadLibrarySitemap(): Promise<{ sets: { code: string; publ
     const cards: LibraryCard[] = [];
     // 60 per call (the list's own cap); stops at the total, at an empty page, or after 2,000 sets.
     for (let offset = 0; offset < 2000; offset += 60) {
-      const result = await withTimeout(listLibrary(client, { sort: "new", limit: 60, offset, lang }), "library sitemap");
+      const result = await withTimeout(listLibrary(client, { sort: "new", limit: 60, offset, lang, strictLang: true }), "library sitemap");
       if (!result.ok || !result.value.ok) return null;
       cards.push(...result.value.value.cards);
       if (result.value.value.cards.length === 0 || cards.length >= result.value.value.total) break;
@@ -61,9 +61,11 @@ export async function loadLibrarySitemap(): Promise<{ sets: { code: string; publ
     return cards;
   };
   const [sets, english] = await Promise.all([all(null), all("en")]);
-  if (!sets || !english) return null;
+  if (!sets) return null;
   return {
     sets: sets.map((card) => ({ code: card.code, publishedAt: card.publishedAt })),
-    english: new Set(english.map((card) => card.code)),
+    // Without the English list (a database before 084, or an error) no English pages are listed:
+    // never the noindex English copies of Thai sets.
+    english: new Set((english ?? []).map((card) => card.code)),
   };
 }
