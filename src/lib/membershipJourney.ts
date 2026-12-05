@@ -57,6 +57,8 @@ export function hasCurrentPaidMembership(
   now = Date.now(),
 ): boolean {
   if (subscription) {
+    // 083: a free trial is not a paid membership — the member may still apply (activation ends the trial).
+    if (subscription.source === "trial") return false;
     return ["active", "past_due"].includes(subscription.status)
       && !isMembershipExpired(subscription, now);
   }

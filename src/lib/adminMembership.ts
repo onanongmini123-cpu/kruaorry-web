@@ -5,7 +5,7 @@ export interface AdminSubscription {
   user_id: string;
   plan_id: string;
   status: "active" | "past_due" | "expired" | "cancelled" | "revoked";
-  source: "legacy" | "upgrade_request" | "admin" | "renewal";
+  source: "legacy" | "upgrade_request" | "admin" | "renewal" | "trial";
   billing_interval: "none" | "year" | "one_time" | "month";
   current_period_end: string | null;
   /** 082: the exact amount the next renewal must be confirmed at (server-maintained). */

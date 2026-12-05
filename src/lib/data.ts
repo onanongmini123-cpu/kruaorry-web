@@ -528,6 +528,34 @@ export async function fetchMyFounderHistory(supabase: SupabaseClient): Promise<F
   return { hasFounderHistory: data, error: false };
 }
 
+export type TeacherTrialStatus = "eligible" | "used" | "member" | "unconfirmed" | "signed_out";
+
+/** 083: may this account start the free 7-day Teacher Pro trial? Errors read as "not eligible". */
+export async function fetchMyTeacherTrialStatus(supabase: SupabaseClient): Promise<TeacherTrialStatus | null> {
+  const outcome = await withTimeout(Promise.resolve(supabase.rpc("my_teacher_trial_status")), "teacher trial status");
+  if (!outcome.ok) return null;
+  const { data, error } = outcome.value;
+  if (error) {
+    logError("fetchMyTeacherTrialStatus failed", error);
+    return null;
+  }
+  return data === "eligible" || data === "used" || data === "member" || data === "unconfirmed" || data === "signed_out"
+    ? data
+    : null;
+}
+
+/** 083: start the free 7-day trial. Returns the end time, or a Thai error message. */
+export async function startTeacherTrial(supabase: SupabaseClient): Promise<{ endsAt: string | null; error: string | null }> {
+  const outcome = await withTimeout(Promise.resolve(supabase.rpc("start_teacher_trial")), "start teacher trial");
+  if (!outcome.ok) return { endsAt: null, error: outcome.reason };
+  const { data, error } = outcome.value;
+  if (error) {
+    logError("startTeacherTrial failed", error);
+    return { endsAt: null, error: error.message };
+  }
+  return typeof data === "string" ? { endsAt: data, error: null } : { endsAt: null, error: "เริ่มทดลองไม่สำเร็จ กรุณาลองใหม่" };
+}
+
 export async function fetchMembershipReturnResource(
   supabase: SupabaseClient,
   resourceId: string,
