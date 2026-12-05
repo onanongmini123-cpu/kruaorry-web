@@ -248,3 +248,14 @@ export function hasThai(text: string | null | undefined): boolean {
 export function setHasThai(set: { title: string; questions: readonly { text: string; choices: readonly string[] }[] }): boolean {
   return hasThai(set.title) || set.questions.some((question) => hasThai(question.text) || question.choices.some(hasThai));
 }
+
+/**
+ * Whether a Thai page should offer its English copy. Many Thai teachers run their browser in
+ * English, so an English first language is not enough: the offer is only for browsers with no
+ * Thai in their language list and a clock that is not on Thai time.
+ */
+export function offersEnglish(languages: readonly string[], timeZone: string | undefined): boolean {
+  if (languages.some((language) => language.toLowerCase().startsWith("th"))) return false;
+  if (timeZone === "Asia/Bangkok") return false;
+  return languages.length > 0;
+}

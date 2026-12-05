@@ -3,7 +3,8 @@
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Globe, X } from "lucide-react";
-import { defaultLiveLang, type LiveLang } from "@/lib/liveQuizText";
+import type { LiveLang } from "@/lib/liveQuizText";
+import { offersEnglish } from "@/lib/libraryText";
 import { chosenLiveLang, rememberLiveLang } from "@/lib/useLiveLang";
 import "./LangSwitch.css";
 
@@ -37,7 +38,13 @@ function shouldOffer(): boolean {
   }
   if (chosenLiveLang()) return false;
   const languages = navigator.languages?.length ? navigator.languages : [navigator.language];
-  return defaultLiveLang(languages) === "en";
+  let timeZone: string | undefined;
+  try {
+    timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  } catch {
+    timeZone = undefined;
+  }
+  return offersEnglish(languages.filter(Boolean), timeZone);
 }
 
 function subscribe(listener: () => void) {
@@ -46,8 +53,8 @@ function subscribe(listener: () => void) {
 }
 
 /**
- * On a Thai page, a visitor whose browser is not set to Thai (and who never picked a language)
- * is offered the English page. Nothing moves on its own: search engines and Thai teachers abroad
+ * On a Thai page, a visitor from abroad (no Thai in the browser's languages, not on Thai time,
+ * and who never picked a language) is offered the English page. Nothing moves on its own: search engines and Thai teachers abroad
  * still get the page they asked for.
  */
 export function EnglishOffer({ enHref }: { enHref: string }) {

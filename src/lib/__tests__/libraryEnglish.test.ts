@@ -2,7 +2,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { gradeLabel, LIBRARY_GRADES, type LibraryCard } from "../liveQuizLibrary";
-import { hasThai, libraryText, setHasThai } from "../libraryText";
+import { hasThai, libraryText, offersEnglish, setHasThai } from "../libraryText";
 import { langPrefix, libraryHomePath, libraryPath, libraryShareText, libraryShareUrl, pathInLang, sharedSetPath } from "../libraryShare";
 import { libraryHref } from "@/app/games/libraryParams";
 import { LibraryCardView } from "@/app/games/LibraryCardView";
@@ -59,6 +59,20 @@ describe("library wording", () => {
     expect(setHasThai(english)).toBe(false);
     expect(setHasThai({ ...english, questions: [{ text: "ตัวนี้คืออะไร?", choices: ["dog", "cat"] }] })).toBe(true);
     expect(setHasThai({ ...english, questions: [{ text: "What is this?", choices: ["หมา", "cat"] }] })).toBe(true);
+  });
+});
+
+describe("offer of the English page on a Thai page", () => {
+  it("is for visitors from abroad only", () => {
+    expect(offersEnglish(["en-US", "en"], "Europe/London")).toBe(true);
+    expect(offersEnglish(["vi-VN"], "Asia/Ho_Chi_Minh")).toBe(true);
+  });
+
+  it("is not shown to Thai teachers whose browser runs in English", () => {
+    expect(offersEnglish(["en-US", "en", "th"], "Asia/Bangkok")).toBe(false);
+    expect(offersEnglish(["en-US", "en"], "Asia/Bangkok")).toBe(false);
+    expect(offersEnglish(["en-GB", "th-TH"], "Europe/London")).toBe(false);
+    expect(offersEnglish([], "Europe/London")).toBe(false);
   });
 });
 
