@@ -69,7 +69,8 @@ describe("step 1: choose a plan", () => {
     expect(text).toContain("จำกัด 100 บัญชีแรก");
     expect(text).not.toMatch(/เหลือ/);
     expect(text).toContain("Teacher Pro");
-    expect(text).toContain("599 บาท/ปี");
+    expect(text).toContain("699 บาท/ปี");
+    expect(text).toContain("หรือ 79 บาท/เดือน");
     expect(count(html, "<li")).toBe(3);
     expect(text).toContain("เล่นเกมและใช้สื่อ Pro ได้ทุกชิ้น");
     expect(text).toContain("ดาวน์โหลดไฟล์ Pro");

@@ -100,9 +100,16 @@ export type PlanCta =
   | { kind: "button"; label: string; loading: boolean; disabled: boolean; onClick: () => void };
 
 /** Step 1: two plan cards, three short benefits, one main button. */
+export interface PlanBillingChoice {
+  value: "year" | "month";
+  options: { value: "year" | "month"; label: string; note: string }[];
+  onChange: (value: "year" | "month") => void;
+}
+
 export function PlanStep({
   cards,
   benefits,
+  billing = null,
   cta,
   notices,
   onSelect,
@@ -110,6 +117,8 @@ export function PlanStep({
 }: {
   cards: PlanCardView[];
   benefits: string[];
+  /** Teacher Pro yearly / monthly choice (082). Not shown for Founder. */
+  billing?: PlanBillingChoice | null;
   cta: PlanCta | null;
   /** Anything that must be said (loading, a check that failed, why the plan cannot be bought). */
   notices?: ReactNode;
@@ -141,6 +150,24 @@ export function PlanStep({
         })}
       </div>
 
+      {billing ? (
+        <div className="kru-billing" role="radiogroup" aria-label="เลือกรอบการชำระ">
+          {billing.options.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              role="radio"
+              aria-checked={billing.value === option.value}
+              className={`kru-billing__option${billing.value === option.value ? " is-selected" : ""}`}
+              onClick={() => billing.onChange(option.value)}
+            >
+              <strong>{option.label}</strong>
+              <small>{option.note}</small>
+            </button>
+          ))}
+        </div>
+      ) : null}
+
       <ul className="kru-benefits">
         {benefits.map((line) => (
           <li key={line}><Check size={16} aria-hidden="true" />{line}</li>
@@ -170,6 +197,11 @@ export function PlanStep({
         .kru-card-plan__text small { color: var(--text-muted); font-size: var(--fs-13); }
         .kru-card-plan em { flex: 0 0 auto; font-style: normal; font-size: var(--fs-13); font-weight: var(--fw-semibold); padding: 4px 10px; border-radius: var(--r-pill); background: var(--surface-card); color: var(--text-muted); }
         .kru-card-plan em.kru-card-plan__badge { background: var(--status-warning-bg); color: var(--status-warning-fg); }
+        .kru-billing { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
+        .kru-billing__option { min-height: 56px; padding: var(--sp-2) var(--sp-3); display: grid; gap: 2px; text-align: left; border: 2px solid var(--border-subtle); border-radius: var(--r-md); background: var(--surface-card); color: var(--text-body); font: inherit; cursor: pointer; }
+        .kru-billing__option.is-selected { border-color: var(--purple-700); background: var(--purple-50); }
+        .kru-billing__option strong { font-size: var(--fs-16); }
+        .kru-billing__option small { color: var(--text-muted); font-size: var(--fs-13); }
         .kru-benefits { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
         .kru-benefits li { display: flex; align-items: center; gap: 8px; color: var(--text-body); font-size: var(--fs-14); }
         .kru-benefits :global(svg) { flex: 0 0 auto; color: var(--status-success-fg); }

@@ -183,9 +183,9 @@ export function founderApplicationConversionConfirmation(
 ): string {
   const planChangeWarning = membershipPlanChangeConfirmation(subscription, "teacher");
   if (planChangeWarning) {
-    return `เปลี่ยนใบสมัคร Founder ที่รอดำเนินการเป็น Teacher Pro 599 บาท/ปี โดยใช้เลขอ้างอิงเดิม\n\n${planChangeWarning}`;
+    return `เปลี่ยนใบสมัคร Founder ที่รอดำเนินการเป็น Teacher Pro 699 บาท/ปี โดยใช้เลขอ้างอิงเดิม\n\n${planChangeWarning}`;
   }
-  return "เปลี่ยนเฉพาะใบสมัคร Founder ที่รอดำเนินการเป็น Teacher Pro 599 บาท/ปี โดยใช้เลขอ้างอิงเดิมใช่หรือไม่? การเปลี่ยนใบสมัครนี้ยังไม่เปลี่ยนสิทธิ์สมาชิกปัจจุบันจนกว่าทีมงานจะอนุมัติ";
+  return "เปลี่ยนเฉพาะใบสมัคร Founder ที่รอดำเนินการเป็น Teacher Pro 699 บาท/ปี โดยใช้เลขอ้างอิงเดิมใช่หรือไม่? การเปลี่ยนใบสมัครนี้ยังไม่เปลี่ยนสิทธิ์สมาชิกปัจจุบันจนกว่าทีมงานจะอนุมัติ";
 }
 
 export interface MembershipReturnTarget {
