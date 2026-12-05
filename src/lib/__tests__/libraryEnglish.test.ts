@@ -1,7 +1,7 @@
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { gradeLabel, LIBRARY_GRADES, type LibraryCard } from "../liveQuizLibrary";
+import { gradeLabel, LIBRARY_GRADES, listLibrary, type LibraryCard } from "../liveQuizLibrary";
 import { hasThai, libraryText, offersEnglish, setHasThai } from "../libraryText";
 import { langPrefix, libraryHomePath, libraryPath, libraryShareText, libraryShareUrl, pathInLang, sharedSetPath } from "../libraryShare";
 import { libraryHref } from "@/app/games/libraryParams";
@@ -198,5 +198,48 @@ describe("play on the board", () => {
   it("keeps the Thai names by default", () => {
     const html = renderToStaticMarkup(React.createElement(TeachPlay, { slug: "library-abc", authenticated: false, questionSets, save: null, live: { href: "/app/live?live=abc" } }));
     for (const name of ["แข่งสด", "กล่องปริศนา", "วงล้อสุ่มคำถาม", "บัตรคำพลิก", "จับคู่", "เหมาะกับชุดนี้", "ตัวอย่างข้อ 1: "]) expect(html).toContain(name);
+  });
+});
+
+describe("library list language (081)", () => {
+  async function argsOf(query: Parameters<typeof listLibrary>[1]) {
+    let sent: Record<string, unknown> | undefined;
+    const fake = { rpc: async (_name: string, args: Record<string, unknown>) => { sent = args; return { data: [], error: null }; } };
+    await listLibrary(fake as unknown as Parameters<typeof listLibrary>[0], query);
+    return sent ?? {};
+  }
+
+  it("asks for English sets on the English page", async () => {
+    expect((await argsOf({ sort: "new", lang: "en" })).p_lang).toBe("en");
+  });
+
+  it("makes the Thai page's call exactly as before 081 (no p_lang at all)", async () => {
+    expect("p_lang" in (await argsOf({ sort: "new" }))).toBe(false);
+    expect("p_lang" in (await argsOf({ sort: "week", lang: null }))).toBe(false);
+  });
+});
+
+describe("library list before 081 is in the database", () => {
+  it("falls back to every set when the database has no p_lang yet", async () => {
+    const calls: Record<string, unknown>[] = [];
+    const fake = {
+      rpc: async (_name: string, args: Record<string, unknown>) => {
+        calls.push(args);
+        if ("p_lang" in args) return { data: null, error: { code: "PGRST202", message: "not found" } };
+        return { data: [], error: null };
+      },
+    };
+    const result = await listLibrary(fake as unknown as Parameters<typeof listLibrary>[0], { sort: "new", lang: "en" });
+    expect(result.ok).toBe(true);
+    expect(calls).toHaveLength(2);
+    expect("p_lang" in calls[1]).toBe(false);
+  });
+
+  it("does not retry other errors", async () => {
+    let n = 0;
+    const fake = { rpc: async () => { n += 1; return { data: null, error: { code: "42501", message: "denied" } }; } };
+    const result = await listLibrary(fake as unknown as Parameters<typeof listLibrary>[0], { sort: "new", lang: "en" });
+    expect(result.ok).toBe(false);
+    expect(n).toBe(1);
   });
 });

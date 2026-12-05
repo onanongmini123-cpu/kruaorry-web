@@ -216,6 +216,8 @@ export interface LibraryQuery {
   sort?: LibrarySort;
   limit?: number;
   offset?: number;
+  /** Only sets written in this language (081). Left out = every language, as before 081. */
+  lang?: "th" | "en" | null;
 }
 
 export async function listLibrary(
@@ -223,14 +225,20 @@ export async function listLibrary(
   query: LibraryQuery,
 ): Promise<LibraryResult<{ cards: LibraryCard[]; total: number }>> {
   const text = query.query?.trim() ?? "";
-  const { data, error } = await supabase.rpc("live_quiz_library_list", {
+  const base = {
     p_query: text.length > 0 && text.length <= 60 ? text : null,
     p_subject: query.subject ?? null,
     p_grade: query.grade ?? null,
     p_sort: query.sort ?? "new",
     p_limit: query.limit ?? 24,
     p_offset: query.offset ?? 0,
-  });
+  };
+  // p_lang is sent only when asked for, so the Thai pages make exactly the call they made before 081.
+  let { data, error } = await supabase.rpc("live_quiz_library_list", query.lang ? { ...base, p_lang: query.lang } : base);
+  if (error && query.lang && error.code === "PGRST202") {
+    // A database without 081 has no p_lang: show every set rather than an error page.
+    ({ data, error } = await supabase.rpc("live_quiz_library_list", base));
+  }
   if (error) return failure(error, "list");
   const rows = (Array.isArray(data) ? data : []) as Record<string, unknown>[];
   const cards = rows.map(toLibraryCard).filter((card): card is LibraryCard => card !== null);

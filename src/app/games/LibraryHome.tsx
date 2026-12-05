@@ -37,6 +37,14 @@ export function libraryHomeMetadata(lang: LiveLang): Metadata {
   return metadata;
 }
 
+/**
+ * The English library lists the sets written in English (081, ครูเลือก 5 ธ.ค.); the Thai library
+ * keeps every set, English ones included, as Thai teachers use those too.
+ */
+function onlyLang(lang: LiveLang): "en" | null {
+  return lang === "en" ? "en" : null;
+}
+
 interface Shared {
   params: LibraryParams;
   lang: LiveLang;
@@ -129,8 +137,8 @@ function Unavailable({ missing, t }: { missing: boolean; t: LibraryText }) {
 
 async function Home({ params, lang, t }: Shared) {
   const [week, newest] = await Promise.all([
-    loadLibraryList({ sort: "week", limit: 10 }),
-    loadLibraryList({ sort: "new", limit: 12 }),
+    loadLibraryList({ sort: "week", limit: 10, lang: onlyLang(lang) }),
+    loadLibraryList({ sort: "new", limit: 12, lang: onlyLang(lang) }),
   ]);
   if (newest.state !== "ok") return <Unavailable missing={newest.state === "missing"} t={t} />;
   const popular = week.state === "ok" ? week.value.cards.filter((card) => card.weekPlays > 0) : [];
@@ -175,6 +183,7 @@ async function Results({ params, lang, t }: Shared) {
     sort: params.sort,
     limit: LIBRARY_PAGE_SIZE,
     offset: (params.page - 1) * LIBRARY_PAGE_SIZE,
+    lang: onlyLang(lang),
   });
   if (result.state !== "ok") return <Unavailable missing={result.state === "missing"} t={t} />;
   const { cards, total } = result.value;
