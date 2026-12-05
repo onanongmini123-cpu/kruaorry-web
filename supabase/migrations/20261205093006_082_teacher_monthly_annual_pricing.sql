@@ -9,7 +9,7 @@
 --
 -- ไม่แก้/ลบข้อมูลสมาชิกเดิม ยกเว้นเติมค่า next_renewal_amount_thb (คอลัมน์ใหม่)
 --
--- rollback: supabase/rollbacks/<version>_082_teacher_monthly_annual_pricing.rollback.sql (ใช้ตาราง migration_backup_082)
+-- rollback: supabase/rollbacks/20261205093006_082_teacher_monthly_annual_pricing.rollback.sql (ใช้ตาราง migration_backup_082)
 
 -- 0) สำรองของเดิมไว้ในฐาน (ใช้กับไฟล์ rollback) — ฟังก์ชัน 4 ตัว + ราคาแผน teacher
 create table public.migration_backup_082 (
