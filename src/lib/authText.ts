@@ -38,6 +38,9 @@ export interface AuthText {
   haveAccount: string;
   toSignup: string;
   toSignin: string;
+  google: string;
+  googleFailed: string;
+  orEmail: string;
   nameLabel: string;
   namePlaceholder: string;
   emailLabel: string;
@@ -101,6 +104,9 @@ const TH: AuthText = {
   haveAccount: "มีบัญชีอยู่แล้ว? ",
   toSignup: "สมัครสมาชิก",
   toSignin: "เข้าสู่ระบบ",
+  google: "ดำเนินการต่อด้วย Google",
+  googleFailed: "เข้าสู่ระบบด้วย Google ไม่สำเร็จ ลองอีกครั้ง หรือใช้อีเมลและรหัสผ่านแทน",
+  orEmail: "หรือใช้อีเมล",
   nameLabel: "ชื่อ-นามสกุล",
   namePlaceholder: "ครูนภา ใจดี",
   emailLabel: "อีเมล",
@@ -163,6 +169,9 @@ const EN: AuthText = {
   haveAccount: "Already have an account? ",
   toSignup: "Sign up",
   toSignin: "Sign in",
+  google: "Continue with Google",
+  googleFailed: "Google sign-in didn't work. Try again, or use your email and password.",
+  orEmail: "or use email",
   nameLabel: "Full name",
   namePlaceholder: "Jane Smith",
   emailLabel: "Email",

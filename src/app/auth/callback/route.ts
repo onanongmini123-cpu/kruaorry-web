@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { ENGLISH_MEMBER_HOME, MEMBERSHIP_NEXT_METADATA_KEY, SIGNUP_DESTINATION, safeMembershipReturn } from "@/lib/authReturnPath";
+import { ENGLISH_MEMBER_HOME, MEMBERSHIP_NEXT_METADATA_KEY, OAUTH_CALLBACK_FLAG, SIGNUP_DESTINATION, oauthCompletionDestination, safeMembershipReturn } from "@/lib/authReturnPath";
 import { isPermanentAuthUser } from "@/lib/authIdentity";
 
 const PRIVATE_HEADERS = {
@@ -54,6 +54,14 @@ export async function GET(request: Request) {
         return NextResponse.redirect(failure, { headers: PRIVATE_HEADERS });
       }
       confirmedUser = data.user;
+      // "Continue with Google": the destination we put in redirectTo, checked again against
+      // the sign-in allowlist here. A new Google account with a remembered plan still wins.
+      if (url.searchParams.get(OAUTH_CALLBACK_FLAG) === "1") {
+        const remembered = confirmedUser?.user_metadata?.[MEMBERSHIP_NEXT_METADATA_KEY];
+        const destination = (typeof remembered === "string" ? safeMembershipReturn(remembered) : null)
+          ?? oauthCompletionDestination(url.searchParams.get("next"), english);
+        return NextResponse.redirect(new URL(destination, url.origin), { headers: PRIVATE_HEADERS });
+      }
     } else {
       // Only the signup confirmation template's email token is accepted.
       // Recovery/invite tokens have their own routes and must not be used as

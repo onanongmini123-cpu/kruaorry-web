@@ -184,3 +184,24 @@ export function englishAuthDestination(mode: AuthEntryMode, rawNext: string | nu
   const next = safeAuthNext(rawNext);
   return next === MEMBER_HOME ? ENGLISH_MEMBER_HOME : next;
 }
+
+/**
+ * Where Google sends the visitor back after "Continue with Google" (ครูเลือก 5 ธ.ค.).
+ * The callback exchanges the code on our origin, then goes to `next` only after the same
+ * sign-in allowlist (safeAuthNext / englishAuthDestination) checks it again there.
+ */
+export const OAUTH_CALLBACK_FLAG = "oauth";
+
+export function buildOAuthRedirect(origin: string, lang: "th" | "en", rawNext: string | null | undefined): string {
+  const url = new URL("/auth/callback", origin);
+  url.searchParams.set(OAUTH_CALLBACK_FLAG, "1");
+  const next = lang === "en" ? englishAuthDestination("signin", rawNext) : safeAuthNext(rawNext);
+  url.searchParams.set("next", next);
+  if (lang === "en") url.searchParams.set("lang", "en");
+  return url.toString();
+}
+
+/** The destination after a Google sign-in, re-checked on the callback (never trusts the URL). */
+export function oauthCompletionDestination(rawNext: string | null | undefined, english: boolean): string {
+  return english ? englishAuthDestination("signin", rawNext) : safeAuthNext(rawNext);
+}
