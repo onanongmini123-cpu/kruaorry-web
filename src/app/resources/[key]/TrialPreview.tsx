@@ -21,8 +21,8 @@ export function TrialPreview({ images, resourceTitle, upgradeHref, lang = "th" }
           </figure>
         ))}
       </div>
-      <Link href={upgradeHref} className="kru-btn kru-btn--primary kru-btn--lg">
-        {en ? "Want the full version? See Teacher Pro (in Thai)" : "อยากใช้ฉบับเต็ม? สมัคร Teacher Pro"} <ArrowRight size={18} aria-hidden="true" />
+      <Link href={upgradeHref} className="kru-btn kru-btn--primary kru-btn--lg" style={en ? { whiteSpace: "normal", textAlign: "center" } : undefined}>
+        {en ? "Full version: Teacher Pro (in Thai)" : "อยากใช้ฉบับเต็ม? สมัคร Teacher Pro"} <ArrowRight size={18} aria-hidden="true" />
       </Link>
     </section>
   );

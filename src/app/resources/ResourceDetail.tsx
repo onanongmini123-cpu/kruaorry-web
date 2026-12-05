@@ -234,6 +234,8 @@ export async function ResourceDetail({ resourceKey: key, lang }: { resourceKey: 
                   target={action.opensNewTab ? "_blank" : undefined}
                   rel={action.opensNewTab ? "noopener noreferrer" : undefined}
                   referrerPolicy={action.opensNewTab ? "no-referrer" : undefined}
+                  // English words run longer: let the button wrap instead of spilling out on a phone.
+                  style={en ? { whiteSpace: "normal", textAlign: "center" } : undefined}
                 >
                   {action.label}<ArrowRight size={18} aria-hidden="true" />
                 </TrackedAnchor>

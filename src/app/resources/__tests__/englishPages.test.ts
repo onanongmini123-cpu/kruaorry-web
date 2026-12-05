@@ -86,7 +86,7 @@ describe("English resource page (/en/resources/<key>)", () => {
     viewer = guest;
     const page = (await import("@/app/en/resources/[key]/page")).default;
     const html = await render(await page({ params: Promise.resolve({ key: "pro-pack" }) }));
-    expect(html).toContain("Use with Teacher Pro (page in Thai)");
+    expect(html).toContain("Get Teacher Pro (in Thai)");
     expect(html).toContain("Membership details are in Thai for now.");
     expect(html).toContain('href="/membership');
   });

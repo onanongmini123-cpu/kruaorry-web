@@ -1,4 +1,5 @@
 import { ACCESS_TIER_LABEL_EN } from "@/lib/resourceAccess";
+import { planAudienceLabel } from "@/lib/planDisplay";
 import type { PublicResource, PublicResourceAction, PublicResourceViewer } from "./catalog";
 import { SIGNUP_TO_USE_LABEL, USE_WITH_PRO_LABEL } from "./catalog";
 import type { ResourceAccessCopy } from "./detailCopy";
@@ -18,10 +19,10 @@ const ACTION_LABEL_EN: Record<string, string> = {
   "ดาวน์โหลดไฟล์": "Download the file",
   "ยังไม่เปิดให้ใช้งาน": "Not available yet",
   [SIGNUP_TO_USE_LABEL]: "Sign up free to use",
-  "ติดตามคำขออัปเกรด": "Follow my upgrade request (in Thai)",
-  "ตรวจสอบสิทธิ์สมาชิกเดิม": "Check my membership (in Thai)",
-  "เข้าสู่ระบบเพื่อตรวจสอบสิทธิ์เดิม": "Log in to check my membership",
-  [USE_WITH_PRO_LABEL]: "Use with Teacher Pro (page in Thai)",
+  "ติดตามคำขออัปเกรด": "My upgrade request (in Thai)",
+  "ตรวจสอบสิทธิ์สมาชิกเดิม": "Check my plan (in Thai)",
+  "เข้าสู่ระบบเพื่อตรวจสอบสิทธิ์เดิม": "Log in to check my plan",
+  [USE_WITH_PRO_LABEL]: "Get Teacher Pro (in Thai)",
 };
 
 export const ENGLISH_ACTION_LABELS = ACTION_LABEL_EN;
@@ -37,7 +38,8 @@ function plansLabelEn(item: PublicResource): string {
   if (item.accessMode === "public") return ACCESS_TIER_LABEL_EN.free;
   if (item.accessMode === "authenticated") return ACCESS_TIER_LABEL_EN.member;
   if (item.accessMode === "locked") return ACCESS_TIER_LABEL_EN.unavailable;
-  return item.requiredPlanNames.length > 0 ? item.requiredPlanNames.join(", ") : ACCESS_TIER_LABEL_EN.pro;
+  // Same audience as the Thai page ("Teacher Pro" or "Founder 100"); the names themselves are English.
+  return planAudienceLabel(item.requiredPlanNames) ?? ACCESS_TIER_LABEL_EN.pro;
 }
 
 /** English twin of resourceAccessCopy: the same cases, in the same order. */

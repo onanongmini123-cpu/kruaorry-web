@@ -162,7 +162,7 @@ export function ResourceCard({
           <Badge tone={ACCESS_TIER_TONE[accessTier]} icon={accessTier === "free" || accessTier === "member" ? undefined : Lock}>
             {en ? ACCESS_TIER_LABEL_EN[accessTier] : ACCESS_TIER_LABEL[accessTier]}
             {planNames.length > 0 && (en
-              ? <span style={VISUALLY_HIDDEN}>{EN.forPlans(planNames.join(", "))}</span>
+              ? <span style={VISUALLY_HIDDEN}>{EN.forPlans(planAudienceLabel(planNames) ?? "Teacher Pro")}</span>
               : <span style={VISUALLY_HIDDEN}> (ใช้ได้กับสมาชิก {planAudienceLabel(planNames)})</span>)}
           </Badge>
           {trialAvailable && accessTier === "pro" && <Badge tone="info">{en ? EN.trial : "ทดลองได้"}</Badge>}
