@@ -575,7 +575,7 @@ function MembershipContent() {
   const handleTrialNudge = () => {
     selectPlan("teacher");
     const heading = document.getElementById("kru-step-title");
-    heading?.scrollIntoView({ behavior: "smooth", block: "start" });
+    heading?.scrollIntoView({ behavior: "smooth", block: "center" });
     heading?.focus({ preventScroll: true });
   };
 

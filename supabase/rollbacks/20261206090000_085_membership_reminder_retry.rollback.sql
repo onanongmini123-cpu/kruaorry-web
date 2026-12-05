@@ -1,13 +1,53 @@
 -- Rollback 085_membership_reminder_retry
--- ⚠️ Deploy the previous membership-reminders Edge Function (081 version, without logic.ts RPC calls)
---    BEFORE running this, otherwise the function calls RPCs that no longer exist and sends nothing.
+-- Order: 1) deploy the previous (081) membership-reminders Edge Function, 2) run this file.
+--   (The 085 function only calls RPCs; once they are dropped it sends nothing, so it can never double-send.)
 -- Keeps every row and the 081 columns (via_line / via_email) so history is not lost.
-drop function if exists public.finish_membership_reminder(uuid, smallint, timestamptz, boolean, text);
+-- Restores the 081/084 cron jobs exactly (production URL hard-coded as before — run on production only).
+do $$
+begin
+  if exists (select 1 from cron.job where jobname = 'membership-reminders-hourly') then
+    perform cron.unschedule('membership-reminders-hourly');
+  end if;
+  if exists (select 1 from cron.job where jobname = 'owner-daily-summary') then
+    perform cron.unschedule('owner-daily-summary');
+  end if;
+end;
+$$;
+
+select cron.schedule(
+  'membership-reminders-daily',
+  '0 2 * * *',
+  $$select net.http_post(
+      url := 'https://ghwpmtmbqtchsrnagoir.supabase.co/functions/v1/membership-reminders',
+      body := '{}'::jsonb,
+      headers := '{"Content-Type": "application/json"}'::jsonb,
+      timeout_milliseconds := 30000
+    );$$
+);
+
+select cron.schedule(
+  'owner-daily-summary',
+  '0 14 * * *',
+  $$select net.http_post(
+      url := 'https://ghwpmtmbqtchsrnagoir.supabase.co/functions/v1/owner-daily-summary',
+      body := '{}'::jsonb,
+      headers := '{"Content-Type": "application/json"}'::jsonb,
+      timeout_milliseconds := 30000
+    );$$
+);
+
+drop function if exists public.note_membership_reminder_unreachable(uuid, smallint, timestamptz, text);
+drop function if exists public.finish_membership_reminder(uuid, smallint, timestamptz, boolean, text, integer);
 drop function if exists public.mark_membership_reminder_sent(uuid, smallint, timestamptz, text);
 drop function if exists public.claim_membership_reminder(uuid, smallint, timestamptz, integer, integer);
+drop table if exists public.app_runtime_config;
+drop index if exists public.membership_reminders_sent_open_idx;
 
 alter table public.membership_reminders_sent
+  drop column if exists created_via,
+  drop column if exists noted_at,
   drop column if exists last_error,
+  drop column if exists next_attempt_at,
   drop column if exists last_attempt_at,
   drop column if exists completed_at,
   drop column if exists claimed_until,
