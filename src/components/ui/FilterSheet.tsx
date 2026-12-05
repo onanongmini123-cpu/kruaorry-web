@@ -8,6 +8,8 @@ interface FilterSheetProps {
   /** Number of filters currently narrowing the list, shown on the button. */
   activeCount?: number;
   title?: string;
+  /** English pages (เว็บ 2 ภาษา): English words. Thai is the default and unchanged. */
+  lang?: "th" | "en";
   children: ReactNode;
 }
 
@@ -17,7 +19,8 @@ interface FilterSheetProps {
  * close it). From tablet width up the same fields are simply shown inline, and
  * where popovers are unsupported they are always shown inline.
  */
-export function FilterSheet({ id, activeCount = 0, title = "ตัวกรอง", children }: FilterSheetProps) {
+export function FilterSheet({ id, activeCount = 0, lang = "th", title = lang === "en" ? "Filters" : "ตัวกรอง", children }: FilterSheetProps) {
+  const en = lang === "en";
   return (
     <div className="kru-filter-sheet">
       <button
@@ -28,7 +31,7 @@ export function FilterSheet({ id, activeCount = 0, title = "ตัวกรอ�
       >
         <SlidersHorizontal size={18} aria-hidden="true" />
         {title}
-        {activeCount > 0 && <span className="kru-filter-sheet__count" aria-label={`${activeCount} ตัวกรองที่ใช้อยู่`}>{activeCount}</span>}
+        {activeCount > 0 && <span className="kru-filter-sheet__count" aria-label={en ? `${activeCount} ${activeCount === 1 ? "filter" : "filters"} on` : `${activeCount} ตัวกรองที่ใช้อยู่`}>{activeCount}</span>}
       </button>
       <div id={id} popover="auto" className="kru-filter-sheet__panel" role="group" aria-label={title}>
         <div className="kru-filter-sheet__header">
@@ -38,7 +41,7 @@ export function FilterSheet({ id, activeCount = 0, title = "ตัวกรอ�
             className="kru-filter-sheet__close"
             popoverTarget={id}
             popoverTargetAction="hide"
-            aria-label="ปิดตัวกรอง"
+            aria-label={en ? "Close filters" : "ปิดตัวกรอง"}
           >
             <X size={20} aria-hidden="true" />
           </button>

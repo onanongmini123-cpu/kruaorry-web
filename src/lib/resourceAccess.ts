@@ -14,6 +14,14 @@ export const ACCESS_TIER_LABEL: Record<AccessTier, string> = {
   unavailable: "ยังไม่เปิดให้ใช้งาน",
 };
 
+/** The same tiers on the English pages (เว็บ 2 ภาษา). */
+export const ACCESS_TIER_LABEL_EN: Record<AccessTier, string> = {
+  free: "Free",
+  member: "Free account",
+  pro: "Teacher Pro",
+  unavailable: "Not available yet",
+};
+
 export const ACCESS_TIER_DESCRIPTION: Record<AccessTier, string> = {
   free: "เปิดใช้ได้ทันที ไม่ต้องสมัคร",
   member: "สมัครบัญชีฟรีเพื่อใช้งาน",

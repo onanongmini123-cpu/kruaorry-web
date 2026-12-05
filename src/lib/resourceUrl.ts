@@ -6,3 +6,8 @@
 export function resourceHref(resource: { id: string; slug?: string | null }): string {
   return `/resources/${resource.slug || resource.id}`;
 }
+
+/** The same page on the English site (เว็บ 2 ภาษา, 5 ธ.ค. 2569): /en/resources/<slug or UUID>. */
+export function resourceHrefEn(resource: { id: string; slug?: string | null }): string {
+  return `/en${resourceHref(resource)}`;
+}

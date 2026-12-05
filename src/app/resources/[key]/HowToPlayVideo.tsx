@@ -6,12 +6,12 @@ import { isYouTubeVideoId } from "@/lib/youtube";
  * missing or malformed id, so a resource without a video looks exactly as it
  * did before.
  */
-export function HowToPlayVideo({ videoId, resourceTitle }: { videoId: string | null; resourceTitle: string }) {
+export function HowToPlayVideo({ videoId, resourceTitle, lang = "th" }: { videoId: string | null; resourceTitle: string; lang?: "th" | "en" }) {
   if (!isYouTubeVideoId(videoId)) return null;
   return (
     <section className="kru-card kru-detail__section kru-detail__video" aria-labelledby="how-to-play-video-heading">
-      <h2 id="how-to-play-video-heading">วิดีโอแนะนำวิธีเล่น</h2>
-      <YouTubeClickToPlay videoId={videoId} title={`วิดีโอแนะนำวิธีเล่น ${resourceTitle}`} />
+      <h2 id="how-to-play-video-heading">{lang === "en" ? "How to play (video)" : "วิดีโอแนะนำวิธีเล่น"}</h2>
+      <YouTubeClickToPlay videoId={videoId} title={lang === "en" ? `How to play ${resourceTitle} (video)` : `วิดีโอแนะนำวิธีเล่น ${resourceTitle}`} lang={lang} />
     </section>
   );
 }

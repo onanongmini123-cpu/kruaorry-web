@@ -2,10 +2,10 @@ import Link from "next/link";
 import { Heart, Lock } from "lucide-react";
 import { Badge, Tag } from "./Badge";
 import { PublicResourceCover } from "@/app/resources/PublicResourceCover";
-import { ACCESS_TIER_LABEL, type AccessTier } from "@/lib/resourceAccess";
+import { ACCESS_TIER_LABEL, ACCESS_TIER_LABEL_EN, type AccessTier } from "@/lib/resourceAccess";
 import { planAudienceLabel } from "@/lib/planDisplay";
-import { formatResourceGrades } from "@/lib/resourceGrades";
-import { DELIVERY_TYPE_LABEL, parseResourceMeta, shortDescription } from "@/lib/resourceMeta";
+import { formatResourceGrades, formatResourceGradesEn } from "@/lib/resourceGrades";
+import { DELIVERY_TYPE_LABEL, DELIVERY_TYPE_LABEL_EN, parseResourceMeta, shortDescription } from "@/lib/resourceMeta";
 import type { DeliveryMode } from "@/lib/resourceFile";
 import "./ResourceCard.css";
 
@@ -61,7 +61,23 @@ export interface ResourceCardProps {
   priority?: boolean;
   /** Heading level of the title: 2 when the cards follow the page title directly, otherwise 3. */
   headingLevel?: 2 | 3;
+  /** English pages (เว็บ 2 ภาษา): every label in English. Thai is the default and unchanged. */
+  lang?: "th" | "en";
+  /** On an English page, a resource that has no English text yet: shows an "In Thai" tag. */
+  inThai?: boolean;
 }
+
+const EN = {
+  blurbFallback: "See the details and who can use this resource.",
+  detail: "View details",
+  isNew: "New",
+  trial: "Try it",
+  inThai: "In Thai",
+  unsave: "Remove from favourites",
+  save: "Add to favourites",
+  forPlans: (names: string) => ` (for ${names} members)`,
+  hearts: (n: number) => `${n.toLocaleString("en-US")} teachers liked this`,
+};
 
 const DETAIL_CTA = "ดูรายละเอียด";
 
@@ -86,10 +102,14 @@ export function ResourceCard({
   onSave,
   priority = false,
   headingLevel = 3,
+  lang = "th",
+  inThai = false,
 }: ResourceCardProps) {
-  const gradeText = formatResourceGrades(gradeLevels);
+  const en = lang === "en";
+  const gradeText = en ? formatResourceGradesEn(gradeLevels) : formatResourceGrades(gradeLevels);
   const highlights = parseResourceMeta(meta).metrics.slice(0, 2);
-  const blurb = shortDescription(description, BLURB_MAX_CHARS) || BLURB_FALLBACK;
+  const blurb = shortDescription(description, BLURB_MAX_CHARS) || (en ? EN.blurbFallback : BLURB_FALLBACK);
+  const detailCta = en ? EN.detail : DETAIL_CTA;
   const planNames = accessTier === "pro" ? requiredPlanNames.filter(Boolean) : [];
   const Heading = headingLevel === 2 ? "h2" : "h3";
 
@@ -101,6 +121,7 @@ export function ResourceCard({
         deliveryMode={deliveryMode}
         eager={priority}
         style={{ aspectRatio: "16 / 10" }}
+        lang={lang}
       />
       {locked && (
         <span className="kru-resource-card__lock" aria-hidden="true">
@@ -122,7 +143,7 @@ export function ResourceCard({
           <button
             type="button"
             className="kru-resource-card__save"
-            aria-label={saved ? "นำออกจากสื่อโปรด" : "เพิ่มเป็นสื่อโปรด"}
+            aria-label={en ? (saved ? EN.unsave : EN.save) : saved ? "นำออกจากสื่อโปรด" : "เพิ่มเป็นสื่อโปรด"}
             aria-pressed={Boolean(saved)}
             aria-busy={savePending || undefined}
             // Not `disabled`: a focused button that becomes disabled drops keyboard
@@ -137,15 +158,18 @@ export function ResourceCard({
 
       <div className="kru-resource-card__body">
         <div className="kru-resource-card__badges">
-          {isNew && <Badge tone="brand">ใหม่</Badge>}
+          {isNew && <Badge tone="brand">{en ? EN.isNew : "ใหม่"}</Badge>}
           <Badge tone={ACCESS_TIER_TONE[accessTier]} icon={accessTier === "free" || accessTier === "member" ? undefined : Lock}>
-            {ACCESS_TIER_LABEL[accessTier]}
-            {planNames.length > 0 && <span style={VISUALLY_HIDDEN}> (ใช้ได้กับสมาชิก {planAudienceLabel(planNames)})</span>}
+            {en ? ACCESS_TIER_LABEL_EN[accessTier] : ACCESS_TIER_LABEL[accessTier]}
+            {planNames.length > 0 && (en
+              ? <span style={VISUALLY_HIDDEN}>{EN.forPlans(planNames.join(", "))}</span>
+              : <span style={VISUALLY_HIDDEN}> (ใช้ได้กับสมาชิก {planAudienceLabel(planNames)})</span>)}
           </Badge>
-          {trialAvailable && accessTier === "pro" && <Badge tone="info">ทดลองได้</Badge>}
+          {trialAvailable && accessTier === "pro" && <Badge tone="info">{en ? EN.trial : "ทดลองได้"}</Badge>}
+          {en && inThai && <Badge tone="neutral">{EN.inThai}</Badge>}
           {typeof heartCount === "number" && heartCount > 0 && (
-            <span className="kru-resource-card__hearts" aria-label={`ครูกดหัวใจ ${heartCount.toLocaleString("th-TH")} คน`}>
-              <Heart size={14} fill="currentColor" aria-hidden="true" /> {heartCount.toLocaleString("th-TH")}
+            <span className="kru-resource-card__hearts" aria-label={en ? EN.hearts(heartCount) : `ครูกดหัวใจ ${heartCount.toLocaleString("th-TH")} คน`}>
+              <Heart size={14} fill="currentColor" aria-hidden="true" /> {heartCount.toLocaleString(en ? "en-US" : "th-TH")}
             </span>
           )}
         </div>
@@ -158,7 +182,7 @@ export function ResourceCard({
         <div className="kru-resource-card__tags">
           {gradeText && <Tag>{gradeText}</Tag>}
           {category && <Tag>{category}</Tag>}
-          <Tag>{DELIVERY_TYPE_LABEL[deliveryMode]}</Tag>
+          <Tag>{en ? DELIVERY_TYPE_LABEL_EN[deliveryMode] : DELIVERY_TYPE_LABEL[deliveryMode]}</Tag>
         </div>
 
         {highlights.length > 0 && <p className="kru-resource-card__highlights">{highlights.join(" · ")}</p>}
@@ -167,9 +191,9 @@ export function ResourceCard({
             the one link for keyboards and screen readers, so this is out of both. */}
         <div className="kru-resource-card__cta">
           {href ? (
-            <Link href={href} className="kru-btn kru-btn--soft kru-btn--sm kru-btn--block" tabIndex={-1} aria-hidden="true">{DETAIL_CTA}</Link>
+            <Link href={href} className="kru-btn kru-btn--soft kru-btn--sm kru-btn--block" tabIndex={-1} aria-hidden="true">{detailCta}</Link>
           ) : (
-            <button type="button" className="kru-btn kru-btn--soft kru-btn--sm kru-btn--block" onClick={onSelect} tabIndex={-1} aria-hidden="true">{DETAIL_CTA}</button>
+            <button type="button" className="kru-btn kru-btn--soft kru-btn--sm kru-btn--block" onClick={onSelect} tabIndex={-1} aria-hidden="true">{detailCta}</button>
           )}
         </div>
       </div>

@@ -41,8 +41,11 @@ import { TrackOnVisible } from "@/components/analytics/TrackOnVisible";
 import { trackEvent } from "@/lib/analytics";
 import { rememberLiveLang } from "@/lib/useLiveLang";
 import { FREE_SIGNUP_HREF } from "@/lib/authReturnPath";
-import { ACCESS_TIER_DESCRIPTION, ACCESS_TIER_LABEL, accessTier } from "@/lib/resourceAccess";
-import { resourceHref } from "@/lib/resourceUrl";
+import { ACCESS_TIER_DESCRIPTION, ACCESS_TIER_LABEL, ACCESS_TIER_LABEL_EN, accessTier } from "@/lib/resourceAccess";
+import { resourceHref, resourceHrefEn } from "@/lib/resourceUrl";
+import { inEnglish } from "@/lib/resourceEnglish";
+import { EnglishOffer, LangSwitch } from "@/components/LangSwitch";
+import { ENGLISH_MEMBER_HOME } from "@/lib/authReturnPath";
 import {
   initialPublicAuthState,
   observePublicAuthState,
@@ -60,6 +63,55 @@ const ENTRY_CARDS = [
   { icon: Crown, tone: "gold", title: "Teacher Pro", desc: "ดูสิทธิ์และราคาของแพ็กสำหรับใช้สื่อและเกมอย่างเต็มรูปแบบ", href: "#pricing" },
   { icon: Users, tone: "green", title: "เกมจากเพื่อนครู", desc: "เกมพร้อมเล่น เปิดบนจอได้ทันที", href: "/games" },
 ] as const;
+
+// The English home page (เว็บ 2 ภาษา, ครูเลือก 5 ธ.ค. 2569 "ทำตามภาพเลย"): the same page in English,
+// without the Thai promo banners, the Thai videos and the prices (ครู: ราคา "ค่อยว่ากัน").
+// No Teacher Pro card, since it only led to the prices.
+const ENTRY_CARDS_EN = [
+  { icon: Gamepad2, tone: "purple", title: "Classroom games", desc: "Fun games for the whole class: vocabulary, maths and more", href: resourceDiscoveryHref("/en/resources", { query: "game" }) },
+  { icon: Presentation, tone: "pink", title: "Ready-to-teach resources", desc: "Open or download and teach straight away, nothing to make", href: "/en/resources" },
+  { icon: Wrench, tone: "blue", title: "Teacher tools", desc: "Timers, name pickers, groups and ready-made Google templates", href: resourceDiscoveryHref("/en/resources", { query: "Google" }) },
+  { icon: Users, tone: "green", title: "Teacher Games", desc: "Ready-to-play quiz games, on the board in seconds", href: "/en/games" },
+] as const;
+
+const ACCESS_TIER_DESCRIPTION_EN = { free: "Open right away, no sign-up", member: "Sign up free to use", pro: "For Teacher Pro members" } as const;
+
+const EN = {
+  checking: "Checking your account",
+  signIn: "Log in",
+  signUp: "Sign up free",
+  signUpShort: "Sign up",
+  myArea: "My games",
+  heading: "How can Kru Aorry help today?",
+  tagline: "KruAorry.com: a digital helper for teachers and parents",
+  lead: "Find teaching resources, games and classroom tools. Many are free, more come with Teacher Pro",
+  searchLabel: "Search resources and tools",
+  searchPlaceholder: "Search a subject, grade or topic",
+  search: "Search",
+  tryFree: "Try free resources",
+  legend: "What the labels mean",
+  resultsEyebrow: "Results from the published library",
+  resultsTitle: "Kru Aorry picked these for you",
+  resultsQuery: (query: string) => `Search: “${query}”`,
+  seeAll: "See all resources",
+  searching: "Finding the right resources...",
+  noMatch: "Nothing matches that search yet",
+  noMatchHint: "Try a subject, a grade or a shorter word, then search again.",
+  openAll: "Browse all resources",
+  freeEyebrow: "Start without paying",
+  freeTitle: "Try the free resources",
+  freeLead: "Some open right away, and some only need a free account.",
+  freeAll: "See all free resources",
+  freeLoading: "Loading free resources",
+  freeLoadingNote: "Kru Aorry is picking resources you can really use.",
+  freeEmpty: "A new set of free resources is on its way",
+  freeEmptyNote: "There are no free resources published right now. Browse the whole library or sign up for now.",
+  entry: "Start from what you need",
+  go: "Open",
+  footer: "KruAorry: teaching resources and tools for teachers",
+  terms: "Terms of use",
+  privacy: "Privacy policy",
+};
 
 const ACCESS_LEGEND = ["free", "member", "pro"] as const;
 
@@ -83,7 +135,8 @@ const subscribeNothing = () => () => undefined;
 const FOUNDER_REFRESH_INTERVAL_MS = 5 * 60_000;
 const FOUNDER_REFRESH_MIN_GAP_MS = 60_000;
 
-export function LandingExperience({ initial }: { initial: LandingData }) {
+export function LandingExperience({ initial, lang = "th" }: { initial: LandingData; lang?: "th" | "en" }) {
+  const en = lang === "en";
   const [plans, setPlans] = useState<Plan[]>(initial.plans);
   const [founderCapacity, setFounderCapacity] = useState<FounderCapacity | null>(initial.founderCapacity);
   const [membershipSchemaReadiness, setMembershipSchemaReadiness] = useState<MembershipSchemaReadiness>(
@@ -105,9 +158,10 @@ export function LandingExperience({ initial }: { initial: LandingData }) {
   // A returning member sees a placeholder (not a jump) while the sign-in check runs. Everyone
   // else gets the normal cached page; the hint only exists on a browser that was signed in.
   const signedInHint = useSyncExternalStore(subscribeNothing, readSignedInHint, () => false);
-  const showMySkeleton = !hasSearched && (publicAuthState === "checking" ? signedInHint : isMember && viewer.status === "loading");
-  const showMyHome = !hasSearched && isMember && viewer.status !== "loading" && viewer.status !== "idle";
-  const compactHero = isMember || (publicAuthState === "checking" && signedInHint);
+  // The member's own area (ส่วนของฉัน) is still Thai, so the English page keeps the full hero instead.
+  const showMySkeleton = !en && !hasSearched && (publicAuthState === "checking" ? signedInHint : isMember && viewer.status === "loading");
+  const showMyHome = !en && !hasSearched && isMember && viewer.status !== "loading" && viewer.status !== "idle";
+  const compactHero = !en && (isMember || (publicAuthState === "checking" && signedInHint));
   // "New since your last visit": fixed for this tab, so a reload does not clear the badges.
   const baseline = useMemo(() => (viewer.userId ? visitBaseline(viewer.userId) : null), [viewer.userId]);
   const hideAccountCta = isMember && (viewer.kind === "pro" || viewer.kind === "admin");
@@ -116,9 +170,10 @@ export function LandingExperience({ initial }: { initial: LandingData }) {
   const discoverableResources = useMemo(
     () => resources.map(toLandingResource).map((resource) => (
       isMember && baseline !== null ? { ...resource, isNew: isNewSince(resource.publishedAt, baseline, resource.isNew) } : resource
-    )),
-    [resources, isMember, baseline],
+    )).map((resource) => (en ? inEnglish(resource) : resource)),
+    [resources, isMember, baseline, en],
   );
+  const cardHref = en ? resourceHrefEn : resourceHref;
   const freeSamples = useMemo(
     () => pickFreeSamples(discoverableResources),
     [discoverableResources],
@@ -127,9 +182,17 @@ export function LandingExperience({ initial }: { initial: LandingData }) {
     () => filterDiscoveredResources(discoverableResources, { query: discoveryQuery }).slice(0, 4),
     [discoveryQuery, discoverableResources],
   );
-  const discoveryResultsHref = resourceDiscoveryHref("/resources", { query: discoveryQuery });
-  const headerActions = publicHeaderActions(publicAuthState);
-  const freeAccountAction = publicFreeAccountAction(publicAuthState);
+  const discoveryResultsHref = resourceDiscoveryHref(en ? "/en/resources" : "/resources", { query: discoveryQuery });
+  const headerActions = en
+    ? publicAuthState === "checking" ? [] : publicAuthState === "member"
+      ? [{ href: ENGLISH_MEMBER_HOME, label: EN.myArea, emphasis: "primary" as const }]
+      : [{ href: "/en/login", label: EN.signIn, emphasis: "ghost" as const }, { href: "/en/login?mode=signup", label: EN.signUpShort, emphasis: "primary" as const }]
+    : publicHeaderActions(publicAuthState);
+  const freeAccountAction = en
+    ? publicAuthState === "checking" ? null : publicAuthState === "member"
+      ? { href: ENGLISH_MEMBER_HOME, label: EN.myArea }
+      : { href: "/en/login?mode=signup", label: EN.signUp }
+    : publicFreeAccountAction(publicAuthState);
 
   const handleDiscoverySubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -146,6 +209,7 @@ export function LandingExperience({ initial }: { initial: LandingData }) {
   const handleSignupClick = (source: string) => {
     // Only a visitor who is not signed in is starting to sign up.
     if (freeAccountAction?.href === FREE_SIGNUP_HREF) trackEvent("signup_start", { source });
+    else if (en && freeAccountAction?.href === "/en/login?mode=signup") trackEvent("signup_start", { source, lang: "en" });
   };
 
   const handlePricingClick = (cta: PricingCta) => {
@@ -260,52 +324,63 @@ export function LandingExperience({ initial }: { initial: LandingData }) {
             gap: "var(--sp-4)",
           }}
         >
-          <Mascot size={32} />
+          <Mascot size={32} lang={lang} />
           <span style={{ fontFamily: "var(--font-display)", fontWeight: "var(--fw-bold)", fontSize: "var(--fs-18)", color: "var(--text-strong)" }}>
             KruAorry
           </span>
           <div className="kru-public-header__spacer" style={{ flex: 1 }} />
-          {/* The English games library (ครูเลือก 5 ธ.ค.: ปุ่ม English เล็ก ๆ บนหน้าแรก). The rest of the page stays Thai.
-              "เกมจากเพื่อนครู" left this bar the same day (ครูเลือก: อยู่ในเมนูพอ) — it is in the menu cards below and the member menu. */}
-          <Link href="/en/games" lang="en" hrefLang="en" aria-label="English" className="kru-home-englishlink" onClick={() => rememberLiveLang("en")}>
-            <Globe size={16} aria-hidden="true" />
-            <span className="kru-home-englishlink__full">English</span>
-            <span className="kru-home-englishlink__short" aria-hidden="true">EN</span>
-          </Link>
+          {/* ปุ่ม English เล็ก ๆ (ครูเลือก 5 ธ.ค.) now opens the English home page (เว็บ 2 ภาษา); on that page it is
+              ไทย | English. "เกมจากเพื่อนครู" left this bar the same day (ครูเลือก: อยู่ในเมนูพอ) — it is in the menu cards below and the member menu. */}
+          {en ? (
+            <span className="kru-home-langswitch">
+              <LangSwitch current="en" thHref="/" enHref="/en" label="Language" shortOnPhones />
+            </span>
+          ) : (
+            <Link href="/en" lang="en" hrefLang="en" aria-label="English" className="kru-home-englishlink" onClick={() => rememberLiveLang("en")}>
+              <Globe size={16} aria-hidden="true" />
+              <span className="kru-home-englishlink__full">English</span>
+              <span className="kru-home-englishlink__short" aria-hidden="true">EN</span>
+            </Link>
+          )}
           {publicAuthState === "checking" ? (
             <span className="kru-public-auth-placeholder kru-public-auth-placeholder--header" role="status">
-              <span className="kru-visually-hidden">กำลังตรวจสอบบัญชีสมาชิก</span>
+              <span className="kru-visually-hidden">{en ? EN.checking : "กำลังตรวจสอบบัญชีสมาชิก"}</span>
             </span>
           ) : headerActions.map((action) => (
             <Link
               key={action.href}
               href={action.href}
               className={`kru-btn kru-btn--${action.emphasis} kru-btn--sm`}
-              onClick={() => { if (action.href === FREE_SIGNUP_HREF) trackEvent("signup_start", { source: "home_header" }); }}
+              onClick={() => {
+                if (action.href === FREE_SIGNUP_HREF) trackEvent("signup_start", { source: "home_header" });
+                else if (en && action.href === "/en/login?mode=signup") trackEvent("signup_start", { source: "home_header", lang: "en" });
+              }}
             >
               {action.label}
             </Link>
           ))}
         </div>
       </header>
+      {/* A visitor from abroad on the Thai home page is offered the English one (renders nothing on the server). */}
+      {!en && <EnglishOffer enHref="/en" />}
 
       <main style={{ flex: 1 }}>
-        <section className={`kru-discovery-hero${compactHero ? " kru-discovery-hero--compact" : ""}`}>
+        <section className={`kru-discovery-hero${compactHero ? " kru-discovery-hero--compact" : ""}${en ? " kru-discovery-hero--en" : ""}`}>
           <div className="kru-discovery-hero__grid">
             <div className="kru-discovery-hero__content">
               <div className="kru-discovery-hero__eyebrow">
-                <Mascot size={56} />
-                <h1>วันนี้มีอะไรให้ครูอรรี่ช่วยคะ?</h1>
+                <Mascot size={56} lang={lang} />
+                <h1>{en ? EN.heading : "วันนี้มีอะไรให้ครูอรรี่ช่วยคะ?"}</h1>
               </div>
-              <p className="kru-discovery-hero__tagline">KruAorry.com ผู้ช่วยครูและผู้ปกครองในยุคดิจิทัล</p>
+              <p className="kru-discovery-hero__tagline">{en ? EN.tagline : "KruAorry.com ผู้ช่วยครูและผู้ปกครองในยุคดิจิทัล"}</p>
               {!compactHero && (
                 <p className="kru-discovery-hero__lead">
-                  ค้นหาสื่อ เกม และเครื่องมือสำหรับใช้ในห้องเรียน มีทั้งแบบใช้ฟรีและสำหรับสมาชิก Teacher Pro
+                  {en ? EN.lead : "ค้นหาสื่อ เกม และเครื่องมือสำหรับใช้ในห้องเรียน มีทั้งแบบใช้ฟรีและสำหรับสมาชิก Teacher Pro"}
                 </p>
               )}
 
               <form className="kru-discovery-search" role="search" onSubmit={handleDiscoverySubmit}>
-                <label className="kru-visually-hidden" htmlFor="landing-discovery-search">ค้นหาสื่อและเครื่องมือ</label>
+                <label className="kru-visually-hidden" htmlFor="landing-discovery-search">{en ? EN.searchLabel : "ค้นหาสื่อและเครื่องมือ"}</label>
                 <div className="kru-discovery-search__field">
                   <Search size={20} aria-hidden="true" />
                   <input
@@ -313,19 +388,19 @@ export function LandingExperience({ initial }: { initial: LandingData }) {
                     type="search"
                     value={discoveryInput}
                     onChange={(event) => setDiscoveryInput(event.target.value)}
-                    placeholder="พิมพ์วิชา ระดับชั้น หรือเรื่องที่ต้องการ"
+                    placeholder={en ? EN.searchPlaceholder : "พิมพ์วิชา ระดับชั้น หรือเรื่องที่ต้องการ"}
                     maxLength={100}
                     autoComplete="off"
                   />
                 </div>
-                <Button size="lg" type="submit">ค้นหาสื่อและเกม</Button>
+                <Button size="lg" type="submit">{en ? EN.search : "ค้นหาสื่อและเกม"}</Button>
               </form>
 
               {!compactHero && (
                 <>
                   <div className="kru-discovery-hero__secondary">
-                    <Link href={resourceDiscoveryHref("/resources", { access: "free" })} className="kru-btn kru-btn--secondary">
-                      ลองใช้ฟรี
+                    <Link href={resourceDiscoveryHref(en ? "/en/resources" : "/resources", { access: "free" })} className="kru-btn kru-btn--secondary">
+                      {en ? EN.tryFree : "ลองใช้ฟรี"}
                     </Link>
                     {freeAccountAction ? (
                       <Link href={freeAccountAction.href} onClick={() => handleSignupClick("home_hero")}>{freeAccountAction.label} <ArrowRight size={16} aria-hidden="true" /></Link>
@@ -334,11 +409,11 @@ export function LandingExperience({ initial }: { initial: LandingData }) {
                     )}
                   </div>
 
-                  <ul className="kru-access-legend" aria-label="ความหมายของป้ายสิทธิ์">
+                  <ul className="kru-access-legend" aria-label={en ? EN.legend : "ความหมายของป้ายสิทธิ์"}>
                     {ACCESS_LEGEND.map((tier) => (
                       <li key={tier}>
-                        <strong>{ACCESS_TIER_LABEL[tier]}</strong>
-                        <span>{ACCESS_TIER_DESCRIPTION[tier]}</span>
+                        <strong>{en ? ACCESS_TIER_LABEL_EN[tier] : ACCESS_TIER_LABEL[tier]}</strong>
+                        <span>{en ? ACCESS_TIER_DESCRIPTION_EN[tier] : ACCESS_TIER_DESCRIPTION[tier]}</span>
                       </li>
                     ))}
                   </ul>
@@ -354,10 +429,11 @@ export function LandingExperience({ initial }: { initial: LandingData }) {
 
         {!hasSearched && (
           <>
-            <PromoBanners banners={initial.banners} />
+            {!en && <PromoBanners banners={initial.banners} />}
             <FeaturedResourceCarousel
               resources={discoverableResources}
               loading={!samplesLoaded}
+              lang={lang}
             />
           </>
         )}
@@ -366,20 +442,20 @@ export function LandingExperience({ initial }: { initial: LandingData }) {
           <section aria-live="polite" className="kru-discovery-results">
             <div className="kru-discovery-results__heading">
               <div>
-                <p className="kru-discovery-results__eyebrow">ผลลัพธ์จากคลังสื่อที่เผยแพร่จริง</p>
-                <h2>ครูอรรี่เลือกมาให้แล้วค่ะ</h2>
-                {discoveryQuery && <p>คำค้น “{discoveryQuery}”</p>}
+                <p className="kru-discovery-results__eyebrow">{en ? EN.resultsEyebrow : "ผลลัพธ์จากคลังสื่อที่เผยแพร่จริง"}</p>
+                <h2>{en ? EN.resultsTitle : "ครูอรรี่เลือกมาให้แล้วค่ะ"}</h2>
+                {discoveryQuery && <p>{en ? EN.resultsQuery(discoveryQuery) : <>คำค้น “{discoveryQuery}”</>}</p>}
               </div>
-              <Link href={discoveryResultsHref}>ดูสื่อทั้งหมด <ArrowRight size={17} aria-hidden="true" /></Link>
+              <Link href={discoveryResultsHref}>{en ? EN.seeAll : "ดูสื่อทั้งหมด"} <ArrowRight size={17} aria-hidden="true" /></Link>
             </div>
 
             {!samplesLoaded ? (
-              <p role="status" className="kru-discovery-results__status">กำลังค้นหาสื่อที่เหมาะให้ค่ะ...</p>
+              <p role="status" className="kru-discovery-results__status">{en ? EN.searching : "กำลังค้นหาสื่อที่เหมาะให้ค่ะ..."}</p>
             ) : discoveryMatches.length === 0 ? (
               <div role="status" className="kru-card kru-discovery-results__status">
-                <strong>ยังไม่พบสื่อตรงกับคำค้นนี้</strong>
-                <span>ลองใช้ชื่อวิชา ระดับชั้น หรือคำที่สั้นลง แล้วค้นหาอีกครั้งได้เลยค่ะ</span>
-                <Link href="/resources">เปิดดูสื่อทั้งหมด</Link>
+                <strong>{en ? EN.noMatch : "ยังไม่พบสื่อตรงกับคำค้นนี้"}</strong>
+                <span>{en ? EN.noMatchHint : "ลองใช้ชื่อวิชา ระดับชั้น หรือคำที่สั้นลง แล้วค้นหาอีกครั้งได้เลยค่ะ"}</span>
+                <Link href={en ? "/en/resources" : "/resources"}>{en ? EN.openAll : "เปิดดูสื่อทั้งหมด"}</Link>
               </div>
             ) : (
               <div className="kru-discovery-results__grid">
@@ -397,7 +473,9 @@ export function LandingExperience({ initial }: { initial: LandingData }) {
                     coverImageUrl={resource.coverImageUrl}
                     isNew={resource.isNew}
                     trialAvailable={resource.trialAvailable}
-                    href={resourceHref(resource)}
+                    href={cardHref(resource)}
+                    lang={lang}
+                    inThai={"inThai" in resource ? Boolean(resource.inThai) : undefined}
                   />
                 ))}
               </div>
@@ -406,22 +484,23 @@ export function LandingExperience({ initial }: { initial: LandingData }) {
         )}
 
         <HomepageRankings
-          rows={buildRankingRows(initial.rankings, discoverableResources)}
+          rows={buildRankingRows(initial.rankings, discoverableResources, lang)}
           heartCounts={initial.rankings?.heartCounts ?? {}}
+          lang={lang}
         />
 
         <section className="kru-free-showcase">
           <div className="kru-free-showcase__heading">
             <div>
-              <span className="kru-free-showcase__eyebrow"><Gift size={16} aria-hidden="true" /> เริ่มใช้ได้โดยไม่เสียค่าใช้จ่าย</span>
-              <h2>ลองสื่อฟรีก่อนเลือกแพ็ก</h2>
-              <p>บางรายการเปิดใช้ได้ทันที และบางรายการใช้เพียงบัญชีฟรีโดยไม่ต้องซื้อแพ็ก</p>
+              <span className="kru-free-showcase__eyebrow"><Gift size={16} aria-hidden="true" /> {en ? EN.freeEyebrow : "เริ่มใช้ได้โดยไม่เสียค่าใช้จ่าย"}</span>
+              <h2>{en ? EN.freeTitle : "ลองสื่อฟรีก่อนเลือกแพ็ก"}</h2>
+              <p>{en ? EN.freeLead : "บางรายการเปิดใช้ได้ทันที และบางรายการใช้เพียงบัญชีฟรีโดยไม่ต้องซื้อแพ็ก"}</p>
             </div>
             <div className="kru-free-showcase__actions">
-              <Link href="/resources?access=free" className="kru-btn kru-btn--primary kru-btn--lg">
-                ดูสื่อฟรีทั้งหมด <ArrowRight size={18} aria-hidden="true" />
+              <Link href={en ? "/en/resources?access=free" : "/resources?access=free"} className="kru-btn kru-btn--primary kru-btn--lg">
+                {en ? EN.freeAll : "ดูสื่อฟรีทั้งหมด"} <ArrowRight size={18} aria-hidden="true" />
               </Link>
-              {hideAccountCta ? null : upgradeAction ? (
+              {hideAccountCta || (en && isMember) ? null : upgradeAction && !en ? (
                 <Link href={upgradeAction.href} className="kru-btn kru-btn--secondary">
                   {upgradeAction.label}
                 </Link>
@@ -439,36 +518,37 @@ export function LandingExperience({ initial }: { initial: LandingData }) {
             <div role="status" className="kru-free-showcase__state">
               <span className="kru-free-showcase__state-icon"><Sparkles size={24} aria-hidden="true" /></span>
               <div>
-                <strong>กำลังโหลดสื่อฟรี</strong>
-                <p>ครูอรรี่กำลังเลือกสื่อที่เปิดให้ใช้ได้จริงค่ะ</p>
+                <strong>{en ? EN.freeLoading : "กำลังโหลดสื่อฟรี"}</strong>
+                <p>{en ? EN.freeLoadingNote : "ครูอรรี่กำลังเลือกสื่อที่เปิดให้ใช้ได้จริงค่ะ"}</p>
               </div>
             </div>
           ) : freeSamples.length > 0 ? (
-            <FreeSamplesRow samples={freeSamples} />
+            <FreeSamplesRow samples={freeSamples} lang={lang} />
           ) : (
             <div role="status" className="kru-free-showcase__state">
               <span className="kru-free-showcase__state-icon"><Gift size={24} aria-hidden="true" /></span>
               <div>
-                <strong>กำลังเตรียมสื่อฟรีชุดใหม่</strong>
-                <p>ยังไม่มีสื่อฟรีที่เผยแพร่ในขณะนี้ คุณครูเปิดดูคลังทั้งหมดหรือสมัครบัญชีไว้ก่อนได้ค่ะ</p>
+                <strong>{en ? EN.freeEmpty : "กำลังเตรียมสื่อฟรีชุดใหม่"}</strong>
+                <p>{en ? EN.freeEmptyNote : "ยังไม่มีสื่อฟรีที่เผยแพร่ในขณะนี้ คุณครูเปิดดูคลังทั้งหมดหรือสมัครบัญชีไว้ก่อนได้ค่ะ"}</p>
               </div>
             </div>
           )}
         </section>
 
-        <HomepageVideosSection videos={initial.videos} />
+        {!en && <HomepageVideosSection videos={initial.videos} />}
 
-        <nav className="kru-entry-cards" aria-label="เริ่มต้นจากสิ่งที่ต้องการ">
-          {ENTRY_CARDS.map((card) => (
+        <nav className="kru-entry-cards" aria-label={en ? EN.entry : "เริ่มต้นจากสิ่งที่ต้องการ"}>
+          {(en ? ENTRY_CARDS_EN : ENTRY_CARDS).map((card) => (
             <Link key={card.title} href={card.href} className={`kru-card kru-entry-card kru-entry-card--${card.tone}`}>
               <span className="kru-entry-card__icon"><card.icon size={26} aria-hidden="true" /></span>
               <strong>{card.title}</strong>
               <span>{card.desc}</span>
-              <span className="kru-entry-card__go">ดูเลย <ArrowRight size={16} aria-hidden="true" /></span>
+              <span className="kru-entry-card__go">{en ? EN.go : "ดูเลย"} <ArrowRight size={16} aria-hidden="true" /></span>
             </Link>
           ))}
         </nav>
 
+        {!en && (
         <TrackOnVisible event="pricing_view" properties={{ source: "home" }}>
         <PricingSection
           plans={plans}
@@ -483,16 +563,17 @@ export function LandingExperience({ initial }: { initial: LandingData }) {
           onCtaClick={handlePricingClick}
         />
         </TrackOnVisible>
+        )}
       </main>
 
       <footer style={{ borderTop: "1px solid var(--border-subtle)", padding: "var(--sp-7) var(--sp-5)", textAlign: "center", fontSize: "var(--fs-13)", color: "var(--text-muted)" }}>
-        <div>KruAorry — สื่อการสอนและเครื่องมือสำหรับครูไทย</div>
+        <div>{en ? EN.footer : "KruAorry — สื่อการสอนและเครื่องมือสำหรับครูไทย"}</div>
         <div style={{ marginTop: 8, display: "flex", gap: 16, justifyContent: "center", flexWrap: "wrap" }}>
-          <Link href="/terms" style={{ minHeight: "var(--tap-min)", display: "inline-flex", alignItems: "center", color: "var(--text-muted)" }}>
-            เงื่อนไขการใช้งาน
+          <Link href={en ? "/en/terms" : "/terms"} style={{ minHeight: "var(--tap-min)", display: "inline-flex", alignItems: "center", color: "var(--text-muted)" }}>
+            {en ? EN.terms : "เงื่อนไขการใช้งาน"}
           </Link>
-          <Link href="/privacy" style={{ minHeight: "var(--tap-min)", display: "inline-flex", alignItems: "center", color: "var(--text-muted)" }}>
-            นโยบายความเป็นส่วนตัว
+          <Link href={en ? "/en/privacy" : "/privacy"} style={{ minHeight: "var(--tap-min)", display: "inline-flex", alignItems: "center", color: "var(--text-muted)" }}>
+            {en ? EN.privacy : "นโยบายความเป็นส่วนตัว"}
           </Link>
         </div>
       </footer>
@@ -614,6 +695,11 @@ export function LandingExperience({ initial }: { initial: LandingData }) {
           line-height: 1.12;
           letter-spacing: -.03em;
           text-wrap: balance;
+        }
+
+        /* English home page: the longer English question stays on one line beside the mascot on wider screens. */
+        @media (min-width: 900px) {
+          .kru-discovery-hero--en h1 { white-space: nowrap; font-size: clamp(2rem, 4.6vw, 3.25rem); }
         }
 
         .kru-discovery-hero__lead {

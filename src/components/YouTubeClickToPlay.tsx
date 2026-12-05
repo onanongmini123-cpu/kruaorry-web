@@ -9,7 +9,7 @@ import { isYouTubeVideoId, youtubeEmbedUrl, youtubeThumbnailUrl } from "@/lib/yo
  * first view is a lazy thumbnail, and the player is the privacy-enhanced
  * youtube-nocookie embed. Renders nothing for a missing or malformed id.
  */
-export function YouTubeClickToPlay({ videoId, title }: { videoId: string | null; title: string }) {
+export function YouTubeClickToPlay({ videoId, title, lang = "th" }: { videoId: string | null; title: string; lang?: "th" | "en" }) {
   const [playing, setPlaying] = useState(false);
   if (!isYouTubeVideoId(videoId)) return null;
 
@@ -24,7 +24,7 @@ export function YouTubeClickToPlay({ videoId, title }: { videoId: string | null;
           referrerPolicy="strict-origin-when-cross-origin"
         />
       ) : (
-        <button type="button" className="kru-yt__play" onClick={() => setPlaying(true)} aria-label={`เล่นวิดีโอ ${title}`}>
+        <button type="button" className="kru-yt__play" onClick={() => setPlaying(true)} aria-label={lang === "en" ? `Play the video: ${title}` : `เล่นวิดีโอ ${title}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={youtubeThumbnailUrl(videoId)} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" />
           <span className="kru-yt__icon" aria-hidden="true"><Play size={28} fill="currentColor" /></span>

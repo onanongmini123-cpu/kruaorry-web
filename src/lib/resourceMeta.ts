@@ -8,6 +8,14 @@ export const DELIVERY_TYPE_LABEL: Record<DeliveryMode, string> = {
   file_download: "ไฟล์ดาวน์โหลด",
 };
 
+/** The same on the English pages (เว็บ 2 ภาษา). */
+export const DELIVERY_TYPE_LABEL_EN: Record<DeliveryMode, string> = {
+  web_app: "Online game or resource",
+  google_template: "Google template",
+  google_form: "Google Form",
+  file_download: "Download",
+};
+
 /** Library filter values for the "ประเภท" filter; stable, URL-friendly. */
 export type ResourceTypeFilter = "all" | "online" | "template" | "form" | "file";
 

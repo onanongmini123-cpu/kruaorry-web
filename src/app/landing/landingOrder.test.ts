@@ -10,7 +10,7 @@ const source = readFileSync(path.join(process.cwd(), "src/app/landing/LandingExp
 
 describe("homepage order and hero copy", () => {
   it("shows the big question as the page heading and the new tagline; the old sentence is gone", () => {
-    expect(source).toContain("<h1>วันนี้มีอะไรให้ครูอรรี่ช่วยคะ?</h1>");
+    expect(source).toContain('<h1>{en ? EN.heading : "วันนี้มีอะไรให้ครูอรรี่ช่วยคะ?"}</h1>');
     expect(source).toContain("KruAorry.com ผู้ช่วยครูและผู้ปกครองในยุคดิจิทัล");
     expect(source).not.toContain("เกม สื่อ และเครื่องมือที่ช่วยให้ครูเตรียมสอนน้อยลง");
     expect(source).toContain('id="landing-discovery-search"');

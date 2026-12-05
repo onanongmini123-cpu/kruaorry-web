@@ -6,7 +6,8 @@ import { useCallback, useEffect, useId, useMemo, useRef, type KeyboardEvent } fr
 import { PublicResourceCover } from "@/app/resources/PublicResourceCover";
 import type { ResourceAffordance } from "@/components/ui";
 import { accessLabel } from "@/lib/resourceAccess";
-import { resourceHref } from "@/lib/resourceUrl";
+import { resourceHref, resourceHrefEn } from "@/lib/resourceUrl";
+import { ACCESS_TIER_LABEL_EN, accessTier } from "@/lib/resourceAccess";
 
 export type FeaturedCarouselResource = {
   id: string;
@@ -59,7 +60,29 @@ export function featuredAccessLabel(resource: Pick<FeaturedCarouselResource, "ac
 interface FeaturedResourceCarouselProps {
   resources: readonly FeaturedCarouselResource[];
   loading?: boolean;
+  /** English home page (เว็บ 2 ภาษา): English labels and /en/resources links. Thai is the default and unchanged. */
+  lang?: "th" | "en";
 }
+
+const EN = {
+  loading: "Picking featured resources for you",
+  loadingNote: "Published resources will appear here in a moment.",
+  empty: "A new set of featured resources is on its way",
+  emptyNote: "Meanwhile, have a look at the whole library.",
+  library: "Go to the library",
+  slide: (n: number, of: number, title: string) => `${n} of ${of}: ${title}`,
+  isNew: "New",
+  trial: "Try it",
+  fallback: "A ready-to-use classroom resource",
+  rating: (avg: string, n: number) => `Rated ${avg} out of 5, ${n} reviews`,
+  detail: "View details",
+  eyebrow: "Hand-picked from the library",
+  title: "Resources and games for teachers",
+  arrows: "Scroll the featured resources",
+  prev: "Previous resource",
+  next: "Next resource",
+  track: "Featured resources, scrolling by themselves. Tap or hover to pause; swipe or use the arrow keys.",
+};
 
 function prefersReducedMotion(): boolean {
   return typeof window !== "undefined"
@@ -69,7 +92,8 @@ function prefersReducedMotion(): boolean {
 
 const AUTOPLAY_PX_PER_SECOND = 36;
 
-export function FeaturedResourceCarousel({ resources, loading = false }: FeaturedResourceCarouselProps) {
+export function FeaturedResourceCarousel({ resources, loading = false, lang = "th" }: FeaturedResourceCarouselProps) {
+  const en = lang === "en";
   const featured = useMemo(() => selectFeaturedResources(resources), [resources]);
   const trackRef = useRef<HTMLDivElement>(null);
   const firstSetRef = useRef<HTMLDivElement>(null);
@@ -124,8 +148,8 @@ export function FeaturedResourceCarousel({ resources, loading = false }: Feature
     return (
       <div className="kru-featured-carousel kru-featured-carousel--state" role="status">
         <span className="kru-featured-carousel__state-icon"><Sparkles size={24} aria-hidden="true" /></span>
-        <strong>กำลังเลือกสื่อเด่นให้คุณครู</strong>
-        <span>อีกสักครู่สื่อที่เผยแพร่จริงจะปรากฏตรงนี้ค่ะ</span>
+        <strong>{en ? EN.loading : "กำลังเลือกสื่อเด่นให้คุณครู"}</strong>
+        <span>{en ? EN.loadingNote : "อีกสักครู่สื่อที่เผยแพร่จริงจะปรากฏตรงนี้ค่ะ"}</span>
         <CarouselStyles />
       </div>
     );
@@ -135,23 +159,23 @@ export function FeaturedResourceCarousel({ resources, loading = false }: Feature
     return (
       <div className="kru-featured-carousel kru-featured-carousel--state" role="status">
         <span className="kru-featured-carousel__state-icon"><Sparkles size={24} aria-hidden="true" /></span>
-        <strong>กำลังเตรียมสื่อแนะนำชุดใหม่</strong>
-        <span>ระหว่างนี้เปิดดูคลังสื่อทั้งหมดได้เลยค่ะ</span>
-        <Link href="/resources">ไปที่คลังสื่อ <ChevronRight size={16} aria-hidden="true" /></Link>
+        <strong>{en ? EN.empty : "กำลังเตรียมสื่อแนะนำชุดใหม่"}</strong>
+        <span>{en ? EN.emptyNote : "ระหว่างนี้เปิดดูคลังสื่อทั้งหมดได้เลยค่ะ"}</span>
+        <Link href={en ? "/en/resources" : "/resources"}>{en ? EN.library : "ไปที่คลังสื่อ"} <ChevronRight size={16} aria-hidden="true" /></Link>
         <CarouselStyles />
       </div>
     );
   }
 
   const renderSlide = (resource: FeaturedCarouselResource, index: number, clone: boolean) => {
-    const accessLabel = featuredAccessLabel(resource);
+    const accessLabel = en ? ACCESS_TIER_LABEL_EN[accessTier(resource.accessMode)] : featuredAccessLabel(resource);
     const showReview = resource.reviewCount > 0 && resource.reviewAverage !== null;
     const slideProps = clone
       ? { "aria-hidden": true as const }
-      : { role: "group", "aria-roledescription": "slide", "aria-label": `${index + 1} จาก ${featured.length}: ${resource.title}` };
+      : { role: "group", "aria-roledescription": "slide", "aria-label": en ? EN.slide(index + 1, featured.length, resource.title) : `${index + 1} จาก ${featured.length}: ${resource.title}` };
     return (
       <div key={`${clone ? "c" : "o"}-${resource.id}`} className="kru-featured-carousel__slide" {...slideProps}>
-        <Link href={resourceHref(resource)} className="kru-featured-carousel__card" tabIndex={clone ? -1 : undefined}>
+        <Link href={en ? resourceHrefEn(resource) : resourceHref(resource)} className="kru-featured-carousel__card" tabIndex={clone ? -1 : undefined}>
           <div className="kru-featured-carousel__cover">
             <PublicResourceCover
               title={resource.title}
@@ -160,29 +184,30 @@ export function FeaturedResourceCarousel({ resources, loading = false }: Feature
               fallback="neutral"
               eager={!clone && index < 4}
               style={{ aspectRatio: "4 / 3" }}
+              lang={en ? "en" : "th"}
             />
             <div className="kru-featured-carousel__badges">
-              {resource.isNew && <span className="kru-featured-carousel__badge kru-featured-carousel__badge--new">ใหม่</span>}
+              {resource.isNew && <span className="kru-featured-carousel__badge kru-featured-carousel__badge--new">{en ? EN.isNew : "ใหม่"}</span>}
               <span className={`kru-featured-carousel__badge kru-featured-carousel__badge--${resource.accessMode}`}>
                 {resource.accessMode !== "public" && <Lock size={13} aria-hidden="true" />}
                 {accessLabel}
               </span>
               {resource.trialAvailable && resource.accessMode === "plans" && (
-                <span className="kru-featured-carousel__badge kru-featured-carousel__badge--trial">ทดลองได้</span>
+                <span className="kru-featured-carousel__badge kru-featured-carousel__badge--trial">{en ? EN.trial : "ทดลองได้"}</span>
               )}
             </div>
           </div>
           <div className="kru-featured-carousel__body">
             <h3>{resource.title}</h3>
-            <p>{resource.meta || resource.description || "สื่อพร้อมใช้สำหรับห้องเรียน"}</p>
+            <p>{resource.meta || resource.description || (en ? EN.fallback : "สื่อพร้อมใช้สำหรับห้องเรียน")}</p>
             <div className="kru-featured-carousel__meta">
               {showReview ? (
-                <span aria-label={`คะแนน ${resource.reviewAverage!.toFixed(1)} จาก 5, ${resource.reviewCount} รีวิว`}>
+                <span aria-label={en ? EN.rating(resource.reviewAverage!.toFixed(1), resource.reviewCount) : `คะแนน ${resource.reviewAverage!.toFixed(1)} จาก 5, ${resource.reviewCount} รีวิว`}>
                   <Star size={15} fill="currentColor" aria-hidden="true" />
-                  {resource.reviewAverage!.toFixed(1)} ({resource.reviewCount.toLocaleString("th-TH")})
+                  {resource.reviewAverage!.toFixed(1)} ({resource.reviewCount.toLocaleString(en ? "en-US" : "th-TH")})
                 </span>
               ) : <span />}
-              <span className="kru-featured-carousel__detail">ดูรายละเอียด <ChevronRight size={15} aria-hidden="true" /></span>
+              <span className="kru-featured-carousel__detail">{en ? EN.detail : "ดูรายละเอียด"} <ChevronRight size={15} aria-hidden="true" /></span>
             </div>
           </div>
         </Link>
@@ -199,15 +224,15 @@ export function FeaturedResourceCarousel({ resources, loading = false }: Feature
     >
       <div className="kru-featured-carousel__header">
         <div>
-          <span className="kru-featured-carousel__eyebrow">คัดสรรจากคลังจริง</span>
-          <h2 id={headingId}>สื่อและเกมสำหรับคุณครู</h2>
+          <span className="kru-featured-carousel__eyebrow">{en ? EN.eyebrow : "คัดสรรจากคลังจริง"}</span>
+          <h2 id={headingId}>{en ? EN.title : "สื่อและเกมสำหรับคุณครู"}</h2>
         </div>
         {featured.length > 1 && (
-          <div className="kru-featured-carousel__arrows" aria-label="เลื่อนสื่อแนะนำ">
-            <button type="button" aria-label="ดูสื่อก่อนหน้า" aria-controls={trackId} onClick={() => step(-1)}>
+          <div className="kru-featured-carousel__arrows" aria-label={en ? EN.arrows : "เลื่อนสื่อแนะนำ"}>
+            <button type="button" aria-label={en ? EN.prev : "ดูสื่อก่อนหน้า"} aria-controls={trackId} onClick={() => step(-1)}>
               <ChevronLeft size={20} aria-hidden="true" />
             </button>
-            <button type="button" aria-label="ดูสื่อถัดไป" aria-controls={trackId} onClick={() => step(1)}>
+            <button type="button" aria-label={en ? EN.next : "ดูสื่อถัดไป"} aria-controls={trackId} onClick={() => step(1)}>
               <ChevronRight size={20} aria-hidden="true" />
             </button>
           </div>
@@ -220,7 +245,7 @@ export function FeaturedResourceCarousel({ resources, loading = false }: Feature
         className="kru-featured-carousel__track"
         role="group"
         tabIndex={0}
-        aria-label="สื่อแนะนำ เลื่อนวนอัตโนมัติ แตะหรือเอาเมาส์วางเพื่อหยุด เลื่อนด้วยนิ้วหรือปุ่มลูกศร"
+        aria-label={en ? EN.track : "สื่อแนะนำ เลื่อนวนอัตโนมัติ แตะหรือเอาเมาส์วางเพื่อหยุด เลื่อนด้วยนิ้วหรือปุ่มลูกศร"}
         onKeyDown={handleKeyDown}
         onMouseEnter={pause}
         onMouseLeave={resume}
