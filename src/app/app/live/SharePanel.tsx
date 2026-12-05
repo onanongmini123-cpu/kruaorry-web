@@ -25,21 +25,25 @@ import {
   type MyLibraryEntry,
 } from "@/lib/liveQuizLibrary";
 import { liveText, type LiveLang, type LiveText } from "@/lib/liveQuizText";
+import { libraryPath, sharedSetPath } from "@/lib/libraryShare";
 
-export function shareUrl(code: string): string {
+/** The private link to a set, in the teacher's language: /s/<code> or /en/s/<code>. */
+export function shareUrl(code: string, lang: LiveLang = "th"): string {
   const origin = typeof window === "undefined" ? "https://kruaorry.com" : window.location.origin;
-  return `${origin}/s/${code}`;
+  return `${origin}${sharedSetPath(code, lang)}`;
 }
 
 type Way = "private" | "library" | "students";
 
 function PrivateLink({
   t,
+  lang,
   supabase,
   set,
   onChange,
 }: {
   t: LiveText;
+  lang: LiveLang;
   supabase: SupabaseClient;
   set: LiveQuizSet;
   onChange: (code: string | null) => void;
@@ -49,7 +53,7 @@ function PrivateLink({
   const [message, setMessage] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [qr, setQr] = useState<string | null>(null);
-  const url = code ? shareUrl(code) : "";
+  const url = code ? shareUrl(code, lang) : "";
 
   useEffect(() => {
     if (!url) return;
@@ -209,7 +213,7 @@ function LibraryForm({
           {entry.published && (
             <p>
               {t.libStats(entry.plays, entry.likes)} ·{" "}
-              <a href={`/games/${entry.code}`} target="_blank" rel="noopener noreferrer">{t.libOpen} <ExternalLink size={13} aria-hidden="true" /></a>
+              <a href={libraryPath(entry.code, lang)} target="_blank" rel="noopener noreferrer">{t.libOpen} <ExternalLink size={13} aria-hidden="true" /></a>
             </p>
           )}
           {changedSinceApproval && <p>{t.libChanged}</p>}
@@ -304,7 +308,7 @@ export function SharePanel({
           {option("students", <Backpack size={22} aria-hidden="true" />, t.shareStudents, t.shareStudentsHint, "amber")}
         </div>
 
-        {way === "private" && <PrivateLink t={t} supabase={supabase} set={set} onChange={onChange} />}
+        {way === "private" && <PrivateLink t={t} lang={lang} supabase={supabase} set={set} onChange={onChange} />}
         {way === "library" && <LibraryForm t={t} lang={lang} supabase={supabase} set={set} entry={entry} onLibraryChange={onLibraryChange} />}
         {way === "students" && <div className="kru-live-way__body"><HomeworkForm supabase={supabase} source={{ setId: set.id }} title={set.title} lang={lang} /></div>}
       </div>

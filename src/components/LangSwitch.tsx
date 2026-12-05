@@ -1,0 +1,74 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import Link from "next/link";
+import { Globe, X } from "lucide-react";
+import { defaultLiveLang, type LiveLang } from "@/lib/liveQuizText";
+import { chosenLiveLang, rememberLiveLang } from "@/lib/useLiveLang";
+import "./LangSwitch.css";
+
+/**
+ * ไทย | English on the "เกมจากเพื่อนครู" pages (ครูเลือก 5 ธ.ค.). Each side is a real link to the
+ * same page in that language (/games… or /en/games…); pressing one also remembers the choice,
+ * so "สร้างเกมเอง" and the live quiz open in the same language.
+ */
+export function LangSwitch({ current, thHref, enHref, label }: { current: LiveLang; thHref: string; enHref: string; label: string }) {
+  return (
+    <nav className="kru-langswitch" aria-label={label}>
+      <Globe size={16} aria-hidden="true" />
+      <Link href={thHref} lang="th" hrefLang="th" aria-current={current === "th" ? "page" : undefined} className={current === "th" ? "is-on" : ""} onClick={() => rememberLiveLang("th")}>
+        ไทย
+      </Link>
+      <Link href={enHref} lang="en" hrefLang="en" aria-current={current === "en" ? "page" : undefined} className={current === "en" ? "is-on" : ""} onClick={() => rememberLiveLang("en")}>
+        English
+      </Link>
+    </nav>
+  );
+}
+
+const CLOSED_KEY = "kruaorry.library.englishOfferClosed";
+const listeners = new Set<() => void>();
+
+function shouldOffer(): boolean {
+  try {
+    if (window.localStorage.getItem(CLOSED_KEY) === "1") return false;
+  } catch {
+    // Private mode: decide from the browser language alone.
+  }
+  if (chosenLiveLang()) return false;
+  const languages = navigator.languages?.length ? navigator.languages : [navigator.language];
+  return defaultLiveLang(languages) === "en";
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+/**
+ * On a Thai page, a visitor whose browser is not set to Thai (and who never picked a language)
+ * is offered the English page. Nothing moves on its own: search engines and Thai teachers abroad
+ * still get the page they asked for.
+ */
+export function EnglishOffer({ enHref }: { enHref: string }) {
+  const offer = useSyncExternalStore(subscribe, shouldOffer, () => false);
+  if (!offer) return null;
+  const close = () => {
+    try {
+      window.localStorage.setItem(CLOSED_KEY, "1");
+    } catch {
+      // Private mode: hide for this visit only.
+    }
+    listeners.forEach((listener) => listener());
+  };
+  return (
+    <aside className="kru-langoffer" lang="en" aria-label="Language">
+      <Globe size={18} aria-hidden="true" />
+      <p>This page is in Thai.</p>
+      <Link href={enHref} hrefLang="en" className="kru-langoffer__go" onClick={() => rememberLiveLang("en")}>View in English</Link>
+      <button type="button" className="kru-langoffer__close" onClick={close} aria-label="Close">
+        <X size={18} aria-hidden="true" />
+      </button>
+    </aside>
+  );
+}

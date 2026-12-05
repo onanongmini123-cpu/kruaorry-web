@@ -1,0 +1,29 @@
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import { DEFAULT_SHARE_IMAGE } from "@/lib/site";
+import { HtmlLang } from "./HtmlLang";
+
+/*
+ * English copies of the public "เกมจากเพื่อนครู" pages (ครูเลือก 5 ธ.ค.: ใช้ได้ทั่วโลก ไทย + อังกฤษ,
+ * ลิงก์อังกฤษแยก kruaorry.com/en/...). Only /en/games and /en/s live here; the rest of the site
+ * stays Thai.
+ */
+
+const title = "KruAorry — free classroom games for teachers";
+const description = "Quiz games made by teachers: play on the board, run a live quiz on phones, or print a worksheet.";
+
+export const metadata: Metadata = {
+  title: { default: title, template: "%s | KruAorry" },
+  description,
+  openGraph: { title, description, type: "website", locale: "en_US", siteName: "KruAorry", images: [DEFAULT_SHARE_IMAGE] },
+  twitter: { card: "summary", title, description, images: [DEFAULT_SHARE_IMAGE.url] },
+};
+
+export default function EnglishLayout({ children }: { children: ReactNode }) {
+  return (
+    <div lang="en" style={{ display: "contents" }}>
+      <HtmlLang lang="en" />
+      {children}
+    </div>
+  );
+}

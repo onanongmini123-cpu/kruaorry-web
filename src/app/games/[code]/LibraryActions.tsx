@@ -7,12 +7,14 @@ import { createClient } from "@/lib/supabase/client";
 import { trackEvent } from "@/lib/analytics";
 import {
   REPORT_REASONS,
-  REPORT_REASON_TEXT,
   countLibraryPlay,
   likeLibrarySet,
   reportLibrarySet,
   type ReportReason,
 } from "@/lib/liveQuizLibrary";
+import { libraryText } from "@/lib/libraryText";
+import { libraryPath } from "@/lib/libraryShare";
+import type { LiveLang } from "@/lib/liveQuizText";
 import { ShareButton } from "./ShareSheet";
 
 export interface CopyOffer {
@@ -30,6 +32,7 @@ export function LibraryActions({
   likes: initialLikes,
   authenticated,
   copy,
+  lang = "th",
 }: {
   code: string;
   title: string;
@@ -38,7 +41,9 @@ export function LibraryActions({
   likes: number;
   authenticated: boolean;
   copy: CopyOffer | null;
+  lang?: LiveLang;
 }) {
+  const t = libraryText(lang);
   const supabase = useMemo(() => createClient(), []);
   const [liked, setLiked] = useState(initialLiked);
   const [likes, setLikes] = useState(initialLikes);
@@ -47,7 +52,7 @@ export function LibraryActions({
   const [reason, setReason] = useState<ReportReason | null>(null);
   const [note, setNote] = useState("");
   const [message, setMessage] = useState<{ text: string; warn: boolean } | null>(null);
-  const loginHref = `/login?next=${encodeURIComponent(`/games/${code}`)}`;
+  const loginHref = `/login?next=${encodeURIComponent(libraryPath(code, lang))}`;
 
   useEffect(() => {
     const key = `kru-fg-played:${code}`;
@@ -67,7 +72,7 @@ export function LibraryActions({
     const result = await likeLibrarySet(supabase, code, next);
     setBusy(false);
     if (!result.ok) {
-      setMessage({ text: result.code === "signin" ? "เข้าสู่ระบบก่อนกดถูกใจนะคะ" : "กดถูกใจไม่สำเร็จ ลองอีกครั้ง", warn: true });
+      setMessage({ text: result.code === "signin" ? t.likeSignin : t.likeFailed, warn: true });
       return;
     }
     setLiked(next);
@@ -81,31 +86,31 @@ export function LibraryActions({
     const result = await reportLibrarySet(supabase, code, reason, note);
     setBusy(false);
     if (!result.ok) {
-      setMessage({ text: "ส่งรายงานไม่สำเร็จ ลองอีกครั้ง", warn: true });
+      setMessage({ text: t.reportFailed, warn: true });
       return;
     }
     trackEvent("library_report", { reason });
     setReporting(false);
     setReason(null);
     setNote("");
-    setMessage({ text: "ขอบคุณค่ะ ครูอรรี่จะตรวจชุดนี้ให้", warn: false });
+    setMessage({ text: t.reportThanks, warn: false });
   };
 
   return (
     <>
       <div className="kru-fg-actions">
-        <ShareButton code={code} title={title} cover={cover} />
+        <ShareButton code={code} title={title} cover={cover} lang={lang} />
         {authenticated ? (
           <button type="button" className="kru-btn kru-btn--secondary kru-fg-like" aria-pressed={liked} onClick={toggleLike} disabled={busy}>
-            <Heart size={18} aria-hidden="true" /> {liked ? "ถูกใจแล้ว" : "ถูกใจ"} · {likes}
+            <Heart size={18} aria-hidden="true" /> {liked ? t.liked : t.like} · {likes}
           </button>
         ) : (
           <Link href={loginHref} className="kru-btn kru-btn--secondary kru-fg-like" aria-pressed={false}>
-            <Heart size={18} aria-hidden="true" /> ถูกใจ · {likes}
+            <Heart size={18} aria-hidden="true" /> {t.like} · {likes}
           </Link>
         )}
-        <Link href={`/games/${code}/print`} className="kru-btn kru-btn--secondary">
-          <Printer size={18} aria-hidden="true" /> พิมพ์ใบงาน
+        <Link href={`${libraryPath(code, lang)}/print`} className="kru-btn kru-btn--secondary">
+          <Printer size={18} aria-hidden="true" /> {t.print}
         </Link>
         {copy && (
           <Link href={copy.href} className="kru-btn kru-btn--primary" onClick={() => trackEvent("shared_set_copy", { stage: "click", authenticated })}>
@@ -114,7 +119,7 @@ export function LibraryActions({
         )}
         {authenticated ? (
           <button type="button" className="kru-btn kru-btn--ghost" onClick={() => setReporting((open) => !open)} aria-expanded={reporting}>
-            <Flag size={18} aria-hidden="true" /> รายงาน
+            <Flag size={18} aria-hidden="true" /> {t.report}
           </button>
         ) : null}
       </div>
@@ -122,18 +127,18 @@ export function LibraryActions({
       {reporting && (
         <div className="kru-fg-report">
           <fieldset>
-            <legend>ชุดนี้มีปัญหาอะไรคะ?</legend>
+            <legend>{t.reportQuestion}</legend>
             {REPORT_REASONS.map((value) => (
               <label key={value} className="kru-fg-pick">
                 <input type="radio" name="report-reason" value={value} checked={reason === value} onChange={() => setReason(value)} />
-                {REPORT_REASON_TEXT[value]}
+                {t.reportReasons[value]}
               </label>
             ))}
           </fieldset>
-          <textarea value={note} onChange={(event) => setNote(event.target.value.slice(0, 500))} placeholder="บอกเพิ่มได้ เช่น ข้อ 3 เฉลยผิด (ไม่บังคับ)" aria-label="รายละเอียดเพิ่มเติม" />
+          <textarea value={note} onChange={(event) => setNote(event.target.value.slice(0, 500))} placeholder={t.reportPlaceholder} aria-label={t.reportNoteLabel} />
           <div className="kru-fg-actions">
-            <button type="button" className="kru-btn kru-btn--primary" onClick={sendReport} disabled={!reason || busy}>ส่งรายงาน</button>
-            <button type="button" className="kru-btn kru-btn--ghost" onClick={() => setReporting(false)}>ยกเลิก</button>
+            <button type="button" className="kru-btn kru-btn--primary" onClick={sendReport} disabled={!reason || busy}>{t.sendReport}</button>
+            <button type="button" className="kru-btn kru-btn--ghost" onClick={() => setReporting(false)}>{t.cancel}</button>
           </div>
         </div>
       )}

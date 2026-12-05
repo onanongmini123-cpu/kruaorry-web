@@ -21,6 +21,7 @@ const STATIC_PAGES = [
   "https://kruaorry.com/",
   "https://kruaorry.com/resources",
   "https://kruaorry.com/games",
+  "https://kruaorry.com/en/games",
   "https://kruaorry.com/teach/word-types-p3",
   "https://kruaorry.com/terms",
   "https://kruaorry.com/privacy",
@@ -53,6 +54,14 @@ describe("sitemap", () => {
   it("still lists the static pages when the catalogue cannot be read", async () => {
     vi.mocked(loadPublicResources).mockResolvedValue({ status: "unavailable", resources: [] });
     expect((await sitemap()).map((entry) => entry.url)).toEqual(STATIC_PAGES);
+  });
+
+  it("pairs the Thai and English library pages for search engines", async () => {
+    vi.mocked(loadPublicResources).mockResolvedValue({ status: "unavailable", resources: [] });
+    const entries = await sitemap();
+    const languages = { th: "https://kruaorry.com/games", en: "https://kruaorry.com/en/games" };
+    expect(entries.find((entry) => entry.url === "https://kruaorry.com/games")?.alternates).toEqual({ languages });
+    expect(entries.find((entry) => entry.url === "https://kruaorry.com/en/games")?.alternates).toEqual({ languages });
   });
 
   it("is built on every request instead of being served from a route cache", () => {

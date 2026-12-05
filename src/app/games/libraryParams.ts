@@ -1,4 +1,6 @@
 import { isLibraryGrade, isLibrarySubject, type LibraryGrade, type LibrarySubject } from "@/lib/liveQuizLibrary";
+import { libraryHomePath } from "@/lib/libraryShare";
+import type { LiveLang } from "@/lib/liveQuizText";
 
 export const LIBRARY_PAGE_SIZE = 24;
 
@@ -33,7 +35,7 @@ export function isBrowsing(raw: Raw): boolean {
   return ["q", "subject", "grade", "sort", "page"].some((key) => first(raw[key]) !== "");
 }
 
-export function libraryHref(params: Partial<LibraryParams>): string {
+export function libraryHref(params: Partial<LibraryParams>, lang: LiveLang = "th"): string {
   const query = new URLSearchParams();
   if (params.q) query.set("q", params.q);
   if (params.subject) query.set("subject", params.subject);
@@ -42,7 +44,8 @@ export function libraryHref(params: Partial<LibraryParams>): string {
   else if (params.sort === "new" && !params.q && !params.subject && !params.grade) query.set("sort", "new");
   if (params.page && params.page > 1) query.set("page", String(params.page));
   const text = query.toString();
-  return text ? `/games?${text}` : "/games";
+  const home = libraryHomePath(lang);
+  return text ? `${home}?${text}` : home;
 }
 
 export function compactCount(value: number): string {

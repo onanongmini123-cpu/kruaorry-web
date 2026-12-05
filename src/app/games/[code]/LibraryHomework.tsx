@@ -7,10 +7,12 @@ import { HomeworkForm } from "@/components/live/HomeworkForm";
 import { Button } from "@/components/ui";
 import { homeworkText } from "@/lib/liveQuizHomeworkText";
 import { createClient } from "@/lib/supabase/client";
+import { libraryPath } from "@/lib/libraryShare";
+import type { LiveLang } from "@/lib/liveQuizText";
 
 /** "สั่งเป็นการบ้าน" on a library set page: any signed-in member, no copy needed. */
-export function LibraryHomework({ code, title, authenticated }: { code: string; title: string; authenticated: boolean }) {
-  const t = homeworkText("th");
+export function LibraryHomework({ code, title, authenticated, lang = "th" }: { code: string; title: string; authenticated: boolean; lang?: LiveLang }) {
+  const t = homeworkText(lang);
   const supabase = useMemo(() => createClient(), []);
   const [open, setOpen] = useState(false);
   return (
@@ -19,10 +21,10 @@ export function LibraryHomework({ code, title, authenticated }: { code: string; 
       <p className="kru-fg-sub">{t.libraryNote}</p>
       {!authenticated ? (
         <div>
-          <Link className="kru-btn kru-btn--primary" href={`/login?next=${encodeURIComponent(`/games/${code}`)}`}>{t.needSignin}</Link>
+          <Link className="kru-btn kru-btn--primary" href={`/login?next=${encodeURIComponent(libraryPath(code, lang))}`}>{t.needSignin}</Link>
         </div>
       ) : open ? (
-        <HomeworkForm supabase={supabase} source={{ libraryCode: code }} title={title} lang="th" />
+        <HomeworkForm supabase={supabase} source={{ libraryCode: code }} title={title} lang={lang} />
       ) : (
         <div>
           <Button icon={Backpack} onClick={() => setOpen(true)}>{t.assignTitle}</Button>

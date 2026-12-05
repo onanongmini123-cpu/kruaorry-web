@@ -78,6 +78,7 @@ export const ALLOWED_PROPERTIES = new Set([
   "query_length",
   "filters_count",
   "authenticated",
+  "lang",
 ]);
 
 const MAX_STRING = 80;

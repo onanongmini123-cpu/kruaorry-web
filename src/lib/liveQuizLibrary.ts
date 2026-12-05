@@ -31,10 +31,12 @@ export function isLibraryGrade(value: unknown): value is LibraryGrade {
   return typeof value === "string" && (LIBRARY_GRADES as readonly string[]).includes(value);
 }
 
+/** ป.1 / ม.1 in Thai; in English the international Grade 1–12 (ป.1 = Grade 1, ม.1 = Grade 7; ครูเลือก 5 ธ.ค.). */
 export function gradeLabel(grade: LibraryGrade, lang: "th" | "en" = "th"): string {
   if (grade === "k") return lang === "th" ? "อนุบาล" : "Kindergarten";
-  const level = grade[0] === "p" ? (lang === "th" ? "ป." : "P") : lang === "th" ? "ม." : "M";
-  return `${level}${grade.slice(1)}`;
+  const year = Number(grade.slice(1));
+  if (lang === "en") return `Grade ${grade[0] === "p" ? year : year + 6}`;
+  return `${grade[0] === "p" ? "ป." : "ม."}${year}`;
 }
 
 export const REJECT_REASONS = ["wrong_answer", "typo", "unsuitable", "duplicate", "too_short", "copyright", "other"] as const;
