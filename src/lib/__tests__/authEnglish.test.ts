@@ -149,3 +149,32 @@ describe("the English terms and privacy follow the Thai pages", () => {
     }
   });
 });
+
+describe("English pages lead to the English sign-in", () => {
+  it("the English top bar's logo goes to the English games home, with no Thai label", async () => {
+    const { PublicTopBar } = await import("@/components/PublicTopBar");
+    const html = renderToStaticMarkup(React.createElement(PublicTopBar, {
+      actionHref: "/app/live", actionLabel: "Make your own",
+      lang: { current: "en", thHref: "/games", enHref: "/en/games", label: "Language" },
+    }));
+    expect(html).toContain('class="kru-topbar__brand" href="/en/games"');
+    expect(thaiIn(html)).toEqual(["ไทย"]);
+    const thai = renderToStaticMarkup(React.createElement(PublicTopBar, { actionHref: "/login", actionLabel: "เข้าสู่ระบบ" }));
+    expect(thai).toContain('class="kru-topbar__brand" href="/"');
+    expect(thai).toContain("มาสคอตครูอรรี่");
+  });
+
+  it("the English sign-up bar and sign-in links go to /en/login and come back to the English set", async () => {
+    const { SignupBanner } = await import("@/app/games/[code]/SignupBanner");
+    const { librarySigninHref, librarySignupHref } = await import("../libraryShare");
+    const english = renderToStaticMarkup(React.createElement(SignupBanner, { code: "68709722488e", lang: "en" }));
+    expect(english).toContain('href="/en/login?mode=signup&amp;next=%2Fen%2Fgames%2F68709722488e"');
+    expect(thaiIn(english)).toEqual([]);
+    const thai = renderToStaticMarkup(React.createElement(SignupBanner, { code: "68709722488e" }));
+    expect(thai).toContain('href="/login?mode=signup&amp;next=%2Fgames%2F68709722488e"');
+    expect(thai).toContain("สมัครฟรี");
+    expect(librarySigninHref("68709722488e", "en")).toBe("/en/login?next=%2Fen%2Fgames%2F68709722488e");
+    expect(librarySigninHref("68709722488e")).toBe("/login?next=%2Fgames%2F68709722488e");
+    expect(librarySignupHref("68709722488e")).toBe("/login?mode=signup&next=%2Fgames%2F68709722488e");
+  });
+});

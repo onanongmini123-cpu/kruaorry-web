@@ -63,7 +63,7 @@ export interface AuthText {
   resend: string;
   contactBefore: string;
   /** English only: the line under the form with the terms, privacy and Thai links. */
-  legal: { before: string; terms: string; and: string; privacy: string; thai: string } | null;
+  legal: { before: string; terms: string; and: string; privacy: string; thai: string; signinBefore: string; signinAnd: string } | null;
   checkEmail: { sentTo: string; tips: readonly CheckEmailTip[] };
   reset: {
     title: string;
@@ -187,7 +187,7 @@ const EN: AuthText = {
   resendIn: (seconds) => `Send again in ${seconds} seconds`,
   resend: "Send the confirmation email again",
   contactBefore: "Still no email? Contact us on",
-  legal: { before: "By signing up you agree to the ", terms: "Terms of Use", and: " and the ", privacy: "Privacy Policy", thai: "ภาษาไทย" },
+  legal: { before: "By signing up you agree to the ", terms: "Terms of Use", and: " and the ", privacy: "Privacy Policy", thai: "ภาษาไทย", signinBefore: "", signinAnd: " · " },
   checkEmail: {
     sentTo: "The confirmation link was sent to",
     tips: [

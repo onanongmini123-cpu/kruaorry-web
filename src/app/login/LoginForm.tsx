@@ -461,7 +461,11 @@ export function LoginForm({ lang = "th" }: { lang?: LiveLang }) {
           )}
           {t.legal && (
             <p style={{ marginTop: "var(--sp-6)", fontSize: "var(--fs-13)", color: "var(--text-muted)", textAlign: "center" }}>
-              {t.legal.before}<Link href="/en/terms">{t.legal.terms}</Link>{t.legal.and}<Link href="/en/privacy">{t.legal.privacy}</Link>.
+              {mode === "signup" ? t.legal.before : t.legal.signinBefore}
+              <Link href="/en/terms">{t.legal.terms}</Link>
+              {mode === "signup" ? t.legal.and : t.legal.signinAnd}
+              <Link href="/en/privacy">{t.legal.privacy}</Link>
+              {mode === "signup" ? "." : ""}
               {" · "}<Link href="/login" lang="th">{t.legal.thai}</Link>
             </p>
           )}
