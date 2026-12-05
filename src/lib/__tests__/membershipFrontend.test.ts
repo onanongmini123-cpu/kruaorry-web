@@ -18,7 +18,8 @@ describe("canonical manual membership flow", () => {
   it("states the exact price, capacity and allocation rules", () => {
     expect(planCopy).toContain('"299 บาท ปีแรก"');
     expect(planCopy).toContain('"(ปีต่อไป 599)"');
-    expect(planCopy).toContain('"599 บาท/ปี"');
+    expect(planCopy).toContain('"699 บาท/ปี"');
+    expect(planCopy).toContain('"หรือ 79 บาท/เดือน"');
     expect(planCopy).toContain("สิทธิ์เริ่มใช้ได้หลังครูอรรี่ตรวจยอดเงินแล้ว");
     // The remaining Founder places are public only as the badge on the Founder card; the used count never is.
     expect(membership).toContain("founderSeatsBadge(capacity)");
@@ -51,7 +52,7 @@ describe("canonical manual membership flow", () => {
     expect(membership).not.toContain("ฉันส่งเลขอ้างอิงและหลักฐานแล้ว");
     expect(membership).toContain("pendingFounderUnavailable");
     expect(membership).toContain("convertFounderApplicationToTeacher");
-    expect(membership).toContain("ยืนยันเปลี่ยนเป็น Teacher Pro 599 บาท/ปี");
+    expect(membership).toContain("ยืนยันเปลี่ยนเป็น Teacher Pro 699 บาท/ปี");
   });
 
   it("lets membership card content shrink without overflowing narrow screens", () => {

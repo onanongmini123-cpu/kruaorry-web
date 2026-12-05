@@ -6,8 +6,10 @@ export interface AdminSubscription {
   plan_id: string;
   status: "active" | "past_due" | "expired" | "cancelled" | "revoked";
   source: "legacy" | "upgrade_request" | "admin" | "renewal";
-  billing_interval: "none" | "year" | "one_time";
+  billing_interval: "none" | "year" | "one_time" | "month";
   current_period_end: string | null;
+  /** 082: the exact amount the next renewal must be confirmed at (server-maintained). */
+  next_renewal_amount_thb?: number | null;
   founder_status: "active" | "expired" | "lost_price_lock" | null;
   founder_price_lock: boolean;
 }
@@ -75,6 +77,10 @@ export function canOfferAdminPlan(plan: AdminPlan, currentPlanId: string): boole
 
 export function renewalAmountThb(subscription: AdminSubscription, cataloguePriceThb: number | null): number | null {
   if (subscription.plan_id === "founder") return FOUNDER_RENEWAL_PRICE_THB;
+  // 082: the server stores each member's next renewal price (599 once for pre-082
+  // Teacher members, then 699; 79 for monthly). It must match confirm_subscription_renewal.
+  const next = subscription.next_renewal_amount_thb;
+  if (typeof next === "number" && Number.isInteger(next) && next > 0) return next;
   return typeof cataloguePriceThb === "number" && Number.isInteger(cataloguePriceThb) && cataloguePriceThb >= 0
     ? cataloguePriceThb
     : null;
@@ -91,7 +97,7 @@ export function effectiveMemberPlan(subscription: AdminSubscription | null, now 
 
 export function canRenewMember(subscription: AdminSubscription | null, now = Date.now()): boolean {
   if (!subscription || !["active", "past_due", "expired"].includes(subscription.status)) return false;
-  if (subscription.source === "legacy" || subscription.billing_interval !== "year" || !subscription.current_period_end) return false;
+  if (subscription.source === "legacy" || (subscription.billing_interval !== "year" && subscription.billing_interval !== "month") || !subscription.current_period_end) return false;
   // Founder is a first-year acquisition promotion, not a perpetual price
   // lock. It remains renewable at 599 after the first period and after a late
   // payment, just like another current annual plan.

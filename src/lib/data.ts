@@ -415,6 +415,8 @@ export interface UpgradeRequest {
   planId: string;
   status: "pending" | "approved" | "declined";
   quotedAmountThb: number;
+  /** 082: รอบบิลของใบสมัคร (รายปี/รายเดือน) */
+  billingInterval?: "year" | "month";
   paymentReportedAt: string | null;
   lineSlipReceivedAt: string | null;
   paymentPaidAt: string | null;
@@ -431,6 +433,7 @@ interface UpgradeRequestRow {
   plan_id: string;
   status: "pending" | "approved" | "declined";
   quoted_amount_thb: number;
+  billing_interval?: string | null;
   payment_reported_at: string | null;
   line_slip_received_at?: string | null;
   payment_paid_at: string | null;
@@ -476,6 +479,7 @@ function membershipApplicationFromRow(row: CreatedMembershipApplicationRow | Upg
     planId: row.plan_id,
     status: row.status,
     quotedAmountThb,
+    billingInterval: persisted.billing_interval === "month" ? "month" : "year",
     paymentReportedAt: persisted.payment_reported_at ?? null,
     lineSlipReceivedAt: persisted.line_slip_received_at ?? null,
     paymentPaidAt: persisted.payment_paid_at ?? null,
@@ -563,9 +567,9 @@ export async function fetchUpgradeRequestsResult(supabase: SupabaseClient, userI
 
   const requestQuery = lineSlipReadiness === "ready"
     ? supabase.from("upgrade_requests")
-      .select("id, reference_code, plan_id, status, quoted_amount_thb, payment_reported_at, line_slip_received_at, payment_paid_at, payment_confirmed_at, payment_confirmed_amount_thb, payment_reference, resolution_reason_code, created_at")
+      .select("id, reference_code, plan_id, status, quoted_amount_thb, billing_interval, payment_reported_at, line_slip_received_at, payment_paid_at, payment_confirmed_at, payment_confirmed_amount_thb, payment_reference, resolution_reason_code, created_at")
     : supabase.from("upgrade_requests")
-      .select("id, reference_code, plan_id, status, quoted_amount_thb, payment_reported_at, payment_paid_at, payment_confirmed_at, payment_confirmed_amount_thb, payment_reference, resolution_reason_code, created_at");
+      .select("id, reference_code, plan_id, status, quoted_amount_thb, billing_interval, payment_reported_at, payment_paid_at, payment_confirmed_at, payment_confirmed_amount_thb, payment_reference, resolution_reason_code, created_at");
 
   const { data, error } = await requestQuery
     .eq("user_id", userId)
@@ -585,13 +589,19 @@ export async function fetchUpgradeRequests(supabase: SupabaseClient, userId: str
   return (await fetchUpgradeRequestsResult(supabase, userId)).applications;
 }
 
-export async function createMembershipApplication(supabase: SupabaseClient, planId: string): Promise<MembershipApplicationMutationResult> {
+export async function createMembershipApplication(
+  supabase: SupabaseClient,
+  planId: string,
+  billingInterval: "year" | "month" = "year",
+): Promise<MembershipApplicationMutationResult> {
   if (await fetchMembershipSchemaReadiness(supabase) !== "ready") {
     return { application: null, error: MEMBERSHIP_SCHEMA_UNAVAILABLE_MESSAGE };
   }
 
   const outcome = await withTimeout(Promise.resolve(supabase.rpc("create_membership_application", {
     p_plan_id: planId,
+    // Founder is always yearly; the database rejects a monthly Founder.
+    p_billing_interval: planId === "founder" ? "year" : billingInterval,
   })), "create membership application");
   if (!outcome.ok) return { application: null, error: outcome.reason };
 

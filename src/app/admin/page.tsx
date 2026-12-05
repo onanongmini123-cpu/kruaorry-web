@@ -156,6 +156,7 @@ interface AdminUpgradeRequest {
   status: "pending" | "approved" | "declined";
   reference_code: string;
   quoted_amount_thb: number;
+  billing_interval?: string | null;
   payment_reported_at: string | null;
   line_slip_received_at: string | null;
   line_slip_received_by: string | null;
@@ -273,8 +274,8 @@ const ADMIN_REVIEW_SELECT = "id, resource_id, user_id, rating, body, moderation_
 const ADMIN_REPORT_SELECT = "id, resource_id, reporter_id, category, details, status, created_at, updated_at, resources(title), profiles(full_name, email)";
 // Asked for first; falls back to the plain select until migration 054 exists.
 const ADMIN_REPORT_SELECT_WITH_CONTEXT = `${ADMIN_REPORT_SELECT}, context`;
-const ADMIN_UPGRADE_SELECT = "id, user_id, plan_id, status, reference_code, quoted_amount_thb, payment_reported_at, payment_paid_at, payment_confirmed_at, payment_confirmed_by, payment_confirmed_amount_thb, payment_reference, resolution_reason_code, created_at, profiles!upgrade_requests_user_id_fkey(full_name, email)";
-const ADMIN_UPGRADE_LINE_SLIP_SELECT = "id, user_id, plan_id, status, reference_code, quoted_amount_thb, payment_reported_at, line_slip_received_at, line_slip_received_by, payment_paid_at, payment_confirmed_at, payment_confirmed_by, payment_confirmed_amount_thb, payment_reference, resolution_reason_code, created_at, profiles!upgrade_requests_user_id_fkey(full_name, email)";
+const ADMIN_UPGRADE_SELECT = "id, user_id, plan_id, status, reference_code, quoted_amount_thb, billing_interval, payment_reported_at, payment_paid_at, payment_confirmed_at, payment_confirmed_by, payment_confirmed_amount_thb, payment_reference, resolution_reason_code, created_at, profiles!upgrade_requests_user_id_fkey(full_name, email)";
+const ADMIN_UPGRADE_LINE_SLIP_SELECT = "id, user_id, plan_id, status, reference_code, quoted_amount_thb, billing_interval, payment_reported_at, line_slip_received_at, line_slip_received_by, payment_paid_at, payment_confirmed_at, payment_confirmed_by, payment_confirmed_amount_thb, payment_reference, resolution_reason_code, created_at, profiles!upgrade_requests_user_id_fkey(full_name, email)";
 
 const RESOURCE_LIST_SELECT = "id, title, meta, status, delivery_mode, access_mode, grade_levels";
 
@@ -504,7 +505,7 @@ export default function AdminConsolePage() {
     const pageSize = 500;
     for (let offset = 0; ; offset += pageSize) {
       const { data, error } = await supabase.from("subscriptions")
-        .select("id, user_id, plan_id, status, source, billing_interval, current_period_end, founder_status, founder_price_lock")
+        .select("id, user_id, plan_id, status, source, billing_interval, current_period_end, founder_status, founder_price_lock, next_renewal_amount_thb")
         .in("status", ["active", "past_due", "expired"])
         .order("user_id", { ascending: true })
         .range(offset, offset + pageSize - 1);
@@ -1732,7 +1733,7 @@ export default function AdminConsolePage() {
       } else {
         const { data: latestSubscription, error: subscriptionError } = await supabase
           .from("subscriptions")
-          .select("id, user_id, plan_id, status, source, billing_interval, current_period_end, founder_status, founder_price_lock")
+          .select("id, user_id, plan_id, status, source, billing_interval, current_period_end, founder_status, founder_price_lock, next_renewal_amount_thb")
           .eq("id", paymentTarget.subscription.id)
           .maybeSingle();
         if (subscriptionError || !latestSubscription) {
@@ -2909,7 +2910,7 @@ export default function AdminConsolePage() {
                         </div>
                         <dl className="kru-admin-payment-summary">
                           <div><dt>เลขอ้างอิงใบสมัคร</dt><dd className="kru-admin-reference">{r.reference_code || "—"}</dd></div>
-                          <div><dt>ยอดตามใบสมัคร</dt><dd>{Number(r.quoted_amount_thb).toLocaleString("th-TH")} บาท</dd></div>
+                          <div><dt>ยอดตามใบสมัคร</dt><dd>{Number(r.quoted_amount_thb).toLocaleString("th-TH")} บาท{r.billing_interval === "month" ? " · รายเดือน" : ""}</dd></div>
                           <div><dt>ทีมงานบันทึกรับสลิปจาก LINE</dt><dd>{r.line_slip_received_at ? new Date(r.line_slip_received_at).toLocaleString("th-TH") : "ยังไม่บันทึก"}</dd></div>
                           {r.payment_reported_at && !r.line_slip_received_at && (
                             <div><dt>สถานะแจ้งชำระจากระบบเดิม</dt><dd>{new Date(r.payment_reported_at).toLocaleString("th-TH")} · ยังไม่ถือว่าทีมงานรับสลิป</dd></div>

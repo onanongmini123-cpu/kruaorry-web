@@ -11,7 +11,7 @@ export interface MemberSubscription {
   planName: string | null;
   status: MemberSubscriptionStatus;
   source: "legacy" | "upgrade_request" | "admin" | "renewal";
-  billingInterval: "none" | "year" | "one_time";
+  billingInterval: "none" | "year" | "one_time" | "month";
   currentPeriodEnd: string | null;
   createdAt: string;
 }
@@ -108,7 +108,7 @@ export function memberPlanIdForDisplay(
 }
 
 export function canRequestMembershipRenewal(subscription: MemberSubscription | null, now = Date.now()): boolean {
-  if (!subscription || subscription.source === "legacy" || subscription.billingInterval !== "year") return false;
+  if (!subscription || subscription.source === "legacy" || (subscription.billingInterval !== "year" && subscription.billingInterval !== "month")) return false;
   return isMembershipRenewalDue(subscription.status, subscription.currentPeriodEnd, now);
 }
 
