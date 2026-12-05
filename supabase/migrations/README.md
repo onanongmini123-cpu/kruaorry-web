@@ -18,6 +18,13 @@ visitors for the owner) is written on branch `feat/site-visits`, tested on
 PGlite only and NOT applied; the owner-finance plan reserves `066` (money
 entries) and `067` (goals and reports). Older paragraphs below that call migrations
 "pending" describe the state when they were written and are kept as history.
+**077 (2026-12-05):** `20261027090000_077_resource_copy_cleanup.sql` is data only — it cleans
+17 resource descriptions (leaked prep labels, literal `**`) and replaces "ทุกระดับ" on 16 games
+with the grades the owner chose. Description updates are guarded by the md5 of the live text read
+on 2026-12-05, grade updates only touch rows still labelled exactly `{all}`, and old values go to
+the private table `public.resource_copy_backup_077` (RLS on, no grants) that the rollback reads.
+Read-only checks: `supabase/verification/077-verify.sql`. Local test: `npm run test:resource-copy-sql`.
+
 Always re-run `supabase migration list` and `supabase db push --dry-run`
 before applying anything; do not infer remote
 state from this note.
