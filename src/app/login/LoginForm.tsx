@@ -11,6 +11,7 @@ import { Button, Input, IconButton } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
 import {
   authCompletionDestination,
+  buildOAuthRedirect,
   englishAuthDestination,
   MEMBERSHIP_NEXT_METADATA_KEY,
   safeMembershipReturn,
@@ -253,6 +254,32 @@ export function LoginForm({ lang = "th" }: { lang?: LiveLang }) {
     else setNotice(say(feedback.message));
   };
 
+  const [googleBusy, setGoogleBusy] = useState(false);
+  const handleGoogle = async () => {
+    setError(null);
+    setNotice(null);
+    if (!isSupabaseConfigured) {
+      setError(t.notConfigured);
+      return;
+    }
+    setGoogleBusy(true);
+    if (mode === "signup") trackEvent("signup_start", { source: "google", ...(lang === "en" ? { lang } : {}) });
+    try {
+      const { error: oauthError } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: buildOAuthRedirect(window.location.origin, lang, rawNext) },
+      });
+      if (oauthError) {
+        setError(t.googleFailed);
+        setGoogleBusy(false);
+      }
+      // On success the browser leaves for Google; keep the button busy.
+    } catch {
+      setError(t.googleFailed);
+      setGoogleBusy(false);
+    }
+  };
+
   const handleForgotPassword = async () => {
     setError(null);
     setNotice(null);
@@ -340,6 +367,22 @@ export function LoginForm({ lang = "th" }: { lang?: LiveLang }) {
               {error}
             </p>
           )}
+
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={handleGoogle}
+            loading={googleBusy}
+            disabled={googleBusy}
+            block
+          >
+            {t.google}
+          </Button>
+          <div aria-hidden="true" style={{ display: "flex", alignItems: "center", gap: "var(--sp-3)", margin: "var(--sp-5) 0", color: "var(--text-muted)", fontSize: "var(--fs-13)" }}>
+            <span style={{ flex: 1, height: 1, background: "var(--border-subtle, #e5e7eb)" }} />
+            <span>{t.orEmail}</span>
+            <span style={{ flex: 1, height: 1, background: "var(--border-subtle, #e5e7eb)" }} />
+          </div>
 
           <form onSubmit={handleSubmit} style={{ display: "grid", gap: "var(--sp-5)" }}>
             {mode === "signup" && (
