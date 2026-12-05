@@ -40,3 +40,30 @@ export const loadLibrarySet = cache(async (code: string): Promise<LibraryLoad<Li
   if (!result.value.ok) return result.value.code === "missing" ? { state: "missing" } : { state: "failed" };
   return { state: "ok", value: result.value.value };
 });
+
+/**
+ * Every published "เกมจากเพื่อนครู" set for the sitemap: its code and when it was published, and
+ * which of them are written in English (084). Codes only, no previews. Null when the list cannot be
+ * read, so the sitemap simply leaves the sets out for that request.
+ */
+export async function loadLibrarySitemap(): Promise<{ sets: { code: string; publishedAt: string }[]; english: Set<string> } | null> {
+  const client = createAnonClient();
+  if (!client) return null;
+  const all = async (lang: "en" | null) => {
+    const cards: LibraryCard[] = [];
+    // 60 per call (the list's own cap); stops at the total, at an empty page, or after 2,000 sets.
+    for (let offset = 0; offset < 2000; offset += 60) {
+      const result = await withTimeout(listLibrary(client, { sort: "new", limit: 60, offset, lang }), "library sitemap");
+      if (!result.ok || !result.value.ok) return null;
+      cards.push(...result.value.value.cards);
+      if (result.value.value.cards.length === 0 || cards.length >= result.value.value.total) break;
+    }
+    return cards;
+  };
+  const [sets, english] = await Promise.all([all(null), all("en")]);
+  if (!sets || !english) return null;
+  return {
+    sets: sets.map((card) => ({ code: card.code, publishedAt: card.publishedAt })),
+    english: new Set(english.map((card) => card.code)),
+  };
+}

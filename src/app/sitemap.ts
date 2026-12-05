@@ -3,6 +3,8 @@ import { absoluteUrl } from "@/lib/site";
 import { resourceHref } from "@/lib/resourceUrl";
 import { loadPublicResources } from "./resources/data";
 import { TEACHING_SETS, teachingSetPath } from "@/lib/teachingSets";
+import { librarySetPages } from "@/lib/librarySitemap";
+import { loadLibrarySitemap } from "./games/data";
 
 // Built on every request, on purpose. A route-level cache (`revalidate`) did not
 // refresh this file on the host: the cached copy stayed in place for hours
@@ -13,8 +15,9 @@ import { TEACHING_SETS, teachingSetPath } from "@/lib/teachingSets";
 export const dynamic = "force-dynamic";
 
 /**
- * Public, indexable pages only: the landing page, the library, ready-to-teach sets, legal pages and
- * every resource that is open (or open to members). Member and account pages
+ * Public, indexable pages only: the landing page, the library, ready-to-teach sets, legal pages,
+ * every resource that is open (or open to members) and every published "เกมจากเพื่อนครู" set
+ * (ครูเลือก 5 ธ.ค.: ใส่ทั้งไทยและอังกฤษ). Member and account pages
  * (/app, /admin, /login, /membership, downloads) are deliberately absent.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -33,8 +36,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }),
   ];
 
-  const catalog = await loadPublicResources();
-  if (catalog.status !== "ready") return pages;
+  const [catalog, library] = await Promise.all([loadPublicResources(), loadLibrarySitemap()]);
+  const setPages = library ? librarySetPages(library) : [];
+
+  if (catalog.status !== "ready") return [...pages, ...setPages];
 
   const resourcePages: MetadataRoute.Sitemap = catalog.resources
     .filter((resource) => resource.accessMode !== "locked")
@@ -43,5 +48,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: 0.7,
     }));
-  return [...pages, ...resourcePages];
+  return [...pages, ...resourcePages, ...setPages];
 }
