@@ -34,6 +34,16 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // The English copy of /reset-password (ใช้ได้ทั่วโลก ขั้น 5): its link carries the same one-time token.
+        // It sits after the site-wide rule and before /reset-password, which stays last.
+        source: "/en/reset-password",
+        headers: [
+          { key: "Cache-Control", value: "no-store, max-age=0" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Robots-Tag", value: "noindex, noarchive" },
+        ],
+      },
+      {
         source: "/reset-password",
         headers: [
           { key: "Cache-Control", value: "no-store, max-age=0" },

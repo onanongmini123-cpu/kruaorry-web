@@ -17,8 +17,8 @@ view, a successful call).
 | `resource_start` | The main button is pressed by a viewer who can use the resource | `resource_id`, `slug`, `access_tier`, `delivery_mode`, `source` |
 | `outbound_game_open` | The same press when the resource is a web game or tool that opens another site | `resource_id`, `source` |
 | `download` | A file download finished in the browser | `resource_id`, `stage: completed` |
-| `signup_start` | The sign-up form is shown, or a sign-up button is pressed by a visitor | `source` |
-| `signup_complete` | The sign-up request succeeded (`mode`: `email_confirmation` or `session`) | `mode` |
+| `signup_start` | The sign-up form is shown, or a sign-up button is pressed by a visitor | `source`, `lang` (only `en`, from the English pages) |
+| `signup_complete` | The sign-up request succeeded (`mode`: `email_confirmation` or `session`) | `mode`, `lang` (only `en`, from /en/login) |
 | `pricing_view` | The pricing section is mostly on screen | `source` |
 | `upgrade_click` | Any Teacher Pro / Founder button | `source`, `plan_id`, `resource_id` |
 | `checkout_start` | A membership application is created | `plan_id`, `source` |

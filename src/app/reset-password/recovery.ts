@@ -32,8 +32,8 @@ type RecoveryHistoryBoundary = {
  * the credential, whether verification succeeds or fails, so a token/code is
  * never left behind for later navigation, screenshots, or copied URLs.
  */
-export function scrubRecoverySecrets(history: RecoveryHistoryBoundary): void {
-  history.replaceState(history.state ?? null, "", "/reset-password");
+export function scrubRecoverySecrets(history: RecoveryHistoryBoundary, path: "/reset-password" | "/en/reset-password" = "/reset-password"): void {
+  history.replaceState(history.state ?? null, "", path);
 }
 
 export async function verifyRecoveryCredential(

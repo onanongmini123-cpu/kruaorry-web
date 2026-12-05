@@ -24,8 +24,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl("/games"), changeFrequency: "daily", priority: 0.8, alternates: { languages: { th: absoluteUrl("/games"), en: absoluteUrl("/en/games") } } },
     { url: absoluteUrl("/en/games"), changeFrequency: "daily", priority: 0.7, alternates: { languages: { th: absoluteUrl("/games"), en: absoluteUrl("/en/games") } } },
     ...TEACHING_SETS.map((set) => ({ url: absoluteUrl(teachingSetPath(set)), changeFrequency: "monthly" as const, priority: 0.8 })),
-    { url: absoluteUrl("/terms"), changeFrequency: "yearly", priority: 0.2 },
-    { url: absoluteUrl("/privacy"), changeFrequency: "yearly", priority: 0.2 },
+    ...(["/terms", "/privacy"] as const).flatMap((path) => {
+      const alternates = { languages: { th: absoluteUrl(path), en: absoluteUrl(`/en${path}`) } };
+      return [
+        { url: absoluteUrl(path), changeFrequency: "yearly" as const, priority: 0.2, alternates },
+        { url: absoluteUrl(`/en${path}`), changeFrequency: "yearly" as const, priority: 0.1, alternates },
+      ];
+    }),
   ];
 
   const catalog = await loadPublicResources();

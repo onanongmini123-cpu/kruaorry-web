@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { MEMBERSHIP_NEXT_METADATA_KEY, SIGNUP_DESTINATION, safeMembershipReturn } from "@/lib/authReturnPath";
+import { ENGLISH_MEMBER_HOME, MEMBERSHIP_NEXT_METADATA_KEY, SIGNUP_DESTINATION, safeMembershipReturn } from "@/lib/authReturnPath";
 import { isPermanentAuthUser } from "@/lib/authIdentity";
 
 const PRIVATE_HEADERS = {
@@ -17,15 +17,22 @@ const PRIVATE_HEADERS = {
 // /membership before signing up goes back there. The choice travels in the account's own
 // metadata (written at sign-up), never in this URL, and is checked against the same
 // membership-only allowlist before it is used: a tampered value falls back to /app.
-function confirmedDestination(user: { user_metadata?: Record<string, unknown> | null } | null | undefined): string {
+// A sign-up from the English page (/en/login) carries lang=en in its link: the new member then
+// starts in "Make your own" (/app/live, which has English) and a failed link opens /en/login.
+// lang only ever picks between these fixed pages; it is never a destination itself.
+function confirmedDestination(
+  user: { user_metadata?: Record<string, unknown> | null } | null | undefined,
+  english: boolean,
+): string {
   const remembered = user?.user_metadata?.[MEMBERSHIP_NEXT_METADATA_KEY];
-  return (typeof remembered === "string" ? safeMembershipReturn(remembered) : null) ?? SIGNUP_DESTINATION;
+  return (typeof remembered === "string" ? safeMembershipReturn(remembered) : null) ?? (english ? ENGLISH_MEMBER_HOME : SIGNUP_DESTINATION);
 }
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
-  const failure = new URL("/login", url.origin);
-  failure.searchParams.set("next", SIGNUP_DESTINATION);
+  const english = url.searchParams.get("lang") === "en";
+  const failure = new URL(english ? "/en/login" : "/login", url.origin);
+  if (!english) failure.searchParams.set("next", SIGNUP_DESTINATION);
   failure.searchParams.set("error", "confirmation");
 
   const code = url.searchParams.get("code");
@@ -61,7 +68,7 @@ export async function GET(request: Request) {
       confirmedUser = data.user;
     }
 
-    return NextResponse.redirect(new URL(confirmedDestination(confirmedUser), url.origin), { headers: PRIVATE_HEADERS });
+    return NextResponse.redirect(new URL(confirmedDestination(confirmedUser, english), url.origin), { headers: PRIVATE_HEADERS });
   } catch {
     // Never reflect provider errors or single-use codes into the URL or page.
     return NextResponse.redirect(failure, { headers: PRIVATE_HEADERS });

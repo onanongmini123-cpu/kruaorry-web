@@ -16,7 +16,7 @@ export const PASSWORD_RESET_REQUEST_MESSAGE =
 export const AUTH_RATE_LIMIT_MESSAGE =
   "มีการส่งคำขอถี่เกินไป กรุณารอครบเวลาแล้วลองใหม่";
 
-const GENERIC_AUTH_MESSAGES = {
+export const GENERIC_AUTH_MESSAGES = {
   signup: SIGNUP_PENDING_MESSAGE,
   signin: "อีเมลหรือรหัสผ่านไม่ถูกต้อง หรือบัญชียังไม่ได้ยืนยันอีเมล",
   resend: RESEND_CONFIRMATION_SUCCESS_MESSAGE,
@@ -45,7 +45,7 @@ export function thaiAuthErrorMessage(operation: AuthUiOperation, error: unknown)
     : GENERIC_AUTH_MESSAGES[operation];
 }
 
-const DEFINITIVE_PRE_ACCOUNT_SIGNUP_MESSAGES = {
+export const DEFINITIVE_PRE_ACCOUNT_SIGNUP_MESSAGES = {
   weak_password: "รหัสผ่านยังไม่ผ่านเงื่อนไขความปลอดภัย กรุณาใช้รหัสผ่านที่ยาวและคาดเดายากขึ้น",
   email_address_invalid: "รูปแบบอีเมลไม่ถูกต้อง กรุณาตรวจอีเมลแล้วลองใหม่",
   validation_failed: "ข้อมูลสมัครยังไม่ถูกต้อง กรุณาตรวจข้อมูลที่กรอกแล้วลองใหม่",
@@ -135,7 +135,7 @@ export function isPlausibleEmail(rawEmail: string): boolean {
  * rejected. Signup confirmations always end at the member-app root, so an
  * inbound `next` value can never turn account creation into a redirector.
  */
-export function buildSignupConfirmationRedirect(origin: string): string | null {
+export function buildSignupConfirmationRedirect(origin: string, lang: "th" | "en" = "th"): string | null {
   try {
     const parsedOrigin = new URL(origin);
     if (
@@ -151,6 +151,9 @@ export function buildSignupConfirmationRedirect(origin: string): string | null {
 
     const callback = new URL("/auth/callback", parsedOrigin.origin);
     callback.searchParams.set("next", SIGNUP_DESTINATION);
+    // The English sign-up page (/en/login) marks its link so the callback answers in English.
+    // A fixed value only: it picks a language, never a destination.
+    if (lang === "en") callback.searchParams.set("lang", "en");
     return callback.toString();
   } catch {
     return null;
@@ -269,8 +272,9 @@ export async function resendSignupConfirmation(
   resend: SignupResend,
   email: string,
   origin: string,
+  lang: "th" | "en" = "th",
 ): Promise<ResendSignupConfirmationResult> {
-  const emailRedirectTo = buildSignupConfirmationRedirect(origin);
+  const emailRedirectTo = buildSignupConfirmationRedirect(origin, lang);
   if (!emailRedirectTo || !isPlausibleEmail(email)) return { outcome: "invalid" };
 
   try {

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   authCompletionDestination,
+  ENGLISH_MEMBER_HOME,
+  englishAuthDestination,
   FREE_SIGNUP_HREF,
   MEMBER_HOME,
   safeAuthNext,
@@ -179,5 +181,27 @@ describe("the back office is never a sign-up destination", () => {
     expect(authCompletionDestination("signin", "/?x=1")).toBe("/");
     expect(authCompletionDestination("signin", "/app")).toBe("/app");
     expect(authCompletionDestination("signin", "/app?view=library")).toBe("/app?view=library");
+  });
+});
+
+describe("English sign-in page destinations (/en/login)", () => {
+  it("allows the English copy of a library set page, and nothing around it", () => {
+    expect(safeAuthNext("/en/games/0123456789ab")).toBe("/en/games/0123456789ab");
+    expect(safeAuthNext("/en/games/0123456789ab?x=1")).toBe(MEMBER_HOME);
+    expect(safeAuthNext("/en/games/0123456789ab/print")).toBe(MEMBER_HOME);
+    expect(safeAuthNext("/fr/games/0123456789ab")).toBe(MEMBER_HOME);
+    expect(safeAuthNext("//en/games/0123456789ab")).toBe(MEMBER_HOME);
+  });
+
+  it("starts English members in Make your own, and resumes only allowlisted pages", () => {
+    expect(ENGLISH_MEMBER_HOME).toBe("/app/live");
+    expect(englishAuthDestination("signup", "/en/games/0123456789ab")).toBe("/app/live");
+    expect(englishAuthDestination("signup", "/membership?plan=teacher")).toBe("/app/live");
+    expect(englishAuthDestination("signin", null)).toBe("/app/live");
+    expect(englishAuthDestination("signin", "/")).toBe("/app/live");
+    expect(englishAuthDestination("signin", "https://evil.example")).toBe("/app/live");
+    expect(englishAuthDestination("signin", "/en/games/0123456789ab")).toBe("/en/games/0123456789ab");
+    expect(englishAuthDestination("signin", "/app/live?copy=0123456789ab")).toBe("/app/live?copy=0123456789ab");
+    expect(englishAuthDestination("signin", "/admin")).toBe("/admin");
   });
 });

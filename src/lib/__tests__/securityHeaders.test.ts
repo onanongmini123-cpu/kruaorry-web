@@ -26,6 +26,17 @@ describe("site-wide security headers", () => {
     ]));
   });
 
+  it("gives the English /en/reset-password the same strict headers, after the site-wide rule", async () => {
+    const list = await rules();
+    const index = list.findIndex((rule) => rule.source === "/en/reset-password");
+    expect(index).toBeGreaterThan(list.findIndex((rule) => rule.source === "/:path*"));
+    expect(list[index].headers).toEqual(expect.arrayContaining([
+      { key: "Referrer-Policy", value: "no-referrer" },
+      { key: "Cache-Control", value: "no-store, max-age=0" },
+      { key: "X-Robots-Tag", value: "noindex, noarchive" },
+    ]));
+  });
+
   it("does not advertise the framework", () => {
     expect(nextConfig.poweredByHeader).toBe(false);
   });
