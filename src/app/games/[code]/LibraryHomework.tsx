@@ -7,7 +7,7 @@ import { HomeworkForm } from "@/components/live/HomeworkForm";
 import { Button } from "@/components/ui";
 import { homeworkText } from "@/lib/liveQuizHomeworkText";
 import { createClient } from "@/lib/supabase/client";
-import { libraryPath } from "@/lib/libraryShare";
+import { librarySigninHref } from "@/lib/libraryShare";
 import type { LiveLang } from "@/lib/liveQuizText";
 
 /** "สั่งเป็นการบ้าน" on a library set page: any signed-in member, no copy needed. */
@@ -21,7 +21,7 @@ export function LibraryHomework({ code, title, authenticated, lang = "th" }: { c
       <p className="kru-fg-sub">{t.libraryNote}</p>
       {!authenticated ? (
         <div>
-          <Link className="kru-btn kru-btn--primary" href={`/login?next=${encodeURIComponent(libraryPath(code, lang))}`}>{t.needSignin}</Link>
+          <Link className="kru-btn kru-btn--primary" href={librarySigninHref(code, lang)}>{t.needSignin}</Link>
         </div>
       ) : open ? (
         <HomeworkForm supabase={supabase} source={{ libraryCode: code }} title={title} lang={lang} />

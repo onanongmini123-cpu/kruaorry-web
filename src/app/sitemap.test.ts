@@ -24,7 +24,9 @@ const STATIC_PAGES = [
   "https://kruaorry.com/en/games",
   "https://kruaorry.com/teach/word-types-p3",
   "https://kruaorry.com/terms",
+  "https://kruaorry.com/en/terms",
   "https://kruaorry.com/privacy",
+  "https://kruaorry.com/en/privacy",
 ];
 
 describe("sitemap", () => {
@@ -68,5 +70,15 @@ describe("sitemap", () => {
     // The route-level cache stayed stale for hours on the host (see the comment in sitemap.ts).
     expect(sitemapModule.dynamic).toBe("force-dynamic");
     expect((sitemapModule as Record<string, unknown>).revalidate).toBeUndefined();
+  });
+
+  it("pairs the Thai and English terms and privacy pages", async () => {
+    vi.mocked(loadPublicResources).mockResolvedValue({ status: "ready", resources: [] });
+    const entries = await sitemap();
+    for (const path of ["/terms", "/privacy"]) {
+      const languages = { th: `https://kruaorry.com${path}`, en: `https://kruaorry.com/en${path}` };
+      expect(entries.find((entry) => entry.url === languages.th)?.alternates).toEqual({ languages });
+      expect(entries.find((entry) => entry.url === languages.en)?.alternates).toEqual({ languages });
+    }
   });
 });

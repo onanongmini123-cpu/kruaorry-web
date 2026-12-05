@@ -52,9 +52,14 @@ export function libraryShareText(title: string, lang: LiveLang = "th"): string {
   return lang === "en" ? `"${title.trim()}" — a free game to play on the board, no sign-up` : `เกม "${title.trim()}" เปิดเล่นบนจอได้เลย ไม่ต้องสมัคร`;
 }
 
-/** Free sign-up that comes back to the same set afterwards. */
-export function librarySignupHref(code: string): string {
-  return `/login?mode=signup&next=${encodeURIComponent(libraryPath(code))}`;
+/** Free sign-up that comes back to the same set afterwards. The English page signs up on /en/login. */
+export function librarySignupHref(code: string, lang: LiveLang = "th"): string {
+  return `${langPrefix(lang)}/login?mode=signup&next=${encodeURIComponent(libraryPath(code, lang))}`;
+}
+
+/** Sign in, then come back to this set (the Thai or the English page). */
+export function librarySigninHref(code: string, lang: LiveLang = "th"): string {
+  return `${langPrefix(lang)}/login?next=${encodeURIComponent(libraryPath(code, lang))}`;
 }
 
 /** Cuts long text for the share picture at a whole character (never leaving a Thai mark alone) and adds "…". */

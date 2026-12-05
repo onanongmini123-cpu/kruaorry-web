@@ -1,11 +1,12 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-const loginSource = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
+// /login and /en/login both render LoginForm (Thai and English wording in src/lib/authText.ts).
+const loginSource = readFileSync(new URL("./LoginForm.tsx", import.meta.url), "utf8");
 
 describe("login and signup branding", () => {
   it("links both signed-out logos to the public home page", () => {
-    expect(loginSource.match(/<BrandLogo href="\/"/g)).toHaveLength(2);
+    expect(loginSource.match(/<BrandLogo href=\{t\.homeHref\}/g)).toHaveLength(2);
     expect(loginSource).toContain("mascotSize={104}");
     expect(loginSource).toContain("mascotSize={64}");
   });
@@ -17,13 +18,13 @@ describe("login and signup branding", () => {
   });
 
   it("uses separate canonical signup and allowlisted sign-in destinations", () => {
-    expect(loginSource).toContain("authCompletionDestination(requestedMode, rawNext)");
-    expect(loginSource).toContain('authCompletionDestination("signin", rawNext)');
-    expect(loginSource).toContain("buildSignupConfirmationRedirect(window.location.origin)");
-    expect(loginSource).toContain('navigateAfterAuthChange(authCompletionDestination("signup", rawNext))');
+    expect(loginSource).toContain("lang === \"en\" ? englishAuthDestination(mode, rawNext) : authCompletionDestination(mode, rawNext)");
+    expect(loginSource).toContain("destinationFor(lang, requestedMode, rawNext)");
+    expect(loginSource).toContain('destinationFor(lang, "signin", rawNext)');
+    expect(loginSource).toContain("buildSignupConfirmationRedirect(window.location.origin, lang)");
+    expect(loginSource).toContain('navigateAfterAuthChange(destinationFor(lang, "signup", rawNext))');
     // The remembered plan travels in the account's metadata, never in the confirmation link.
     expect(loginSource).toContain("[MEMBERSHIP_NEXT_METADATA_KEY]: safeMembershipReturn(rawNext)");
-    expect(loginSource).toContain("buildSignupConfirmationRedirect(window.location.origin)");
     expect(loginSource).toContain("navigateAfterAuthChange(signInDestination)");
   });
 

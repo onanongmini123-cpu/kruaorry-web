@@ -85,9 +85,9 @@ function safeResourceDetailPath(url: URL): string | null {
     : null;
 }
 
-/** A "เกมจากเพื่อนครู" set page: /games/<12 hex>, nothing else. */
+/** A "เกมจากเพื่อนครู" set page: /games/<12 hex> or its English copy /en/games/<12 hex>, nothing else. */
 function safeLibrarySetPath(url: URL): string | null {
-  return /^\/games\/[0-9a-f]{12}$/.test(url.pathname) && hasOnlyParams(url.searchParams, []) ? url.pathname : null;
+  return /^(?:\/en)?\/games\/[0-9a-f]{12}$/.test(url.pathname) && hasOnlyParams(url.searchParams, []) ? url.pathname : null;
 }
 
 /**
@@ -169,4 +169,18 @@ export function authCompletionDestination(
   rawNext: string | null | undefined,
 ): string {
   return mode === "signup" ? safeMembershipReturn(rawNext) ?? SIGNUP_DESTINATION : safeAuthNext(rawNext);
+}
+
+/**
+ * Where the English sign-in page (/en/login) sends a member. The rest of the member area is
+ * Thai, so an English visitor starts in "Make your own" (/app/live, which has English) instead
+ * of the Thai home page. Sign-in still resumes any allowlisted destination; sign-up always
+ * lands on /app/live (no membership plans are offered in English yet).
+ */
+export const ENGLISH_MEMBER_HOME = "/app/live";
+
+export function englishAuthDestination(mode: AuthEntryMode, rawNext: string | null | undefined): string {
+  if (mode === "signup") return ENGLISH_MEMBER_HOME;
+  const next = safeAuthNext(rawNext);
+  return next === MEMBER_HOME ? ENGLISH_MEMBER_HOME : next;
 }

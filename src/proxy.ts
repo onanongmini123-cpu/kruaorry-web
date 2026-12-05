@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isProtectedAppPath } from "@/lib/routeAccess";
-import { authCompletionDestination } from "@/lib/authReturnPath";
+import { authCompletionDestination, englishAuthDestination } from "@/lib/authReturnPath";
 import { isPermanentAuthUser } from "@/lib/authIdentity";
 
 const NO_CACHE_HEADERS = ["cache-control", "expires", "pragma"] as const;
@@ -17,6 +17,22 @@ function redirectWithRefreshedCookies(destination: URL, response: NextResponse):
   }
   if (!redirect.headers.has("cache-control")) redirect.headers.set("cache-control", "private, no-store");
   return redirect;
+}
+
+/**
+ * A guest who opens a member page from an English page (/en/...) signs in on /en/login. Only the
+ * same-site Referer path is read, and it only picks the language of the sign-in page; without it
+ * (or from any other page) the guest gets the Thai /login, as before.
+ */
+export function cameFromEnglishPage(request: Pick<NextRequest, "headers" | "nextUrl">): boolean {
+  const referer = request.headers.get("referer");
+  if (!referer) return false;
+  try {
+    const from = new URL(referer);
+    return from.origin === request.nextUrl.origin && (from.pathname === "/en" || from.pathname.startsWith("/en/"));
+  } catch {
+    return false;
+  }
 }
 
 export async function proxy(request: NextRequest) {
@@ -63,10 +79,16 @@ export async function proxy(request: NextRequest) {
     return redirectWithRefreshedCookies(new URL(destination, request.url), response);
   }
 
+  if (request.nextUrl.pathname === "/en/login" && hasPermanentUser) {
+    const mode = request.nextUrl.searchParams.get("mode") === "signup" ? "signup" : "signin";
+    const destination = englishAuthDestination(mode, request.nextUrl.searchParams.get("next"));
+    return redirectWithRefreshedCookies(new URL(destination, request.url), response);
+  }
+
   if (protectedPath && !hasPermanentUser) {
     const url = request.nextUrl.clone();
     const requestedPath = `${url.pathname}${url.search}`;
-    url.pathname = "/login";
+    url.pathname = cameFromEnglishPage(request) ? "/en/login" : "/login";
     url.search = "";
     url.searchParams.set("next", requestedPath);
     return redirectWithRefreshedCookies(url, response);
@@ -80,5 +102,5 @@ export async function proxy(request: NextRequest) {
 // access token be refreshed and the new cookies saved to the browser, instead
 // of the refresh being lost when a Server Component cannot write cookies.
 export const config = {
-  matcher: ["/login", "/app/:path*", "/admin/:path*", "/resources", "/resources/:path*"],
+  matcher: ["/login", "/en/login", "/app/:path*", "/admin/:path*", "/resources", "/resources/:path*"],
 };

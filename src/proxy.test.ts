@@ -204,4 +204,43 @@ describe("application proxy", () => {
     expect(response.status).toBe(307);
     expect(response.headers.get("cache-control")).toBe("private, no-store");
   });
+
+  describe("English pages (/en/...)", () => {
+    const fromPage = (url: string, referer: string | null) =>
+      new NextRequest(url, referer ? { headers: { referer } } : undefined);
+
+    it("a guest who opens Make your own from an English page signs in on /en/login", async () => {
+      mockSession(null);
+      const response = await proxy(fromPage("https://example.com/app/live?live=68709722488e", "https://example.com/en/games/68709722488e"));
+      expect(response.status).toBe(307);
+      expect(response.headers.get("location")).toBe("https://example.com/en/login?next=%2Fapp%2Flive%3Flive%3D68709722488e");
+      expect(response.headers.get("cache-control")).toBe("private, no-store");
+    });
+
+    it("from a Thai page, another site or no referer it is the Thai /login, as before", async () => {
+      for (const referer of [null, "https://example.com/games/68709722488e", "https://evil.example/en/games", "https://example.com/english", "not a url"]) {
+        mockSession(null);
+        const response = await proxy(fromPage("https://example.com/app/live", referer));
+        expect(response.headers.get("location")).toBe("https://example.com/login?next=%2Fapp%2Flive");
+      }
+    });
+
+    it("sends a signed-in member away from /en/login to Make your own, or to an allowlisted page", async () => {
+      expect(config.matcher).toContain("/en/login");
+      mockSession({ id: "member-1" });
+      expect((await proxy(new NextRequest("https://example.com/en/login"))).headers.get("location")).toBe("https://example.com/app/live");
+      mockSession({ id: "member-1" });
+      expect((await proxy(new NextRequest("https://example.com/en/login?mode=signup&next=%2Fadmin"))).headers.get("location")).toBe("https://example.com/app/live");
+      mockSession({ id: "member-1" });
+      expect((await proxy(new NextRequest("https://example.com/en/login?next=%2Fen%2Fgames%2F68709722488e"))).headers.get("location")).toBe("https://example.com/en/games/68709722488e");
+      mockSession({ id: "member-1" });
+      expect((await proxy(new NextRequest("https://example.com/en/login?next=https%3A%2F%2Fevil.example"))).headers.get("location")).toBe("https://example.com/app/live");
+    });
+
+    it("keeps /en/login open to a guest", async () => {
+      mockSession(null);
+      const response = await proxy(new NextRequest("https://example.com/en/login"));
+      expect(response.status).toBe(200);
+    });
+  });
 });

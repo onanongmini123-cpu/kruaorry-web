@@ -152,4 +152,43 @@ describe("GET /auth/callback", () => {
       expect(response.headers.get("location")).toBe("https://example.com/login?next=%2F&error=confirmation");
     });
   });
+
+  describe("a sign-up from the English page (lang=en)", () => {
+    it("starts the new member in Make your own (/app/live)", async () => {
+      const exchangeCodeForSession = vi.fn(async () => ({ data: { user: { id: "user-1" } }, error: null }));
+      mockedCreateClient.mockResolvedValue({ auth: { exchangeCodeForSession } } as never);
+      const response = await GET(new Request("https://example.com/auth/callback?next=%2F&lang=en&code=SECRET"));
+      expect(response.headers.get("location")).toBe("https://example.com/app/live");
+      expect(response.headers.get("cache-control")).toBe("no-store");
+    });
+
+    it("works for a token-hash link too", async () => {
+      const verifyOtp = vi.fn(async () => ({ data: { user: { id: "user-1" } }, error: null }));
+      mockedCreateClient.mockResolvedValue({ auth: { verifyOtp } } as never);
+      const response = await GET(new Request("https://example.com/auth/callback?lang=en&token_hash=SECRET&type=email"));
+      expect(response.headers.get("location")).toBe("https://example.com/app/live");
+    });
+
+    it("a remembered membership page still wins", async () => {
+      mockedCreateClient.mockResolvedValue({ auth: { exchangeCodeForSession: async () => ({ data: { user: { id: "u", user_metadata: { membership_next: "/membership?plan=teacher" } } }, error: null }) } } as never);
+      const response = await GET(new Request("https://example.com/auth/callback?lang=en&code=SECRET"));
+      expect(response.headers.get("location")).toBe("https://example.com/membership?plan=teacher");
+    });
+
+    it("a failed link opens the English sign-in page", async () => {
+      mockedCreateClient.mockResolvedValue({ auth: { exchangeCodeForSession: async () => ({ data: { user: null }, error: { message: "SECRET" } }) } } as never);
+      const response = await GET(new Request("https://example.com/auth/callback?lang=en&code=SECRET"));
+      expect(response.headers.get("location")).toBe("https://example.com/en/login?error=confirmation");
+      expect((await GET(new Request("https://example.com/auth/callback?lang=en"))).headers.get("location")).toBe("https://example.com/en/login?error=confirmation");
+    });
+
+    it("any other lang value is the Thai flow, and lang never becomes a destination", async () => {
+      const exchangeCodeForSession = vi.fn(async () => ({ data: { user: { id: "user-1" } }, error: null }));
+      mockedCreateClient.mockResolvedValue({ auth: { exchangeCodeForSession } } as never);
+      for (const lang of ["EN", "fr", "/evil", "https://evil.example"]) {
+        const response = await GET(new Request(`https://example.com/auth/callback?lang=${encodeURIComponent(lang)}&code=SECRET`));
+        expect(response.headers.get("location")).toBe("https://example.com/");
+      }
+    });
+  });
 });

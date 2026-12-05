@@ -168,12 +168,12 @@ describe("password recovery update", () => {
   });
 
   it("keeps the page wired to generic copy and clears both password fields", () => {
-    const source = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
+    const source = readFileSync(new URL("./ResetPasswordForm.tsx", import.meta.url), "utf8");
     const nextConfig = readFileSync(new URL("../../../next.config.ts", import.meta.url), "utf8");
     expect(source).not.toContain("setError(updateError.message)");
     expect(source).toContain('setPassword("")');
     expect(source).toContain('setConfirmPassword("")');
-    expect(source).toContain("scrubRecoverySecrets(window.history)");
+    expect(source).toContain('scrubRecoverySecrets(window.history, lang === "en" ? "/en/reset-password" : "/reset-password")');
     expect(source).not.toContain("console.");
     expect(nextConfig).toContain('source: "/reset-password"');
     expect(nextConfig).toContain('{ key: "Cache-Control", value: "no-store, max-age=0" }');

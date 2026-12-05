@@ -13,7 +13,7 @@ import {
   type ReportReason,
 } from "@/lib/liveQuizLibrary";
 import { libraryText } from "@/lib/libraryText";
-import { libraryPath } from "@/lib/libraryShare";
+import { libraryPath, librarySigninHref } from "@/lib/libraryShare";
 import type { LiveLang } from "@/lib/liveQuizText";
 import { ShareButton } from "./ShareSheet";
 
@@ -52,7 +52,7 @@ export function LibraryActions({
   const [reason, setReason] = useState<ReportReason | null>(null);
   const [note, setNote] = useState("");
   const [message, setMessage] = useState<{ text: string; warn: boolean } | null>(null);
-  const loginHref = `/login?next=${encodeURIComponent(libraryPath(code, lang))}`;
+  const loginHref = librarySigninHref(code, lang);
 
   useEffect(() => {
     const key = `kru-fg-played:${code}`;

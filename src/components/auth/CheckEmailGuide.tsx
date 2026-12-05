@@ -1,26 +1,30 @@
 import { Inbox } from "lucide-react";
-import { CHECK_EMAIL_TIPS } from "@/lib/checkEmailGuide";
+import { authText } from "@/lib/authText";
+import type { LiveLang } from "@/lib/liveQuizText";
 
 interface CheckEmailGuideProps {
   /** The address the visitor typed; shown so a typo is easy to spot. */
   email?: string;
+  /** The English sign-in page (/en/login) shows the same guide in English. */
+  lang?: LiveLang;
 }
 
 /** Tells a new member where the confirmation e-mail lands and what it is called. */
-export function CheckEmailGuide({ email }: CheckEmailGuideProps) {
+export function CheckEmailGuide({ email, lang = "th" }: CheckEmailGuideProps) {
   const address = email?.trim();
+  const words = authText(lang).checkEmail;
   return (
     <div className="kru-check-email">
       {address ? (
         <p className="kru-check-email__to">
           <Inbox size={16} aria-hidden="true" />
           <span>
-            ลิงก์ยืนยันส่งไปที่ <strong>{address}</strong>
+            {words.sentTo} <strong>{address}</strong>
           </span>
         </p>
       ) : null}
       <ol className="kru-check-email__tips">
-        {CHECK_EMAIL_TIPS.map((tip) => (
+        {words.tips.map((tip) => (
           <li key={tip.title}>
             <strong>{tip.title}</strong>
             <span>{tip.detail}</span>
