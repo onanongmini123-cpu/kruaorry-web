@@ -1,4 +1,5 @@
-export const FOUNDER_CAPACITY_LIMIT = 100;
+/** 5 ธ.ค. 2569 (migration 080): ปิดรอบสุดท้าย — เดิม 100 · ใช้ไป 29 + รับเพิ่ม 10 = 39 ต้องตรงกับ get_founder_capacity() */
+export const FOUNDER_CAPACITY_LIMIT = 39;
 
 export interface FounderCapacity {
   used: number;
@@ -31,7 +32,7 @@ export function normalizeFounderCapacity(value: unknown): FounderCapacity | null
 }
 
 /** Neutral public copy. The exact seat count stays in the back office. */
-export const FOUNDER_LIMIT_NOTICE = `จำกัด ${FOUNDER_CAPACITY_LIMIT} บัญชีแรก`;
+export const FOUNDER_LIMIT_NOTICE = "รอบสุดท้าย จำนวนจำกัด";
 export const FOUNDER_FULL_NOTICE = "สิทธิ์ราคาเปิดตัวครบแล้ว";
 
 /**
