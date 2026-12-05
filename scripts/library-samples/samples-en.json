@@ -1,0 +1,2339 @@
+[
+ {
+  "title": "Cute Animals",
+  "subject": "english",
+  "grade": "p1",
+  "questions": [
+   {
+    "text": "What animal is this?",
+    "choices": [
+     "dog",
+     "cat",
+     "bird",
+     "fish"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🐶"
+   },
+   {
+    "text": "What animal is this?",
+    "choices": [
+     "cow",
+     "cat",
+     "duck",
+     "pig"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🐱"
+   },
+   {
+    "text": "What animal is this?",
+    "choices": [
+     "fish",
+     "frog",
+     "bird",
+     "bee"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "🐦"
+   },
+   {
+    "text": "What animal is this?",
+    "choices": [
+     "fish",
+     "dog",
+     "ant",
+     "cat"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🐟"
+   },
+   {
+    "text": "What animal is this?",
+    "choices": [
+     "tiger",
+     "monkey",
+     "lion",
+     "elephant"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "🐘"
+   },
+   {
+    "text": "What animal is this?",
+    "choices": [
+     "goat",
+     "cow",
+     "horse",
+     "sheep"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🐮"
+   },
+   {
+    "text": "What animal is this?",
+    "choices": [
+     "frog",
+     "fox",
+     "fish",
+     "fly"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🐸"
+   },
+   {
+    "text": "What animal is this?",
+    "choices": [
+     "mouse",
+     "rabbit",
+     "monkey",
+     "snake"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "🐵"
+   },
+   {
+    "text": "What animal is this?",
+    "choices": [
+     "hen",
+     "duck",
+     "owl",
+     "crab"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🦆"
+   },
+   {
+    "text": "What animal is this?",
+    "choices": [
+     "rabbit",
+     "rat",
+     "bear",
+     "bat"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🐰"
+   }
+  ]
+ },
+ {
+  "title": "Fruits & Colours",
+  "subject": "english",
+  "grade": "p1",
+  "questions": [
+   {
+    "text": "What fruit is this?",
+    "choices": [
+     "apple",
+     "banana",
+     "grape",
+     "lemon"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🍎"
+   },
+   {
+    "text": "What fruit is this?",
+    "choices": [
+     "mango",
+     "banana",
+     "pear",
+     "peach"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🍌"
+   },
+   {
+    "text": "What fruit is this?",
+    "choices": [
+     "cherry",
+     "orange",
+     "grapes",
+     "melon"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "🍇"
+   },
+   {
+    "text": "What fruit is this?",
+    "choices": [
+     "papaya",
+     "pineapple",
+     "coconut",
+     "watermelon"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "🍉"
+   },
+   {
+    "text": "What fruit is this?",
+    "choices": [
+     "orange",
+     "apple",
+     "lime",
+     "plum"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🍊"
+   },
+   {
+    "text": "A banana is ___ .",
+    "choices": [
+     "blue",
+     "yellow",
+     "black",
+     "pink"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🍌"
+   },
+   {
+    "text": "A strawberry is ___ .",
+    "choices": [
+     "blue",
+     "green",
+     "red",
+     "white"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "🍓"
+   },
+   {
+    "text": "A lemon is ___ .",
+    "choices": [
+     "pink",
+     "black",
+     "grey",
+     "yellow"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "🍋"
+   },
+   {
+    "text": "What colour is this?",
+    "choices": [
+     "green",
+     "red",
+     "blue",
+     "white"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🔴"
+   },
+   {
+    "text": "What colour is this?",
+    "choices": [
+     "yellow",
+     "black",
+     "green",
+     "brown"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "🟢"
+   }
+  ]
+ },
+ {
+  "title": "My Family",
+  "subject": "english",
+  "grade": "p2",
+  "questions": [
+   {
+    "text": "This is my dad. He is my ___ .",
+    "choices": [
+     "father",
+     "mother",
+     "sister",
+     "uncle"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "👨"
+   },
+   {
+    "text": "This is my mum. She is my ___ .",
+    "choices": [
+     "brother",
+     "mother",
+     "aunt",
+     "grandmother"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "👩"
+   },
+   {
+    "text": "He is a boy in my family. He is my ___ .",
+    "choices": [
+     "sister",
+     "father",
+     "brother",
+     "aunt"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "👦"
+   },
+   {
+    "text": "She is a girl in my family. She is my ___ .",
+    "choices": [
+     "uncle",
+     "father",
+     "brother",
+     "sister"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "👧"
+   },
+   {
+    "text": "My dad's dad is my ___ .",
+    "choices": [
+     "grandfather",
+     "grandmother",
+     "uncle",
+     "cousin"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "👴"
+   },
+   {
+    "text": "My mum's mum is my ___ .",
+    "choices": [
+     "aunt",
+     "grandmother",
+     "mother",
+     "sister"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "👵"
+   },
+   {
+    "text": "A very young child is a ___ .",
+    "choices": [
+     "teacher",
+     "friend",
+     "baby",
+     "uncle"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "👶"
+   },
+   {
+    "text": "My father's sister is my ___ .",
+    "choices": [
+     "uncle",
+     "cousin",
+     "niece",
+     "aunt"
+    ],
+    "answer": 3,
+    "seconds": 20
+   },
+   {
+    "text": "My mother's brother is my ___ .",
+    "choices": [
+     "uncle",
+     "aunt",
+     "brother",
+     "father"
+    ],
+    "answer": 0,
+    "seconds": 20
+   },
+   {
+    "text": "My aunt's son is my ___ .",
+    "choices": [
+     "nephew",
+     "cousin",
+     "brother",
+     "uncle"
+    ],
+    "answer": 1,
+    "seconds": 20
+   }
+  ]
+ },
+ {
+  "title": "Prepositions: in, on, under",
+  "subject": "english",
+  "grade": "p2",
+  "questions": [
+   {
+    "text": "The cat is inside the box. The cat is ___ the box.",
+    "choices": [
+     "in",
+     "on",
+     "under",
+     "next to"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "📦"
+   },
+   {
+    "text": "The book is on top of the table. The book is ___ the table.",
+    "choices": [
+     "under",
+     "on",
+     "in",
+     "behind"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "📖"
+   },
+   {
+    "text": "The ball is below the chair. The ball is ___ the chair.",
+    "choices": [
+     "on",
+     "in",
+     "under",
+     "near"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "⚽"
+   },
+   {
+    "text": "The tree is in front of the dog. The dog is ___ the tree.",
+    "choices": [
+     "in",
+     "on",
+     "under",
+     "behind"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "🐶"
+   },
+   {
+    "text": "Which word means 'below'?",
+    "choices": [
+     "under",
+     "on",
+     "in",
+     "behind"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "⬇️"
+   },
+   {
+    "text": "Which word means 'on top of'?",
+    "choices": [
+     "in",
+     "on",
+     "under",
+     "behind"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "⬆️"
+   },
+   {
+    "text": "Which words mean 'beside'?",
+    "choices": [
+     "inside",
+     "on top",
+     "next to",
+     "below"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "↔️"
+   },
+   {
+    "text": "What is the opposite of 'behind'?",
+    "choices": [
+     "under",
+     "on",
+     "in",
+     "in front of"
+    ],
+    "answer": 3,
+    "seconds": 20
+   },
+   {
+    "text": "The pencil is inside the bag. The pencil is ___ the bag.",
+    "choices": [
+     "on",
+     "in",
+     "behind",
+     "under"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "✏️"
+   },
+   {
+    "text": "The bird is on top of the roof. The bird is ___ the roof.",
+    "choices": [
+     "in",
+     "under",
+     "on",
+     "behind"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "🐦"
+   }
+  ]
+ },
+ {
+  "title": "Jobs",
+  "subject": "english",
+  "grade": "p3",
+  "questions": [
+   {
+    "text": "Who helps sick people in a hospital?",
+    "choices": [
+     "teacher",
+     "doctor",
+     "farmer",
+     "driver"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "👩‍⚕️"
+   },
+   {
+    "text": "Who teaches students at school?",
+    "choices": [
+     "teacher",
+     "cook",
+     "pilot",
+     "singer"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "👩‍🏫"
+   },
+   {
+    "text": "Who grows rice and vegetables?",
+    "choices": [
+     "police officer",
+     "dentist",
+     "farmer",
+     "baker"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "🧑‍🌾"
+   },
+   {
+    "text": "Who cooks food in a restaurant?",
+    "choices": [
+     "nurse",
+     "postman",
+     "firefighter",
+     "cook"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "👨‍🍳"
+   },
+   {
+    "text": "Who puts out fires?",
+    "choices": [
+     "firefighter",
+     "farmer",
+     "teacher",
+     "vet"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "👨‍🚒"
+   },
+   {
+    "text": "Who catches thieves and keeps us safe?",
+    "choices": [
+     "pilot",
+     "police officer",
+     "chef",
+     "singer"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "👮"
+   },
+   {
+    "text": "Who flies a plane?",
+    "choices": [
+     "driver",
+     "sailor",
+     "pilot",
+     "doctor"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "🧑‍✈️"
+   },
+   {
+    "text": "Who takes care of our teeth?",
+    "choices": [
+     "vet",
+     "nurse",
+     "farmer",
+     "dentist"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "🦷"
+   },
+   {
+    "text": "Who takes care of sick animals?",
+    "choices": [
+     "vet",
+     "cook",
+     "teacher",
+     "pilot"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🐕"
+   },
+   {
+    "text": "Who brings letters to our house?",
+    "choices": [
+     "dentist",
+     "postman",
+     "farmer",
+     "firefighter"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "📮"
+   }
+  ]
+ },
+ {
+  "title": "Daily Routines",
+  "subject": "english",
+  "grade": "p3",
+  "questions": [
+   {
+    "text": "I ___ up at 6 o'clock.",
+    "choices": [
+     "get",
+     "go",
+     "eat",
+     "sleep"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "⏰"
+   },
+   {
+    "text": "I brush my ___ .",
+    "choices": [
+     "hair",
+     "teeth",
+     "shoes",
+     "book"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🪥"
+   },
+   {
+    "text": "I take a shower in the ___ .",
+    "choices": [
+     "kitchen",
+     "garden",
+     "classroom",
+     "bathroom"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "🚿"
+   },
+   {
+    "text": "I eat ___ in the morning.",
+    "choices": [
+     "lunch",
+     "dinner",
+     "breakfast",
+     "homework"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "🍳"
+   },
+   {
+    "text": "I go to school by ___ .",
+    "choices": [
+     "bus",
+     "shower",
+     "teeth",
+     "lunch"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🚌"
+   },
+   {
+    "text": "After school, I do my ___ .",
+    "choices": [
+     "breakfast",
+     "teeth",
+     "homework",
+     "shower"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "📚"
+   },
+   {
+    "text": "I eat ___ in the evening.",
+    "choices": [
+     "breakfast",
+     "dinner",
+     "lunch",
+     "homework"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🍽️"
+   },
+   {
+    "text": "I sleep in my ___ .",
+    "choices": [
+     "bed",
+     "bus",
+     "bag",
+     "book"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🛏️"
+   },
+   {
+    "text": "In the morning you leave your bed. You ___ .",
+    "choices": [
+     "go to bed",
+     "get up",
+     "have dinner",
+     "do homework"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "☀️"
+   },
+   {
+    "text": "What do you do with a toothbrush?",
+    "choices": [
+     "comb my hair",
+     "wash my face",
+     "brush my teeth",
+     "put on my shoes"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "🪥"
+   }
+  ]
+ },
+ {
+  "title": "Weather",
+  "subject": "english",
+  "grade": "p4",
+  "questions": [
+   {
+    "text": "What's the weather like?",
+    "choices": [
+     "sunny",
+     "rainy",
+     "snowy",
+     "windy"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "☀️"
+   },
+   {
+    "text": "What's the weather like?",
+    "choices": [
+     "cloudy",
+     "rainy",
+     "sunny",
+     "hot"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🌧️"
+   },
+   {
+    "text": "What's the weather like?",
+    "choices": [
+     "windy",
+     "foggy",
+     "snowy",
+     "sunny"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "❄️"
+   },
+   {
+    "text": "What's the weather like?",
+    "choices": [
+     "rainy",
+     "snowy",
+     "stormy",
+     "cloudy"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "☁️"
+   },
+   {
+    "text": "What's the weather like?",
+    "choices": [
+     "windy",
+     "sunny",
+     "snowy",
+     "rainy"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🌬️"
+   },
+   {
+    "text": "What's the weather like?",
+    "choices": [
+     "sunny",
+     "stormy",
+     "snowy",
+     "foggy"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "⛈️"
+   },
+   {
+    "text": "It is raining. Take your ___ .",
+    "choices": [
+     "sunglasses",
+     "fan",
+     "umbrella",
+     "kite"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "☂️"
+   },
+   {
+    "text": "It is very ___ today. Let's drink cold water.",
+    "choices": [
+     "cold",
+     "snowy",
+     "windy",
+     "hot"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "🥵"
+   },
+   {
+    "text": "In many countries, which season is the coldest?",
+    "choices": [
+     "winter",
+     "summer",
+     "spring",
+     "autumn"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "⛄"
+   },
+   {
+    "text": "Brrr! I am shivering. It is ___ .",
+    "choices": [
+     "hot",
+     "cold",
+     "warm",
+     "wet"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🥶"
+   }
+  ]
+ },
+ {
+  "title": "Past Simple: Irregular Verbs",
+  "subject": "english",
+  "grade": "p6",
+  "questions": [
+   {
+    "text": "What is the past simple of 'go'?",
+    "choices": [
+     "went",
+     "goed",
+     "gone",
+     "going"
+    ],
+    "answer": 0,
+    "seconds": 20
+   },
+   {
+    "text": "What is the past simple of 'eat'?",
+    "choices": [
+     "eated",
+     "ate",
+     "eaten",
+     "eats"
+    ],
+    "answer": 1,
+    "seconds": 20
+   },
+   {
+    "text": "What is the past simple of 'see'?",
+    "choices": [
+     "seed",
+     "seen",
+     "saw",
+     "sees"
+    ],
+    "answer": 2,
+    "seconds": 20
+   },
+   {
+    "text": "What is the past simple of 'have'?",
+    "choices": [
+     "haved",
+     "has",
+     "having",
+     "had"
+    ],
+    "answer": 3,
+    "seconds": 20
+   },
+   {
+    "text": "What is the past simple of 'buy'?",
+    "choices": [
+     "bought",
+     "buyed",
+     "brought",
+     "buys"
+    ],
+    "answer": 0,
+    "seconds": 20
+   },
+   {
+    "text": "What is the past simple of 'write'?",
+    "choices": [
+     "writed",
+     "wrote",
+     "written",
+     "writes"
+    ],
+    "answer": 1,
+    "seconds": 20
+   },
+   {
+    "text": "What is the past simple of 'come'?",
+    "choices": [
+     "comed",
+     "comes",
+     "came",
+     "coming"
+    ],
+    "answer": 2,
+    "seconds": 20
+   },
+   {
+    "text": "What is the past simple of 'take'?",
+    "choices": [
+     "taked",
+     "taken",
+     "takes",
+     "took"
+    ],
+    "answer": 3,
+    "seconds": 20
+   },
+   {
+    "text": "Yesterday I ___ to the market.",
+    "choices": [
+     "go",
+     "went",
+     "goes",
+     "going"
+    ],
+    "answer": 1,
+    "seconds": 20
+   },
+   {
+    "text": "Last night she ___ a cartoon on TV.",
+    "choices": [
+     "watch",
+     "watches",
+     "watched",
+     "watching"
+    ],
+    "answer": 2,
+    "seconds": 20
+   }
+  ]
+ },
+ {
+  "title": "Counting 1–10",
+  "subject": "math",
+  "grade": "k",
+  "questions": [
+   {
+    "text": "🍎🍎🍎 How many apples?",
+    "choices": [
+     "3",
+     "2",
+     "4",
+     "5"
+    ],
+    "answer": 0,
+    "seconds": 30
+   },
+   {
+    "text": "🐟🐟🐟🐟🐟 How many fish?",
+    "choices": [
+     "4",
+     "5",
+     "6",
+     "3"
+    ],
+    "answer": 1,
+    "seconds": 30
+   },
+   {
+    "text": "⭐⭐ How many stars?",
+    "choices": [
+     "1",
+     "3",
+     "2",
+     "4"
+    ],
+    "answer": 2,
+    "seconds": 30
+   },
+   {
+    "text": "🎈🎈🎈🎈🎈🎈🎈 How many balloons?",
+    "choices": [
+     "6",
+     "8",
+     "5",
+     "7"
+    ],
+    "answer": 3,
+    "seconds": 30
+   },
+   {
+    "text": "🚗🚗🚗🚗 How many cars?",
+    "choices": [
+     "4",
+     "3",
+     "5",
+     "6"
+    ],
+    "answer": 0,
+    "seconds": 30
+   },
+   {
+    "text": "Which number is the biggest?",
+    "choices": [
+     "2",
+     "9",
+     "5",
+     "7"
+    ],
+    "answer": 1,
+    "seconds": 30
+   },
+   {
+    "text": "Which number is the smallest?",
+    "choices": [
+     "6",
+     "8",
+     "1",
+     "4"
+    ],
+    "answer": 2,
+    "seconds": 30
+   },
+   {
+    "text": "Which number comes after 6?",
+    "choices": [
+     "5",
+     "8",
+     "9",
+     "7"
+    ],
+    "answer": 3,
+    "seconds": 30
+   },
+   {
+    "text": "🐤🐤🐤🐤🐤🐤🐤🐤🐤🐤 How many chicks?",
+    "choices": [
+     "10",
+     "9",
+     "8",
+     "11"
+    ],
+    "answer": 0,
+    "seconds": 30
+   },
+   {
+    "text": "Which number comes before 3?",
+    "choices": [
+     "4",
+     "2",
+     "1",
+     "5"
+    ],
+    "answer": 1,
+    "seconds": 30
+   }
+  ]
+ },
+ {
+  "title": "Addition to 20",
+  "subject": "math",
+  "grade": "p1",
+  "questions": [
+   {
+    "text": "5 + 3 = ?",
+    "choices": [
+     "8",
+     "7",
+     "9",
+     "6"
+    ],
+    "answer": 0,
+    "seconds": 20
+   },
+   {
+    "text": "7 + 6 = ?",
+    "choices": [
+     "12",
+     "13",
+     "14",
+     "11"
+    ],
+    "answer": 1,
+    "seconds": 20
+   },
+   {
+    "text": "9 + 9 = ?",
+    "choices": [
+     "16",
+     "17",
+     "18",
+     "19"
+    ],
+    "answer": 2,
+    "seconds": 20
+   },
+   {
+    "text": "12 + 5 = ?",
+    "choices": [
+     "15",
+     "16",
+     "18",
+     "17"
+    ],
+    "answer": 3,
+    "seconds": 20
+   },
+   {
+    "text": "🍎🍎🍎🍎 + 🍎🍎 How many apples altogether?",
+    "choices": [
+     "6",
+     "5",
+     "7",
+     "8"
+    ],
+    "answer": 0,
+    "seconds": 20
+   },
+   {
+    "text": "8 + 4 = ?",
+    "choices": [
+     "11",
+     "12",
+     "13",
+     "10"
+    ],
+    "answer": 1,
+    "seconds": 20
+   },
+   {
+    "text": "10 + 10 = ?",
+    "choices": [
+     "10",
+     "15",
+     "20",
+     "100"
+    ],
+    "answer": 2,
+    "seconds": 20
+   },
+   {
+    "text": "I have 6 pencils. Mum gives me 7 more. How many pencils do I have now?",
+    "choices": [
+     "12",
+     "14",
+     "11",
+     "13"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "✏️"
+   },
+   {
+    "text": "3 + ___ = 10",
+    "choices": [
+     "7",
+     "6",
+     "8",
+     "13"
+    ],
+    "answer": 0,
+    "seconds": 20
+   },
+   {
+    "text": "15 + 4 = ?",
+    "choices": [
+     "18",
+     "19",
+     "20",
+     "11"
+    ],
+    "answer": 1,
+    "seconds": 20
+   }
+  ]
+ },
+ {
+  "title": "2D Shapes",
+  "subject": "math",
+  "grade": "p2",
+  "questions": [
+   {
+    "text": "Which shape has 3 sides?",
+    "choices": [
+     "triangle",
+     "square",
+     "circle",
+     "pentagon"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🔺"
+   },
+   {
+    "text": "How many sides does a square have?",
+    "choices": [
+     "3",
+     "4",
+     "5",
+     "6"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🟥"
+   },
+   {
+    "text": "Which shape has no corners?",
+    "choices": [
+     "triangle",
+     "rectangle",
+     "circle",
+     "pentagon"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "⚪"
+   },
+   {
+    "text": "How many corners does a hexagon have?",
+    "choices": [
+     "4",
+     "5",
+     "8",
+     "6"
+    ],
+    "answer": 3,
+    "seconds": 20
+   },
+   {
+    "text": "What shape is this?",
+    "choices": [
+     "square",
+     "circle",
+     "triangle",
+     "oval"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🟦"
+   },
+   {
+    "text": "A bicycle wheel is the shape of a ___ .",
+    "choices": [
+     "triangle",
+     "circle",
+     "square",
+     "pentagon"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🚲"
+   },
+   {
+    "text": "How many sides of a square are the same length?",
+    "choices": [
+     "2 sides",
+     "3 sides",
+     "4 sides",
+     "none"
+    ],
+    "answer": 2,
+    "seconds": 20
+   },
+   {
+    "text": "How many sides does a pentagon have?",
+    "choices": [
+     "3",
+     "4",
+     "6",
+     "5"
+    ],
+    "answer": 3,
+    "seconds": 20
+   },
+   {
+    "text": "What shape is a STOP sign?",
+    "choices": [
+     "octagon",
+     "triangle",
+     "circle",
+     "square"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🛑"
+   },
+   {
+    "text": "How many corners does a triangle have?",
+    "choices": [
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "answer": 1,
+    "seconds": 20
+   }
+  ]
+ },
+ {
+  "title": "Times Tables 2–5",
+  "subject": "math",
+  "grade": "p2",
+  "questions": [
+   {
+    "text": "2 × 3 = ?",
+    "choices": [
+     "6",
+     "5",
+     "8",
+     "9"
+    ],
+    "answer": 0,
+    "seconds": 20
+   },
+   {
+    "text": "3 × 4 = ?",
+    "choices": [
+     "7",
+     "12",
+     "14",
+     "10"
+    ],
+    "answer": 1,
+    "seconds": 20
+   },
+   {
+    "text": "5 × 6 = ?",
+    "choices": [
+     "11",
+     "25",
+     "30",
+     "35"
+    ],
+    "answer": 2,
+    "seconds": 20
+   },
+   {
+    "text": "4 × 7 = ?",
+    "choices": [
+     "24",
+     "21",
+     "32",
+     "28"
+    ],
+    "answer": 3,
+    "seconds": 20
+   },
+   {
+    "text": "2 × 9 = ?",
+    "choices": [
+     "18",
+     "11",
+     "16",
+     "20"
+    ],
+    "answer": 0,
+    "seconds": 20
+   },
+   {
+    "text": "3 × 8 = ?",
+    "choices": [
+     "21",
+     "24",
+     "27",
+     "18"
+    ],
+    "answer": 1,
+    "seconds": 20
+   },
+   {
+    "text": "5 × 5 = ?",
+    "choices": [
+     "10",
+     "20",
+     "25",
+     "30"
+    ],
+    "answer": 2,
+    "seconds": 20
+   },
+   {
+    "text": "4 × 9 = ?",
+    "choices": [
+     "32",
+     "40",
+     "27",
+     "36"
+    ],
+    "answer": 3,
+    "seconds": 20
+   },
+   {
+    "text": "A hen has 2 legs. How many legs do 6 hens have?",
+    "choices": [
+     "12",
+     "8",
+     "10",
+     "14"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🐔"
+   },
+   {
+    "text": "A cat has 4 legs. How many legs do 5 cats have?",
+    "choices": [
+     "9",
+     "20",
+     "16",
+     "24"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🐱"
+   }
+  ]
+ },
+ {
+  "title": "Telling the Time",
+  "subject": "math",
+  "grade": "p3",
+  "questions": [
+   {
+    "text": "What time is it?",
+    "choices": [
+     "3:00",
+     "9:00",
+     "12:15",
+     "6:00"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🕒"
+   },
+   {
+    "text": "What time is it?",
+    "choices": [
+     "3:00",
+     "9:00",
+     "12:45",
+     "6:00"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🕘"
+   },
+   {
+    "text": "What time is it?",
+    "choices": [
+     "12:30",
+     "5:00",
+     "6:00",
+     "7:00"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "🕕"
+   },
+   {
+    "text": "What time is it?",
+    "choices": [
+     "2:30",
+     "1:00",
+     "12:30",
+     "1:30"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "🕜"
+   },
+   {
+    "text": "How many minutes are in 1 hour?",
+    "choices": [
+     "60",
+     "100",
+     "30",
+     "24"
+    ],
+    "answer": 0,
+    "seconds": 20
+   },
+   {
+    "text": "How many hours are in 1 day?",
+    "choices": [
+     "12",
+     "24",
+     "60",
+     "7"
+    ],
+    "answer": 1,
+    "seconds": 20
+   },
+   {
+    "text": "Half an hour is ___ minutes.",
+    "choices": [
+     "15",
+     "60",
+     "30",
+     "50"
+    ],
+    "answer": 2,
+    "seconds": 20
+   },
+   {
+    "text": "13:00 is the same as ___ .",
+    "choices": [
+     "7 p.m.",
+     "midnight",
+     "10 a.m.",
+     "1 p.m."
+    ],
+    "answer": 3,
+    "seconds": 20
+   },
+   {
+    "text": "What do we call 12:00 in the daytime?",
+    "choices": [
+     "noon",
+     "midnight",
+     "1 p.m.",
+     "6 a.m."
+    ],
+    "answer": 0,
+    "seconds": 20
+   },
+   {
+    "text": "19:00 is the same as ___ .",
+    "choices": [
+     "7 a.m.",
+     "7 p.m.",
+     "8 p.m.",
+     "5 p.m."
+    ],
+    "answer": 1,
+    "seconds": 20
+   }
+  ]
+ },
+ {
+  "title": "Fractions",
+  "subject": "math",
+  "grade": "p4",
+  "questions": [
+   {
+    "text": "A pizza is cut into 4 equal slices. You eat 1 slice. What fraction did you eat?",
+    "choices": [
+     "1/4",
+     "4/1",
+     "1/2",
+     "3/4"
+    ],
+    "answer": 0,
+    "seconds": 30,
+    "pic": "🍕"
+   },
+   {
+    "text": "In 3/5, which number is the denominator (the bottom number)?",
+    "choices": [
+     "3",
+     "5",
+     "8",
+     "2"
+    ],
+    "answer": 1,
+    "seconds": 30
+   },
+   {
+    "text": "In 2/7, which number is the numerator (the top number)?",
+    "choices": [
+     "7",
+     "9",
+     "2",
+     "5"
+    ],
+    "answer": 2,
+    "seconds": 30
+   },
+   {
+    "text": "Which fraction is equal to 1/2?",
+    "choices": [
+     "1/4",
+     "2/3",
+     "3/4",
+     "2/4"
+    ],
+    "answer": 3,
+    "seconds": 30
+   },
+   {
+    "text": "Which fraction is the biggest?",
+    "choices": [
+     "3/4",
+     "1/4",
+     "2/4",
+     "0/4"
+    ],
+    "answer": 0,
+    "seconds": 30
+   },
+   {
+    "text": "Which fraction is the smallest?",
+    "choices": [
+     "1/2",
+     "1/8",
+     "1/4",
+     "1/3"
+    ],
+    "answer": 1,
+    "seconds": 30
+   },
+   {
+    "text": "1/5 + 2/5 = ?",
+    "choices": [
+     "3/10",
+     "2/5",
+     "3/5",
+     "1/5"
+    ],
+    "answer": 2,
+    "seconds": 30
+   },
+   {
+    "text": "5/6 − 2/6 = ?",
+    "choices": [
+     "7/6",
+     "3/12",
+     "2/6",
+     "3/6"
+    ],
+    "answer": 3,
+    "seconds": 30
+   },
+   {
+    "text": "A cake is cut into 8 equal pieces. 3 pieces are eaten. What fraction of the cake is left?",
+    "choices": [
+     "5/8",
+     "3/8",
+     "8/5",
+     "5/3"
+    ],
+    "answer": 0,
+    "seconds": 30,
+    "pic": "🍰"
+   },
+   {
+    "text": "3/3 = ?",
+    "choices": [
+     "0",
+     "1",
+     "3",
+     "1/3"
+    ],
+    "answer": 1,
+    "seconds": 30
+   }
+  ]
+ },
+ {
+  "title": "Our Body",
+  "subject": "science",
+  "grade": "p1",
+  "questions": [
+   {
+    "text": "Which part of the body do we use to see?",
+    "choices": [
+     "eyes",
+     "ears",
+     "nose",
+     "tongue"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "👀"
+   },
+   {
+    "text": "Which part of the body do we use to hear?",
+    "choices": [
+     "eyes",
+     "ears",
+     "hands",
+     "mouth"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "👂"
+   },
+   {
+    "text": "Which part of the body do we use to smell?",
+    "choices": [
+     "tongue",
+     "eyes",
+     "nose",
+     "ears"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "👃"
+   },
+   {
+    "text": "Which part of the body do we use to taste food?",
+    "choices": [
+     "skin",
+     "ears",
+     "eyes",
+     "tongue"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "👅"
+   },
+   {
+    "text": "What can our skin feel?",
+    "choices": [
+     "hot and cold",
+     "music",
+     "the colour of a flower",
+     "the smell of cake"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "✋"
+   },
+   {
+    "text": "How often should we brush our teeth?",
+    "choices": [
+     "once a week",
+     "at least twice a day",
+     "never",
+     "10 times a day"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🪥"
+   },
+   {
+    "text": "What does the heart do?",
+    "choices": [
+     "digests food",
+     "helps us see",
+     "pumps blood around the body",
+     "smells things"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "❤️"
+   },
+   {
+    "text": "Which organ do we breathe with?",
+    "choices": [
+     "stomach",
+     "heart",
+     "liver",
+     "lungs"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "🫁"
+   },
+   {
+    "text": "What should we do before we eat?",
+    "choices": [
+     "wash our hands",
+     "run around",
+     "go to sleep",
+     "watch TV"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🧼"
+   },
+   {
+    "text": "How many fingers do we have on both hands together?",
+    "choices": [
+     "5",
+     "10",
+     "20",
+     "8"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🙌"
+   }
+  ]
+ },
+ {
+  "title": "Parts of a Plant",
+  "subject": "science",
+  "grade": "p2",
+  "questions": [
+   {
+    "text": "Which part of a plant takes in water from the soil?",
+    "choices": [
+     "roots",
+     "leaves",
+     "flower",
+     "fruit"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🌱"
+   },
+   {
+    "text": "Which part of a plant makes food using sunlight?",
+    "choices": [
+     "roots",
+     "leaves",
+     "stem",
+     "seeds"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🍃"
+   },
+   {
+    "text": "Which part carries water from the roots to the leaves?",
+    "choices": [
+     "flower",
+     "fruit",
+     "stem",
+     "leaves"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "🌳"
+   },
+   {
+    "text": "Which part of a plant grows into a fruit?",
+    "choices": [
+     "roots",
+     "leaves",
+     "stem",
+     "flower"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "🌸"
+   },
+   {
+    "text": "What does a plant need to grow?",
+    "choices": [
+     "water, sunlight and air",
+     "sweets and milk",
+     "music",
+     "darkness all the time"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "☀️"
+   },
+   {
+    "text": "Where are the seeds of a plant?",
+    "choices": [
+     "in the roots",
+     "in the fruit",
+     "in the leaves",
+     "in the stem"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🍉"
+   },
+   {
+    "text": "Which part of the plant is a carrot?",
+    "choices": [
+     "leaf",
+     "flower",
+     "root",
+     "fruit"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "🥕"
+   },
+   {
+    "text": "Which part of the plant is a cabbage?",
+    "choices": [
+     "root",
+     "flower",
+     "fruit",
+     "leaves"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "🥬"
+   },
+   {
+    "text": "Which part of the plant is a mango?",
+    "choices": [
+     "fruit",
+     "root",
+     "leaf",
+     "stem"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🥭"
+   },
+   {
+    "text": "When plants make food in the daytime, which gas do they give out?",
+    "choices": [
+     "carbon dioxide",
+     "oxygen",
+     "nitrogen",
+     "hydrogen"
+    ],
+    "answer": 1,
+    "seconds": 20
+   }
+  ]
+ },
+ {
+  "title": "States of Matter",
+  "subject": "science",
+  "grade": "p5",
+  "questions": [
+   {
+    "text": "Ice is a ___ .",
+    "choices": [
+     "solid",
+     "liquid",
+     "gas"
+    ],
+    "answer": 0,
+    "seconds": 25,
+    "pic": "🧊"
+   },
+   {
+    "text": "The water in a glass is a ___ .",
+    "choices": [
+     "solid",
+     "liquid",
+     "gas"
+    ],
+    "answer": 1,
+    "seconds": 25,
+    "pic": "🥛"
+   },
+   {
+    "text": "Steam is a ___ .",
+    "choices": [
+     "solid",
+     "liquid",
+     "gas"
+    ],
+    "answer": 2,
+    "seconds": 25,
+    "pic": "♨️"
+   },
+   {
+    "text": "Ice turns into water. What is this called?",
+    "choices": [
+     "evaporation",
+     "condensation",
+     "freezing",
+     "melting"
+    ],
+    "answer": 3,
+    "seconds": 25
+   },
+   {
+    "text": "Water is heated and turns into water vapour. What is this called?",
+    "choices": [
+     "evaporation",
+     "melting",
+     "freezing",
+     "condensation"
+    ],
+    "answer": 0,
+    "seconds": 25
+   },
+   {
+    "text": "Water drops form on the outside of a cold glass. What is this called?",
+    "choices": [
+     "melting",
+     "condensation",
+     "evaporation",
+     "freezing"
+    ],
+    "answer": 1,
+    "seconds": 25
+   },
+   {
+    "text": "Which one is a gas?",
+    "choices": [
+     "a rock",
+     "cooking oil",
+     "the air we breathe",
+     "wood"
+    ],
+    "answer": 2,
+    "seconds": 25,
+    "pic": "💨"
+   },
+   {
+    "text": "Which is true about a solid?",
+    "choices": [
+     "it changes shape to fit its container",
+     "it spreads out to fill a room",
+     "it has no mass",
+     "it keeps its own shape and volume"
+    ],
+    "answer": 3,
+    "seconds": 25
+   },
+   {
+    "text": "Which is true about a liquid?",
+    "choices": [
+     "it takes the shape of its container but keeps its volume",
+     "its shape never changes",
+     "it has no volume",
+     "it spreads out to fill a room"
+    ],
+    "answer": 0,
+    "seconds": 25
+   },
+   {
+    "text": "Water turns into ice in the freezer. What is this called?",
+    "choices": [
+     "melting",
+     "freezing",
+     "evaporation",
+     "condensation"
+    ],
+    "answer": 1,
+    "seconds": 25
+   }
+  ]
+ },
+ {
+  "title": "The Solar System",
+  "subject": "science",
+  "grade": "p6",
+  "questions": [
+   {
+    "text": "Which planet is closest to the Sun?",
+    "choices": [
+     "Mercury",
+     "Venus",
+     "Earth",
+     "Mars"
+    ],
+    "answer": 0,
+    "seconds": 25,
+    "pic": "☀️"
+   },
+   {
+    "text": "Which is the largest planet in the Solar System?",
+    "choices": [
+     "Saturn",
+     "Jupiter",
+     "Uranus",
+     "Earth"
+    ],
+    "answer": 1,
+    "seconds": 25
+   },
+   {
+    "text": "Which planet is called the 'Red Planet'?",
+    "choices": [
+     "Venus",
+     "Mercury",
+     "Mars",
+     "Neptune"
+    ],
+    "answer": 2,
+    "seconds": 25,
+    "pic": "🔴"
+   },
+   {
+    "text": "Which planet is famous for its bright, easy-to-see rings?",
+    "choices": [
+     "Mars",
+     "Earth",
+     "Mercury",
+     "Saturn"
+    ],
+    "answer": 3,
+    "seconds": 25,
+    "pic": "🪐"
+   },
+   {
+    "text": "How many planets are there in the Solar System?",
+    "choices": [
+     "8",
+     "9",
+     "7",
+     "10"
+    ],
+    "answer": 0,
+    "seconds": 25
+   },
+   {
+    "text": "Counting from the Sun, Earth is planet number ___ .",
+    "choices": [
+     "2",
+     "3",
+     "4",
+     "1"
+    ],
+    "answer": 1,
+    "seconds": 25,
+    "pic": "🌍"
+   },
+   {
+    "text": "The Moon travels around which planet?",
+    "choices": [
+     "Mars",
+     "Venus",
+     "Earth",
+     "Mercury"
+    ],
+    "answer": 2,
+    "seconds": 25,
+    "pic": "🌕"
+   },
+   {
+    "text": "About how long does Earth take to spin around once?",
+    "choices": [
+     "1 month",
+     "1 year",
+     "1 week",
+     "1 day"
+    ],
+    "answer": 3,
+    "seconds": 25
+   },
+   {
+    "text": "About how long does Earth take to go around the Sun once?",
+    "choices": [
+     "1 year",
+     "1 day",
+     "1 month",
+     "10 years"
+    ],
+    "answer": 0,
+    "seconds": 25
+   },
+   {
+    "text": "What is the Sun?",
+    "choices": [
+     "a planet",
+     "a star",
+     "a moon",
+     "a comet"
+    ],
+    "answer": 1,
+    "seconds": 25,
+    "pic": "☀️"
+   }
+  ]
+ },
+ {
+  "title": "Primary Colours & Mixing",
+  "subject": "art",
+  "grade": "p2",
+  "questions": [
+   {
+    "text": "Which are all primary colours?",
+    "choices": [
+     "red, yellow, blue",
+     "red, green, purple",
+     "orange, green, purple",
+     "white, black, grey"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🎨"
+   },
+   {
+    "text": "red + yellow = ?",
+    "choices": [
+     "green",
+     "orange",
+     "purple",
+     "brown"
+    ],
+    "answer": 1,
+    "seconds": 20,
+    "pic": "🍊"
+   },
+   {
+    "text": "yellow + blue = ?",
+    "choices": [
+     "orange",
+     "purple",
+     "green",
+     "pink"
+    ],
+    "answer": 2,
+    "seconds": 20,
+    "pic": "🍀"
+   },
+   {
+    "text": "red + blue = ?",
+    "choices": [
+     "green",
+     "orange",
+     "yellow",
+     "purple"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "🍇"
+   },
+   {
+    "text": "white + red = ?",
+    "choices": [
+     "pink",
+     "purple",
+     "orange",
+     "brown"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "🌸"
+   },
+   {
+    "text": "black + white = ?",
+    "choices": [
+     "brown",
+     "grey",
+     "purple",
+     "light blue"
+    ],
+    "answer": 1,
+    "seconds": 20
+   },
+   {
+    "text": "Orange, green and purple are called ___ colours.",
+    "choices": [
+     "primary",
+     "neutral",
+     "secondary",
+     "tertiary"
+    ],
+    "answer": 2,
+    "seconds": 20
+   },
+   {
+    "text": "Which is a warm colour?",
+    "choices": [
+     "light blue",
+     "green",
+     "blue",
+     "red"
+    ],
+    "answer": 3,
+    "seconds": 20,
+    "pic": "🔥"
+   },
+   {
+    "text": "Which is a cool colour?",
+    "choices": [
+     "light blue",
+     "orange",
+     "red",
+     "pink"
+    ],
+    "answer": 0,
+    "seconds": 20,
+    "pic": "💧"
+   },
+   {
+    "text": "To make light green, mix green with ___ .",
+    "choices": [
+     "black",
+     "white",
+     "red",
+     "purple"
+    ],
+    "answer": 1,
+    "seconds": 20
+   }
+  ]
+ }
+]

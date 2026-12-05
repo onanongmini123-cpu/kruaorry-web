@@ -110,6 +110,7 @@ export function PlanStep({
   cards,
   benefits,
   billing = null,
+  trial = null,
   cta,
   notices,
   onSelect,
@@ -119,6 +120,8 @@ export function PlanStep({
   benefits: string[];
   /** Teacher Pro yearly / monthly choice (082). Not shown for Founder. */
   billing?: PlanBillingChoice | null;
+  /** 083: free 7-day trial, offered next to the paid button when the account may use it. */
+  trial?: { label: string; hint: string; loading: boolean; onClick: () => void } | { label: null; hint: string } | null;
   cta: PlanCta | null;
   /** Anything that must be said (loading, a check that failed, why the plan cannot be bought). */
   notices?: ReactNode;
@@ -186,6 +189,14 @@ export function PlanStep({
         </StepActions>
       ) : null}
       {cta ? <p className="kru-hint">{START_HINT}</p> : null}
+      {trial ? (
+        <div className="kru-trial">
+          {trial.label ? (
+            <Button type="button" variant="secondary" size="lg" block loading={trial.loading} onClick={trial.onClick}>{trial.label}</Button>
+          ) : null}
+          <p className="kru-hint">{trial.hint}</p>
+        </div>
+      ) : null}
       <style jsx>{`
         .kru-cards { display: grid; gap: var(--sp-3); }
         .kru-card-plan { min-height: 72px; padding: var(--sp-3) var(--sp-4); display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); text-align: left; border: 2px solid var(--border-subtle); border-radius: var(--r-md); background: var(--surface-card); color: var(--text-body); font: inherit; cursor: pointer; }
@@ -197,6 +208,7 @@ export function PlanStep({
         .kru-card-plan__text small { color: var(--text-muted); font-size: var(--fs-13); }
         .kru-card-plan em { flex: 0 0 auto; font-style: normal; font-size: var(--fs-13); font-weight: var(--fw-semibold); padding: 4px 10px; border-radius: var(--r-pill); background: var(--surface-card); color: var(--text-muted); }
         .kru-card-plan em.kru-card-plan__badge { background: var(--status-warning-bg); color: var(--status-warning-fg); }
+        .kru-trial { display: grid; gap: var(--sp-2); padding-top: var(--sp-2); border-top: 1px dashed var(--border-subtle); }
         .kru-billing { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
         .kru-billing__option { min-height: 56px; padding: var(--sp-2) var(--sp-3); display: grid; gap: 2px; text-align: left; border: 2px solid var(--border-subtle); border-radius: var(--r-md); background: var(--surface-card); color: var(--text-body); font: inherit; cursor: pointer; }
         .kru-billing__option.is-selected { border-color: var(--purple-700); background: var(--purple-50); }

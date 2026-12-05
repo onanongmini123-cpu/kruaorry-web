@@ -8,7 +8,7 @@ import { Mascot } from "@/components/Mascot";
 import { Badge, Button } from "@/components/ui";
 import { LINE_OA_URL } from "@/lib/config";
 import { lineSlipAction, lineSlipMessage } from "@/lib/lineSlipLink";
-import { PLAN_CARD_COPY, TEACHER_BILLING_OPTIONS, membershipPlanWithInterval, planBenefitLines, type MembershipBillingInterval } from "@/lib/membershipPlanCopy";
+import { PLAN_CARD_COPY, TEACHER_BILLING_OPTIONS, TRIAL_BUTTON_LABEL, TRIAL_HINT, TRIAL_SIGNED_OUT_HINT, membershipPlanWithInterval, planBenefitLines, trialUnavailableMessage, type MembershipBillingInterval } from "@/lib/membershipPlanCopy";
 import { resolveWizardStep, shouldShowMembershipStepper, type WizardStep } from "@/lib/membershipSteps";
 import { formatThaiDate, isTestCleanupReason, membershipApplicationPlanLabel } from "@/lib/membershipCopy";
 import { readSlipSent, writeSlipSent } from "@/lib/slipSentMark";
@@ -23,9 +23,12 @@ import {
   fetchFounderCapacity,
   fetchMembershipReturnResource,
   fetchMyFounderHistory,
+  fetchMyTeacherTrialStatus,
   fetchPlans,
   fetchUpgradeRequestsResult,
+  startTeacherTrial,
   type Plan,
+  type TeacherTrialStatus,
   type UpgradeRequest,
 } from "@/lib/data";
 import { founderSeatsBadge, type FounderCapacity } from "@/lib/founderCapacity";
@@ -39,6 +42,7 @@ import { EMPTY_ENTITLEMENTS, type EntitlementSnapshot } from "@/lib/entitlement"
 import {
   canRequestMembershipRenewal,
   fetchMemberSubscription,
+  isMembershipExpired,
   type MemberSubscription,
 } from "@/lib/memberAccount";
 import {
@@ -130,6 +134,9 @@ function MembershipContent() {
   const [subscriptionFailed, setSubscriptionFailed] = useState(false);
   const [memberStatusLoaded, setMemberStatusLoaded] = useState(!isSupabaseConfigured);
   const [submitting, setSubmitting] = useState(false);
+  // 083: free 7-day Teacher Pro trial (once per account, confirmed email, never a member before).
+  const [trialStatus, setTrialStatus] = useState<TeacherTrialStatus | null>(null);
+  const [startingTrial, setStartingTrial] = useState(false);
   const [converting, setConverting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
@@ -572,6 +579,32 @@ function MembershipContent() {
     window.history.replaceState(window.history.state, "", `${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`);
   };
 
+  useEffect(() => {
+    if (!isSupabaseConfigured || schemaReadiness !== "ready" || !userId) return;
+    let active = true;
+    void fetchMyTeacherTrialStatus(supabase).then((status) => {
+      if (active) setTrialStatus(status);
+    });
+    return () => { active = false; };
+  }, [schemaReadiness, supabase, userId]);
+
+  const handleStartTrial = async () => {
+    if (!userId || startingTrial || trialStatus !== "eligible") return;
+    if (!window.confirm("เริ่มทดลอง Teacher Pro ฟรี 7 วันเลยไหม?\n\nใช้ได้ทุกอย่างเหมือนสมาชิก ไม่ต้องโอนเงิน ครบ 7 วันกลับเป็นบัญชีฟรีเอง และได้ครั้งเดียวต่อบัญชี")) return;
+    setStartingTrial(true);
+    setError(null);
+    trackEvent("checkout_start", { plan_id: "teacher", source: "membership", billing_interval: "trial" });
+    const result = await startTeacherTrial(supabase);
+    if (result.error || !result.endsAt) {
+      setStartingTrial(false);
+      setError(membershipDisplayError(result.error, "เริ่มทดลองใช้ไม่สำเร็จ กรุณาลองใหม่"));
+      setTrialStatus(await fetchMyTeacherTrialStatus(supabase));
+      return;
+    }
+    trackEvent("pro_activated", { plan_id: "teacher", source: "trial" });
+    window.location.assign(returnTo ?? "/app");
+  };
+
   const handleCreateApplication = async () => {
     if (!userId || submitting) return;
     if (schemaReadiness !== "ready") {
@@ -871,13 +904,18 @@ function MembershipContent() {
       <main>
         {showStepper && <MembershipStepper current={stepperCurrent} />}
         <section className="kru-card kru-membership-wizard" aria-busy={bodyMode === "pending" && !slipMarkReady}>
+          {userId && memberStatusLoaded && subscription?.source === "trial" && subscription.currentPeriodEnd && !isMembershipExpired(subscription) && (
+            <p role="status" className="kru-membership-alert">
+              🎁 กำลังทดลอง Teacher Pro ฟรี ใช้ได้ถึง {formatThaiDate(subscription.currentPeriodEnd)} · ถ้าชอบ สมัครแพ็กด้านล่างได้เลย (สิทธิ์ต่อเนื่องทันทีที่ครูอรรี่ตรวจยอด)
+            </p>
+          )}
           {userId && memberStatusLoaded && bodyMode !== "approved" && (hasCurrentMembership || membershipNeedsRenewal) && (
             <section className="kru-membership-current" aria-live="polite">
               <div>
                 <Badge tone={membershipNeedsRenewal ? "warning" : "success"}>
                   {membershipNeedsRenewal ? "ต้องต่ออายุสมาชิก" : "สิทธิ์สมาชิกใช้งานอยู่"}
                 </Badge>
-                <strong>แพ็กปัจจุบัน: {currentMembershipPlanName}</strong>
+                <strong>แพ็กปัจจุบัน: {currentMembershipPlanName}{subscription?.source === "trial" ? " (ทดลองฟรี 7 วัน)" : ""}</strong>
                 {subscription?.currentPeriodEnd && (
                   <span>สิ้นสุดรอบสมาชิก {formatThaiDate(subscription.currentPeriodEnd)}</span>
                 )}
@@ -961,6 +999,13 @@ function MembershipContent() {
                 : founderOnlyBlocked
                   ? null
                   : { kind: "button", label: "สมัครแพ็กนี้", loading: submitting, disabled: false, onClick: () => void handleCreateApplication() }}
+              trial={bodyMode === "signedOut"
+                ? { label: null, hint: TRIAL_SIGNED_OUT_HINT }
+                : userId && trialStatus === "eligible"
+                  ? { label: TRIAL_BUTTON_LABEL, hint: TRIAL_HINT, loading: startingTrial, onClick: () => void handleStartTrial() }
+                  : trialUnavailableMessage(trialStatus)
+                    ? { label: null, hint: trialUnavailableMessage(trialStatus) as string }
+                    : null}
               notices={planNotices}
               onSelect={selectPlan}
               focusHeading={focusStepHeading}
