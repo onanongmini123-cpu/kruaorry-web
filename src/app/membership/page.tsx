@@ -8,7 +8,7 @@ import { Mascot } from "@/components/Mascot";
 import { Badge, Button } from "@/components/ui";
 import { LINE_OA_URL } from "@/lib/config";
 import { lineSlipAction, lineSlipMessage } from "@/lib/lineSlipLink";
-import { PLAN_CARD_COPY, planBenefitLines } from "@/lib/membershipPlanCopy";
+import { PLAN_CARD_COPY, TEACHER_BILLING_OPTIONS, membershipPlanWithInterval, planBenefitLines, type MembershipBillingInterval } from "@/lib/membershipPlanCopy";
 import { resolveWizardStep, shouldShowMembershipStepper, type WizardStep } from "@/lib/membershipSteps";
 import { formatThaiDate, isTestCleanupReason, membershipApplicationPlanLabel } from "@/lib/membershipCopy";
 import { readSlipSent, writeSlipSent } from "@/lib/slipSentMark";
@@ -108,6 +108,10 @@ function MembershipContent() {
     requestedPlanId ?? "founder",
   );
   const shouldLoadFounderChecks = founderChecksRequiredForPlanSelection(selectedPlanPreference);
+  // 082: Teacher Pro can be yearly (699) or monthly (79). Founder is always yearly.
+  const [billingInterval, setBillingInterval] = useState<MembershipBillingInterval>(
+    searchParams.get("billing") === "month" ? "month" : "year",
+  );
   const [applications, setApplications] = useState<UpgradeRequest[]>([]);
   const [applicationsError, setApplicationsError] = useState(false);
   const [founderHistory, setFounderHistory] = useState(false);
@@ -286,7 +290,7 @@ function MembershipContent() {
     && slipMark.sent;
   const slipMessageInput = pendingApplication
     ? {
-        planName: membershipApplicationPlanLabel(pendingApplication.planId),
+        planName: membershipPlanWithInterval(membershipApplicationPlanLabel(pendingApplication.planId), pendingApplication.billingInterval),
         referenceCode: pendingApplication.referenceCode,
         amountThb: pendingApplication.quotedAmountThb,
       }
@@ -594,7 +598,7 @@ function MembershipContent() {
     }
     if (applicationPlanId === "founder" && capacity?.isFull) {
       setError(canConvertPendingFounderToTeacher
-        ? "สิทธิ์ Founder ครบแล้ว กรุณาเลือกแพ็ก Teacher Pro 599 บาท/ปี"
+        ? "สิทธิ์ Founder ครบแล้ว กรุณาเลือกแพ็ก Teacher Pro 699 บาท/ปี"
         : "สิทธิ์ Founder ครบแล้ว และ Teacher Pro ไม่สามารถเปิดสื่อรายการนี้ได้");
       return;
     }
@@ -602,8 +606,8 @@ function MembershipContent() {
     if (planChangeConfirmation && !window.confirm(planChangeConfirmation)) return;
     setSubmitting(true);
     setError(null);
-    trackEvent("checkout_start", { plan_id: applicationPlanId, source: "membership" });
-    const result = await createMembershipApplication(supabase, applicationPlanId);
+    trackEvent("checkout_start", { plan_id: applicationPlanId, source: "membership", billing_interval: applicationPlanId === "teacher" ? billingInterval : "year" });
+    const result = await createMembershipApplication(supabase, applicationPlanId, applicationPlanId === "teacher" ? billingInterval : "year");
     setSubmitting(false);
     if (!result.application) {
       // Another tab may have created the one allowed pending application
@@ -764,7 +768,7 @@ function MembershipContent() {
               <p>ระบบปิดปุ่ม LINE และการแจ้งชำระสำหรับใบสมัคร Founder ไว้จนกว่าจะตรวจสอบข้อมูลสำเร็จ</p>
               {teacherRequestedForPendingFounder && (
                 <Button size="lg" block loading={converting} onClick={() => void handleConvertToTeacher()}>
-                  ยืนยันเปลี่ยนเป็น Teacher Pro 599 บาท/ปี
+                  ยืนยันเปลี่ยนเป็น Teacher Pro 699 บาท/ปี
                 </Button>
               )}
               {!teacherRequestedForPendingFounder && (
@@ -777,9 +781,9 @@ function MembershipContent() {
             <p>ระบบปิดปุ่ม LINE การแจ้งชำระ และการเปลี่ยนแพ็ก เพราะไม่มีแพ็กที่เปิดจำหน่ายใดเปิดสื่อนี้ได้</p>
           ) : latestApplication.planId === "founder" && canConvertPendingFounderToTeacher ? (
             <>
-              <p>ใบสมัคร Founder นี้ไม่สามารถส่งต่อเพื่อยืนยันได้ เปลี่ยนเป็น Teacher Pro 599 บาท/ปีโดยใช้เลขอ้างอิงเดิมได้</p>
+              <p>ใบสมัคร Founder นี้ไม่สามารถส่งต่อเพื่อยืนยันได้ เปลี่ยนเป็น Teacher Pro 699 บาท/ปีโดยใช้เลขอ้างอิงเดิมได้</p>
               <Button size="lg" block loading={converting} onClick={() => void handleConvertToTeacher()}>
-                ยืนยันเปลี่ยนเป็น Teacher Pro 599 บาท/ปี
+                ยืนยันเปลี่ยนเป็น Teacher Pro 699 บาท/ปี
               </Button>
             </>
           ) : pendingPlanMismatch ? (
@@ -947,6 +951,11 @@ function MembershipContent() {
             <PlanStep
               cards={planCards}
               benefits={planBenefitLines(selectedPlanId)}
+              billing={selectedPlanId === "teacher" ? {
+                value: billingInterval,
+                options: TEACHER_BILLING_OPTIONS,
+                onChange: setBillingInterval,
+              } : null}
               cta={bodyMode === "signedOut"
                 ? { kind: "link", href: wizardSignInHref, label: "เข้าสู่ระบบ / สมัครฟรี เพื่อไปต่อ" }
                 : founderOnlyBlocked

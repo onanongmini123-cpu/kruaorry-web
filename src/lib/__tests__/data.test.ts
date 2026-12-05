@@ -338,6 +338,7 @@ describe("manual membership payment RPC wrappers", () => {
         planId: "founder",
         status: "pending",
         quotedAmountThb: 299,
+        billingInterval: "year",
         paymentReportedAt: null,
         lineSlipReceivedAt: null,
         paymentPaidAt: null,
@@ -349,7 +350,19 @@ describe("manual membership payment RPC wrappers", () => {
       },
       error: null,
     });
-    expect(rpc).toHaveBeenCalledWith("create_membership_application", { p_plan_id: "founder" });
+    expect(rpc).toHaveBeenCalledWith("create_membership_application", { p_plan_id: "founder", p_billing_interval: "year" });
+  });
+
+  it("sends the Teacher monthly choice but never a monthly Founder (082)", async () => {
+    const rpc = vi.fn().mockResolvedValue({
+      data: [{ id: "request-2", reference_code: "KA-260002", plan_id: "teacher", status: "pending", quoted_amount_thb: 79, created_at: "2026-12-05T02:00:00.000Z" }],
+      error: null,
+    });
+    const supabase = { from: readinessFrom(), rpc } as unknown as SupabaseClient;
+    await createMembershipApplication(supabase, "teacher", "month");
+    expect(rpc).toHaveBeenLastCalledWith("create_membership_application", { p_plan_id: "teacher", p_billing_interval: "month" });
+    await createMembershipApplication(supabase, "founder", "month");
+    expect(rpc).toHaveBeenLastCalledWith("create_membership_application", { p_plan_id: "founder", p_billing_interval: "year" });
   });
 
   it("records an admin-observed LINE slip and converts a Founder application through narrow RPCs", async () => {
