@@ -63,3 +63,64 @@
 .kru-qsheet__choices[data-pics="true"] li { align-items: center; }
 .kru-qsheet__img { flex: none; width: 18mm; height: 18mm; border-radius: 2mm; object-fit: cover; border: 0.3mm solid #d9d3ea; }
 .kru-qsheet__list > li { break-inside: avoid; }
+
+/* Worksheet kinds (ครูเลือก 5 ธ.ค. 2569): each ticked kind is a part */
+.kru-qsheet__part { display: grid; gap: 2mm; }
+.kru-qsheet__part + .kru-qsheet__part { margin-top: 3mm; }
+.kru-qsheet__parthead { margin: 0; display: flex; align-items: center; gap: 3mm; font-family: var(--font-display); font-size: 14pt; line-height: 1.3; color: #1e2a5a; break-after: avoid; page-break-after: avoid; }
+.kru-qsheet__parthead span { padding: 0.5mm 3.5mm; border-radius: 10mm; background: #ffd84d; font-size: 11pt; }
+.kru-qsheet__partnote { margin: 0; color: #4a5378; font-size: 11pt; }
+.kru-qsheet__bank { margin: 0; padding: 2.5mm 4mm; border: 0.45mm dashed #e0a100; border-radius: 3.5mm; background: #fffbea; line-height: 1.6; overflow-wrap: anywhere; }
+.kru-qsheet__bank b { margin-right: 2mm; color: #a26f00; }
+.kru-qsheet__bank small { color: #7b82a6; font-size: 9.5pt; }
+.kru-qsheet__rows { list-style: none; margin: 0; padding: 0; display: grid; }
+.kru-qsheet__rows > li { break-inside: avoid; page-break-inside: avoid; border-bottom: 0.3mm dashed #c9cde0; }
+.kru-qsheet__qline { display: inline-flex; align-items: center; gap: 2mm; min-width: 0; overflow-wrap: anywhere; }
+.kru-qsheet__qline b { flex: none; min-width: 7mm; }
+.kru-qsheet__pic--sm { font-size: 15pt; }
+.kru-qsheet__thumb { flex: none; width: 12mm; height: 12mm; border-radius: 2mm; object-fit: cover; border: 0.3mm solid #d9d3ea; }
+
+.kru-qsheet__fill { display: flex; align-items: flex-end; gap: 3mm; padding: 2mm 0; }
+.kru-qsheet__blank { flex: 1 1 35mm; min-width: 35mm; height: 6mm; border-bottom: 0.4mm solid #1e2a5a; }
+
+.kru-qsheet__write { display: grid; gap: 1.5mm; padding: 2mm 0 2.5mm; }
+.kru-qsheet__guides { display: grid; gap: 2mm 6mm; padding-left: 9.5mm; }
+.kru-qsheet__guides[data-inline="true"] { grid-template-columns: 1.6fr 1fr 1fr; }
+.kru-qsheet__guide { position: relative; height: 12mm; border-top: 0.25mm solid #9aa3c7; border-bottom: 0.4mm solid #1e2a5a; }
+.kru-qsheet__guide::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 0.25mm dashed #c3c8dd; }
+.kru-qsheet__trace { position: absolute; left: 2mm; bottom: 0.4mm; font-size: 22pt; line-height: 1; letter-spacing: 0.6mm; white-space: nowrap; color: transparent; -webkit-text-stroke: 0.25mm #8f98bf; }
+@supports not (-webkit-text-stroke: 1px black) { .kru-qsheet__trace { color: #c3c8dd; } }
+
+.kru-qsheet__matchgroup { break-inside: avoid; page-break-inside: avoid; display: grid; gap: 1.5mm; }
+.kru-qsheet__grouplabel { margin: 1mm 0 0; font-weight: var(--fw-bold); font-size: 11pt; }
+.kru-qsheet__match { display: grid; gap: 2mm; }
+.kru-qsheet__matchrow { display: grid; grid-template-columns: minmax(0, 1.25fr) 16mm minmax(0, 1fr); align-items: center; }
+.kru-qsheet__matchcell { display: flex; align-items: center; justify-content: space-between; gap: 2mm; min-height: 11mm; padding: 1mm 3mm; border: 0.35mm solid #d5d8e6; border-radius: 3mm; overflow-wrap: anywhere; }
+.kru-qsheet__matchcell--right { justify-content: flex-start; }
+.kru-qsheet__dot { flex: none; width: 2.6mm; height: 2.6mm; border-radius: 50%; background: #1e2a5a; }
+
+.kru-qsheet__tf { display: flex; flex-wrap: wrap; align-items: center; gap: 2mm 3mm; padding: 2mm 0; }
+.kru-qsheet__shown { padding: 0.5mm 3mm; border-radius: 2.5mm; background: #eef0fa; font-weight: var(--fw-bold); overflow-wrap: anywhere; }
+.kru-qsheet__boxes { margin-left: auto; display: flex; gap: 3mm; font-weight: var(--fw-bold); font-size: 11.5pt; white-space: nowrap; }
+.kru-qsheet__boxes span { padding: 0.3mm 2.5mm; border: 0.35mm solid #1e2a5a; border-radius: 2mm; }
+
+.kru-qsheet__matchkey p { margin: 0 0 1.5mm; }
+.kru-qsheet--key .kru-qsheet__part { margin-top: 2mm; }
+
+/* Toolbar: worksheet kinds */
+.kru-qsheet-modes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.kru-qsheet-modes__label { font-weight: var(--fw-bold); margin-right: var(--sp-1); }
+.kru-qsheet-mode { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 14px; border-radius: 12px; border: 2px solid #c9cce0; background: #ffffff; color: #545b7d; font: inherit; font-weight: var(--fw-bold); cursor: pointer; }
+.kru-qsheet-mode[aria-pressed="true"] { border-color: #7b5cf0; color: #4b31c2; background: #f3efff; }
+.kru-qsheet-mode:disabled { cursor: not-allowed; opacity: 0.55; text-decoration: line-through; }
+.kru-qsheet-mode:focus-visible { outline: 3px solid #7b5cf0; outline-offset: 2px; }
+.kru-qsheet-bank { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: var(--fw-bold); cursor: pointer; }
+.kru-qsheet-bank input { width: 20px; height: 20px; accent-color: #7b5cf0; }
+.kru-qsheet-blocked { margin: 0; color: var(--text-muted); font-size: var(--fs-14); }
+
+/* Phones only: on paper (about 794px wide) the A4 layout stays. */
+@media screen and (max-width: 820px) {
+  .kru-qsheet__guides[data-inline="true"] { grid-template-columns: 1fr; }
+  .kru-qsheet__matchrow { grid-template-columns: minmax(0, 1fr) 8mm minmax(0, 1fr); }
+  .kru-qsheet__boxes { margin-left: 9.5mm; }
+}
