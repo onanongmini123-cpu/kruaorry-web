@@ -27,6 +27,8 @@ import { LiveQuizHost } from "./LiveQuizHost";
 import { PicturePicker } from "./PicturePicker";
 import { SoundPicker } from "./SoundPicker";
 import { BoxesMode } from "./modes/BoxesMode";
+import { LadderMode } from "./modes/ladder/LadderMode";
+import { ladderText } from "./modes/ladder/ladderText";
 import { CardsMode } from "./modes/CardsMode";
 import { MatchMode } from "./modes/MatchMode";
 import { WheelMode } from "./modes/WheelMode";
@@ -44,7 +46,8 @@ type Screen =
   | { kind: "list" }
   | { kind: "edit"; draft: LiveQuizDraft }
   | { kind: "modes"; set: LiveQuizSet }
-  | { kind: "play"; set: LiveQuizSet; mode: PlayMode; round: number; libraryCode?: string }
+  /** "ladder" (บันไดดาว) is a team game on the screen, kept apart from PlayMode like on /games. */
+  | { kind: "play"; set: LiveQuizSet; mode: PlayMode | "ladder"; round: number; libraryCode?: string }
   | { kind: "tool"; tool: ClassTool }
   | { kind: "print"; set: LiveQuizSet; from: "list" | "modes" };
 
@@ -228,6 +231,8 @@ export default function LiveQuizPage() {
         {screen.mode === "cards" && <CardsMode {...common} />}
         {screen.mode === "match" && <MatchMode {...common} />}
         {screen.mode === "boxes" && <BoxesMode {...common} />}
+        {/* Own sets: spare questions are the set's own question 11 onward, no borrowing (ครูเลือก 6 ธ.ค.). */}
+        {screen.mode === "ladder" && <LadderMode {...common} />}
       </main>
     );
   }
@@ -294,6 +299,21 @@ export default function LiveQuizPage() {
                   </li>
                 );
               })}
+              <li>
+                <button
+                  type="button"
+                  className="kru-live-mode"
+                  data-phones="false"
+                  onClick={() => setScreen({ kind: "play", set: screen.set, mode: "ladder", round: 0 })}
+                >
+                  <span className="kru-live-mode__icon" aria-hidden="true">⭐</span>
+                  <span className="kru-live-mode__name">
+                    {ladderText(lang).modeName} <span className="kru-live-mode__new">{lang === "en" ? "New" : "ใหม่"}</span>
+                  </span>
+                  <span className="kru-live-mode__desc">{ladderText(lang).modeDesc}</span>
+                  <span className="kru-live-mode__tag">{t.onScreen}</span>
+                </button>
+              </li>
             </ul>
           </section>
         )}

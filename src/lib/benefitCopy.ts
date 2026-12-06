@@ -35,7 +35,7 @@ const KNOWN_COPY: Readonly<Record<string, BenefitCopy>> = {
   // Shown as "ชุดคำถามสร้างเกมเอง: 5" or ": ไม่จำกัด".
   "live_quiz.max_sets": {
     name: "ชุดคำถามสร้างเกมเอง",
-    description: "สร้างครั้งเดียว เล่นได้ 5 แบบ: แข่งสด วงล้อ บัตรคำ จับคู่ กล่องปริศนา",
+    description: "สร้างครั้งเดียว เล่นได้ 6 แบบ: แข่งสด วงล้อ บัตรคำ จับคู่ กล่องปริศนา บันไดดาว",
   },
   // Shown as "นักเรียนต่อห้องในเกมแข่งสด: 60".
   "live_quiz.max_players": {

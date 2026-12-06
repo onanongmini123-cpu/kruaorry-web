@@ -197,7 +197,7 @@ const th = {
   thanks: "เก่งมาก! ขอบคุณที่ร่วมเล่นนะ",
   // Game modes from one set
   hubTitle: "สร้างเกมจากคำถามของครู",
-  hubIntro: "สร้างชุดคำถามครั้งเดียว เล่นได้ 5 แบบ: แข่งสดผ่านมือถือ วงล้อสุ่ม บัตรคำ จับคู่ กล่องปริศนา · นักเรียนไม่ต้องสมัคร",
+  hubIntro: "สร้างชุดคำถามครั้งเดียว เล่นได้ 6 แบบ: แข่งสดผ่านมือถือ วงล้อสุ่ม บัตรคำ จับคู่ กล่องปริศนา บันไดดาว · นักเรียนไม่ต้องสมัคร",
   play: "เล่น",
   playTitle: (title: string) => `เล่น "${title}" แบบไหนดี?`,
   backToModes: "เลือกแบบอื่น",
@@ -723,7 +723,7 @@ const en: LiveText = {
   gameOver: "Game over",
   thanks: "Great job! Thanks for playing.",
   hubTitle: "Make games from your questions",
-  hubIntro: "Write a question set once and play it 5 ways: live quiz on phones, question wheel, flip cards, match up and mystery boxes. No student accounts needed.",
+  hubIntro: "Write a question set once and play it 6 ways: live quiz on phones, question wheel, flip cards, match up, mystery boxes and star ladder. No student accounts needed.",
   play: "Play",
   playTitle: (title) => `How do you want to play "${title}"?`,
   backToModes: "Other ways to play",
