@@ -40,7 +40,12 @@ export function cameFromEnglishPage(request: Pick<NextRequest, "headers" | "next
  * Pages that read the member's session on the server (or route by it). Only these pay for the
  * session check; every other page only gets its language (เว็บ 2 ภาษา).
  */
-const SESSION_PATHS = [/^\/login$/, /^\/en\/login$/, /^\/app(\/|$)/, /^\/en\/app(\/|$)/, /^\/admin(\/|$)/, /^(\/en)?\/resources(\/|$)/];
+const SESSION_PATHS = [
+  /^\/login$/, /^\/en\/login$/, /^\/app(\/|$)/, /^\/en\/app(\/|$)/, /^\/admin(\/|$)/, /^(\/en)?\/resources(\/|$)/,
+  // A "เกมจากเพื่อนครู" set and its worksheet read the member's plan on the server (worksheets are
+  // for Teacher Pro, ครูกำหนด 6 ธ.ค.): keep the session fresh there so a member is not taken for a guest.
+  /^(\/en)?\/games\/[^/]+(\/print)?$/,
+];
 
 export function needsSession(pathname: string): boolean {
   return SESSION_PATHS.some((pattern) => pattern.test(pathname));

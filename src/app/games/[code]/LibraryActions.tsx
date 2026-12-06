@@ -15,7 +15,9 @@ import {
 import { libraryText } from "@/lib/libraryText";
 import { libraryPath, librarySigninHref } from "@/lib/libraryShare";
 import type { LiveLang } from "@/lib/liveQuizText";
+import type { WorksheetAccess } from "@/lib/libraryWorksheetAccess";
 import { ShareButton } from "./ShareSheet";
+import { WorksheetLockNote } from "./WorksheetLockNote";
 
 export interface CopyOffer {
   href: string;
@@ -32,6 +34,7 @@ export function LibraryActions({
   likes: initialLikes,
   authenticated,
   copy,
+  worksheet,
   lang = "th",
 }: {
   code: string;
@@ -41,6 +44,12 @@ export function LibraryActions({
   likes: number;
   authenticated: boolean;
   copy: CopyOffer | null;
+  /**
+   * May this visitor open the worksheet (checked on the server)? Without the plan the print button
+   * stays, and shows "ใบงานสำหรับ Teacher Pro" here instead of opening the worksheet. The worksheet
+   * page checks again on the server, so this only saves a trip.
+   */
+  worksheet: WorksheetAccess;
   lang?: LiveLang;
 }) {
   const t = libraryText(lang);
@@ -49,6 +58,7 @@ export function LibraryActions({
   const [likes, setLikes] = useState(initialLikes);
   const [busy, setBusy] = useState(false);
   const [reporting, setReporting] = useState(false);
+  const [printNote, setPrintNote] = useState(false);
   const [reason, setReason] = useState<ReportReason | null>(null);
   const [note, setNote] = useState("");
   const [message, setMessage] = useState<{ text: string; warn: boolean } | null>(null);
@@ -109,9 +119,15 @@ export function LibraryActions({
             <Heart size={18} aria-hidden="true" /> {t.like} · {likes}
           </Link>
         )}
-        <Link href={`${libraryPath(code, lang)}/print`} className="kru-btn kru-btn--secondary">
-          <Printer size={18} aria-hidden="true" /> {t.print}
-        </Link>
+        {worksheet === "allowed" ? (
+          <Link href={`${libraryPath(code, lang)}/print`} className="kru-btn kru-btn--secondary">
+            <Printer size={18} aria-hidden="true" /> {t.print}
+          </Link>
+        ) : (
+          <button type="button" className="kru-btn kru-btn--secondary" aria-expanded={printNote} aria-controls="kru-fg-print-note" onClick={() => { setPrintNote((open) => !open); if (!printNote) trackEvent("worksheet_print", { slug: `library-${code}`, stage: "locked" }); }}>
+            <Printer size={18} aria-hidden="true" /> {t.print}
+          </button>
+        )}
         {copy && (
           <Link href={copy.href} className="kru-btn kru-btn--primary" onClick={() => trackEvent("shared_set_copy", { stage: "click", authenticated })}>
             <Copy size={18} aria-hidden="true" /> {copy.label}
@@ -123,6 +139,11 @@ export function LibraryActions({
           </button>
         ) : null}
       </div>
+      {printNote && worksheet !== "allowed" && (
+        <div id="kru-fg-print-note" className="kru-fg-actions-note">
+          <WorksheetLockNote code={code} lang={lang} access={worksheet} retryHref={`${libraryPath(code, lang)}/print`} headingLevel={3} />
+        </div>
+      )}
       {copy?.note && <p className="kru-fg-note">{copy.note}</p>}
       {reporting && (
         <div className="kru-fg-report">

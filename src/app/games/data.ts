@@ -3,6 +3,8 @@ import { createAnonClient } from "@/lib/supabase/anon";
 import { createClient } from "@/lib/supabase/server";
 import { withTimeout } from "@/lib/asyncTimeout";
 import { getLibrarySet, libraryCovers, libraryPreviews, listLibrary, type LibraryCard, type LibraryPreview, type LibraryQuery, type LibrarySet } from "@/lib/liveQuizLibrary";
+import { isPermanentAuthUser } from "@/lib/authIdentity";
+import { worksheetAccessFor, type WorksheetAccess } from "@/lib/libraryWorksheetAccess";
 
 export type LibraryLoad<T> = { state: "ok"; value: T } | { state: "missing" } | { state: "failed" };
 
@@ -39,6 +41,36 @@ export const loadLibrarySet = cache(async (code: string): Promise<LibraryLoad<Li
   if (!result.ok) return { state: "failed" };
   if (!result.value.ok) return result.value.code === "missing" ? { state: "missing" } : { state: "failed" };
   return { state: "ok", value: result.value.value };
+});
+
+/**
+ * May this visitor open the worksheet of a set? Checked on the server for every worksheet page
+ * (libraryWorksheetAccess.ts has the rule). A failed check never opens the worksheet: it is
+ * "unknown" for a signed-in member (try again) and "guest" when no member could be read.
+ */
+export const loadWorksheetAccess = cache(async (): Promise<WorksheetAccess> => {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return "guest";
+  try {
+    const client = await createClient();
+    const auth = await withTimeout(client.auth.getUser(), "worksheet access auth");
+    if (!auth.ok) return "unknown";
+    const user = auth.value.error ? null : auth.value.data.user;
+    // A temporary (anonymous) sign-in is a guest here, as everywhere else.
+    if (!isPermanentAuthUser(user)) return "guest";
+    const [profile, entitlements] = await Promise.all([
+      withTimeout(Promise.resolve(client.from("profiles").select("role").eq("id", user.id).maybeSingle()), "worksheet access profile"),
+      withTimeout(Promise.resolve(client.rpc("get_my_entitlements")), "worksheet access plan"),
+    ]);
+    const roleValue = profile.ok && !profile.value.error ? profile.value.data?.role : null;
+    const role = roleValue === "member" || roleValue === "admin" || roleValue === "owner" ? roleValue : null;
+    if (role === "admin" || role === "owner") return "allowed";
+    if (!entitlements.ok || entitlements.value.error) return "unknown";
+    const rows = Array.isArray(entitlements.value.data) ? entitlements.value.data as { plan_id?: unknown }[] : [];
+    const planId = typeof rows[0]?.plan_id === "string" ? rows[0].plan_id : "free";
+    return worksheetAccessFor({ authenticated: true, role, planId });
+  } catch {
+    return "unknown";
+  }
 });
 
 /**

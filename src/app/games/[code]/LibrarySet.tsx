@@ -12,7 +12,7 @@ import { libraryText, setHasThai, type LibraryText } from "@/lib/libraryText";
 import { libraryHomePath, libraryPath } from "@/lib/libraryShare";
 import { TeachPlay, type SaveOffer } from "../../teach/[slug]/TeachPlay";
 import { loadPublicResourceViewer } from "../../resources/data";
-import { loadLibrarySet } from "../data";
+import { loadLibrarySet, loadWorksheetAccess } from "../data";
 import { SubjectChips } from "../LibraryCardView";
 import { compactCount } from "../libraryParams";
 import { LibraryActions, type CopyOffer } from "./LibraryActions";
@@ -68,19 +68,19 @@ function copyOffer(set: LibrarySet, authenticated: boolean, lang: LiveLang, t: L
   if (authenticated) {
     const upgrade = `/membership?returnTo=${encodeURIComponent(`/games/${set.code}`)}`;
     return {
-      button: { href: upgrade, label: "คัดลอกไปแก้ (แพ็กเสียเงิน)", note: "เล่นบนจอและพิมพ์ใบงานได้ฟรี · คัดลอกไปแก้ได้เมื่อใช้แพ็กเสียเงิน" },
-      save: { href: upgrade, title: "อยากเก็บชุดนี้ไว้แก้เอง?", hint: "คัดลอกชุดของเพื่อนครูไปแก้ได้เมื่อใช้แพ็กเสียเงิน · เล่นบนจอและพิมพ์ใบงานยังใช้ได้ฟรี", button: "ดูแพ็กสมาชิก" },
+      button: { href: upgrade, label: "คัดลอกไปแก้ (แพ็กเสียเงิน)", note: "เล่นบนจอได้ฟรี · พิมพ์ใบงานได้เมื่อใช้ Teacher Pro · คัดลอกไปแก้ได้เมื่อใช้แพ็กเสียเงิน" },
+      save: { href: upgrade, title: "อยากเก็บชุดนี้ไว้แก้เอง?", hint: "คัดลอกชุดของเพื่อนครูไปแก้ได้เมื่อใช้แพ็กเสียเงิน · เล่นบนจอยังใช้ได้ฟรี", button: "ดูแพ็กสมาชิก" },
     };
   }
   return {
-    button: { href: live, label: "เข้าสู่ระบบเพื่อคัดลอก", note: "เล่นบนจอและพิมพ์ใบงานได้ฟรีไม่ต้องสมัคร · คัดลอกไปแก้ได้เมื่อใช้แพ็กเสียเงิน" },
+    button: { href: live, label: "เข้าสู่ระบบเพื่อคัดลอก", note: "เล่นบนจอได้ฟรีไม่ต้องสมัคร · พิมพ์ใบงานได้เมื่อใช้ Teacher Pro · คัดลอกไปแก้ได้เมื่อใช้แพ็กเสียเงิน" },
     save: { href: live, title: "อยากเก็บชุดนี้ไว้แก้เอง?", hint: "คัดลอกไปแก้ได้เมื่อใช้แพ็กเสียเงิน (ต้องเข้าสู่ระบบก่อน)", button: "เข้าสู่ระบบ" },
   };
 }
 
 export async function LibrarySetPage({ code, lang }: { code: string; lang: LiveLang }) {
   const t = libraryText(lang);
-  const [loaded, viewer] = await Promise.all([loadLibrarySet(code), loadPublicResourceViewer()]);
+  const [loaded, viewer, worksheet] = await Promise.all([loadLibrarySet(code), loadPublicResourceViewer(), loadWorksheetAccess()]);
   const home = libraryHomePath(lang);
 
   if (loaded.state !== "ok") {
@@ -124,7 +124,7 @@ export async function LibrarySetPage({ code, lang }: { code: string; lang: LiveL
               <span><Heart size={14} aria-hidden="true" /> {compactCount(set.likes)}</span>
             </p>
           </div>
-          <LibraryActions code={set.code} title={set.title} cover={set.cover} liked={set.liked} likes={set.likes} authenticated={viewer.authenticated} copy={offer.button} lang={lang} />
+          <LibraryActions code={set.code} title={set.title} cover={set.cover} liked={set.liked} likes={set.likes} authenticated={viewer.authenticated} copy={offer.button} worksheet={worksheet} lang={lang} />
           {set.isMine && <p className="kru-fg-note">{t.mineNoteBefore}<Link href="/app/live">{t.makeOwn}</Link>{t.mineNoteAfter}</p>}
         </header>
 
@@ -164,7 +164,7 @@ export async function LibrarySetPage({ code, lang }: { code: string; lang: LiveL
               </li>
             ))}
           </ol>
-          {set.questions.length > 3 && <p className="kru-fg-sub">{t.moreQuestions(set.questions.length - 3)} · <Link href={`${libraryPath(set.code, lang)}/print?answers=1`}>{t.seeAllWithAnswers}</Link></p>}
+          {set.questions.length > 3 && <p className="kru-fg-sub">{t.moreQuestions(set.questions.length - 3)} · <Link href={`${libraryPath(set.code, lang)}/print?answers=1`}>{worksheet === "allowed" ? t.seeAllWithAnswers : t.seeAllWithAnswersPro}</Link></p>}
         </section>
       </main>
     </div>

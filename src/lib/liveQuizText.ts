@@ -543,7 +543,7 @@ const th = {
   libraryCta: "ไม่อยากพิมพ์เอง? หาชุดสำเร็จจาก \"เกมจากเพื่อนครู\"",
   editorSubjectGrade: "วิชาและชั้น (ไม่บังคับ ใช้ตอนส่งเข้าคลัง)",
   anyGrade: "ไม่ระบุ",
-  copyNeedsPlan: "คัดลอกชุดของเพื่อนครูไปแก้ได้เมื่อใช้แพ็กเสียเงิน · เล่นบนจอและพิมพ์ใบงานยังใช้ได้ฟรีที่หน้าลิงก์",
+  copyNeedsPlan: "คัดลอกชุดของเพื่อนครูไปแก้ได้เมื่อใช้แพ็กเสียเงิน · เล่นบนจอยังใช้ได้ฟรีที่หน้าเกม",
   seePlans: "ดูแพ็กสมาชิก",
 };
 
@@ -1057,7 +1057,7 @@ const en: LiveText = {
   libraryCta: "Don't want to type? Browse sets other teachers shared",
   editorSubjectGrade: "Subject and grade (optional, needed for the library)",
   anyGrade: "Not set",
-  copyNeedsPlan: "Copying a shared set to edit is part of the paid plans. Playing on screen and printing stay free on the shared page.",
+  copyNeedsPlan: "Copying a shared set to edit is part of the paid plans. Playing on screen stays free on the game's page.",
   seePlans: "See plans",
 };
 
