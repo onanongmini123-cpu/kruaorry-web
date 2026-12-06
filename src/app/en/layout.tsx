@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { DEFAULT_SHARE_IMAGE } from "@/lib/site";
-import { HtmlLang } from "./HtmlLang";
+import { LangScope } from "@/components/SiteLang";
 
 /*
  * English copies of the public pages (ครูเลือก 5 ธ.ค.: ใช้ได้ทั่วโลก ไทย + อังกฤษ, ลิงก์อังกฤษแยก
@@ -21,9 +21,6 @@ export const metadata: Metadata = {
 
 export default function EnglishLayout({ children }: { children: ReactNode }) {
   return (
-    <div lang="en" style={{ display: "contents" }}>
-      <HtmlLang lang="en" />
-      {children}
-    </div>
+    <LangScope lang="en" depth={1}>{children}</LangScope>
   );
 }

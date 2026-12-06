@@ -92,8 +92,9 @@ describe("English pages render in English", () => {
       expect(thaiIn(html), query).toEqual(["ภาษาไทย"]);
       expect(html).toContain('href="/en/terms"');
       expect(html).toContain('href="/en/privacy"');
-      // The Thai sign-in page, keeping sign-up mode (ปุ่มภาษา 6 ธ.ค.).
-      expect(html).toContain(query === "mode=signup" ? 'href="/login?mode=signup"' : 'href="/login"');
+      // ภาษาไทย changes this form's language where it is (แบบ Kahoot, 6 ธ.ค.): a button, not a link away.
+      expect(html).toMatch(/<button type="button" lang="th" class="kru-login-langlink"[^>]*>ภาษาไทย<\/button>/);
+      expect(html).not.toMatch(/href="\/login/);
       // The logo goes to the English home page (เว็บ 2 ภาษา).
       expect(html).toContain('href="/en"');
     }
@@ -123,8 +124,11 @@ describe("English terms and privacy", () => {
     const privacy = renderToStaticMarkup(React.createElement(Privacy));
     expect(thaiIn(terms)).toEqual(["เงื่อนไขการใช้งาน"]);
     expect(thaiIn(privacy)).toEqual(["นโยบายความเป็นส่วนตัว"]);
-    expect(terms).toContain('href="/terms"');
-    expect(privacy).toContain('href="/privacy"');
+    // The Thai title shows the Thai page here, at the same address (a button, แบบ Kahoot 6 ธ.ค.).
+    expect(terms).toMatch(/<button type="button" lang="th" class="kru-langlink"[^>]*>เงื่อนไขการใช้งาน<\/button>/);
+    expect(privacy).toMatch(/<button type="button" lang="th" class="kru-langlink"[^>]*>นโยบายความเป็นส่วนตัว<\/button>/);
+    expect(terms).not.toMatch(/href="\/(terms|privacy|membership)"/);
+    expect(terms).toContain('href="/en/membership"');
     expect(terms).toContain("the Thai version applies");
     // The same prices as the Thai page.
     for (const price of ["299 baht", "599 baht/year", "699 baht/year", "79 baht/month"]) expect(terms).toContain(price);

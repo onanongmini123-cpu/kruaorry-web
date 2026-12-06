@@ -9,7 +9,8 @@ import {
   type MemberEntitlementsState,
 } from "@/lib/memberAccount";
 
-const page = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
+const page = readFileSync(new URL("./MemberArea.tsx", import.meta.url), "utf8")
+  + readFileSync(new URL("../../lib/memberAreaText.ts", import.meta.url), "utf8");
 
 describe("member entitlement refresh", () => {
   it("refreshes subscription, application, and entitlements together on focus and polling", () => {

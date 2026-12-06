@@ -2,6 +2,7 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 import { LIVE_LANG_STORAGE_KEY, defaultLiveLang, isLiveLang, type LiveLang } from "@/lib/liveQuizText";
+import { siteLangCookie } from "@/lib/siteLang";
 
 // The chosen language is remembered per browser. If storage is blocked (private mode),
 // the choice still holds until the page is closed.
@@ -57,6 +58,14 @@ export function chosenLiveLang(): LiveLang | null {
 
 export function useLiveLang(): [LiveLang, (lang: LiveLang) => void] {
   const lang = useSyncExternalStore(subscribe, read, () => "th" as const);
-  const setLang = useCallback((next: LiveLang) => rememberLiveLang(next), []);
+  // Picking a language in the live quiz is the visitor's choice for the whole site too (เว็บ 2 ภาษา).
+  const setLang = useCallback((next: LiveLang) => {
+    rememberLiveLang(next);
+    try {
+      document.cookie = siteLangCookie(next, window.location.protocol === "https:");
+    } catch {
+      // Cookies blocked: the live quiz still remembers it.
+    }
+  }, []);
   return [lang, setLang];
 }

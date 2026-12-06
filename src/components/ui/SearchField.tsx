@@ -10,9 +10,11 @@ interface SearchFieldProps {
   className?: string;
   style?: React.CSSProperties;
   ariaLabel?: string;
+  /** The clear button's name (English pages pass their own). */
+  clearLabel?: string;
 }
 
-export function SearchField({ value, onChange, placeholder, className = "", style, ariaLabel }: SearchFieldProps) {
+export function SearchField({ value, onChange, placeholder, className = "", style, ariaLabel, clearLabel = "ล้างคำค้นหา" }: SearchFieldProps) {
   return (
     <div className={`kru-field__control kru-field--has-icon ${className}`} style={{ position: "relative", ...style }}>
       <span className="kru-field__icon">
@@ -30,7 +32,7 @@ export function SearchField({ value, onChange, placeholder, className = "", styl
       {value && (
         <button
           type="button"
-          aria-label="ล้างคำค้นหา"
+          aria-label={clearLabel}
           onClick={() => onChange("")}
           style={{ position: "absolute", right: 2, width: 44, height: 44, display: "grid", placeItems: "center", border: "none", background: "transparent", color: "var(--text-faint)", cursor: "pointer", padding: 0 }}
         >

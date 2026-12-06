@@ -195,7 +195,7 @@ export function MemberAccountStatus({ currentPlanId, entitlementsStatus, onRetry
             <strong>{T.requestFor}{planNameById.get(request.planId) ?? nameOf(request.planId)}</strong>
           </div>
           {/* The request itself is on the Thai membership page (it shows how to pay), in both languages. */}
-          <Link href={`/membership?plan=${encodeURIComponent(request.planId)}`}>{T.viewRequest}</Link>
+          <Link href={`${T.membershipHref}?plan=${encodeURIComponent(request.planId)}`}>{T.viewRequest}</Link>
         </div>
       )}
 

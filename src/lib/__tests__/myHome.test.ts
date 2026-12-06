@@ -185,7 +185,7 @@ describe("wiring on the homepage (cached page stays the same for everyone)", () 
   it("opening a resource page remembers it for this member in this browser only", () => {
     expect(read("src/components/RecentViewTracker.tsx")).toContain("recordRecentResource");
     expect(read("src/app/resources/ResourceDetail.tsx")).toContain("<RecentViewTracker resourceId={item.id} />");
-    expect(read("src/app/app/page.tsx")).toContain("recordRecentResource(profile.id, r.id)");
+    expect(read("src/app/app/MemberArea.tsx")).toContain("recordRecentResource(profile.id, r.id)");
   });
 });
 

@@ -8,8 +8,10 @@ const header = source.slice(source.indexOf("<header"), source.indexOf("</header>
 // ครูเลือก 5 ธ.ค.: ปุ่ม English เล็ก ๆ บนหน้าแรก ไปหน้าแรกภาษาอังกฤษ (/en, เว็บ 2 ภาษา) ส่วนอื่นของหน้าแรกเหมือนเดิม
 // และเอา "เกมจากเพื่อนครู" ออกจากแถบบน ให้อยู่ในเมนูพอ
 describe("homepage header", () => {
-  it("links the English home page, marked English, and remembers the choice", () => {
-    expect(header).toContain('<Link href="/en" lang="en" hrefLang="en" aria-label="English" className="kru-home-englishlink" onClick={() => rememberLiveLang("en")}>');
+  it("translates the home page where it is (no other page opens), marked English; the choice is remembered", () => {
+    // เว็บ 2 ภาษา แบบ Kahoot (6 ธ.ค.): the button changes the language at the same address (LangButton → chooseSiteLang).
+    expect(header).toContain('<LangButton to="en" label="English" className="kru-home-englishlink">');
+    expect(header).not.toContain('href="/en"');
   });
 
   it("no longer has the เกมจากเพื่อนครู link; the menus below still do", () => {

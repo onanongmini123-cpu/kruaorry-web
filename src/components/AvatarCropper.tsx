@@ -23,10 +23,60 @@ type Props = {
   busy: boolean;
   onConfirm: (crop: AvatarCrop) => void | Promise<void>;
   onCancel: () => void;
+  /** "en" on the English member area (/en/app, เว็บ 2 ภาษา). */
+  lang?: "th" | "en";
 };
 
-function panValueLabel(value: number, negative: string, positive: string): string {
-  if (Math.abs(value) < 0.05) return "กึ่งกลาง";
+const CROP_TH = {
+  centre: "กึ่งกลาง",
+  sizeError: "อ่านขนาดภาพไม่ได้ กรุณาเลือกไฟล์ใหม่",
+  openError: "เปิดไฟล์ภาพไม่ได้ กรุณาเลือกไฟล์ JPG, PNG หรือ WebP ใหม่",
+  title: "จัดตำแหน่งรูปโปรไฟล์",
+  lead: "ครอปเป็นสี่เหลี่ยม 1:1 แล้วดูตัวอย่างวงกลมก่อนบันทึก",
+  preparing: "กำลังเตรียมรูป…",
+  cancel: "ยกเลิก",
+  area: "พื้นที่ครอปรูปสี่เหลี่ยม ลากเพื่อจัดตำแหน่ง",
+  drag: " ลากรูปเพื่อจัดตำแหน่งในกรอบ",
+  circle: "ตัวอย่างรูปวงกลม",
+  zoom: " ซูม ",
+  horizontal: "เลื่อนแนวนอน ",
+  vertical: "เลื่อนแนวตั้ง ",
+  left: "ซ้าย",
+  right: "ขวา",
+  up: "ขึ้น",
+  down: "ลง",
+  recentre: "จัดกึ่งกลางใหม่",
+  saving: "กำลังบีบอัดและบันทึกรูปโปรไฟล์",
+  confirm: "ยืนยันและบันทึกรูป",
+  busy: "กำลังบีบอัดและบันทึกรูป…",
+};
+
+const CROP_EN: typeof CROP_TH = {
+  centre: "Centre",
+  sizeError: "We couldn't read the picture's size. Please choose another file.",
+  openError: "We couldn't open the picture. Please choose a JPG, PNG or WebP file.",
+  title: "Position your profile picture",
+  lead: "It is cropped to a square. Check the round preview before you save.",
+  preparing: "Preparing the picture…",
+  cancel: "Cancel",
+  area: "Square crop area. Drag to position the picture.",
+  drag: " Drag the picture to position it in the frame",
+  circle: "Round preview",
+  zoom: " Zoom ",
+  horizontal: "Move left or right ",
+  vertical: "Move up or down ",
+  left: "left",
+  right: "right",
+  up: "up",
+  down: "down",
+  recentre: "Centre again",
+  saving: "Making the picture smaller and saving it",
+  confirm: "Save picture",
+  busy: "Making the picture smaller and saving it…",
+};
+
+function panValueLabel(value: number, negative: string, positive: string, centre = CROP_TH.centre): string {
+  if (Math.abs(value) < 0.05) return centre;
   return `${value < 0 ? negative : positive} ${Math.round(Math.abs(value) * 100)}%`;
 }
 
@@ -51,13 +101,18 @@ function drawCrop(canvas: HTMLCanvasElement | null, image: LoadedImage, crop: Av
   );
 }
 
-export function AvatarCropper({ file, busy, onConfirm, onCancel }: Props) {
+/** A message in both languages, so one already on screen follows the in-place ไทย | English switch. */
+type Words = Record<"th" | "en", string>;
+const words = (pick: (d: typeof CROP_TH) => string): Words => ({ th: pick(CROP_TH), en: pick(CROP_EN) });
+
+export function AvatarCropper({ file, busy, onConfirm, onCancel, lang = "th" }: Props) {
+  const T = lang === "en" ? CROP_EN : CROP_TH;
   const cropCanvasRef = useRef<HTMLCanvasElement>(null);
   const circleCanvasRef = useRef<HTMLCanvasElement>(null);
   const dragRef = useRef<{ pointerId: number; x: number; y: number } | null>(null);
   const [image, setImage] = useState<LoadedImage | null>(null);
   const [crop, setCrop] = useState<AvatarCrop>(DEFAULT_AVATAR_CROP);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<Words | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -67,7 +122,7 @@ export function AvatarCropper({ file, busy, onConfirm, onCancel }: Props) {
     nextImage.onload = () => {
       if (!active) return;
       if (nextImage.naturalWidth <= 0 || nextImage.naturalHeight <= 0) {
-        setLoadError("อ่านขนาดภาพไม่ได้ กรุณาเลือกไฟล์ใหม่");
+        setLoadError(words((d) => d.sizeError));
         return;
       }
       setCrop(DEFAULT_AVATAR_CROP);
@@ -79,7 +134,7 @@ export function AvatarCropper({ file, busy, onConfirm, onCancel }: Props) {
       setLoadError(null);
     };
     nextImage.onerror = () => {
-      if (active) setLoadError("เปิดไฟล์ภาพไม่ได้ กรุณาเลือกไฟล์ JPG, PNG หรือ WebP ใหม่");
+      if (active) setLoadError(words((d) => d.openError));
     };
     nextImage.src = url;
 
@@ -138,18 +193,18 @@ export function AvatarCropper({ file, busy, onConfirm, onCancel }: Props) {
     <section className="kru-avatar-cropper" aria-labelledby="avatar-cropper-heading">
       <div className="kru-avatar-cropper__heading">
         <div>
-          <h2 id="avatar-cropper-heading">จัดตำแหน่งรูปโปรไฟล์</h2>
-          <p>ครอปเป็นสี่เหลี่ยม 1:1 แล้วดูตัวอย่างวงกลมก่อนบันทึก</p>
+          <h2 id="avatar-cropper-heading">{T.title}</h2>
+          <p>{T.lead}</p>
         </div>
         <span title={file.name}>{file.name}</span>
       </div>
 
-      {!image && !loadError && <p role="status" aria-live="polite">กำลังเตรียมรูป…</p>}
-      {loadError && <p role="alert" className="kru-avatar-cropper__error">{loadError}</p>}
+      {!image && !loadError && <p role="status" aria-live="polite">{T.preparing}</p>}
+      {loadError && <p role="alert" className="kru-avatar-cropper__error">{loadError[lang]}</p>}
       {!image && (
         <div className="kru-avatar-cropper__actions">
           <Button type="button" variant="secondary" icon={X} onClick={onCancel} disabled={busy}>
-            ยกเลิก
+            {T.cancel}
           </Button>
         </div>
       )}
@@ -164,7 +219,7 @@ export function AvatarCropper({ file, busy, onConfirm, onCancel }: Props) {
                   width={512}
                   height={512}
                   role="img"
-                  aria-label="พื้นที่ครอปรูปสี่เหลี่ยม ลากเพื่อจัดตำแหน่ง"
+                  aria-label={T.area}
                   onPointerDown={startDrag}
                   onPointerMove={drag}
                   onPointerUp={stopDrag}
@@ -172,18 +227,18 @@ export function AvatarCropper({ file, busy, onConfirm, onCancel }: Props) {
                 />
                 <span className="kru-avatar-cropper__grid" aria-hidden="true" />
               </div>
-              <p><Move size={16} aria-hidden="true" /> ลากรูปเพื่อจัดตำแหน่งในกรอบ</p>
+              <p><Move size={16} aria-hidden="true" />{T.drag}</p>
             </div>
 
             <figure className="kru-avatar-cropper__circle-preview">
               <canvas ref={circleCanvasRef} width={192} height={192} aria-hidden="true" />
-              <figcaption>ตัวอย่างรูปวงกลม</figcaption>
+              <figcaption>{T.circle}</figcaption>
             </figure>
           </div>
 
           <div className="kru-avatar-cropper__controls">
             <label>
-              <span><ZoomIn size={16} aria-hidden="true" /> ซูม <strong>{crop.zoom.toFixed(1)}×</strong></span>
+              <span><ZoomIn size={16} aria-hidden="true" />{T.zoom}<strong>{crop.zoom.toFixed(1)}×</strong></span>
               <input
                 type="range"
                 min={PROFILE_AVATAR_MIN_ZOOM}
@@ -195,27 +250,27 @@ export function AvatarCropper({ file, busy, onConfirm, onCancel }: Props) {
               />
             </label>
             <label>
-              <span>เลื่อนแนวนอน <strong>{panValueLabel(crop.positionX, "ซ้าย", "ขวา")}</strong></span>
+              <span>{T.horizontal}<strong>{panValueLabel(crop.positionX, T.left, T.right, T.centre)}</strong></span>
               <input
                 type="range"
                 min={-1}
                 max={1}
                 step={0.01}
                 value={crop.positionX}
-                aria-valuetext={panValueLabel(crop.positionX, "ซ้าย", "ขวา")}
+                aria-valuetext={panValueLabel(crop.positionX, T.left, T.right, T.centre)}
                 onChange={(event) => setCrop((current) => ({ ...current, positionX: Number(event.target.value) }))}
                 disabled={busy || !canPanX}
               />
             </label>
             <label>
-              <span>เลื่อนแนวตั้ง <strong>{panValueLabel(crop.positionY, "ขึ้น", "ลง")}</strong></span>
+              <span>{T.vertical}<strong>{panValueLabel(crop.positionY, T.up, T.down, T.centre)}</strong></span>
               <input
                 type="range"
                 min={-1}
                 max={1}
                 step={0.01}
                 value={crop.positionY}
-                aria-valuetext={panValueLabel(crop.positionY, "ขึ้น", "ลง")}
+                aria-valuetext={panValueLabel(crop.positionY, T.up, T.down, T.centre)}
                 onChange={(event) => setCrop((current) => ({ ...current, positionY: Number(event.target.value) }))}
                 disabled={busy || !canPanY}
               />
@@ -230,22 +285,22 @@ export function AvatarCropper({ file, busy, onConfirm, onCancel }: Props) {
               onClick={() => setCrop(DEFAULT_AVATAR_CROP)}
               disabled={busy}
             >
-              จัดกึ่งกลางใหม่
+              {T.recentre}
             </Button>
             <Button type="button" variant="secondary" icon={X} onClick={onCancel} disabled={busy}>
-              ยกเลิก
+              {T.cancel}
             </Button>
             <Button
               type="button"
               icon={Check}
               onClick={() => void onConfirm(crop)}
               loading={busy}
-              aria-label={busy ? "กำลังบีบอัดและบันทึกรูปโปรไฟล์" : undefined}
+              aria-label={busy ? T.saving : undefined}
             >
-              ยืนยันและบันทึกรูป
+              {T.confirm}
             </Button>
           </div>
-          {busy && <p className="kru-avatar-cropper__busy" role="status" aria-live="polite">กำลังบีบอัดและบันทึกรูป…</p>}
+          {busy && <p className="kru-avatar-cropper__busy" role="status" aria-live="polite">{T.busy}</p>}
         </>
       )}
 

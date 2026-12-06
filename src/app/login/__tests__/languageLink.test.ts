@@ -43,23 +43,28 @@ describe("the sign-in page's language link", () => {
     }
   });
 
-  it("is on both sign-in pages, pointing at each other", () => {
-    query = "next=%2Fen%2Fapp";
-    const en = decode(renderToStaticMarkup(React.createElement(LoginForm, { lang: "en" })));
-    expect(en).toMatch(/href="\/login\?next=%2Fapp"[^>]*>ภาษาไทย</);
-    query = "mode=signup&next=%2Fresources%2Fguess-province";
-    const th = decode(renderToStaticMarkup(React.createElement(LoginForm, { lang: "th" })));
-    expect(th).toMatch(/href="\/en\/login\?mode=signup&next=%2Fen%2Fresources%2Fguess-province"[^>]*>English</);
-    query = "";
-    expect(decode(renderToStaticMarkup(React.createElement(LoginForm, { lang: "th" })))).toMatch(/href="\/en\/login"[^>]*>English</);
+  it("is on both sign-in pages as a button that changes the language where it is (แบบ Kahoot, 6 ธ.ค.)", () => {
+    for (const [lang, label, to] of [["en", "ภาษาไทย", "th"], ["th", "English", "en"]] as const) {
+      for (const q of ["next=%2Fen%2Fapp", "mode=signup&next=%2Fresources%2Fguess-province", ""]) {
+        query = q;
+        const html = decode(renderToStaticMarkup(React.createElement(LoginForm, { lang })));
+        // A button (no other page opens, so what was typed, sign-up mode and `next` all stay)...
+        expect(html, `${lang} ${q}`).toMatch(new RegExp(`<button type="button" lang="${to}" class="kru-login-langlink"[^>]*>${label}</button>`));
+        // ...and no link to the other language's sign-in page.
+        expect(html, `${lang} ${q}`).not.toMatch(/href="(\/en)?\/login/);
+      }
+    }
   });
 });
 
-describe("Thai member pages have the language switch", () => {
-  it("/membership and /app link to their English pages", () => {
+describe("member pages switch language in place", () => {
+  it("/membership and the member area have ไทย | English that stays on the page", () => {
     const membership = readFileSync(join(__dirname, "../../membership/page.tsx"), "utf8");
-    const app = readFileSync(join(__dirname, "../../app/page.tsx"), "utf8");
-    expect(membership).toContain('enHref="/en/membership" label="ภาษา" shortOnPhones');
-    expect(app).toContain('<LangSwitch current="th" thHref="/app" enHref="/en/app" label="ภาษา" shortOnPhones />');
+    const app = readFileSync(join(__dirname, "../../app/MemberArea.tsx"), "utf8");
+    expect(membership).toContain("<LangSwitch label={t.language} shortOnPhones inPlace />");
+    expect(app).toContain('<LangSwitch label={en ? "Language" : "ภาษา"} shortOnPhones inPlace />');
+    // The English addresses show the very same pages.
+    expect(readFileSync(join(__dirname, "../../en/membership/page.tsx"), "utf8")).toContain('export { default } from "../../membership/page";');
+    expect(readFileSync(join(__dirname, "../../en/app/page.tsx"), "utf8")).toContain('<MemberArea lang="en" />');
   });
 });

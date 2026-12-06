@@ -196,7 +196,9 @@ describe("English sign-in page destinations (/en/login)", () => {
   it("starts English members in My account (/en/app), and resumes only allowlisted pages", () => {
     expect(ENGLISH_MEMBER_HOME).toBe("/en/app");
     expect(englishAuthDestination("signup", "/en/games/0123456789ab")).toBe("/en/app");
-    expect(englishAuthDestination("signup", "/membership?plan=teacher")).toBe("/en/app");
+    // Sign-up from the membership wizard comes back to it in English too (the same wizard, 6 ธ.ค.).
+    expect(englishAuthDestination("signup", "/membership?plan=teacher")).toBe("/membership?plan=teacher");
+    expect(englishAuthDestination("signup", "/membership?plan=teacher&returnTo=https%3A%2F%2Fevil.example")).toBe("/en/app");
     expect(englishAuthDestination("signin", null)).toBe("/en/app");
     expect(englishAuthDestination("signin", "/")).toBe("/en/app");
     expect(englishAuthDestination("signin", "https://evil.example")).toBe("/en/app");

@@ -231,7 +231,7 @@ export function LibraryHome({ raw, lang }: { raw: Raw; lang: LiveLang }) {
     <div className="kru-fg">
       <TrackOnMount event="library_view" properties={{ filtered: browsing, lang }} />
       <PublicTopBar actionHref="/app/live" actionLabel={t.makeOwn} lang={{ current: lang, thHref, enHref, label: t.langNav }} />
-      {lang === "th" && <EnglishOffer enHref={enHref} />}
+      {lang === "th" && <EnglishOffer />}
       <main className="kru-fg__main">
         <Hero {...shared} />
         <SubjectTiles {...shared} />

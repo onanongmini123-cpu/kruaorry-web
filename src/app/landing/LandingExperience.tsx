@@ -39,12 +39,11 @@ import { PricingSection, type PricingCta } from "@/app/landing/PricingSection";
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
 import { TrackOnVisible } from "@/components/analytics/TrackOnVisible";
 import { trackEvent } from "@/lib/analytics";
-import { rememberLiveLang } from "@/lib/useLiveLang";
 import { FREE_SIGNUP_HREF } from "@/lib/authReturnPath";
 import { ACCESS_TIER_DESCRIPTION, ACCESS_TIER_LABEL, ACCESS_TIER_LABEL_EN, accessTier } from "@/lib/resourceAccess";
 import { resourceHref, resourceHrefEn } from "@/lib/resourceUrl";
 import { forEnglishPage } from "@/lib/resourceContentLanguage";
-import { EnglishOffer, LangSwitch } from "@/components/LangSwitch";
+import { EnglishOffer, LangButton, LangSwitch } from "@/components/LangSwitch";
 import { ENGLISH_MEMBER_HOME } from "@/lib/authReturnPath";
 import {
   initialPublicAuthState,
@@ -308,14 +307,14 @@ export function LandingExperience({ initial, lang = "th" }: { initial: LandingDa
               ไทย | English. "เกมจากเพื่อนครู" left this bar the same day (ครูเลือก: อยู่ในเมนูพอ) — it is in the menu cards below and the member menu. */}
           {en ? (
             <span className="kru-home-langswitch">
-              <LangSwitch current="en" thHref="/" enHref="/en" label={SITE_EN.common.language} shortOnPhones />
+              <LangSwitch label={SITE_EN.common.language} shortOnPhones />
             </span>
           ) : (
-            <Link href="/en" lang="en" hrefLang="en" aria-label="English" className="kru-home-englishlink" onClick={() => rememberLiveLang("en")}>
+            <LangButton to="en" label="English" className="kru-home-englishlink">
               <Globe size={16} aria-hidden="true" />
               <span className="kru-home-englishlink__full">English</span>
               <span className="kru-home-englishlink__short" aria-hidden="true">EN</span>
-            </Link>
+            </LangButton>
           )}
           {publicAuthState === "checking" ? (
             <span className="kru-public-auth-placeholder kru-public-auth-placeholder--header" role="status">
@@ -337,7 +336,7 @@ export function LandingExperience({ initial, lang = "th" }: { initial: LandingDa
         </div>
       </header>
       {/* A visitor from abroad on the Thai home page is offered the English one (renders nothing on the server). */}
-      {!en && <EnglishOffer enHref="/en" />}
+      {!en && <EnglishOffer />}
 
       <main style={{ flex: 1 }}>
         <section className={`kru-discovery-hero${compactHero ? " kru-discovery-hero--compact" : ""}${en ? " kru-discovery-hero--en" : ""}`}>

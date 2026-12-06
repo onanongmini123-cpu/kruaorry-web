@@ -186,7 +186,8 @@ export function authCompletionDestination(
 export const ENGLISH_MEMBER_HOME = "/en/app";
 
 export function englishAuthDestination(mode: AuthEntryMode, rawNext: string | null | undefined): string {
-  if (mode === "signup") return ENGLISH_MEMBER_HOME;
+  // Sign-up from the membership wizard comes back to it, the same as on the Thai page.
+  if (mode === "signup") return safeMembershipReturn(rawNext) ?? ENGLISH_MEMBER_HOME;
   const next = safeAuthNext(rawNext);
   return next === MEMBER_HOME ? ENGLISH_MEMBER_HOME : next;
 }

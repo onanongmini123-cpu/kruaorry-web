@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isProtectedAppPath } from "@/lib/routeAccess";
 import { authCompletionDestination, englishAuthDestination } from "@/lib/authReturnPath";
 import { isPermanentAuthUser } from "@/lib/authIdentity";
+import { SITE_LANG_COOKIE, pathInLang, resolveSiteLang, routeLangOf } from "@/lib/siteLang";
 
 const NO_CACHE_HEADERS = ["cache-control", "expires", "pragma"] as const;
 
@@ -35,8 +36,44 @@ export function cameFromEnglishPage(request: Pick<NextRequest, "headers" | "next
   }
 }
 
+/*
+ * Pages that read the member's session on the server (or route by it). Only these pay for the
+ * session check; every other page only gets its language (เว็บ 2 ภาษา).
+ */
+const SESSION_PATHS = [/^\/login$/, /^\/en\/login$/, /^\/app(\/|$)/, /^\/en\/app(\/|$)/, /^\/admin(\/|$)/, /^(\/en)?\/resources(\/|$)/];
+
+export function needsSession(pathname: string): boolean {
+  return SESSION_PATHS.some((pattern) => pattern.test(pathname));
+}
+
+/**
+ * Which page to show at this address: the visitor's language (their choice, else their browser's
+ * main language, else the address's own) — the twin page in that language, at the same address.
+ * Null when the address already is in that language or has no twin.
+ */
+export function languageRewrite(request: Pick<NextRequest, "cookies" | "headers" | "nextUrl">): string | null {
+  const pathname = request.nextUrl.pathname;
+  const lang = resolveSiteLang({
+    cookie: request.cookies.get(SITE_LANG_COOKIE)?.value,
+    acceptLanguage: request.headers.get("accept-language"),
+    pathname,
+  });
+  return lang === routeLangOf(pathname) ? null : pathInLang(pathname, lang);
+}
+
 export async function proxy(request: NextRequest) {
-  let response = NextResponse.next({ request });
+  // The visitor stays at the same address; only the page behind it is the other language's twin.
+  const shownPath = languageRewrite(request);
+  const pass = () => {
+    if (!shownPath) return NextResponse.next({ request });
+    const target = request.nextUrl.clone();
+    target.pathname = shownPath;
+    return NextResponse.rewrite(target, { request });
+  };
+  let response = pass();
+  if (!needsSession(request.nextUrl.pathname)) return response;
+  // What the visitor sees decides which sign-in rules apply (an English /login is /en/login).
+  const effectivePath = shownPath ?? request.nextUrl.pathname;
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -48,7 +85,7 @@ export async function proxy(request: NextRequest) {
         },
         setAll(cookiesToSet, headers) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-          response = NextResponse.next({ request });
+          response = pass();
           cookiesToSet.forEach(({ name, value, options }) =>
             response.cookies.set(name, value, options)
           );
@@ -73,13 +110,13 @@ export async function proxy(request: NextRequest) {
 
   const protectedPath = isProtectedAppPath(request.nextUrl.pathname);
 
-  if (request.nextUrl.pathname === "/login" && hasPermanentUser) {
+  if (effectivePath === "/login" && hasPermanentUser) {
     const mode = request.nextUrl.searchParams.get("mode") === "signup" ? "signup" : "signin";
     const destination = authCompletionDestination(mode, request.nextUrl.searchParams.get("next"));
     return redirectWithRefreshedCookies(new URL(destination, request.url), response);
   }
 
-  if (request.nextUrl.pathname === "/en/login" && hasPermanentUser) {
+  if (effectivePath === "/en/login" && hasPermanentUser) {
     const mode = request.nextUrl.searchParams.get("mode") === "signup" ? "signup" : "signin";
     const destination = englishAuthDestination(mode, request.nextUrl.searchParams.get("next"));
     return redirectWithRefreshedCookies(new URL(destination, request.url), response);
@@ -88,8 +125,8 @@ export async function proxy(request: NextRequest) {
   if (protectedPath && !hasPermanentUser) {
     const url = request.nextUrl.clone();
     const requestedPath = `${url.pathname}${url.search}`;
-    // The English member page (/en/app) always signs in in English.
-    url.pathname = request.nextUrl.pathname.startsWith("/en/") || cameFromEnglishPage(request) ? "/en/login" : "/login";
+    // An English visitor (or one coming from an English page) signs in in English.
+    url.pathname = effectivePath.startsWith("/en/") || cameFromEnglishPage(request) ? "/en/login" : "/login";
     url.search = "";
     url.searchParams.set("next", requestedPath);
     return redirectWithRefreshedCookies(url, response);
@@ -98,10 +135,16 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-// /resources pages (and their English copies under /en/resources) are rendered on the server and read the member's session
+// Every page with a Thai and an English version runs the proxy so it can show the visitor's
+// language at the same address. /resources pages (and their English copies under /en/resources) are rendered on the server and read the member's session
 // (viewer-specific access labels). Running the proxy there lets an expired
 // access token be refreshed and the new cookies saved to the browser, instead
 // of the refresh being lost when a Server Component cannot write cookies.
 export const config = {
-  matcher: ["/login", "/en/login", "/app/:path*", "/en/app", "/en/app/:path*", "/admin/:path*", "/resources", "/resources/:path*", "/en/resources", "/en/resources/:path*"],
+  matcher: [
+    "/", "/login", "/reset-password", "/terms", "/privacy", "/membership",
+    "/app/:path*", "/admin/:path*",
+    "/resources", "/resources/:path*", "/download/:path*", "/games", "/games/:path*", "/s/:path*",
+    "/en", "/en/:path*",
+  ],
 };

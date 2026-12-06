@@ -1,6 +1,13 @@
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// ไทย | English changes the language where the page is (router.refresh only; no link to another page).
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: () => {}, push: () => {}, replace: () => {}, prefetch: () => {} }),
+  usePathname: () => "/en/games/abc",
+  useSearchParams: () => new URLSearchParams(),
+}));
 import { gradeLabel, LIBRARY_GRADES, listLibrary, type LibraryCard } from "../liveQuizLibrary";
 import { hasThai, libraryText, offersEnglish, setHasThai } from "../libraryText";
 import { langPrefix, libraryHomePath, libraryPath, libraryShareText, libraryShareUrl, pathInLang, sharedSetPath } from "../libraryShare";
@@ -8,6 +15,7 @@ import { libraryHref } from "@/app/games/libraryParams";
 import { LibraryCardView } from "@/app/games/LibraryCardView";
 import { TeachPlay } from "@/app/teach/[slug]/TeachPlay";
 import { PublicTopBar } from "@/components/PublicTopBar";
+import { LangScope } from "@/components/SiteLang";
 
 // "เกมจากเพื่อนครู" in Thai and English (ครูเลือก 5 ธ.ค.: ใช้ได้ทั่วโลก ไทย + อังกฤษ, ลิงก์ /en, Grade 1–12).
 
@@ -168,15 +176,17 @@ describe("library cards", () => {
 });
 
 describe("ไทย | English switch", () => {
-  it("links both languages and marks the current one", () => {
-    const html = renderToStaticMarkup(React.createElement(PublicTopBar, {
+  it("offers both languages as buttons on the same page and marks the current one", () => {
+    const bar = React.createElement(PublicTopBar, {
       actionHref: "/app/live",
       actionLabel: "Make your own",
       lang: { current: "en", thHref: "/games/abc", enHref: "/en/games/abc", label: "Language" },
-    }));
-    expect(html).toContain('href="/games/abc"');
-    expect(html).toContain('href="/en/games/abc"');
-    expect(html).toMatch(/aria-current="page"[^>]*><span class="kru-langswitch__full">English<\/span><span class="kru-langswitch__short"[^>]*>EN</);
+    });
+    const html = renderToStaticMarkup(React.createElement(LangScope as React.ComponentType<{ lang: "en"; depth: number }>, { lang: "en", depth: 1 }, bar));
+    // Buttons, not links to the other language's page (แปลหน้าเดิม แบบ Kahoot, 6 ธ.ค.).
+    expect(html).not.toContain('href="/games/abc"');
+    expect(html).toMatch(/<button type="button" lang="th" aria-pressed="false"[^>]*><span class="kru-langswitch__full">ไทย</);
+    expect(html).toMatch(/<button type="button" lang="en" aria-pressed="true" class="is-on"[^>]*><span class="kru-langswitch__full">English<\/span><span class="kru-langswitch__short"[^>]*>EN</);
     expect(html).toContain('aria-label="Language"');
   });
 

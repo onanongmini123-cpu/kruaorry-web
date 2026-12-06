@@ -226,7 +226,7 @@ describe("application proxy", () => {
     });
 
     it("sends a signed-in member away from /en/login to My account (/en/app), or to an allowlisted page", async () => {
-      expect(config.matcher).toContain("/en/login");
+      expect(config.matcher).toContain("/en/:path*");
       mockSession({ id: "member-1" });
       expect((await proxy(new NextRequest("https://example.com/en/login"))).headers.get("location")).toBe("https://example.com/en/app");
       mockSession({ id: "member-1" });
@@ -238,7 +238,7 @@ describe("application proxy", () => {
     });
 
     it("sends a guest who opens My account in English (/en/app) to the English sign-in", async () => {
-      expect(config.matcher).toEqual(expect.arrayContaining(["/en/app", "/en/app/:path*"]));
+      expect(config.matcher).toContain("/en/:path*");
       mockSession(null);
       const response = await proxy(new NextRequest("https://example.com/en/app"));
       expect(response.status).toBe(307);
@@ -251,6 +251,60 @@ describe("application proxy", () => {
       mockSession(null);
       const response = await proxy(new NextRequest("https://example.com/en/login"));
       expect(response.status).toBe(200);
+    });
+  });
+
+  describe("language at the same address (เว็บ 2 ภาษา, แปลหน้าเดิม)", () => {
+    const rewriteOf = (response: Response) => response.headers.get("x-middleware-rewrite");
+    const req = (url: string, headers: Record<string, string> = {}) => new NextRequest(url, { headers });
+
+    it("follows the browser's main language when nothing was chosen", async () => {
+      expect(rewriteOf(await proxy(req("https://example.com/", { "accept-language": "en-US,en;q=0.9" })))).toBe("https://example.com/en");
+      expect(rewriteOf(await proxy(req("https://example.com/", { "accept-language": "ja-JP,ja;q=0.9" })))).toBe("https://example.com/en");
+      expect(rewriteOf(await proxy(req("https://example.com/", { "accept-language": "th-TH,th;q=0.9,en;q=0.8" })))).toBeNull();
+      expect(rewriteOf(await proxy(req("https://example.com/en/games", { "accept-language": "th" })))).toBe("https://example.com/games");
+    });
+
+    it("leaves a crawler that sends no language on the address's own language", async () => {
+      expect(rewriteOf(await proxy(req("https://example.com/")))).toBeNull();
+      expect(rewriteOf(await proxy(req("https://example.com/en")))).toBeNull();
+    });
+
+    it("keeps the visitor's own choice on every page, ahead of the browser language", async () => {
+      expect(rewriteOf(await proxy(req("https://example.com/en/games/0123456789ab", { cookie: "kru_lang=th", "accept-language": "en" })))).toBe("https://example.com/games/0123456789ab");
+      expect(rewriteOf(await proxy(req("https://example.com/s/abc123", { cookie: "kru_lang=en", "accept-language": "th" })))).toBe("https://example.com/en/s/abc123");
+    });
+
+    it("keeps the query string, and leaves pages without a twin alone", async () => {
+      expect(rewriteOf(await proxy(req("https://example.com/terms?x=1", { cookie: "kru_lang=en" })))).toBe("https://example.com/en/terms?x=1");
+      for (const path of ["/teach/word-types", "/payment", "/en/unknown"]) {
+        expect(rewriteOf(await proxy(req(`https://example.com${path}`, { cookie: "kru_lang=en" })))).toBeNull();
+      }
+    });
+
+    it("does not check the session on pages that do not need it", async () => {
+      await proxy(req("https://example.com/", { cookie: "kru_lang=en" }));
+      await proxy(req("https://example.com/games", { "accept-language": "en" }));
+      expect(mockedCreateServerClient).not.toHaveBeenCalled();
+    });
+
+    it("signs an English visitor in in English, keeping the requested address", async () => {
+      mockSession(null);
+      const guest = await proxy(req("https://example.com/app?view=library", { cookie: "kru_lang=en" }));
+      expect(guest.headers.get("location")).toBe("https://example.com/en/login?next=%2Fapp%3Fview%3Dlibrary");
+      mockSession({ id: "member-1" });
+      const member = await proxy(req("https://example.com/login", { cookie: "kru_lang=en" }));
+      expect(member.headers.get("location")).toBe("https://example.com/en/app");
+      mockSession({ id: "member-1" });
+      const thai = await proxy(req("https://example.com/en/login", { cookie: "kru_lang=th" }));
+      expect(thai.headers.get("location")).toBe("https://example.com/");
+    });
+
+    it("shows a signed-in member the twin page in their language", async () => {
+      mockSession({ id: "member-1" });
+      expect(rewriteOf(await proxy(req("https://example.com/app", { cookie: "kru_lang=en" })))).toBe("https://example.com/en/app");
+      mockSession({ id: "member-1" });
+      expect(rewriteOf(await proxy(req("https://example.com/app/live", { cookie: "kru_lang=en" })))).toBeNull();
     });
   });
 });

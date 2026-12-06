@@ -40,7 +40,8 @@ export const FOUNDER_FULL_NOTICE = "สิทธิ์ราคาเปิด�
  * or remaining count, never a progress bar. A full offer is still stated
  * plainly because the price is no longer available.
  */
-export function founderPublicNotice(capacity: Pick<FounderCapacity, "isFull">): string {
+export function founderPublicNotice(capacity: Pick<FounderCapacity, "isFull">, lang: "th" | "en" = "th"): string {
+  if (lang === "en") return capacity.isFull ? "The launch price is fully taken" : "Final round, limited places";
   return capacity.isFull ? FOUNDER_FULL_NOTICE : FOUNDER_LIMIT_NOTICE;
 }
 
@@ -54,7 +55,13 @@ export const FOUNDER_LOW_SEATS_THRESHOLD = 20;
  * only a few places are left (20 or fewer) it says how many remain, and when
  * none are left it says it is full. The used count is never shown.
  */
-export function founderSeatsBadge(capacity: Pick<FounderCapacity, "isFull" | "remaining">): string {
+export function founderSeatsBadge(capacity: Pick<FounderCapacity, "isFull" | "remaining">, lang: "th" | "en" = "th"): string {
+  if (lang === "en") {
+    if (capacity.isFull || capacity.remaining <= 0) return "Full";
+    return capacity.remaining <= FOUNDER_LOW_SEATS_THRESHOLD
+      ? `${capacity.remaining} ${capacity.remaining === 1 ? "place" : "places"} left`
+      : "Final round, limited places";
+  }
   if (capacity.isFull || capacity.remaining <= 0) return FOUNDER_FULL_BADGE;
   return capacity.remaining <= FOUNDER_LOW_SEATS_THRESHOLD ? `เหลืออีก ${capacity.remaining} ที่` : FOUNDER_LIMIT_NOTICE;
 }

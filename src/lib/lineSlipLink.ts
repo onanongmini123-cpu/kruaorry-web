@@ -11,9 +11,12 @@ export interface LineSlipMessageInput {
   planName: string;
   referenceCode: string;
   amountThb: number;
+  /** The language the member is reading the page in (English pages send the message in English). */
+  lang?: "th" | "en";
 }
 
-export function lineSlipMessage({ planName, referenceCode, amountThb }: LineSlipMessageInput): string {
+export function lineSlipMessage({ planName, referenceCode, amountThb, lang = "th" }: LineSlipMessageInput): string {
+  if (lang === "en") return `Slip for ${planName} · reference ${referenceCode} · ${amountThb} baht`;
   return `ส่งสลิปสมัคร ${planName} เลขอ้างอิง ${referenceCode} ยอด ${amountThb} บาท`;
 }
 

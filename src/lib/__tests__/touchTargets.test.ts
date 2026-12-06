@@ -40,7 +40,7 @@ describe("touch target sizes", () => {
   });
 
   it("the member library sizes its filters by the space they really have", () => {
-    const source = read("src/app/app/page.tsx");
+    const source = read("src/app/app/MemberArea.tsx");
     expect(source).toContain("container-type: inline-size");
     expect(source).toContain("@container kru-discovery (min-width: 900px)");
     expect(source).not.toMatch(/@media \(min-width: 900px\) \{\s*\.kru-discovery-controls/);

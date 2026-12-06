@@ -6,14 +6,54 @@ import { Eye, EyeOff, KeyRound } from "lucide-react";
 import { Button, IconButton, Input } from "@/components/ui";
 import { changeMemberPassword } from "@/lib/accountPassword";
 import { PASSWORD_MIN_LENGTH, PASSWORD_MIN_LENGTH_HINT } from "@/lib/passwordPolicy";
+import { authMessage } from "@/lib/authText";
 
 type Props = {
   supabase: SupabaseClient;
   email: string;
   disabled?: boolean;
+  /** "en" on the English member area (/en/app, เว็บ 2 ภาษา). */
+  lang?: "th" | "en";
 };
 
-export function ChangePasswordCard({ supabase, email, disabled = false }: Props) {
+const PASSWORD_TH = {
+  changed: "เปลี่ยนรหัสผ่านแล้ว",
+  title: "เปลี่ยนรหัสผ่าน",
+  lead: "ตรวจรหัสผ่านปัจจุบันก่อน และคงการเข้าระบบในอุปกรณ์นี้ไว้",
+  current: "รหัสผ่านปัจจุบัน",
+  hideCurrent: "ซ่อนรหัสผ่านปัจจุบัน",
+  showCurrent: "แสดงรหัสผ่านปัจจุบัน",
+  next: "รหัสผ่านใหม่",
+  minHint: PASSWORD_MIN_LENGTH_HINT,
+  hideNext: "ซ่อนรหัสผ่านใหม่",
+  showNext: "แสดงรหัสผ่านใหม่",
+  confirm: "ยืนยันรหัสผ่านใหม่",
+  hideConfirm: "ซ่อนรหัสผ่านในช่องยืนยัน",
+  showConfirm: "แสดงรหัสผ่านในช่องยืนยัน",
+  submit: "เปลี่ยนรหัสผ่าน",
+};
+
+const PASSWORD_EN: typeof PASSWORD_TH = {
+  changed: "Password changed.",
+  title: "Change password",
+  lead: "We check your current password first, and you stay signed in on this device.",
+  current: "Current password",
+  hideCurrent: "Hide current password",
+  showCurrent: "Show current password",
+  next: "New password",
+  minHint: `At least ${PASSWORD_MIN_LENGTH} characters`,
+  hideNext: "Hide new password",
+  showNext: "Show new password",
+  confirm: "Confirm new password",
+  hideConfirm: "Hide the confirmed password",
+  showConfirm: "Show the confirmed password",
+  submit: "Change password",
+};
+
+export function ChangePasswordCard({ supabase, email, disabled = false, lang = "th" }: Props) {
+  const T = lang === "en" ? PASSWORD_EN : PASSWORD_TH;
+  // Messages from the shared password helper are Thai; English pages show the English ones.
+  const say = (message: string | null) => (message && lang === "en" ? authMessage("en", message) : message);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -22,11 +62,13 @@ export function ChangePasswordCard({ supabase, email, disabled = false }: Props)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
+  // Kept as said by the helper (Thai) and as "changed", then put in the language on screen,
+  // so a message already showing follows the in-place ไทย | English switch.
+  const [changed, setChanged] = useState(false);
 
   const clearFeedback = () => {
     setError(null);
-    setMessage(null);
+    setChanged(false);
   };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -53,7 +95,7 @@ export function ChangePasswordCard({ supabase, email, disabled = false }: Props)
     setShowCurrentPassword(false);
     setShowNewPassword(false);
     setShowConfirmPassword(false);
-    setMessage("เปลี่ยนรหัสผ่านแล้ว");
+    setChanged(true);
     setError(result.warning);
   };
 
@@ -62,13 +104,13 @@ export function ChangePasswordCard({ supabase, email, disabled = false }: Props)
   return (
     <section className="kru-change-password" aria-labelledby="change-password-heading">
       <div>
-        <h2 id="change-password-heading">เปลี่ยนรหัสผ่าน</h2>
-        <p>ตรวจรหัสผ่านปัจจุบันก่อน และคงการเข้าระบบในอุปกรณ์นี้ไว้</p>
+        <h2 id="change-password-heading">{T.title}</h2>
+        <p>{T.lead}</p>
       </div>
 
       <form onSubmit={handleSubmit} className="kru-change-password__form">
         <Input
-          label="รหัสผ่านปัจจุบัน"
+          label={T.current}
           type={showCurrentPassword ? "text" : "password"}
           icon={KeyRound}
           value={currentPassword}
@@ -84,17 +126,17 @@ export function ChangePasswordCard({ supabase, email, disabled = false }: Props)
           trailing={(
             <IconButton
               icon={showCurrentPassword ? EyeOff : Eye}
-              label={showCurrentPassword ? "ซ่อนรหัสผ่านปัจจุบัน" : "แสดงรหัสผ่านปัจจุบัน"}
+              label={showCurrentPassword ? T.hideCurrent : T.showCurrent}
               onClick={() => setShowCurrentPassword((visible) => !visible)}
               disabled={saving || disabled}
             />
           )}
         />
         <Input
-          label="รหัสผ่านใหม่"
+          label={T.next}
           type={showNewPassword ? "text" : "password"}
           icon={KeyRound}
-          placeholder={PASSWORD_MIN_LENGTH_HINT}
+          placeholder={T.minHint}
           value={newPassword}
           onChange={(event) => {
             setNewPassword(event.target.value);
@@ -109,14 +151,14 @@ export function ChangePasswordCard({ supabase, email, disabled = false }: Props)
           trailing={(
             <IconButton
               icon={showNewPassword ? EyeOff : Eye}
-              label={showNewPassword ? "ซ่อนรหัสผ่านใหม่" : "แสดงรหัสผ่านใหม่"}
+              label={showNewPassword ? T.hideNext : T.showNext}
               onClick={() => setShowNewPassword((visible) => !visible)}
               disabled={saving || disabled}
             />
           )}
         />
         <Input
-          label="ยืนยันรหัสผ่านใหม่"
+          label={T.confirm}
           type={showConfirmPassword ? "text" : "password"}
           icon={KeyRound}
           value={confirmPassword}
@@ -133,18 +175,18 @@ export function ChangePasswordCard({ supabase, email, disabled = false }: Props)
           trailing={(
             <IconButton
               icon={showConfirmPassword ? EyeOff : Eye}
-              label={showConfirmPassword ? "ซ่อนรหัสผ่านในช่องยืนยัน" : "แสดงรหัสผ่านในช่องยืนยัน"}
+              label={showConfirmPassword ? T.hideConfirm : T.showConfirm}
               onClick={() => setShowConfirmPassword((visible) => !visible)}
               disabled={saving || disabled}
             />
           )}
         />
 
-        {error && <p id="change-password-error" role="alert" aria-live="assertive" className="kru-change-password__error">{error}</p>}
-        {message && <p role="status" aria-live="polite" className="kru-change-password__success">{message}</p>}
+        {error && <p id="change-password-error" role="alert" aria-live="assertive" className="kru-change-password__error">{say(error)}</p>}
+        {changed && <p role="status" aria-live="polite" className="kru-change-password__success">{T.changed}</p>}
 
         <Button type="submit" loading={saving} disabled={disabled}>
-          เปลี่ยนรหัสผ่าน
+          {T.submit}
         </Button>
       </form>
 
