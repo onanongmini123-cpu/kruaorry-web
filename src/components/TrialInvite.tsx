@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { ArrowRight, Crown } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { fetchMyTeacherTrialStatus, type TeacherTrialStatus } from "@/lib/data";
 import { initialPublicAuthState, observePublicAuthState, type PublicAuthState } from "@/lib/publicAuthState";
@@ -58,11 +59,17 @@ export function TrialInvite({ lang = "th", hideGuestAction = false }: { lang?: "
   return (
     <aside className="kru-trial-invite" aria-label={title} lang={lang}>
       <div className="kru-trial-invite__copy">
-        <strong>{title}</strong>
+        <strong>
+          <span className="kru-trial-invite__crown" aria-hidden="true"><Crown size={16} strokeWidth={2.4} /></span>
+          {title}
+        </strong>
         <span>{detail}</span>
         <small>{steps}</small>
       </div>
-      {!(audience === "guest" && hideGuestAction) && <Link className="kru-trial-invite__action" href={href}>{action}</Link>}
+      {!(audience === "guest" && hideGuestAction) && <Link className="kru-trial-invite__action" href={href}>
+        <span>{action}</span>
+        <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
+      </Link>}
     </aside>
   );
 }
