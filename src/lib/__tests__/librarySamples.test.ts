@@ -48,7 +48,8 @@ function checkSets(name: string, sets: readonly SampleSet[], count: number) {
 }
 
 checkSets("library sample sets", samples, 30);
-checkSets("English starter sets", samplesEnglish as SampleSet[], 19);
+// 19 starter sets (5 ธ.ค. 15:57) + 12 more (ครูเลือก 5 ธ.ค. 20:40: อังกฤษ/คณิต/วิทย์/โลกรอบตัว+เทศกาล, ป.1–6)
+checkSets("English starter sets", samplesEnglish as SampleSet[], 31);
 
 describe("English starter sets (ครูเลือก 5 ธ.ค.: Claude ร่าง ครูตรวจ)", () => {
   it("are written in English only", () => {
@@ -61,6 +62,16 @@ describe("English starter sets (ครูเลือก 5 ธ.ค.: Claude ร�
   });
 
   it("leave out lessons that only fit Thai classrooms", () => {
-    expect(samplesEnglish.some((set) => set.subject === "thai" || set.subject === "social")).toBe(false);
+    expect(samplesEnglish.some((set) => set.subject === "thai")).toBe(false);
+    // Social studies only as world geography (Continents & Oceans), nothing about one country's own lessons.
+    expect(samplesEnglish.filter((set) => set.subject === "social").map((set) => set.title)).toEqual(["Continents & Oceans"]);
+  });
+
+  it("keep the first 19 sets as they are in the library (only add new ones after them)", () => {
+    expect(samplesEnglish.slice(0, 19).map((set) => set.title)).toEqual([
+      "Cute Animals", "Fruits & Colours", "My Family", "Prepositions: in, on, under", "Jobs", "Daily Routines", "Weather",
+      "Past Simple: Irregular Verbs", "Counting 1–10", "Addition to 20", "2D Shapes", "Times Tables 2–5", "Telling the Time",
+      "Fractions", "Our Body", "Parts of a Plant", "States of Matter", "The Solar System", "Primary Colours & Mixing",
+    ]);
   });
 });
