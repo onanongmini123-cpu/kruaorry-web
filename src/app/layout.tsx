@@ -56,11 +56,11 @@ const plexMono = localFont({
 
 // Search result title: words teachers actually search for (SEO review 6 Dec 2026).
 // Share cards (Facebook/LINE) keep the brand line below.
-const SEARCH_TITLE = "KruAorry ครูอรรี่ — สื่อการสอน ใบงาน เกม เทมเพลต Google สำหรับครู";
+const SEARCH_TITLE = "KruAorry ครูอรรี่ — สื่อการสอน เกมการศึกษา เทมเพลตเอกสาร และเครื่องมือในห้องเรียน";
 const SHARE_TITLE = "KruAorry — ครูมีงานเยอะพออยู่แล้ว ให้ครูอรรี่ช่วย";
 const title = SHARE_TITLE;
 const description =
-  "คลังสื่อการสอน เทมเพลต Google และเครื่องมือในห้องเรียนสำหรับครูไทย ใช้งานง่าย ดาวน์โหลดแล้วสอนได้เลย";
+  "สื่อการสอน เกมการศึกษา เทมเพลตเอกสาร และเครื่องมือในห้องเรียน ใช้ได้ทุกคน ทั้งครู ผู้ปกครอง และนักเรียนที่อยากเรียนรู้ด้วยตัวเอง ใช้งานง่าย เริ่มได้ทันที";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
