@@ -1,4 +1,5 @@
 import type { DeliveryMode } from "@/lib/resourceFile";
+import { SITE_EN } from "@/lib/siteText";
 
 /** What kind of thing a resource is, in customer words (from how it is delivered). */
 export const DELIVERY_TYPE_LABEL: Record<DeliveryMode, string> = {
@@ -7,6 +8,9 @@ export const DELIVERY_TYPE_LABEL: Record<DeliveryMode, string> = {
   google_form: "แบบฟอร์ม Google",
   file_download: "ไฟล์ดาวน์โหลด",
 };
+
+/** The same on the English pages (เว็บ 2 ภาษา); the words live in siteText.ts. */
+export const DELIVERY_TYPE_LABEL_EN: Record<DeliveryMode, string> = SITE_EN.delivery;
 
 /** Library filter values for the "ประเภท" filter; stable, URL-friendly. */
 export type ResourceTypeFilter = "all" | "online" | "template" | "form" | "file";

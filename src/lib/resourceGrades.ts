@@ -1,3 +1,5 @@
+import { SITE_EN } from "@/lib/siteText";
+
 export const RESOURCE_GRADE_OPTIONS = [
   { value: "kindergarten", label: "อนุบาล" },
   { value: "p1", label: "ป.1" },
@@ -87,4 +89,32 @@ export function resourceGradeProblem(values: readonly string[] | null | undefine
   if (list.some((value) => !isResourceGrade(value))) return "มีระดับชั้นที่ไม่ถูกต้อง";
   if (list.includes("all") && list.length > 1) return "ระดับชั้น “ทุกระดับ” ต้องเลือกเพียงรายการเดียว";
   return null;
+}
+
+const GRADE_NUMBER: Record<string, number> = { kindergarten: 0, p1: 1, p2: 2, p3: 3, p4: 4, p5: 5, p6: 6, m1: 7, m2: 8, m3: 9, m4: 10, m5: 11, m6: 12 };
+const gradeNumberLabel = (n: number) => (n === 0 ? SITE_EN.grades.kindergarten : SITE_EN.grades.grade(n));
+
+/**
+ * The English pages' version of formatResourceGrades (เว็บ 2 ภาษา, 5 ธ.ค. 2569): ป.1 = Grade 1,
+ * ม.1 = Grade 7, as on the English games library. "Grade 1–6", "Kindergarten–Grade 3", "All grades".
+ */
+export function formatResourceGradesEn(values: readonly string[] | null | undefined): string {
+  const valid = [...new Set((values ?? []).filter(isResourceGrade))];
+  if (valid.length === 0) return "";
+  if (valid.includes("all")) return SITE_EN.grades.all;
+  const numbers = valid.filter((grade) => grade in GRADE_NUMBER).map((grade) => GRADE_NUMBER[grade]).sort((a, b) => a - b);
+  const parts: string[] = [];
+  let index = 0;
+  while (index < numbers.length) {
+    let end = index;
+    while (end + 1 < numbers.length && numbers[end + 1] === numbers[end] + 1) end += 1;
+    const first = numbers[index];
+    const last = numbers[end];
+    if (end === index) parts.push(gradeNumberLabel(first));
+    else if (first === 0) parts.push(SITE_EN.grades.fromKindergarten(last));
+    else parts.push(SITE_EN.grades.range(first, last));
+    index = end + 1;
+  }
+  if (valid.includes("vocational")) parts.push(SITE_EN.grades.vocational);
+  return parts.join(", ");
 }

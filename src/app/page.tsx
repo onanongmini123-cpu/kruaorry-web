@@ -9,7 +9,7 @@ import { loadLandingData } from "@/lib/landingData";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/" },
+  alternates: { canonical: "/", languages: { th: "/", en: "/en", "x-default": "/" } },
 };
 
 export default async function HomePage() {

@@ -154,11 +154,11 @@ describe("GET /auth/callback", () => {
   });
 
   describe("a sign-up from the English page (lang=en)", () => {
-    it("starts the new member in Make your own (/app/live)", async () => {
+    it("starts the new member in My account (/en/app)", async () => {
       const exchangeCodeForSession = vi.fn(async () => ({ data: { user: { id: "user-1" } }, error: null }));
       mockedCreateClient.mockResolvedValue({ auth: { exchangeCodeForSession } } as never);
       const response = await GET(new Request("https://example.com/auth/callback?next=%2F&lang=en&code=SECRET"));
-      expect(response.headers.get("location")).toBe("https://example.com/app/live");
+      expect(response.headers.get("location")).toBe("https://example.com/en/app");
       expect(response.headers.get("cache-control")).toBe("no-store");
     });
 
@@ -166,7 +166,7 @@ describe("GET /auth/callback", () => {
       const verifyOtp = vi.fn(async () => ({ data: { user: { id: "user-1" } }, error: null }));
       mockedCreateClient.mockResolvedValue({ auth: { verifyOtp } } as never);
       const response = await GET(new Request("https://example.com/auth/callback?lang=en&token_hash=SECRET&type=email"));
-      expect(response.headers.get("location")).toBe("https://example.com/app/live");
+      expect(response.headers.get("location")).toBe("https://example.com/en/app");
     });
 
     it("a remembered membership page still wins", async () => {

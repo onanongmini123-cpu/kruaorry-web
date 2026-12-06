@@ -1,4 +1,5 @@
 import type { ResourceAccessMode } from "@/lib/entitlement";
+import { SITE_EN } from "@/lib/siteText";
 
 /**
  * Customer-facing access tiers. The database keeps its own `access_mode`
@@ -13,6 +14,9 @@ export const ACCESS_TIER_LABEL: Record<AccessTier, string> = {
   pro: "Teacher Pro",
   unavailable: "ยังไม่เปิดให้ใช้งาน",
 };
+
+/** The same tiers on the English pages (เว็บ 2 ภาษา); the words live in siteText.ts. */
+export const ACCESS_TIER_LABEL_EN: Record<AccessTier, string> = SITE_EN.access.label;
 
 export const ACCESS_TIER_DESCRIPTION: Record<AccessTier, string> = {
   free: "เปิดใช้ได้ทันที ไม่ต้องสมัคร",

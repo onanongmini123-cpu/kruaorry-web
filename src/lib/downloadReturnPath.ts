@@ -2,8 +2,8 @@ import { AUTO_CLOSE_PARAM } from "@/lib/downloadWindow";
 
 // Build the post-login destination from a resource id, never from a caller-
 // supplied URL. The login page independently validates its `next` value.
-export function downloadReturnPath(id: string, fileName?: string | null, autoClose = false): string {
-  const path = `/download/${encodeURIComponent(id)}`;
+export function downloadReturnPath(id: string, fileName?: string | null, autoClose = false, lang: "th" | "en" = "th"): string {
+  const path = `${lang === "en" ? "/en" : ""}/download/${encodeURIComponent(id)}`;
   const query = new URLSearchParams();
   // Avoid turning an unusual stored filename into a rejected login return
   // path. The file is still selected by resource id, so omitting the name
@@ -15,6 +15,7 @@ export function downloadReturnPath(id: string, fileName?: string | null, autoClo
   return query.size ? `${path}?${query}` : path;
 }
 
-export function downloadLoginHref(id: string, fileName?: string | null, autoClose = false): string {
-  return `/login?next=${encodeURIComponent(downloadReturnPath(id, fileName, autoClose))}`;
+/** The sign-in page in the download page's own language, coming back to the same download. */
+export function downloadLoginHref(id: string, fileName?: string | null, autoClose = false, lang: "th" | "en" = "th"): string {
+  return `${lang === "en" ? "/en" : ""}/login?next=${encodeURIComponent(downloadReturnPath(id, fileName, autoClose, lang))}`;
 }

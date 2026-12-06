@@ -32,6 +32,16 @@
   .kru-langswitch a { min-height: var(--tap-min, 44px); padding: 0 10px; }
 }
 
+/* The English home page's header (เว็บ 2 ภาษา): TH | EN on narrow phones, beside Log in and Sign up. */
+.kru-langswitch__short { display: none; }
+@media (max-width: 480px) {
+  .kru-langswitch--short { padding: 2px; }
+  .kru-langswitch--short svg { display: none; }
+  .kru-langswitch--short a { padding: 0 9px; }
+  .kru-langswitch--short .kru-langswitch__full { display: none; }
+  .kru-langswitch--short .kru-langswitch__short { display: inline; }
+}
+
 .kru-langoffer {
   display: flex;
   align-items: center;

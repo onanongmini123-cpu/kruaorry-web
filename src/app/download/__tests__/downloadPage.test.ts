@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-const source = readFileSync(new URL("../[id]/page.tsx", import.meta.url), "utf8");
+// The screen is shared by /download/<id> and its English copy /en/download/<id> (เว็บ 2 ภาษา).
+const source = readFileSync(new URL("../DownloadScreen.tsx", import.meta.url), "utf8");
 
 describe("download page route parameter", () => {
   it("only fetches a real resource id and never an arbitrary same-origin path", () => {
@@ -11,7 +12,13 @@ describe("download page route parameter", () => {
     expect(source).not.toContain("/api/resources/${params.id}/download");
   });
 
-  it("shows a friendly Thai message for an invalid id", () => {
+  it("shows a friendly Thai message for an invalid id, and an English one on the English page", () => {
     expect(source).toContain("ไม่พบไฟล์นี้ หรือรหัสสื่อไม่ถูกต้อง");
+    expect(source).toContain("en ? T.invalid :");
+  });
+
+  it("both pages use the same screen", () => {
+    expect(readFileSync(new URL("../[id]/page.tsx", import.meta.url), "utf8")).toContain('<DownloadScreen lang="th" />');
+    expect(readFileSync(new URL("../../en/download/[id]/page.tsx", import.meta.url), "utf8")).toContain('<DownloadScreen lang="en" />');
   });
 });

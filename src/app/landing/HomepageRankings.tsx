@@ -1,17 +1,23 @@
 import { ResourceCard } from "@/components/ui";
 import type { RankingRow } from "@/lib/homepageRankings";
 import { accessTier } from "@/lib/resourceAccess";
-import { resourceHref } from "@/lib/resourceUrl";
+import { resourceHref, resourceHrefEn } from "@/lib/resourceUrl";
 import type { Resource } from "@/lib/data";
+import { SITE_EN } from "@/lib/siteText";
 
 /**
  * Three horizontally scrollable rows (most hearted, popular, newest). Receives
  * only rows that already have at least three items; renders nothing when none do.
  */
-export function HomepageRankings({ rows, heartCounts }: { rows: RankingRow<Resource>[]; heartCounts: Record<string, number> }) {
+export function HomepageRankings({ rows, heartCounts, lang = "th" }: {
+  rows: RankingRow<Resource & { inThai?: boolean }>[];
+  heartCounts: Record<string, number>;
+  /** English home page (เว็บ 2 ภาษา): English cards and /en/resources links. */
+  lang?: "th" | "en";
+}) {
   if (rows.length === 0) return null;
   return (
-    <section className="kru-rankings" aria-label="อันดับสื่อ">
+    <section className="kru-rankings" aria-label={lang === "en" ? SITE_EN.rankings.label : "อันดับสื่อ"}>
       {rows.map((row) => (
         <div key={row.key} className="kru-rankings__row">
           <h2 id={`rank-${row.key}`}>{row.title}</h2>
@@ -31,7 +37,9 @@ export function HomepageRankings({ rows, heartCounts }: { rows: RankingRow<Resou
                   isNew={resource.isNew}
                   trialAvailable={resource.trialAvailable}
                   heartCount={heartCounts[resource.id]}
-                  href={resourceHref(resource)}
+                  href={lang === "en" ? resourceHrefEn(resource) : resourceHref(resource)}
+                  lang={lang}
+                  inThai={resource.inThai}
                 />
               </li>
             ))}

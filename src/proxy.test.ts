@@ -225,16 +225,26 @@ describe("application proxy", () => {
       }
     });
 
-    it("sends a signed-in member away from /en/login to Make your own, or to an allowlisted page", async () => {
+    it("sends a signed-in member away from /en/login to My account (/en/app), or to an allowlisted page", async () => {
       expect(config.matcher).toContain("/en/login");
       mockSession({ id: "member-1" });
-      expect((await proxy(new NextRequest("https://example.com/en/login"))).headers.get("location")).toBe("https://example.com/app/live");
+      expect((await proxy(new NextRequest("https://example.com/en/login"))).headers.get("location")).toBe("https://example.com/en/app");
       mockSession({ id: "member-1" });
-      expect((await proxy(new NextRequest("https://example.com/en/login?mode=signup&next=%2Fadmin"))).headers.get("location")).toBe("https://example.com/app/live");
+      expect((await proxy(new NextRequest("https://example.com/en/login?mode=signup&next=%2Fadmin"))).headers.get("location")).toBe("https://example.com/en/app");
       mockSession({ id: "member-1" });
       expect((await proxy(new NextRequest("https://example.com/en/login?next=%2Fen%2Fgames%2F68709722488e"))).headers.get("location")).toBe("https://example.com/en/games/68709722488e");
       mockSession({ id: "member-1" });
-      expect((await proxy(new NextRequest("https://example.com/en/login?next=https%3A%2F%2Fevil.example"))).headers.get("location")).toBe("https://example.com/app/live");
+      expect((await proxy(new NextRequest("https://example.com/en/login?next=https%3A%2F%2Fevil.example"))).headers.get("location")).toBe("https://example.com/en/app");
+    });
+
+    it("sends a guest who opens My account in English (/en/app) to the English sign-in", async () => {
+      expect(config.matcher).toEqual(expect.arrayContaining(["/en/app", "/en/app/:path*"]));
+      mockSession(null);
+      const response = await proxy(new NextRequest("https://example.com/en/app"));
+      expect(response.status).toBe(307);
+      expect(response.headers.get("location")).toBe("https://example.com/en/login?next=%2Fen%2Fapp");
+      mockSession({ id: "member-1" });
+      expect((await proxy(new NextRequest("https://example.com/en/app"))).headers.get("location")).toBeNull();
     });
 
     it("keeps /en/login open to a guest", async () => {

@@ -3,6 +3,8 @@ export type AppRole = "member" | "admin" | "owner";
 export function isProtectedAppPath(pathname: string): boolean {
   return pathname === "/app"
     || pathname.startsWith("/app/")
+    || pathname === "/en/app"
+    || pathname.startsWith("/en/app/")
     || pathname === "/admin"
     || pathname.startsWith("/admin/");
 }

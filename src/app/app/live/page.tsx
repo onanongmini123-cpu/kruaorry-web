@@ -204,7 +204,7 @@ export default function LiveQuizPage() {
   if (screen.kind === "play") {
     const libraryCode = screen.libraryCode;
     const toModes = libraryCode
-      ? () => router.push(`/games/${libraryCode}`)
+      ? () => router.push(`${lang === "en" ? "/en" : ""}/games/${libraryCode}`)
       : () => setScreen({ kind: "modes", set: screen.set });
     const common = { set: screen.set, lang, themeId, onLangChange: setLang, onBack: toModes };
     return (
@@ -236,10 +236,11 @@ export default function LiveQuizPage() {
     <div lang={lang}>
       <header className="kru-live-top">
         <div className="kru-live-top__inner">
-          <Link href="/" className="kru-live-top__brand"><Mascot size={34} decorative /> KruAorry</Link>
+          {/* In English the home and library links stay on the English site (เว็บ 2 ภาษา). */}
+          <Link href={lang === "en" ? "/en" : "/"} className="kru-live-top__brand"><Mascot size={34} decorative /> KruAorry</Link>
           <div className="kru-live-top__right">
             <LiveLangToggle lang={lang} onChange={setLang} />
-            <Link href="/" className="kru-live-top__home">{t.home}</Link>
+            <Link href={lang === "en" ? "/en" : "/"} className="kru-live-top__home">{t.home}</Link>
           </div>
         </div>
       </header>
@@ -306,7 +307,7 @@ export default function LiveQuizPage() {
                 <p className="kru-live-hint">
                   <b>{t.capacity(maxPlayers)}</b>
                   {setLimit !== null && <> · <b>{t.setsUsed(Math.min(sets.length, setLimit), setLimit)}</b></>}
-                  {(maxPlayers <= FALLBACK_MAX_PLAYERS || setLimit !== null) && <> · <Link href="/membership">{setLimit !== null ? t.unlimitedUpsell : t.upsell}</Link></>}
+                  {(maxPlayers <= FALLBACK_MAX_PLAYERS || setLimit !== null) && <> · <Link href={lang === "en" ? "/en/membership" : "/membership"}>{setLimit !== null ? t.unlimitedUpsell : t.upsell}</Link></>}
                 </p>
               </div>
             </div>
@@ -357,11 +358,11 @@ export default function LiveQuizPage() {
                   />
                 )}
                 <p className="kru-live-libcta">
-                  <Link href="/games">🌈 {t.libraryCta}</Link>
+                  <Link href={lang === "en" ? "/en/games" : "/games"}>🌈 {t.libraryCta}</Link>
                 </p>
                 {atLimit && setLimit !== null && (
                   <p className="kru-live-upsell kru-live-upsell--light">
-                    {t.setLimitReached(setLimit)} <Link href="/membership">{t.unlimitedUpsell}</Link>
+                    {t.setLimitReached(setLimit)} <Link href={lang === "en" ? "/en/membership" : "/membership"}>{t.unlimitedUpsell}</Link>
                   </p>
                 )}
 
