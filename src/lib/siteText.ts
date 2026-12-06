@@ -328,7 +328,7 @@ export const SITE_EN = {
     logIn: "Log in",
     signUp: "Sign up free",
     benefitsTitle: "What Teacher Pro opens",
-    benefits: ["Every Pro game and resource", "Downloads of Pro files", "Unlimited favourites"],
+    benefits: ["Games and resources included with Teacher Pro", "Downloads of Pro files", "Unlimited favourites"],
     trialTitle: "Try it free for 7 days",
     trial: "Try Teacher Pro free for 7 days: once per account, after you confirm your email. No transfer needed, and after 7 days it goes back to a free account by itself.",
     howTitle: "How to become a member",
