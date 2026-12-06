@@ -89,6 +89,23 @@ describe("English membership page (/en/membership)", () => {
   });
 });
 
+describe("When the sign-in check fails", () => {
+  it("My account shows an error, not the sign-in page", () => {
+    state = { status: "authError" };
+    const html = renderToStaticMarkup(React.createElement(MemberHome));
+    expect(html).toContain("We couldn&#x27;t check your sign-in");
+    expect(html).toContain("Try again");
+    expect(visibleText(html)).not.toMatch(THAI);
+  });
+
+  it("the membership page shows the error instead of the log-in box", () => {
+    state = { status: "authError" };
+    const html = renderToStaticMarkup(React.createElement(MembershipPage));
+    expect(html).toContain("We couldn&#x27;t check your sign-in");
+    expect(html).not.toContain("See your plan");
+  });
+});
+
 describe("English member home (/en/app)", () => {
   it("greets the member and keeps every tool link in English or marked (in Thai)", () => {
     state = ready({ favourites: [{ id: "00000000-0000-4000-8000-000000000001", slug: "count-to-ten", title: "เกมนับเลข", coverImageUrl: null, affordance: "web_app" } as never] });
@@ -141,5 +158,13 @@ describe("Membership box in English", () => {
     expect(renderToStaticMarkup(React.createElement(MemberAccountStatus, base))).toContain('href="/en/membership"');
     expect(renderToStaticMarkup(React.createElement(MemberAccountStatus, { ...base, showMembershipLink: false }))).not.toContain('href="/en/membership"');
     expect(renderToStaticMarkup(React.createElement(MemberAccountStatus, { ...base, currentPlanId: "teacher", subscription, now }))).toContain("2 October 2099");
+    // The plans table keeps the Thai name of the free plan; English shows "Free", Thai keeps "ฟรี".
+    const free = { ...base, plans: [{ id: "free", name: "ฟรี" }] };
+    expect(renderToStaticMarkup(React.createElement(MemberAccountStatus, free))).toContain("<dd>Free</dd>");
+    expect(renderToStaticMarkup(React.createElement(MemberAccountStatus, { ...free, lang: "th" as const }))).toContain("<dd>ฟรี</dd>");
+    // A request that could not be read says so; it is never shown as "No requests yet".
+    const failed = renderToStaticMarkup(React.createElement(MemberAccountStatus, { ...free, applicationsError: true }));
+    expect(failed).toContain("Can&#x27;t check right now");
+    expect(failed).not.toContain("No requests yet");
   });
 });

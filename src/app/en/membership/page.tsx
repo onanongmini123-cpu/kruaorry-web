@@ -51,6 +51,15 @@ export default function EnglishMembershipPage() {
           />
         )}
         {state.status === "error" && <p role="alert" className="kru-enm__muted">{SITE_EN.common.loadFailed}</p>}
+        {state.status === "authError" && (
+          <section className="kru-enm__card" role="alert">
+            <h2>{SITE_EN.common.signInCheckFailedTitle}</h2>
+            <p>{SITE_EN.common.signInCheckFailed}</p>
+            <div className="kru-enm__row">
+              <button type="button" className="kru-btn kru-btn--primary" onClick={() => window.location.reload()}>{SITE_EN.common.tryAgain}</button>
+            </div>
+          </section>
+        )}
         {state.status === "guest" && (
           <section className="kru-enm__card" aria-labelledby="enm-guest">
             <h2 id="enm-guest">{T.guestTitle}</h2>

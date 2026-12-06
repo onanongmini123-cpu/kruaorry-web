@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { isPermanentAuthUser } from "@/lib/authIdentity";
+import { classifySignInCheck } from "@/lib/englishMemberAuth";
 import {
   fetchEntitlementsResult,
   fetchPlans,
@@ -51,6 +51,8 @@ export interface EnglishMemberAccount {
 export type EnglishMemberState =
   | { status: "loading" }
   | { status: "guest" }
+  /** The sign-in check itself failed: not the same as signed out, so nothing redirects. */
+  | { status: "authError" }
   | { status: "error" }
   | { status: "ready"; account: EnglishMemberAccount };
 
@@ -63,11 +65,12 @@ export function useEnglishMemberAccount({ withFavourites = false }: { withFavour
     (async () => {
       const authResult = await supabase.auth.getUser().catch(() => null);
       if (!active) return;
-      const user = authResult && !authResult.error && isPermanentAuthUser(authResult.data.user) ? authResult.data.user : null;
-      if (!user) {
-        setState({ status: "guest" });
+      const check = classifySignInCheck(authResult);
+      if (check !== "signedIn" || !authResult?.data.user) {
+        setState({ status: check === "checkFailed" ? "authError" : "guest" });
         return;
       }
+      const user = authResult.data.user;
       const [profile, plans, entitlementResult, subscriptionResult, applicationData, savedIds, resources] = await Promise.all([
         fetchProfile(supabase, user.id),
         fetchPlans(supabase),

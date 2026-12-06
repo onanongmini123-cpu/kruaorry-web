@@ -3,7 +3,7 @@ import { CalendarClock, ReceiptText, RefreshCw, ShieldCheck } from "lucide-react
 import { Badge } from "@/components/ui";
 import { LINE_OA_URL } from "@/lib/config";
 import type { Plan, UpgradeRequest } from "@/lib/data";
-import { planDisplayName } from "@/lib/planDisplay";
+import { planDisplayName, planDisplayNameEn } from "@/lib/planDisplay";
 import { SITE_EN } from "@/lib/siteText";
 import {
   canRequestMembershipRenewal,
@@ -121,13 +121,15 @@ function applicationStatus(application: UpgradeRequest, T: typeof TH): { label: 
 
 export function MemberAccountStatus({ currentPlanId, entitlementsStatus, onRetryEntitlements, plans, subscription, subscriptionError, applications, applicationsError, now, lang = "th", showMembershipLink = true }: MemberAccountStatusProps) {
   const T = lang === "en" ? EN : TH;
-  const planNameById = new Map(plans.map((plan) => [plan.id, planDisplayName(plan.id, plan.name)]));
+  // English pages never show the stored Thai plan name ("ฟรี" → "Free"); Thai is unchanged.
+  const nameOf = lang === "en" ? planDisplayNameEn : planDisplayName;
+  const planNameById = new Map(plans.map((plan) => [plan.id, nameOf(plan.id, plan.name)]));
   const currentPlanName = entitlementsStatus !== "loaded" && currentPlanId === "free"
     ? entitlementsStatus === "loading" ? T.checkingPlan : T.cantCheckYet
     : currentPlanId
     ? planNameById.get(currentPlanId)
-      ?? (subscription?.planId === currentPlanId ? planDisplayName(currentPlanId, subscription.planName) : null)
-      ?? (currentPlanId === "free" ? "Free" : planDisplayName(currentPlanId))
+      ?? (subscription?.planId === currentPlanId ? nameOf(currentPlanId, subscription.planName) : null)
+      ?? (currentPlanId === "free" ? "Free" : nameOf(currentPlanId))
     : entitlementsStatus === "loading"
       ? T.checkingPlan
       : T.cantCheckYet;
@@ -190,7 +192,7 @@ export function MemberAccountStatus({ currentPlanId, entitlementsStatus, onRetry
         <div className="kru-account-membership__request">
           <div>
             <span>{T.reference}{request.referenceCode}</span>
-            <strong>{T.requestFor}{planNameById.get(request.planId) ?? planDisplayName(request.planId)}</strong>
+            <strong>{T.requestFor}{planNameById.get(request.planId) ?? nameOf(request.planId)}</strong>
           </div>
           {/* The request itself is on the Thai membership page (it shows how to pay), in both languages. */}
           <Link href={`/membership?plan=${encodeURIComponent(request.planId)}`}>{T.viewRequest}</Link>

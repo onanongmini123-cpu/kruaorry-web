@@ -20,6 +20,22 @@ export function planDisplayName(planId: string, storedName?: string | null): str
   return planId;
 }
 
+const THAI_LETTERS = /[\u0E00-\u0E7F]/;
+
+/**
+ * The plan name on the English pages (เว็บ 2 ภาษา). The plans table keeps the Thai name ("ฟรี"
+ * for free), so English pages use fixed English names for the known plans, and never show a
+ * stored Thai name: a plan with one falls back to the name made from its id.
+ */
+export function planDisplayNameEn(planId: string, storedName?: string | null): string {
+  if (planId === "free") return "Free";
+  if (planId === "teacher_pro") return "Teacher Pro (old plan)";
+  const name = planDisplayName(planId, storedName);
+  if (!THAI_LETTERS.test(name)) return name;
+  const fromId = planDisplayName(planId);
+  return THAI_LETTERS.test(fromId) ? planId : fromId;
+}
+
 export function planDisplayNames(planIds: readonly string[], storedNames: readonly string[]): string[] {
   // resource_catalog can omit names for hidden legacy plans while still
   // returning every required id. Only pair by index when both arrays have the

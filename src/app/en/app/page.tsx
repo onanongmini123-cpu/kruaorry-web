@@ -10,6 +10,7 @@ import { Badge, Button } from "@/components/ui";
 import { PublicResourceCover } from "@/app/resources/PublicResourceCover";
 import { signOutCurrentSession } from "@/lib/currentSessionLogout";
 import { navigateAfterAuthChange } from "@/lib/authNavigation";
+import { loginRedirectAllowed, readLoginRedirectAt, writeLoginRedirectAt } from "@/lib/englishMemberAuth";
 import { resourceHrefEn } from "@/lib/resourceUrl";
 import { SITE_EN } from "@/lib/siteText";
 import { rememberLiveLang } from "@/lib/useLiveLang";
@@ -30,11 +31,28 @@ export default function EnglishMemberHome() {
   const { state, retryEntitlements, supabase } = useEnglishMemberAccount({ withFavourites: true });
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState<string | null>(null);
+  // Set when the browser says "signed out" again right after one trip to /en/login (see below).
+  const [loopStopped, setLoopStopped] = useState(false);
 
   // The proxy already sends a guest to /en/login; this covers a session that ended while open.
+  // Only a real "signed out" redirects (a failed check never does), and only once per 15 seconds:
+  // if the proxy still sees a session it sends /en/login straight back here, and a second trip
+  // would be a loop.
   useEffect(() => {
-    if (state.status === "guest") router.replace(`/en/login?next=${encodeURIComponent(SELF)}`);
-    if (state.status === "ready" && !state.account.canUseMemberArea) router.replace("/en");
+    const storage = typeof window === "undefined" ? null : window.sessionStorage;
+    if (state.status === "guest") {
+      const now = Date.now();
+      if (!loginRedirectAllowed(readLoginRedirectAt(storage), now)) {
+        setLoopStopped(true);
+        return;
+      }
+      writeLoginRedirectAt(storage, now);
+      router.replace(`/en/login?next=${encodeURIComponent(SELF)}`);
+    }
+    if (state.status === "ready") {
+      writeLoginRedirectAt(storage, null);
+      if (!state.account.canUseMemberArea) router.replace("/en");
+    }
   }, [router, state]);
 
   const signOut = async () => {
@@ -61,7 +79,17 @@ export default function EnglishMemberHome() {
         lang={{ current: "en", thHref: "/app", enHref: SELF, label: SITE_EN.common.language }}
       />
       <main className="kru-enm" id="main" aria-busy={state.status === "loading"}>
-        {(state.status === "loading" || state.status === "guest") && <p role="status" className="kru-enm__muted">{T.loading}</p>}
+        {(state.status === "loading" || (state.status === "guest" && !loopStopped)) && <p role="status" className="kru-enm__muted">{T.loading}</p>}
+        {(state.status === "authError" || loopStopped) && (
+          <section className="kru-enm__card" role="alert">
+            <h1>{SITE_EN.common.signInCheckFailedTitle}</h1>
+            <p>{SITE_EN.common.signInCheckFailed}</p>
+            <div className="kru-enm__row">
+              <Button type="button" onClick={() => window.location.reload()}>{SITE_EN.common.tryAgain}</Button>
+              <Link className="kru-btn kru-btn--soft" href="/en">{SITE_EN.common.backHome}</Link>
+            </div>
+          </section>
+        )}
         {state.status === "error" && (
           <section className="kru-enm__card" role="alert">
             <h1>{T.loadFailed}</h1>
