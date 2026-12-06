@@ -1,7 +1,12 @@
 -- Rollback 085_membership_reminder_retry
 -- Order: 1) deploy the previous (081) membership-reminders Edge Function, 2) run this file.
 --   (The 085 function only calls RPCs; once they are dropped it sends nothing, so it can never double-send.)
--- Keeps every row and the 081 columns (via_line / via_email) so history is not lost.
+-- Keeps every row that recorded a delivery (via_line / via_email) so history is not lost.
+-- Removes rows where NO channel was ever sent (085 "unreachable" notes and failed attempts):
+--   the 081 sender treats any existing row as "already reminded" and would never retry them.
+--   (Codex review 6 Dec 2569.) Count them first if you want a record:
+--   select count(*) from public.membership_reminders_sent
+--     where line_sent_at is null and email_sent_at is null and not via_line and not via_email;
 -- Restores the 081/084 cron jobs exactly (production URL hard-coded as before — run on production only).
 do $$
 begin
@@ -35,6 +40,9 @@ select cron.schedule(
       timeout_milliseconds := 30000
     );$$
 );
+
+delete from public.membership_reminders_sent
+where line_sent_at is null and email_sent_at is null and not via_line and not via_email;
 
 drop function if exists public.note_membership_reminder_unreachable(uuid, smallint, timestamptz, text);
 drop function if exists public.finish_membership_reminder(uuid, smallint, timestamptz, boolean, text, integer);

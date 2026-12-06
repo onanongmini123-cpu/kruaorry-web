@@ -280,11 +280,22 @@ await check("browser roles cannot call the RPCs or read the config", async () =>
   }
 });
 
-await check("rollback restores the 081/084 cron jobs and 081 table shape, keeping every row", async () => {
-  const before = (await db.query("select count(*)::int n from public.membership_reminders_sent")).rows[0].n;
+await check("rollback restores the 081/084 cron jobs and 081 table shape, keeps delivered rows, clears never-sent rows", async () => {
+  const sentBefore = (await db.query(
+    "select count(*)::int n from public.membership_reminders_sent where line_sent_at is not null or email_sent_at is not null or via_line or via_email")).rows[0].n;
+  const unsentBefore = (await db.query(
+    "select count(*)::int n from public.membership_reminders_sent where line_sent_at is null and email_sent_at is null and not via_line and not via_email")).rows[0].n;
+  assert.ok(sentBefore > 0 && unsentBefore > 0, "test needs both kinds of rows");
+  const unsentKey = (await db.query(
+    "select subscription_id, threshold_days, period_end from public.membership_reminders_sent where line_sent_at is null and email_sent_at is null and not via_line and not via_email limit 1")).rows[0];
   await db.exec(rollback);
   const after = (await db.query("select count(*)::int n from public.membership_reminders_sent")).rows[0].n;
-  assert.equal(after, before);
+  assert.equal(after, sentBefore, "every row that recorded a delivery is kept; never-sent rows are removed");
+  // the 081 sender claims by inserting; for a never-sent reminder it can now insert again → it will retry
+  const reinsert = await db.query(
+    "insert into public.membership_reminders_sent (subscription_id, threshold_days, period_end) values ($1, $2, $3) on conflict do nothing returning 1",
+    [unsentKey.subscription_id, unsentKey.threshold_days, unsentKey.period_end]);
+  assert.equal(reinsert.rows.length, 1, "081 sender can retry a reminder 085 never delivered");
   const cols = (await db.query("select string_agg(column_name, ',' order by ordinal_position) c from information_schema.columns where table_name = 'membership_reminders_sent'")).rows[0].c;
   assert.equal(cols, "subscription_id,threshold_days,period_end,sent_at,via_line,via_email");
   const jobs = (await db.query("select jobname, schedule from cron.job order by jobname")).rows.map((j) => `${j.jobname} ${j.schedule}`);
