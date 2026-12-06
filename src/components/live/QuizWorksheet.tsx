@@ -8,6 +8,7 @@ import {
   answerText,
   matchGroups,
   matchLetter,
+  normalizeModes,
   trueFalseItems,
   wordBank,
   worksheetTotal,
@@ -33,7 +34,7 @@ type Props = {
  */
 export function QuizWorksheet({ title, questions, lang, withAnswers, modes = ["choice"], withWordBank = true }: Props) {
   const t = liveText(lang);
-  const parts = modes.length ? modes : (["choice"] as const);
+  const parts = normalizeModes(modes, questions);
   const single = parts.length === 1 && parts[0] === "choice";
   return (
     <>

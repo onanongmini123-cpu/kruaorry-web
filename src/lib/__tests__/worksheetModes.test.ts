@@ -2,6 +2,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { QuizWorksheet } from "@/components/live/QuizWorksheet";
+import { QuizPrintView } from "@/components/live/QuizPrintView";
 import type { LiveQuestion } from "@/lib/liveQuiz";
 import { LIVE_TEXT } from "@/lib/liveQuizText";
 import {
@@ -53,6 +54,39 @@ describe("worksheet kinds: which can be printed", () => {
     const set = [...FRUITS.slice(0, 2), q("Which is a cat?", ["", "dog"], 0, "🐱")];
     for (const mode of ["fill", "write", "match", "truefalse"] as const) expect(worksheetBlock(mode, set)).toBe("picture-answers");
     expect(availableModes(set)).toEqual(["choice"]);
+  });
+
+  it("keeps deliberate wrong answers only in multiple choice, even for a mixed set", () => {
+    const onet = [
+      q('ลักษณนามของ "จดหมาย" คือข้อใด', ["ซี่", "คัน", "แผ่น", "ฉบับ"], 3),
+      q("ข้อใดเขียนผิด", ["พยักหน้า", "กระทันหัน", "บุคลิกภาพ", "อนุญาต"], 1),
+      q("ข้อใดเขียนถูกต้อง", ["อุโมงค์", "โควต้า", "ทะยอย", "ประแป้ง"], 0),
+    ];
+    for (const mode of ["fill", "write", "match", "truefalse"] as const) {
+      expect(worksheetBlock(mode, onet)).toBe("negative-answer");
+    }
+    expect(availableModes(onet)).toEqual(["choice"]);
+    expect(normalizeModes(["write", "fill", "match"], onet)).toEqual(["choice"]);
+    const html = renderToStaticMarkup(React.createElement(QuizWorksheet, {
+      title: "ติว O-NET ป.6 ไทย", questions: onet, lang: "th", withAnswers: false, modes: ["write", "fill", "match"],
+    }));
+    expect(html).toContain(LIVE_TEXT.th.sheetInstructions);
+    expect(html).not.toContain("kru-qsheet__trace");
+    const toolbar = renderToStaticMarkup(React.createElement(QuizPrintView, {
+      title: "ติว O-NET ป.6 ไทย", questions: onet, lang: "th", slug: "test-onet",
+    }));
+    expect(toolbar).toContain(LIVE_TEXT.th.sheetModeBlocked["negative-answer"]);
+    expect(toolbar).toContain('disabled=""');
+  });
+
+  it("does not turn a 'which one' choice question into an ambiguous fill-in or match", () => {
+    const set = [q("ข้อใดเขียนถูกต้อง", ["อุโมงค์", "โควต้า", "ทะยอย", "ประแป้ง"], 0)];
+    expect(worksheetBlock("fill", set)).toBe("selection-question");
+    expect(worksheetBlock("match", set)).toBe("selection-question");
+    expect(worksheetBlock("write", set)).toBeNull();
+    expect(worksheetBlock("truefalse", set)).toBeNull();
+    const english = [q("Which word is correct?", ["receive", "recieve"], 0)];
+    expect(worksheetBlock("fill", english)).toBe("selection-question");
   });
 
   it("normalizes a pick to known, printable kinds in the fixed order, never empty", () => {
