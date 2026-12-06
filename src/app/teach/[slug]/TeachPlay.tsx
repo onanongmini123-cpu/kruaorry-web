@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Smartphone } from "lucide-react";
 import type { LiveQuizSet } from "@/lib/liveQuiz";
 import type { PlayMode } from "@/lib/liveQuizModes";
@@ -12,10 +12,16 @@ import { BoxesMode } from "../../app/live/modes/BoxesMode";
 import { CardsMode } from "../../app/live/modes/CardsMode";
 import { MatchMode } from "../../app/live/modes/MatchMode";
 import { WheelMode } from "../../app/live/modes/WheelMode";
+import { LadderMode } from "../../app/live/modes/ladder/LadderMode";
+import { borrowSpares } from "../../app/live/modes/ladder/borrowSpares";
+import { ladderText } from "../../app/live/modes/ladder/ladderText";
+import type { LibraryGrade, LibrarySubject } from "@/lib/liveQuizLibrary";
 import "../../app/live/live.css";
 import "../../app/live/modes/modes.css";
 
 type ScreenMode = Exclude<PlayMode, "live">;
+/** บันไดดาว: a team game on the screen, kept apart from the play modes of "สร้างเกมเอง". */
+type Playing = ScreenMode | "ladder";
 
 const SCREEN_MODES: { mode: ScreenMode; icon: string }[] = [
   { mode: "boxes", icon: "🎁" },
@@ -87,6 +93,7 @@ export function TeachPlay({
   save,
   live,
   lang: pageLang = "th",
+  spareSource,
 }: {
   slug: string;
   questionSets: Pick<TeachingQuestionSet, "id" | "label" | "saveTitle" | "questions" | "bestFor">[];
@@ -95,12 +102,15 @@ export function TeachPlay({
   live?: LiveOffer | null;
   /** The page's language; the game starts in it whatever the browser language. */
   lang?: LiveLang;
+  /** A library set: บันไดดาว may borrow spare questions from sets of the same subject and grade. */
+  spareSource?: { code: string; title: string; subject: LibrarySubject; grade: LibraryGrade } | null;
 }) {
   const [lang, setLang] = useState<LiveLang>(pageLang);
   const w = WORDS[pageLang];
   const [themeId] = useLiveTheme();
   const [chosenId, setChosenId] = useState(questionSets[0]?.id ?? "");
-  const [playing, setPlaying] = useState<ScreenMode | null>(null);
+  const [playing, setPlaying] = useState<Playing | null>(null);
+  const loadSpares = useCallback(() => (spareSource ? borrowSpares(spareSource) : Promise.resolve([])), [spareSource]);
   const chosen = questionSets.find((set) => set.id === chosenId) ?? questionSets[0];
 
   // The game covers the page; the page underneath should not scroll with it.
@@ -114,7 +124,7 @@ export function TeachPlay({
   if (!chosen) return null;
   const set: LiveQuizSet = { id: `teach-${slug}-${chosen.id}`, title: chosen.saveTitle, questions: chosen.questions, updatedAt: "" };
 
-  const open = (mode: ScreenMode) => {
+  const open = (mode: Playing) => {
     trackEvent("teaching_set_play", { slug, mode, stage: chosen.id });
     setPlaying(mode);
   };
@@ -163,6 +173,14 @@ export function TeachPlay({
             </button>
           </li>
         ))}
+        <li>
+          <button type="button" className="kru-teachplay__ladder" onClick={() => open("ladder")} data-best="false">
+            <span className="kru-teachplay__icon" aria-hidden="true">⭐</span>
+            <span className="kru-teachplay__name">{ladderText(pageLang).modeName}</span>
+            <span className="kru-teachplay__desc">{ladderText(pageLang).modeDesc}</span>
+            <span className="kru-teachplay__tag">{pageLang === "en" ? "New" : "ใหม่"}</span>
+          </button>
+        </li>
       </ul>
 
       {save !== null && <div className="kru-teachplay__live">
@@ -186,6 +204,7 @@ export function TeachPlay({
           {playing === "wheel" && <WheelMode {...common} />}
           {playing === "cards" && <CardsMode {...common} />}
           {playing === "match" && <MatchMode {...common} />}
+          {playing === "ladder" && <LadderMode {...common} loadSpares={spareSource ? loadSpares : undefined} />}
         </div>
       )}
     </div>
