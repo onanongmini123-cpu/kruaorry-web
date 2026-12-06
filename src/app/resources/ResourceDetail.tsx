@@ -3,6 +3,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { ArrowLeft, ArrowRight, BookOpen, Lock } from "lucide-react";
 import { Badge, ResourceCard, Tag } from "@/components/ui";
 import { PublicTopBar } from "@/components/PublicTopBar";
+import { TrialInvite } from "@/components/TrialInvite";
 import { EnglishOffer } from "@/components/LangSwitch";
 import { TrackedAnchor } from "@/components/analytics/TrackedAnchor";
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
@@ -175,6 +176,7 @@ export async function ResourceDetail({ resourceKey: key, lang }: { resourceKey: 
       {!en && <EnglishOffer />}
 
       <main className="kru-detail__main">
+        <TrialInvite lang={lang} />
         <Link href={`${prefix}/resources`} className="kru-detail__back"><ArrowLeft size={17} aria-hidden="true" />{t.back}</Link>
 
         <div className="kru-detail__top">

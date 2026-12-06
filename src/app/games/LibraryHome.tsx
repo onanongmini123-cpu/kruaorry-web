@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { PublicTopBar } from "@/components/PublicTopBar";
+import { TrialInvite } from "@/components/TrialInvite";
 import { EnglishOffer } from "@/components/LangSwitch";
 import { Mascot } from "@/components/Mascot";
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
@@ -233,6 +234,7 @@ export function LibraryHome({ raw, lang }: { raw: Raw; lang: LiveLang }) {
       <PublicTopBar actionHref="/app/live" actionLabel={t.makeOwn} lang={{ current: lang, thHref, enHref, label: t.langNav }} />
       {lang === "th" && <EnglishOffer />}
       <main className="kru-fg__main">
+        <TrialInvite lang={lang} />
         <Hero {...shared} />
         <SubjectTiles {...shared} />
         <GradeChips {...shared} />
