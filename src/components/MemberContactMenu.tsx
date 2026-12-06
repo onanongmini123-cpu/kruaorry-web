@@ -5,7 +5,29 @@ import { MessageCircle, MessagesSquare, X } from "lucide-react";
 import { LINE_OA_URL, MESSENGER_URL } from "@/lib/config";
 import { APP_VERSION } from "@/lib/appVersion";
 
-export function MemberContactMenu() {
+const CONTACT_TH = {
+  dialog: "ช่องทางติดต่อแอดมิน",
+  title: "ติดต่อทีมงาน",
+  lead: "เลือกช่องทางที่สะดวกได้เลยค่ะ",
+  version: "เวอร์ชันแอป ",
+  closeMenu: "ปิดเมนูติดต่อแอดมิน",
+  contact: "ติดต่อแอดมิน",
+  close: "ปิด",
+};
+
+const CONTACT_EN: typeof CONTACT_TH = {
+  dialog: "Ways to contact the team",
+  title: "Contact the team",
+  lead: "Pick whichever is easiest for you.",
+  version: "App version ",
+  closeMenu: "Close the contact menu",
+  contact: "Contact us",
+  close: "Close",
+};
+
+/** "en" on the English member area (/en/app, เว็บ 2 ภาษา); Thai stays the default. */
+export function MemberContactMenu({ lang = "th" }: { lang?: "th" | "en" }) {
+  const T = lang === "en" ? CONTACT_EN : CONTACT_TH;
   const [open, setOpen] = useState(false);
   const firstLinkRef = useRef<HTMLAnchorElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -26,10 +48,10 @@ export function MemberContactMenu() {
   return (
     <div className="kru-contact-fab">
       {open && (
-        <div id="member-contact-menu" role="dialog" aria-label="ช่องทางติดต่อแอดมิน" className="kru-contact-fab__menu">
+        <div id="member-contact-menu" role="dialog" aria-label={T.dialog} className="kru-contact-fab__menu">
           <div>
-            <strong>ติดต่อทีมงาน</strong>
-            <p>เลือกช่องทางที่สะดวกได้เลยค่ะ</p>
+            <strong>{T.title}</strong>
+            <p>{T.lead}</p>
           </div>
           <a
             ref={firstLinkRef}
@@ -53,21 +75,21 @@ export function MemberContactMenu() {
             Messenger
           </a>
           {/* Quote this to the team so they know which build you are using. */}
-          <p className="kru-contact-fab__version">เวอร์ชันแอป {APP_VERSION}</p>
+          <p className="kru-contact-fab__version">{T.version}{APP_VERSION}</p>
         </div>
       )}
       <button
         ref={triggerRef}
         type="button"
         className="kru-contact-fab__trigger"
-        aria-label={open ? "ปิดเมนูติดต่อแอดมิน" : "ติดต่อแอดมิน"}
+        aria-label={open ? T.closeMenu : T.contact}
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-controls="member-contact-menu"
         onClick={() => setOpen((current) => !current)}
       >
         {open ? <X size={22} aria-hidden="true" /> : <MessageCircle size={22} aria-hidden="true" />}
-        <span>{open ? "ปิด" : "ติดต่อแอดมิน"}</span>
+        <span>{open ? T.close : T.contact}</span>
       </button>
     </div>
   );

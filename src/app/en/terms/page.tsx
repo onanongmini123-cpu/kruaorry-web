@@ -14,7 +14,7 @@ const line = <a href={LINE_OA_URL} target="_blank" rel="noopener noreferrer" ref
 
 export default function EnglishTermsPage() {
   return (
-    <LegalPage title="Terms of Use" updated="Last updated: October 2026" thaiHref="/terms" thaiTitle="เงื่อนไขการใช้งาน">
+    <LegalPage title="Terms of Use" updated="Last updated: October 2026" thaiTitle="เงื่อนไขการใช้งาน">
       <section>
         <h2 style={h2Style}>1. About the service</h2>
         <p>
@@ -34,7 +34,7 @@ export default function EnglishTermsPage() {
       <section>
         <h2 style={h2Style}>3. Payments and plan upgrades</h2>
         <p>
-          Please create an application and a reference number on the <Link href="/membership" lang="th">membership page</Link> first, then contact our team on {line} for the details and to report your payment.
+          Please create an application and a reference number on the <Link href="/en/membership">membership page</Link> first, then contact our team on {line} for the details and to report your payment.
           Our team grants access only after checking that the money has actually arrived and confirming it in the system.
         </p>
         <p style={{ marginTop: 8 }}>

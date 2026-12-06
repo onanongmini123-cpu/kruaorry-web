@@ -38,6 +38,9 @@ vi.mock("@/app/resources/data", () => ({
 vi.mock("next/navigation", () => ({
   notFound: () => { throw new Error("notFound"); },
   permanentRedirect: (to: string) => { throw new Error(`redirect ${to}`); },
+  // ไทย | English and "View in English" change the language in place (router.refresh only).
+  useRouter: () => ({ refresh: () => {}, push: () => {}, replace: () => {}, prefetch: () => {} }),
+  usePathname: () => "/",
 }));
 
 async function render(node: unknown): Promise<string> {
@@ -64,9 +67,9 @@ describe("English library (/en/resources)", () => {
     expect(html).toContain(`href="/en/resources/${id(2)}"`);
     expect(html).toContain('href="/en/login?mode=signup"');
     expect(html.match(/Content in Thai/g)?.length).toBe(3);
-    // The only link to a Thai page is the ไทย | English switch's ไทย, to the same page in Thai.
-    expect(html.replace(/<nav class="kru-langswitch[\s\S]*?<\/nav>/, "")).not.toMatch(/href="\/(resources|login|games|membership|app)\b/);
-    expect(html).toMatch(/<a[^>]*href="\/resources"[^>]*>(<[^>]+>)*ไทย/);
+    // No link to a Thai page: ไทย in the ไทย | English switch is a button that changes this page in place.
+    expect(html).not.toMatch(/href="\/(resources|login|games|membership|app)\b/);
+    expect(html).toMatch(/<button type="button" lang="th"[^>]*>(<[^>]+>)*ไทย/);
     // Only the resources' own words and the ไทย | English switch are Thai.
     expect(thaiIn(html).filter((text) => !isResourceText(text) && text !== "ไทย")).toEqual([]);
   });

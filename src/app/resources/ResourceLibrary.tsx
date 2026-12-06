@@ -12,10 +12,11 @@ import {
   resourceDiscoveryHref,
   type ResourceAccessFilter,
 } from "@/lib/resourceDiscovery";
-import { RESOURCE_GRADE_OPTIONS, formatResourceGradesEn } from "@/lib/resourceGrades";
-import { DELIVERY_TYPE_LABEL_EN, RESOURCE_TYPE_OPTIONS, type ResourceTypeFilter } from "@/lib/resourceMeta";
+import { RESOURCE_GRADE_OPTIONS } from "@/lib/resourceGrades";
+import { RESOURCE_TYPE_OPTIONS, type ResourceTypeFilter } from "@/lib/resourceMeta";
 import { publicFreeAccountAction } from "@/lib/publicAuthState";
-import { ACCESS_TIER_LABEL_EN, accessTier } from "@/lib/resourceAccess";
+import { accessTier } from "@/lib/resourceAccess";
+import { ACCESS_FILTER_OPTIONS_EN, RESOURCE_TYPE_OPTIONS_EN, gradeOptionEn } from "@/lib/resourceFilterOptionsEn";
 import { forEnglishPage } from "@/lib/resourceContentLanguage";
 import { resourceHrefEn } from "@/lib/resourceUrl";
 import { ENGLISH_MEMBER_HOME } from "@/lib/authReturnPath";
@@ -77,25 +78,6 @@ const EN: typeof TH = {
   retry: SITE_EN.common.tryAgain,
 };
 
-const RESOURCE_TYPE_OPTIONS_EN: typeof RESOURCE_TYPE_OPTIONS = [
-  { value: "all", label: SITE_EN.library.allTypes },
-  { value: "online", label: DELIVERY_TYPE_LABEL_EN.web_app },
-  { value: "template", label: DELIVERY_TYPE_LABEL_EN.google_template },
-  { value: "form", label: DELIVERY_TYPE_LABEL_EN.google_form },
-  { value: "file", label: DELIVERY_TYPE_LABEL_EN.file_download },
-];
-
-const ACCESS_FILTER_OPTIONS_EN: typeof ACCESS_FILTER_OPTIONS = [
-  { value: "all", label: SITE_EN.library.allAccess },
-  { value: "free", label: ACCESS_TIER_LABEL_EN.free },
-  { value: "member", label: ACCESS_TIER_LABEL_EN.member },
-  { value: "pro", label: ACCESS_TIER_LABEL_EN.pro },
-];
-
-function gradeOptionEn(value: string): string {
-  return value === "vocational" ? SITE_EN.grades.vocational : formatResourceGradesEn([value]);
-}
-
 /**
  * The resource library, in Thai (/resources) or English (/en/resources, เว็บ 2 ภาษา 5 ธ.ค. 2569).
  * The Thai page shows exactly what it showed before; the English one has English labels and shows
@@ -130,7 +112,7 @@ export async function ResourceLibrary({ params, lang }: { params: Awaited<Search
         actionLabel={accountAction.label}
         lang={{ current: lang, thHref: resourceDiscoveryHref("/resources", filters), enHref: resourceDiscoveryHref("/en/resources", filters), label: en ? SITE_EN.common.language : "ภาษา" }}
       />
-      {!en && <EnglishOffer enHref={resourceDiscoveryHref("/en/resources", filters)} />}
+      {!en && <EnglishOffer />}
 
       <main>
         {result.status === "ready" && hasFilters && (

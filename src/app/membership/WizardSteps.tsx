@@ -6,8 +6,9 @@ import { ArrowLeft, Check } from "lucide-react";
 import { Badge, Button } from "@/components/ui";
 import type { UpgradeRequest } from "@/lib/data";
 import { applicationHistory } from "@/lib/membershipHistory";
-import { formatThaiDate, membershipApplicationPlanLabel, resolvedStatusCopy } from "@/lib/membershipCopy";
-import { START_HINT } from "@/lib/membershipPlanCopy";
+import { membershipApplicationPlanLabel } from "@/lib/membershipCopy";
+import { membershipDate, membershipText, resolvedStatusWords, startHint } from "@/lib/membershipText";
+import type { SiteLang } from "@/lib/siteLang";
 import { LINE_OA_URL } from "@/lib/config";
 import { ReferenceLine, TransferAmount, TransferMethods } from "./PaymentFlow";
 
@@ -115,6 +116,7 @@ export function PlanStep({
   notices,
   onSelect,
   focusHeading,
+  lang = "th",
 }: {
   cards: PlanCardView[];
   benefits: string[];
@@ -127,10 +129,12 @@ export function PlanStep({
   notices?: ReactNode;
   onSelect: (planId: "founder" | "teacher") => void;
   focusHeading: boolean;
+  lang?: SiteLang;
 }) {
+  const t = membershipText(lang);
   return (
-    <StepFrame title="เลือกแพ็กที่ต้องการ" focusHeading={focusHeading}>
-      <div className="kru-cards" role="radiogroup" aria-label="เลือกแพ็กสมาชิก">
+    <StepFrame title={t.choosePlan} focusHeading={focusHeading}>
+      <div className="kru-cards" role="radiogroup" aria-label={t.choosePlanAria}>
         {cards.map((card) => {
           const unavailable = card.unavailableLabel !== null;
           return (
@@ -154,7 +158,7 @@ export function PlanStep({
       </div>
 
       {billing ? (
-        <div className="kru-billing" role="radiogroup" aria-label="เลือกรอบการชำระ">
+        <div className="kru-billing" role="radiogroup" aria-label={t.chooseBilling}>
           {billing.options.map((option) => (
             <button
               key={option.value}
@@ -188,7 +192,8 @@ export function PlanStep({
           )}
         </StepActions>
       ) : null}
-      {cta ? <p className="kru-hint">{START_HINT}</p> : null}
+      {cta ? <p className="kru-hint">{startHint(lang)}</p> : null}
+      {t.thaiTransferNote ? <p className="kru-hint">{t.thaiTransferNote}</p> : null}
       {trial ? (
         <div className="kru-trial">
           {trial.label ? (
@@ -230,6 +235,7 @@ export function PendingSummary({
   onContinue,
   extra,
   focusHeading,
+  lang = "th",
 }: {
   planLabel: string;
   amountThb: number;
@@ -237,13 +243,15 @@ export function PendingSummary({
   /** A conversion offer or the reason payment is blocked. */
   extra?: ReactNode;
   focusHeading: boolean;
+  lang?: SiteLang;
 }) {
+  const t = membershipText(lang);
   return (
-    <StepFrame title="ใบสมัครของคุณ" lead={`${planLabel} · ${amountThb.toLocaleString("th-TH")} บาท`} focusHeading={focusHeading}>
+    <StepFrame title={t.yourApplication} lead={`${planLabel} · ${t.baht(amountThb)}`} focusHeading={focusHeading}>
       {extra}
       {onContinue ? (
         <StepActions>
-          <Button type="button" size="lg" block onClick={onContinue}>ไปโอนเงิน</Button>
+          <Button type="button" size="lg" block onClick={onContinue}>{t.goTransfer}</Button>
         </StepActions>
       ) : null}
     </StepFrame>
@@ -261,6 +269,7 @@ export function TransferStep({
   onNext,
   onAlreadySent,
   focusHeading,
+  lang = "th",
 }: {
   application: StepApplication;
   referenceCopied: boolean;
@@ -271,33 +280,40 @@ export function TransferStep({
   /** "ส่งสลิปแล้ว? ดูสถานะ": for someone who already sent the slip from another device. */
   onAlreadySent: () => void;
   focusHeading: boolean;
+  lang?: SiteLang;
 }) {
+  const t = membershipText(lang);
   return (
-    <StepFrame title="โอนเงิน" focusHeading={focusHeading}>
-      <LegacyReportNote reportedAt={legacyReportedAt} />
-      <TransferAmount amountThb={application.quotedAmountThb} />
+    <StepFrame title={t.transferTitle} focusHeading={focusHeading}>
+      <LegacyReportNote reportedAt={legacyReportedAt} lang={lang} />
+      <TransferAmount amountThb={application.quotedAmountThb} lang={lang} />
+      {t.thaiTransferNote ? <p className="kru-transfer-note">{t.thaiTransferNote}</p> : null}
       <TransferMethods
         key={`${application.id}:${application.quotedAmountThb}`}
         applicationId={application.id}
         amountThb={application.quotedAmountThb}
         referenceCode={application.referenceCode}
+        lang={lang}
       />
-      <ReferenceLine referenceCode={application.referenceCode} copied={referenceCopied} onCopy={onCopyReference} />
+      <ReferenceLine referenceCode={application.referenceCode} copied={referenceCopied} onCopy={onCopyReference} lang={lang} />
       <StepActions>
-        <Button type="button" size="lg" block onClick={onNext}>โอนแล้ว ไปส่งสลิป</Button>
-        <Button type="button" variant="ghost" icon={ArrowLeft} block onClick={onBack}>ย้อนกลับ</Button>
+        <Button type="button" size="lg" block onClick={onNext}>{t.transferredNext}</Button>
+        <Button type="button" variant="ghost" icon={ArrowLeft} block onClick={onBack}>{t.back}</Button>
       </StepActions>
-      <TextAction onClick={onAlreadySent}>ส่งสลิปแล้ว? ดูสถานะ</TextAction>
+      <TextAction onClick={onAlreadySent}>{t.alreadySent}</TextAction>
+      <style jsx>{`
+        .kru-transfer-note { margin: 0; text-align: center; color: var(--text-muted); font-size: var(--fs-14); }
+      `}</style>
     </StepFrame>
   );
 }
 
 /** An application from the old flow may carry a web "payment reported" time; it is not a slip received by staff. */
-function LegacyReportNote({ reportedAt }: { reportedAt: string | null }) {
+function LegacyReportNote({ reportedAt, lang = "th" }: { reportedAt: string | null; lang?: SiteLang }) {
   if (!reportedAt) return null;
   return (
     <p role="status" className="kru-legacy-note">
-      ระบบมีสถานะแจ้งชำระเดิมเมื่อ {formatThaiDate(reportedAt)} · ยังไม่ถือว่าทีมงานรับสลิป และยังต้องรอยืนยันยอดจริง
+      {membershipText(lang).legacyReported(membershipDate(reportedAt, lang))}
       <style jsx>{`
         .kru-legacy-note { margin: 0; padding: var(--sp-4); border-radius: var(--r-md); background: var(--status-info-bg); color: var(--status-info-fg); overflow-wrap: anywhere; }
       `}</style>
@@ -316,6 +332,7 @@ export function SlipStep({
   onSent,
   onBack,
   focusHeading,
+  lang = "th",
 }: {
   href: string;
   copyFirst: boolean;
@@ -327,11 +344,13 @@ export function SlipStep({
   onSent: () => void;
   onBack: () => void;
   focusHeading: boolean;
+  lang?: SiteLang;
 }) {
+  const t = membershipText(lang);
   return (
     <StepFrame
-      title="ส่งสลิปทาง LINE"
-      lead="กดปุ่มด้านล่าง แชตจะเปิดพร้อมข้อความ แนบรูปสลิปแล้วกดส่ง"
+      title={t.slipTitle}
+      lead={t.slipLead}
       focusHeading={focusHeading}
     >
       <StepActions>
@@ -345,14 +364,14 @@ export function SlipStep({
           aria-describedby="kru-slip-feedback"
           data-copy-first={copyFirst ? "true" : "false"}
         >
-          เปิด LINE ส่งสลิป
+          {t.openLine}
         </a>
-        <Button type="button" variant="secondary" size="lg" block onClick={onSent}>ฉันส่งสลิปใน LINE แล้ว</Button>
+        <Button type="button" variant="secondary" size="lg" block onClick={onSent}>{t.slipSent}</Button>
       </StepActions>
       <p id="kru-slip-feedback" role="status" className="kru-slip__feedback">{feedback ?? ""}</p>
       {fallbackMessage ? <output className="kru-slip__fallback">{fallbackMessage}</output> : null}
-      <p className="kru-slip__privacy">เว็บไม่เก็บรูปสลิป ส่งทาง LINE ที่เดียว</p>
-      <TextAction onClick={onBack} backArrow>ย้อนกลับไปดูเลขบัญชี</TextAction>
+      <p className="kru-slip__privacy">{t.slipPrivacy}</p>
+      <TextAction onClick={onBack} backArrow>{t.backToAccount}</TextAction>
       <style jsx>{`
         .kru-slip__feedback { margin: 0; min-height: 1.5em; color: var(--status-success-fg); font-weight: var(--fw-semibold); overflow-wrap: anywhere; text-align: center; }
         .kru-slip__feedback:empty { min-height: 0; }
@@ -373,6 +392,7 @@ export function WaitingStep({
   onCopyReference,
   onBackToSlip,
   focusHeading,
+  lang = "th",
 }: {
   referenceCode: string;
   referenceCopied: boolean;
@@ -381,17 +401,19 @@ export function WaitingStep({
   onCopyReference: (referenceCode: string) => void;
   onBackToSlip: () => void;
   focusHeading: boolean;
+  lang?: SiteLang;
 }) {
+  const t = membershipText(lang);
   return (
-    <StepFrame title="รอครูอรรี่ตรวจสลิป" lead="ถ้าส่งสลิปใน LINE แล้ว ครูอรรี่จะตรวจสอบภายใน 1 วันทำการ หน้านี้จะอัปเดตเอง" focusHeading={focusHeading}>
+    <StepFrame title={t.waitTitle} lead={t.waitLead} focusHeading={focusHeading}>
       <div className="kru-wait__icon" aria-hidden="true">⏳</div>
       {slipReceivedAt ? (
-        <p role="status" className="kru-wait__received">ทีมงานบันทึกสลิปจาก LINE ไว้เมื่อ {formatThaiDate(slipReceivedAt)} · กำลังตรวจยอดจริง</p>
+        <p role="status" className="kru-wait__received">{t.slipReceived(membershipDate(slipReceivedAt, lang))}</p>
       ) : null}
-      <LegacyReportNote reportedAt={legacyReportedAt} />
-      <ReferenceLine referenceCode={referenceCode} copied={referenceCopied} onCopy={onCopyReference} />
+      <LegacyReportNote reportedAt={legacyReportedAt} lang={lang} />
+      <ReferenceLine referenceCode={referenceCode} copied={referenceCopied} onCopy={onCopyReference} lang={lang} />
       <StepActions>
-        <Button type="button" variant="secondary" size="lg" block onClick={onBackToSlip}>ยังไม่ได้แนบสลิปในแชต? กลับไปส่ง</Button>
+        <Button type="button" variant="secondary" size="lg" block onClick={onBackToSlip}>{t.notAttached}</Button>
       </StepActions>
       <style jsx>{`
         .kru-wait__icon { font-size: 3rem; text-align: center; line-height: 1; }
@@ -408,6 +430,7 @@ export function ApprovedPanel({
   periodEnd,
   href,
   actionLabel,
+  lang = "th",
 }: {
   planName: string;
   /** The member watched this application get approved in this visit. */
@@ -415,11 +438,13 @@ export function ApprovedPanel({
   periodEnd: string | null;
   href: string;
   actionLabel: string;
+  lang?: SiteLang;
 }) {
+  const t = membershipText(lang);
   return (
     <section className="kru-approved" aria-live="polite">
-      <h2>{celebrate ? `🎉 ยินดีด้วย ใช้งาน ${planName} ได้แล้ว` : `สิทธิ์ ${planName} ใช้งานอยู่`}</h2>
-      {periodEnd ? <p>สิ้นสุดรอบสมาชิก {formatThaiDate(periodEnd)}</p> : null}
+      <h2>{celebrate ? t.celebrate(planName) : t.planActive(planName)}</h2>
+      {periodEnd ? <p>{t.periodEnds(membershipDate(periodEnd, lang))}</p> : null}
       <Link className="kru-btn kru-btn--primary kru-btn--lg kru-btn--block" href={href}>{actionLabel}</Link>
       <style jsx>{`
         .kru-approved { display: grid; gap: var(--sp-4); text-align: center; padding: var(--sp-5); border: 1px solid var(--border-brand); border-radius: var(--r-card); background: var(--purple-50); }
@@ -432,14 +457,15 @@ export function ApprovedPanel({
 }
 
 /** Declined after a slip was sent: say so plainly, point to LINE, offer a new application. */
-export function RejectedPanel({ onStartOver, focusHeading }: { onStartOver: () => void; focusHeading: boolean }) {
+export function RejectedPanel({ onStartOver, focusHeading, lang = "th" }: { onStartOver: () => void; focusHeading: boolean; lang?: SiteLang }) {
+  const t = membershipText(lang);
   return (
-    <StepFrame title="ใบสมัครนี้ไม่ผ่าน กรุณาทักครูอรรี่ทาง LINE" focusHeading={focusHeading}>
+    <StepFrame title={t.rejected} focusHeading={focusHeading}>
       <StepActions>
         <a className="kru-btn kru-btn--primary kru-btn--lg kru-btn--block" href={LINE_OA_URL} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
-          ทักครูอรรี่ทาง LINE
+          {t.messageOnLine}
         </a>
-        <Button type="button" variant="secondary" size="lg" block onClick={onStartOver}>สมัครใหม่</Button>
+        <Button type="button" variant="secondary" size="lg" block onClick={onStartOver}>{t.startOver}</Button>
       </StepActions>
     </StepFrame>
   );
@@ -448,22 +474,23 @@ export function RejectedPanel({ onStartOver, focusHeading }: { onStartOver: () =
 /* ------------------------------------------------------------------ history */
 
 /** Older applications, collapsed at the bottom so they never compete with the current step. */
-export function ApplicationHistory({ applications }: { applications: readonly UpgradeRequest[] }) {
+export function ApplicationHistory({ applications, lang = "th" }: { applications: readonly UpgradeRequest[]; lang?: SiteLang }) {
   const items = applicationHistory(applications);
   if (items.length === 0) return null;
+  const t = membershipText(lang);
   return (
     <details className="kru-history">
-      <summary>ประวัติใบสมัคร ({items.length})</summary>
+      <summary>{t.history(items.length)}</summary>
       <ul>
         {items.map((application) => {
-          const copy = resolvedStatusCopy(application);
+          const copy = resolvedStatusWords(application, lang);
           return (
             <li key={application.id}>
               <div className="kru-history__row">
                 <strong>{application.referenceCode}</strong>
                 <Badge tone={copy.tone}>{copy.label}</Badge>
               </div>
-              <small>{membershipApplicationPlanLabel(application.planId)} · {application.quotedAmountThb.toLocaleString("th-TH")} บาท · {formatThaiDate(application.createdAt)}</small>
+              <small>{membershipApplicationPlanLabel(application.planId)} · {t.baht(application.quotedAmountThb)} · {membershipDate(application.createdAt, lang)}</small>
             </li>
           );
         })}

@@ -20,9 +20,11 @@ type Props = {
   name: string;
   size?: number;
   style?: CSSProperties;
+  /** "en" on the English member area: the picture's name is read in English. */
+  lang?: "th" | "en";
 };
 
-export function ProfileAvatar({ supabase, avatarPath, name, size = 40, style }: Props) {
+export function ProfileAvatar({ supabase, avatarPath, name, size = 40, style, lang = "th" }: Props) {
   const [signedAvatar, setSignedAvatar] = useState<{ path: string; url: string } | null>(null);
   const [cacheRevision, setCacheRevision] = useState(0);
   const url = avatarPath
@@ -62,7 +64,7 @@ export function ProfileAvatar({ supabase, avatarPath, name, size = 40, style }: 
   return (
     <span
       className="kru-profile-avatar"
-      aria-label={url ? `รูปโปรไฟล์ของ ${name}` : `อักษรย่อของ ${name}`}
+      aria-label={lang === "en" ? (url ? `Profile picture of ${name}` : `Initials of ${name}`) : url ? `รูปโปรไฟล์ของ ${name}` : `อักษรย่อของ ${name}`}
       style={{ width: size, height: size, ...style }}
     >
       {url ? <img src={url} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" /> : initials}

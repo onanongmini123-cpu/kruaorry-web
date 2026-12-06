@@ -4,6 +4,7 @@ import "./globals.css";
 import { DEFAULT_SHARE_IMAGE, SITE_ORIGIN } from "@/lib/site";
 import { VercelAnalytics } from "@/components/analytics/VercelAnalytics";
 import { SiteVisitBeacon } from "@/components/analytics/SiteVisitBeacon";
+import { LangScope } from "@/components/SiteLang";
 
 // Fonts live in the project (src/fonts, SIL Open Font License, see src/fonts/README.md)
 // so a build never has to reach Google Fonts. The files are the same woff2 files Google
@@ -90,7 +91,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${anuphanLatin.variable} ${anuphanThai.variable} ${plexThaiLatin.variable} ${plexThaiThai.variable} ${plexMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        {children}
+        {/* Thai unless an English page (/en layout) or the visitor's choice says otherwise (SiteLang.tsx). */}
+        <LangScope lang="th" depth={0}>{children}</LangScope>
         <VercelAnalytics />
         <SiteVisitBeacon />
       </body>

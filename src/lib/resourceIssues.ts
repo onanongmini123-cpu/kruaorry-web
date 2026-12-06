@@ -47,6 +47,21 @@ export const ISSUE_CATEGORY_LABELS: Record<ResourceIssueCategory, string> = Obje
   EXTENDED_ISSUE_OPTIONS.map((option) => [option.value, option.label]),
 ) as Record<ResourceIssueCategory, string>;
 
-export function issueOptions(extended: boolean): readonly IssueOption[] {
-  return extended ? EXTENDED_ISSUE_OPTIONS : BASE_ISSUE_OPTIONS;
+/** English names of the problem types (the English member area, เว็บ 2 ภาษา). */
+const ISSUE_LABEL_EN: Record<ResourceIssueCategory, string> = {
+  wrong_content: "Wrong content",
+  wrong_answer: "Wrong answer key",
+  cannot_play: "Won't play",
+  no_sound: "No sound",
+  camera_issue: "Camera doesn't work",
+  mobile_layout: "Looks wrong on a phone",
+  cannot_download: "Can't download",
+  broken_link: "Broken link",
+  cannot_open: "Won't open",
+  other: "Something else",
+};
+
+export function issueOptions(extended: boolean, lang: "th" | "en" = "th"): readonly IssueOption[] {
+  const options = extended ? EXTENDED_ISSUE_OPTIONS : BASE_ISSUE_OPTIONS;
+  return lang === "en" ? options.map((option) => ({ ...option, label: ISSUE_LABEL_EN[option.value] ?? option.label })) : options;
 }

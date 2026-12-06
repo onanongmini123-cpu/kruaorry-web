@@ -172,7 +172,7 @@ export async function ResourceDetail({ resourceKey: key, lang }: { resourceKey: 
         actionLabel={t.library}
         lang={{ current: lang, thHref: lookup.canonicalPath, enHref: `/en${lookup.canonicalPath}`, label: en ? SITE_EN.common.language : "ภาษา" }}
       />
-      {!en && <EnglishOffer enHref={`/en${lookup.canonicalPath}`} />}
+      {!en && <EnglishOffer />}
 
       <main className="kru-detail__main">
         <Link href={`${prefix}/resources`} className="kru-detail__back"><ArrowLeft size={17} aria-hidden="true" />{t.back}</Link>

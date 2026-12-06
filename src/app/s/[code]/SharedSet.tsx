@@ -59,7 +59,7 @@ export async function SharedSetPage({ code, lang }: { code: string; lang: LiveLa
     <div className="kru-teach">
       <TrackOnMount event="shared_set_view" properties={{ lang }} />
       <PublicTopBar actionHref="/app/live" actionLabel={words.makeOwn} lang={{ current: lang, thHref: sharedSetPath(code, "th"), enHref: sharedSetPath(code, "en"), label: words.langNav }} />
-      {lang === "th" && <EnglishOffer enHref={sharedSetPath(code, "en")} />}
+      {lang === "th" && <EnglishOffer />}
       <main className="kru-teach__main">
         <header className="kru-teach__hero">
           <p className="kru-teach__eyebrow">{t.sharedKicker}</p>

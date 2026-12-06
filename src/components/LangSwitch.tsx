@@ -1,39 +1,85 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-import Link from "next/link";
+import { useState, useSyncExternalStore } from "react";
 import { Globe, X } from "lucide-react";
-import type { LiveLang } from "@/lib/liveQuizText";
 import { offersEnglish } from "@/lib/libraryText";
-import { chosenLiveLang, rememberLiveLang } from "@/lib/useLiveLang";
+import { chosenLiveLang } from "@/lib/useLiveLang";
+import { chooseSiteLang, useSiteLang } from "@/components/SiteLang";
+import type { SiteLang } from "@/lib/siteLang";
 import "./LangSwitch.css";
 
 /**
- * ไทย | English on the "เกมจากเพื่อนครู" pages (ครูเลือก 5 ธ.ค.). Each side is a real link to the
- * same page in that language (/games… or /en/games…); pressing one also remembers the choice,
- * so "สร้างเกมเอง" and the live quiz open in the same language.
+ * ไทย | English (เว็บ 2 ภาษา, ครูเลือก 6 ธ.ค.: แปลหน้าเดิม แบบ Kahoot). Pressing one changes the
+ * language of this page where it is: the address, what was typed and chosen all stay, and the
+ * choice is remembered for every page (SiteLang.tsx). Pages whose words all live in the browser
+ * (`inPlace`: membership, member area, sign-in) just re-draw; pages drawn on the server load again
+ * at the same address (the proxy draws them in the chosen language). While that happens the buttons
+ * wait, so a second press cannot send the page back.
  */
-export function LangSwitch({ current, thHref, enHref, label, shortOnPhones = false }: {
-  current: LiveLang;
-  thHref: string;
-  enHref: string;
+
+/** A page drawn on the server: load this same address again, now in the chosen language. */
+function loadAgainHere() {
+  window.location.reload();
+}
+export function LangSwitch({ label, shortOnPhones = false, inPlace = false }: {
   label: string;
-  /** TH | EN on narrow phones, where the header holds more buttons (the English home page). */
+  /** TH | EN on narrow phones, where the header holds more buttons. */
   shortOnPhones?: boolean;
+  /** The page re-draws itself in the other language (no server refresh). */
+  inPlace?: boolean;
 }) {
+  const current = useSiteLang();
+  const [pending, setPending] = useState(false);
+  const pick = (next: SiteLang) => {
+    if (next === current || pending) return;
+    chooseSiteLang(next);
+    if (inPlace) return;
+    setPending(true);
+    loadAgainHere();
+  };
   const words = (full: string, short: string) => (shortOnPhones
     ? <><span className="kru-langswitch__full">{full}</span><span className="kru-langswitch__short" aria-hidden="true">{short}</span></>
     : full);
   return (
-    <nav className={shortOnPhones ? "kru-langswitch kru-langswitch--short" : "kru-langswitch"} aria-label={label}>
+    <nav className={`kru-langswitch${shortOnPhones ? " kru-langswitch--short" : ""}${pending ? " is-busy" : ""}`} aria-label={label} aria-busy={pending || undefined}>
       <Globe size={16} aria-hidden="true" />
-      <Link href={thHref} lang="th" hrefLang="th" aria-current={current === "th" ? "page" : undefined} className={current === "th" ? "is-on" : ""} onClick={() => rememberLiveLang("th")}>
+      <button type="button" lang="th" aria-pressed={current === "th"} className={current === "th" ? "is-on" : ""} disabled={pending} onClick={() => pick("th")}>
         {words("ไทย", "TH")}
-      </Link>
-      <Link href={enHref} lang="en" hrefLang="en" aria-current={current === "en" ? "page" : undefined} className={current === "en" ? "is-on" : ""} onClick={() => rememberLiveLang("en")}>
+      </button>
+      <button type="button" lang="en" aria-pressed={current === "en"} className={current === "en" ? "is-on" : ""} disabled={pending} onClick={() => pick("en")}>
         {words("English", "EN")}
-      </Link>
+      </button>
     </nav>
+  );
+}
+
+/** One button to the other language (the Thai home page's small "English"), at the same address. */
+export function LangButton({ to, className, label, inPlace = false, children }: {
+  to: SiteLang;
+  className?: string;
+  label?: string;
+  /** The page re-draws itself in the other language (no server refresh), as in LangSwitch. */
+  inPlace?: boolean;
+  children: React.ReactNode;
+}) {
+  const [pending, setPending] = useState(false);
+  return (
+    <button
+      type="button"
+      lang={to}
+      aria-label={label}
+      className={className}
+      disabled={pending}
+      aria-busy={pending || undefined}
+      onClick={() => {
+        chooseSiteLang(to);
+        if (inPlace) return;
+        setPending(true);
+        loadAgainHere();
+      }}
+    >
+      {children}
+    </button>
   );
 }
 
@@ -67,8 +113,9 @@ function subscribe(listener: () => void) {
  * and who never picked a language) is offered the English page. Nothing moves on its own: search engines and Thai teachers abroad
  * still get the page they asked for.
  */
-export function EnglishOffer({ enHref }: { enHref: string }) {
+export function EnglishOffer({ inPlace = false }: { inPlace?: boolean } = {}) {
   const offer = useSyncExternalStore(subscribe, shouldOffer, () => false);
+  const [pending, setPending] = useState(false);
   if (!offer) return null;
   const close = () => {
     try {
@@ -82,7 +129,13 @@ export function EnglishOffer({ enHref }: { enHref: string }) {
     <aside className="kru-langoffer" lang="en" aria-label="Language">
       <Globe size={18} aria-hidden="true" />
       <p>This page is in Thai.</p>
-      <Link href={enHref} hrefLang="en" className="kru-langoffer__go" onClick={() => rememberLiveLang("en")}>View in English</Link>
+      <button type="button" className="kru-langoffer__go" disabled={pending} onClick={() => {
+        // The same page in English, here (no other page opens).
+        chooseSiteLang("en");
+        if (inPlace) return;
+        setPending(true);
+        loadAgainHere();
+      }}>View in English</button>
       <button type="button" className="kru-langoffer__close" onClick={close} aria-label="Close">
         <X size={18} aria-hidden="true" />
       </button>

@@ -77,11 +77,15 @@ describe("membership checks: loading versus failed", () => {
 });
 
 describe("membership page wiring", () => {
-  const page = readFileSync(join(__dirname, "..", "..", "app", "membership", "page.tsx"), "utf8");
+  const page = readFileSync(join(__dirname, "..", "..", "app", "membership", "page.tsx"), "utf8")
+    + readFileSync(join(__dirname, "..", "membershipText.ts"), "utf8");
 
   it("uses the shared label and shows a retry button for failed reads", () => {
-    expect(page).toContain("planCheckLabel(checksLoading)");
-    expect(page).toContain("failedMembershipChecksMessage(failedChecks)");
+    // Thai uses these shared labels as they were; English has its own (membershipText.ts).
+    expect(page).toContain("planCheckWords(checksLoading, lang)");
+    expect(page).toContain("failedChecksWords(failedChecks, lang)");
+    expect(page).toContain("if (lang !== \"en\") return planCheckLabel(loading);");
+    expect(page).toContain("if (lang !== \"en\") return failedMembershipChecksMessage(failed);");
     expect(page).toContain("ลองอีกครั้ง");
   });
 

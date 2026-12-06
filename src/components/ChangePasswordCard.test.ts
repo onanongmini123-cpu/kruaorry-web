@@ -23,6 +23,7 @@ describe("change password account card contract", () => {
     expect(cardSource).toContain("setShowCurrentPassword(false)");
     expect(cardSource).toContain("setShowNewPassword(false)");
     expect(cardSource).toContain("setShowConfirmPassword(false)");
-    expect(cardSource).toContain('setMessage("เปลี่ยนรหัสผ่านแล้ว")');
+    expect(cardSource).toContain("setChanged(true)");
+    expect(cardSource).toContain('changed: "เปลี่ยนรหัสผ่านแล้ว"');
   });
 });

@@ -42,6 +42,8 @@ import {
 import { authMessage, authText } from "@/lib/authText";
 import type { LiveLang } from "@/lib/liveQuizText";
 import { rememberLiveLang } from "@/lib/useLiveLang";
+import { LangButton } from "@/components/LangSwitch";
+import { useSiteLang } from "@/components/SiteLang";
 
 /** Google's official "G" logo for sign-in buttons, hosted by Google. */
 const GOOGLE_G_LOGO_URL = "https://www.gstatic.com/images/branding/product/2x/googleg_48dp.png";
@@ -53,10 +55,21 @@ function destinationFor(lang: LiveLang, mode: AuthEntryMode, rawNext: string | n
   return lang === "en" ? englishAuthDestination(mode, rawNext) : authCompletionDestination(mode, rawNext);
 }
 
+type Said = Record<LiveLang, string>;
+
+/** A message in both languages, so one already on screen follows the in-place language switch. */
+function said(pick: (words: ReturnType<typeof authText>, say: (message: string) => string) => string): Said {
+  return {
+    th: pick(authText("th"), (message) => authMessage("th", message)),
+    en: pick(authText("en"), (message) => authMessage("en", message)),
+  };
+}
+
 /** Sign in / sign up. /login is Thai; /en/login is the same form in English (ครูเลือก 5 ธ.ค., ขั้น 5). */
-export function LoginForm({ lang = "th" }: { lang?: LiveLang }) {
+export function LoginForm({ lang: routeLang = "th" }: { lang?: LiveLang }) {
+  // ไทย | English on this page itself: what was typed, sign-in or sign-up, and `next` stay put.
+  const lang = useSiteLang(routeLang);
   const t = authText(lang);
-  const say = (message: string) => authMessage(lang, message);
   const router = useRouter();
   const searchParams = useSearchParams();
   const requestedMode: AuthEntryMode = searchParams.get("mode") === "signup" ? "signup" : "signin";
@@ -80,13 +93,13 @@ export function LoginForm({ lang = "th" }: { lang?: LiveLang }) {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [passwordLengthError, setPasswordLengthError] = useState<string | null>(null);
-  const [passwordConfirmationError, setPasswordConfirmationError] = useState<string | null>(null);
+  const [passwordLengthError, setPasswordLengthError] = useState<Said | null>(null);
+  const [passwordConfirmationError, setPasswordConfirmationError] = useState<Said | null>(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(
-    hasConfirmationError ? t.confirmationLinkFailed : null
+  const [error, setError] = useState<Said | null>(
+    hasConfirmationError ? said((words) => words.confirmationLinkFailed) : null
   );
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<Said | null>(null);
   const [resetting, setResetting] = useState(false);
   const [confirmationHelpOpen, setConfirmationHelpOpen] = useState(hasConfirmationError);
   // True right after a sign-up that is waiting for the e-mail link: the help box
@@ -103,11 +116,11 @@ export function LoginForm({ lang = "th" }: { lang?: LiveLang }) {
   const applySignupFailureTransition = (failure: unknown) => {
     const transition = resendController.applySignupFailure(failure);
     if (transition.presentation === "error") {
-      setError(say(transition.message));
+      setError(said((_, say) => say(transition.message)));
       setNotice(null);
     } else {
       setError(null);
-      setNotice(say(transition.message));
+      setNotice(said((_, say) => say(transition.message)));
     }
     setMode(transition.mode);
     setConfirmationHelpOpen(transition.openConfirmationHelp);
@@ -144,18 +157,18 @@ export function LoginForm({ lang = "th" }: { lang?: LiveLang }) {
     setPasswordConfirmationError(null);
     const lengthError = validateAuthEntryPassword(mode, password);
     if (lengthError) {
-      setPasswordLengthError(say(lengthError));
+      setPasswordLengthError(said((_, say) => say(lengthError)));
       return;
     }
     if (mode === "signup") {
       const confirmationError = validateSignupPasswordConfirmation(password, confirmPassword);
       if (confirmationError) {
-        setPasswordConfirmationError(say(confirmationError));
+        setPasswordConfirmationError(said((_, say) => say(confirmationError)));
         return;
       }
     }
     if (!isSupabaseConfigured) {
-      setError(t.notConfigured);
+      setError(said((words) => words.notConfigured));
       return;
     }
     setLoading(true);
@@ -164,7 +177,7 @@ export function LoginForm({ lang = "th" }: { lang?: LiveLang }) {
       if (mode === "signup") {
         const emailRedirectTo = buildSignupConfirmationRedirect(window.location.origin, lang);
         if (!emailRedirectTo) {
-          setError(say(SIGNUP_CONFIRMATION_LINK_UNAVAILABLE_MESSAGE));
+          setError(said((_, say) => say(SIGNUP_CONFIRMATION_LINK_UNAVAILABLE_MESSAGE)));
           return;
         }
         const { data, error: signUpError } = await supabase.auth.signUp({
@@ -190,7 +203,7 @@ export function LoginForm({ lang = "th" }: { lang?: LiveLang }) {
         }
         trackEvent("signup_complete", { mode: data.session ? "session" : "email_confirmation", ...(lang === "en" ? { lang } : {}) });
         if (!data.session) {
-          setNotice(say(SIGNUP_PENDING_MESSAGE));
+          setNotice(said((_, say) => say(SIGNUP_PENDING_MESSAGE)));
           setMode("signin");
           setConfirmationHelpOpen(true);
           setJustSignedUp(true);
@@ -207,7 +220,7 @@ export function LoginForm({ lang = "th" }: { lang?: LiveLang }) {
 
       const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
       if (signInError) {
-        setError(say(thaiAuthErrorMessage("signin", signInError)));
+        setError(said((_, say) => say(thaiAuthErrorMessage("signin", signInError))));
         // Keep every failed sign-in on the same recovery surface. Varying the
         // panel by provider error code would disclose an account's state.
         setConfirmationHelpOpen(true);
@@ -222,7 +235,7 @@ export function LoginForm({ lang = "th" }: { lang?: LiveLang }) {
         // submit the password again.
         applySignupFailureTransition(null);
       } else {
-        setError(t.connectFailed);
+        setError(said((words) => words.connectFailed));
       }
     } finally {
       setLoading(false);
@@ -234,11 +247,11 @@ export function LoginForm({ lang = "th" }: { lang?: LiveLang }) {
     setNotice(null);
     setConfirmationHelpOpen(true);
     if (!isSupabaseConfigured) {
-      setError(t.notConfigured);
+      setError(said((words) => words.notConfigured));
       return;
     }
     if (!isPlausibleEmail(email)) {
-      setError(t.emailBeforeResend);
+      setError(said((words) => words.emailBeforeResend));
       return;
     }
     const result = await resendController.requestResend(
@@ -253,8 +266,8 @@ export function LoginForm({ lang = "th" }: { lang?: LiveLang }) {
     if (result.outcome === "blocked") return;
 
     const feedback = signupConfirmationFeedback(result);
-    if (feedback.presentation === "error") setError(say(feedback.message));
-    else setNotice(say(feedback.message));
+    if (feedback.presentation === "error") setError(said((_, say) => say(feedback.message)));
+    else setNotice(said((_, say) => say(feedback.message)));
   };
 
   const [googleBusy, setGoogleBusy] = useState(false);
@@ -262,7 +275,7 @@ export function LoginForm({ lang = "th" }: { lang?: LiveLang }) {
     setError(null);
     setNotice(null);
     if (!isSupabaseConfigured) {
-      setError(t.notConfigured);
+      setError(said((words) => words.notConfigured));
       return;
     }
     setGoogleBusy(true);
@@ -273,12 +286,12 @@ export function LoginForm({ lang = "th" }: { lang?: LiveLang }) {
         options: { redirectTo: buildOAuthRedirect(window.location.origin, lang, rawNext) },
       });
       if (oauthError) {
-        setError(t.googleFailed);
+        setError(said((words) => words.googleFailed));
         setGoogleBusy(false);
       }
       // On success the browser leaves for Google; keep the button busy.
     } catch {
-      setError(t.googleFailed);
+      setError(said((words) => words.googleFailed));
       setGoogleBusy(false);
     }
   };
@@ -287,11 +300,11 @@ export function LoginForm({ lang = "th" }: { lang?: LiveLang }) {
     setError(null);
     setNotice(null);
     if (!isSupabaseConfigured) {
-      setError(t.notConfigured);
+      setError(said((words) => words.notConfigured));
       return;
     }
     if (!isPlausibleEmail(email)) {
-      setError(t.emailBeforeReset);
+      setError(said((words) => words.emailBeforeReset));
       return;
     }
     setResetting(true);
@@ -299,11 +312,11 @@ export function LoginForm({ lang = "th" }: { lang?: LiveLang }) {
       await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${window.location.origin}${lang === "en" ? "/en" : ""}/reset-password`,
       });
-      setNotice(say(PASSWORD_RESET_REQUEST_MESSAGE));
+      setNotice(said((_, say) => say(PASSWORD_RESET_REQUEST_MESSAGE)));
     } catch {
       // Network/provider outcomes use the same accepted copy so this flow
       // cannot be used to enumerate accounts or SMTP delivery state.
-      setNotice(say(PASSWORD_RESET_REQUEST_MESSAGE));
+      setNotice(said((_, say) => say(PASSWORD_RESET_REQUEST_MESSAGE)));
     } finally {
       setResetting(false);
     }
@@ -357,7 +370,7 @@ export function LoginForm({ lang = "th" }: { lang?: LiveLang }) {
 
           {notice && (
             <p role="status" aria-live="polite" style={{ fontSize: "var(--fs-14)", color: "var(--status-success-fg)", background: "var(--status-success-bg)", padding: "10px 14px", borderRadius: "var(--r-md)", marginBottom: "var(--sp-5)" }}>
-              {notice}
+              {notice[lang]}
             </p>
           )}
           {!isSupabaseConfigured && (
@@ -367,7 +380,7 @@ export function LoginForm({ lang = "th" }: { lang?: LiveLang }) {
           )}
           {error && (
             <p role="alert" style={{ fontSize: "var(--fs-14)", color: "var(--status-danger-fg)", background: "var(--status-danger-bg)", padding: "10px 14px", borderRadius: "var(--r-md)", marginBottom: "var(--sp-5)" }}>
-              {error}
+              {error[lang]}
             </p>
           )}
 
@@ -424,7 +437,7 @@ export function LoginForm({ lang = "th" }: { lang?: LiveLang }) {
               />
               {passwordLengthError && (
                 <p id="signup-password-length-error" role="alert" style={{ marginTop: "var(--sp-2)", fontSize: "var(--fs-13)", color: "var(--status-danger-fg)" }}>
-                  {passwordLengthError}
+                  {passwordLengthError[lang]}
                 </p>
               )}
             </div>
@@ -455,7 +468,7 @@ export function LoginForm({ lang = "th" }: { lang?: LiveLang }) {
                 />
                 {passwordConfirmationError && (
                   <p id="signup-password-confirmation-error" role="alert" style={{ marginTop: "var(--sp-2)", fontSize: "var(--fs-13)", color: "var(--status-danger-fg)" }}>
-                    {passwordConfirmationError}
+                    {passwordConfirmationError[lang]}
                   </p>
                 )}
               </div>
@@ -519,16 +532,24 @@ export function LoginForm({ lang = "th" }: { lang?: LiveLang }) {
           {t.legal && (
             <p style={{ marginTop: "var(--sp-6)", fontSize: "var(--fs-13)", color: "var(--text-muted)", textAlign: "center" }}>
               {mode === "signup" ? t.legal.before : t.legal.signinBefore}
-              <Link href="/en/terms">{t.legal.terms}</Link>
+              <Link href={lang === "en" ? "/en/terms" : "/terms"}>{t.legal.terms}</Link>
               {mode === "signup" ? t.legal.and : t.legal.signinAnd}
-              <Link href="/en/privacy">{t.legal.privacy}</Link>
+              <Link href={lang === "en" ? "/en/privacy" : "/privacy"}>{t.legal.privacy}</Link>
               {mode === "signup" ? "." : ""}
-              {" · "}<Link href="/login" lang="th">{t.legal.thai}</Link>
+              {" · "}<LangButton to="th" inPlace className="kru-login-langlink">{t.legal.thai}</LangButton>
+            </p>
+          )}
+          {t.englishLink && (
+            <p style={{ marginTop: "var(--sp-6)", fontSize: "var(--fs-13)", color: "var(--text-muted)", textAlign: "center" }}>
+              <LangButton to="en" inPlace className="kru-login-langlink">{t.englishLink}</LangButton>
             </p>
           )}
         </div>
       </main>
       <style>{`
+        .kru-login-langlink { padding: 0; border: 0; background: none; font: inherit; color: var(--text-link); cursor: pointer; }
+        .kru-login-langlink:hover { text-decoration: underline; }
+        .kru-login-langlink:disabled { opacity: .6; cursor: default; }
         .kru-login-form-brand { margin: 0 auto var(--sp-7); }
         .kru-login-brand-logo .kru-brand-logo__copy strong { font-size: var(--fs-30); }
         @media (min-width: 900px) {

@@ -3,7 +3,7 @@ import { SITE_EN } from "@/lib/siteText";
 
 // A member's own page: not a search destination (robots.txt also keeps /en/app out).
 export const metadata: Metadata = {
-  title: SITE_EN.memberHome.metaTitle,
+  title: SITE_EN.common.myAccount,
   robots: { index: false, follow: false },
 };
 

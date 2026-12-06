@@ -73,3 +73,13 @@ export function failedMembershipChecksMessage(failed: readonly MembershipCheckKe
 export function planCheckLabel(loading: boolean): string {
   return loading ? "กำลังตรวจสอบสิทธิ์…" : "ตรวจสอบไม่สำเร็จ";
 }
+
+/** English names of the same checks (เว็บ 2 ภาษา). */
+export const MEMBERSHIP_CHECK_LABEL_EN: Record<MembershipCheckKey, string> = {
+  readiness: "membership system readiness",
+  founderCapacity: "Founder places",
+  founderHistory: "your account's Founder history",
+  applications: "your account's applications",
+  entitlements: "your account's access",
+  subscription: "your account's membership",
+};

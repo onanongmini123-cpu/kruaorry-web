@@ -1,15 +1,18 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-const membership = readFileSync(new URL("../../app/membership/page.tsx", import.meta.url), "utf8");
-const wizardSteps = readFileSync(new URL("../../app/membership/WizardSteps.tsx", import.meta.url), "utf8");
+// The membership page's words live in membershipText.ts (Thai and English, one wizard).
+const membershipText = readFileSync(new URL("../../lib/membershipText.ts", import.meta.url), "utf8");
+const membership = readFileSync(new URL("../../app/membership/page.tsx", import.meta.url), "utf8") + membershipText;
+const wizardSteps = readFileSync(new URL("../../app/membership/WizardSteps.tsx", import.meta.url), "utf8") + membershipText;
 const membershipCopy = readFileSync(new URL("../../lib/membershipCopy.ts", import.meta.url), "utf8");
 const bodyMode = readFileSync(new URL("../../lib/membershipBodyMode.ts", import.meta.url), "utf8");
 const planCopy = readFileSync(new URL("../../lib/membershipPlanCopy.ts", import.meta.url), "utf8");
 const payment = readFileSync(new URL("../../app/payment/page.tsx", import.meta.url), "utf8");
 const landing = readFileSync(new URL("../../app/landing/LandingExperience.tsx", import.meta.url), "utf8");
 const pricing = readFileSync(new URL("../../app/landing/PricingSection.tsx", import.meta.url), "utf8");
-const memberApp = readFileSync(new URL("../../app/app/page.tsx", import.meta.url), "utf8");
+const memberApp = readFileSync(new URL("../../app/app/MemberArea.tsx", import.meta.url), "utf8")
+  + readFileSync(new URL("../../lib/memberAreaText.ts", import.meta.url), "utf8");
 const admin = readFileSync(new URL("../../app/admin/page.tsx", import.meta.url), "utf8");
 const terms = readFileSync(new URL("../../app/terms/page.tsx", import.meta.url), "utf8");
 const privacy = readFileSync(new URL("../../app/privacy/page.tsx", import.meta.url), "utf8");
@@ -22,7 +25,7 @@ describe("canonical manual membership flow", () => {
     expect(planCopy).toContain('"หรือ 79 บาท/เดือน"');
     expect(planCopy).toContain("สิทธิ์เริ่มใช้ได้หลังครูอรรี่ตรวจยอดเงินแล้ว");
     // The remaining Founder places are public only as the badge on the Founder card; the used count never is.
-    expect(membership).toContain("founderSeatsBadge(capacity)");
+    expect(membership).toContain("founderSeatsBadge(capacity, lang)");
     expect(membership).not.toContain("capacity.used");
     expect(membership).not.toContain("capacity.remaining");
   });
@@ -79,7 +82,7 @@ describe("canonical manual membership flow", () => {
     expect(membership).toContain('|| pendingFounderChecksUnavailable');
     expect(membership).toContain('!founderChecksBlockPlan(membershipStatusPlanId, founderChecksUnavailable)');
     // Founder facts (places left) belong to the Founder card only.
-    expect(membership).toContain('badge: id === "founder" && !unavailable && capacity && !capacity.isFull ? founderSeatsBadge(capacity) : null');
+    expect(membership).toContain('badge: id === "founder" && !unavailable && capacity && !capacity.isFull ? founderSeatsBadge(capacity, lang) : null');
 
     expect(membership).not.toContain("const handleReportPayment");
 
@@ -98,7 +101,8 @@ describe("canonical manual membership flow", () => {
     expect(membership).toContain('if (applicationsError) {');
     expect(membership).toContain("ยังตรวจสอบใบสมัครล่าสุดไม่ได้");
     expect(membership).toContain("เพื่อไม่ให้ใช้รายการเก่าที่อาจมีสถานะเปลี่ยนไปแล้ว");
-    expect(membership).toContain("membershipDisplayError(result.error");
+    expect(membership).toContain("errorWords(result.error");
+    expect(membership).toContain("const th = membershipDisplayError(error, pick(TH));");
   });
 
   it("gates every new membership path behind the old-schema readiness marker", () => {
@@ -134,13 +138,14 @@ describe("canonical manual membership flow", () => {
   it("loads the live plan catalog and renders its benefits", () => {
     expect(membership).toContain("fetchPlans");
     // The plan cards show three short, fixed benefit lines per plan (Founder adds its badge).
-    expect(membership).toContain("planBenefitLines(selectedPlanId)");
+    expect(membership).toContain("planBenefits(selectedPlanId, lang)");
+    expect(membership).toContain("if (lang !== \"en\") return planBenefitLines(planId);");
   });
 
   it("keeps membership public, sends auth back safely, and redirects the old payment route", () => {
     expect(membership).toContain("membershipReturnTarget");
     expect(membership).toContain("new URLSearchParams({ returnTo })");
-    expect(membership).toContain("const signupHref = FREE_SIGNUP_HREF;");
+    expect(membership).toContain("const signupHref = inLang(FREE_SIGNUP_HREF);");
     expect(membership.match(/href=\{signupHref\}/g)).toHaveLength(1); // the header link; the step 1 button goes to sign-in and comes back
     expect(membership).toContain("const wizardSignInHref");
     expect(payment).toContain('redirect("/membership")');
@@ -175,7 +180,7 @@ describe("canonical manual membership flow", () => {
     expect(membership).toContain("fetchMemberSubscription");
     expect(membership.match(/fetchEntitlementsResult\(supabase\)/g)?.length ?? 0).toBeGreaterThanOrEqual(3);
     expect(membership).toContain("membershipAutoReturnDestination");
-    expect(membership).toContain("router.replace(destination)");
+    expect(membership).toContain("router.replace(hrefInLang(destination, lang))");
     expect(membership).toContain("กลับไปเปิดสื่อ");
     expect(membership).toContain("ไปที่คลังสื่อ");
     expect(memberApp).toContain("fetchEntitlementsResult(supabase)");
@@ -201,7 +206,7 @@ describe("canonical manual membership flow", () => {
     expect(genericGuestBranch).toBeGreaterThan(legacyGuestBranch);
     expect(membership).toContain("เข้าสู่ระบบเพื่อตรวจสอบสิทธิ์เดิม");
     expect(membership).toContain("const legacyReturnQuery = new URLSearchParams({ returnTo })");
-    expect(membership).toContain("const signInHref = `/login?next=");
+    expect(membership).toContain('const signInHref = `${en ? "/en/login" : "/login"}?next=');
     expect(membership).toContain("เข้าสู่ระบบตรวจสอบสิทธิ์");
     expect(membership).toContain('href={LINE_OA_URL} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"');
     expect(membership).toContain("เข้าสู่ระบบด้วยบัญชีสมาชิกเดิม");
@@ -244,7 +249,7 @@ describe("canonical manual membership flow", () => {
 
   it("keeps approved applications as history while only pending work blocks another submission", () => {
     expect(membership).toContain("pendingMembershipApplication(applications)");
-    expect(membership).toContain("<ApplicationHistory applications={applications} />");
+    expect(membership).toContain("<ApplicationHistory applications={applications} lang={lang} />");
     expect(membership).not.toContain('latestApplication?.status === "pending" || latestApplication?.status === "approved"');
     expect(membership).toContain("สิทธิ์สมาชิกที่ใช้งานอยู่แล้ว");
   });

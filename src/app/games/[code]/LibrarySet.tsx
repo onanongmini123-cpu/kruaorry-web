@@ -108,7 +108,7 @@ export async function LibrarySetPage({ code, lang }: { code: string; lang: LiveL
     <div className="kru-fg kru-teach">
       <TrackOnMount event="library_set_view" properties={{ subject: set.subject, grade: set.grade, lang }} />
       <PublicTopBar actionHref="/app/live" actionLabel={t.makeOwn} lang={{ current: lang, thHref, enHref, label: t.langNav }} />
-      {lang === "th" && <EnglishOffer enHref={enHref} />}
+      {lang === "th" && <EnglishOffer />}
       {!viewer.authenticated && <SignupBanner code={set.code} lang={lang} />}
       <main className="kru-fg__main">
         <Link href={home} className="kru-fg-back"><ChevronLeft size={18} aria-hidden="true" /> {t.libraryName}</Link>

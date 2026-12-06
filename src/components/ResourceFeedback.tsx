@@ -20,6 +20,8 @@ import {
 } from "@/lib/data";
 
 type Props = {
+  /** "en" on the English member area (/en/app). */
+  lang?: "th" | "en";
   resourceId: string;
   authenticated: boolean;
   canInteract: boolean;
@@ -27,13 +29,96 @@ type Props = {
   initialCount?: number;
 };
 
+/* The words of this section: Thai exactly as before, and English for /en/app (เว็บ 2 ภาษา). */
+const FEEDBACK_TH = {
+  reviewLength: "รีวิวต้องมี 3–1,000 ตัวอักษร",
+  reviewSaved: "บันทึกรีวิวแล้ว และส่งให้ทีมงานตรวจสอบก่อนเผยแพร่",
+  confirmDelete: "ต้องการลบรีวิวของคุณใช่ไหม",
+  reviewDeleted: "ลบรีวิวแล้ว",
+  reportLength: "กรุณาอธิบายปัญหา 5–1,000 ตัวอักษร",
+  reportSent: "ส่งรายงานให้แอดมินแล้ว ขอบคุณที่ช่วยแจ้งปัญหาค่ะ",
+  title: "รีวิวจากสมาชิก",
+  noScore: "ยังไม่มีคะแนน",
+  score: (average: string, count: number) => `${average} จาก 5 · ${count} รีวิว`,
+  problem: "พบปัญหา?",
+  problemLine: "พบปัญหา? แจ้งทาง LINE",
+  reportTitle: " แจ้งปัญหาเกี่ยวกับสื่อนี้",
+  reportType: "ประเภทปัญหา",
+  reportDetails: "รายละเอียด",
+  reportPlaceholder: "บอกอาการที่พบ เพื่อให้ทีมงานตรวจสอบได้เร็วขึ้น",
+  sendReport: "ส่งรายงาน",
+  cancel: "ยกเลิก",
+  editRating: "แก้ไขคะแนนของคุณ",
+  rate: "ให้คะแนนสื่อนี้",
+  stars: (n: number) => `${n} ดาว`,
+  yourReview: "รีวิวของคุณ",
+  reviewPlaceholder: "สื่อนี้ช่วยในการสอนอย่างไร",
+  saveEdit: "บันทึกการแก้ไข",
+  sendReview: "ส่งรีวิว",
+  deleteReview: "ลบรีวิว",
+  signInFirst: "เข้าสู่ระบบและมีสิทธิ์ใช้สื่อนี้ก่อน จึงจะให้คะแนนหรือรายงานปัญหาได้",
+  noAccess: "บัญชีของคุณยังไม่มีสิทธิ์ใช้สื่อนี้ จึงยังเขียนรีวิวไม่ได้",
+  context: "รีวิวที่ผ่านการดูแลจะแสดงต่อสาธารณะในชื่อกลาง “สมาชิก KruAorry” โดยไม่เปิดเผยชื่อหรือรูปโปรไฟล์ ส่วนการเขียนรีวิวและรายงานปัญหาสงวนไว้สำหรับสมาชิกที่เข้าสู่ระบบและมีสิทธิ์ใช้สื่อนี้",
+  loading: "กำลังโหลดรีวิว...",
+  empty: "ยังไม่มีรีวิว เป็นคนแรกที่แชร์ประสบการณ์ใช้สื่อนี้ได้เลย",
+  showing: (shown: number, total: number) => `แสดง ${shown} รีวิวล่าสุด จากทั้งหมด ${total} รีวิว`,
+  /** English pages only: the shared helpers return their own Thai message. */
+  saveFailed: "",
+  reportFailed: "",
+  reviewerName: (name: string) => name,
+};
+
+const FEEDBACK_EN: typeof FEEDBACK_TH = {
+  reviewLength: "A review needs 3 to 1,000 characters.",
+  reviewSaved: "Review saved. The team checks it before it is published.",
+  confirmDelete: "Delete your review?",
+  reviewDeleted: "Review deleted.",
+  reportLength: "Please describe the problem in 5 to 1,000 characters.",
+  reportSent: "Your report was sent to the team. Thank you for letting us know.",
+  title: "Reviews from members",
+  noScore: "No ratings yet",
+  score: (average: string, count: number) => `${average} out of 5 · ${count} ${count === 1 ? "review" : "reviews"}`,
+  problem: "Found a problem?",
+  problemLine: "Found a problem? Tell us on LINE",
+  reportTitle: " Report a problem with this resource",
+  reportType: "Problem",
+  reportDetails: "Details",
+  reportPlaceholder: "Tell us what happened so the team can check it quickly",
+  sendReport: "Send report",
+  cancel: "Cancel",
+  editRating: "Change your rating",
+  rate: "Rate this resource",
+  stars: (n: number) => `${n} ${n === 1 ? "star" : "stars"}`,
+  yourReview: "Your review",
+  reviewPlaceholder: "How did this resource help your teaching?",
+  saveEdit: "Save changes",
+  sendReview: "Send review",
+  deleteReview: "Delete review",
+  signInFirst: "Log in and have access to this resource to rate it or report a problem.",
+  noAccess: "Your account doesn't have access to this resource yet, so you can't review it.",
+  context: "Approved reviews are shown publicly as “KruAorry member”, without your name or picture. Only signed-in members with access to this resource can write reviews and report problems.",
+  loading: "Loading reviews…",
+  empty: "No reviews yet. Be the first to share how you used this resource.",
+  showing: (shown: number, total: number) => `Showing the latest ${shown} of ${total} reviews`,
+  saveFailed: "Something went wrong. Please try again.",
+  reportFailed: "We couldn't send your report. Please try again.",
+  reviewerName: (name: string) => (name === "สมาชิก KruAorry" ? "KruAorry member" : name),
+};
+
+/** A message in both languages, so one already on screen follows the in-place ไทย | English switch. */
+type Words = Record<"th" | "en", string>;
+const words = (pick: (d: typeof FEEDBACK_TH) => string): Words => ({ th: pick(FEEDBACK_TH), en: pick(FEEDBACK_EN) });
+
 export function ResourceFeedback({
+  lang = "th",
   resourceId,
   authenticated,
   canInteract,
   initialAverage = null,
   initialCount = 0,
 }: Props) {
+  const en = lang === "en";
+  const T = en ? FEEDBACK_EN : FEEDBACK_TH;
   const supabase = useMemo(() => createClient(), []);
   const [reviews, setReviews] = useState<ResourceReview[]>([]);
   const [rating, setRating] = useState(5);
@@ -41,8 +126,8 @@ export function ResourceFeedback({
   const [hasOwnReview, setHasOwnReview] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState<Words | null>(null);
+  const [error, setError] = useState<Words | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
   const [reportCategory, setReportCategory] = useState<ResourceIssueCategory>("cannot_open");
   // Extra categories and automatic context need migration 054; until the
@@ -109,32 +194,32 @@ export function ResourceFeedback({
     setError(null);
     const trimmed = body.trim();
     if (trimmed.length < 3 || trimmed.length > 1000) {
-      setError("รีวิวต้องมี 3–1,000 ตัวอักษร");
+      setError(words((d) => d.reviewLength));
       return;
     }
     setSaving(true);
     const saveError = await upsertMyResourceReview(supabase, resourceId, rating, trimmed);
     setSaving(false);
     if (saveError) {
-      setError(saveError);
+      setError({ th: saveError, en: FEEDBACK_EN.saveFailed });
       return;
     }
     setHasOwnReview(true);
-    setMessage("บันทึกรีวิวแล้ว และส่งให้ทีมงานตรวจสอบก่อนเผยแพร่");
+    setMessage(words((d) => d.reviewSaved));
     await reload();
   };
 
   const deleteReview = async () => {
-    if (!window.confirm("ต้องการลบรีวิวของคุณใช่ไหม")) return;
+    if (!window.confirm(T.confirmDelete)) return;
     setSaving(true);
     setError(null);
     const deleteError = await deleteMyResourceReview(supabase, resourceId);
     setSaving(false);
-    if (deleteError) return setError(deleteError);
+    if (deleteError) return setError({ th: deleteError, en: FEEDBACK_EN.saveFailed });
     setHasOwnReview(false);
     setRating(5);
     setBody("");
-    setMessage("ลบรีวิวแล้ว");
+    setMessage(words((d) => d.reviewDeleted));
     await reload();
   };
 
@@ -144,7 +229,7 @@ export function ResourceFeedback({
     setMessage(null);
     const trimmed = reportDetails.trim();
     if (trimmed.length < 5 || trimmed.length > 1000) {
-      setError("กรุณาอธิบายปัญหา 5–1,000 ตัวอักษร");
+      setError(words((d) => d.reportLength));
       return;
     }
     setReporting(true);
@@ -156,18 +241,18 @@ export function ResourceFeedback({
       extendedReports ? collectIssueContext() : undefined,
     );
     setReporting(false);
-    if (reportError) return setError(reportError);
+    if (reportError) return setError({ th: reportError, en: FEEDBACK_EN.reportFailed });
     setReportDetails("");
     setReportOpen(false);
-    setMessage("ส่งรายงานให้แอดมินแล้ว ขอบคุณที่ช่วยแจ้งปัญหาค่ะ");
+    setMessage(words((d) => d.reportSent));
   };
 
   return (
     <section id="feedback" className="kru-feedback" aria-labelledby={`reviews-${resourceId}`}>
       <div className="kru-feedback__heading">
         <div>
-          <h2 id={`reviews-${resourceId}`}>รีวิวจากสมาชิก</h2>
-          <p>{calculatedAverage === null ? "ยังไม่มีคะแนน" : `${calculatedAverage.toFixed(1)} จาก 5 · ${calculatedCount} รีวิว`}</p>
+          <h2 id={`reviews-${resourceId}`}>{T.title}</h2>
+          <p>{calculatedAverage === null ? T.noScore : T.score(calculatedAverage.toFixed(1), calculatedCount)}</p>
         </div>
         {canSubmitFeedback && (
           <Button
@@ -177,30 +262,30 @@ export function ResourceFeedback({
             onClick={() => setReportOpen((open) => !open)}
             aria-expanded={reportOpen}
           >
-            พบปัญหา?
+            {T.problem}
           </Button>
         )}
         {!canSubmitFeedback && (
           <a className="kru-btn kru-btn--ghost" href={LINE_OA_URL} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
-            พบปัญหา? แจ้งทาง LINE
+            {T.problemLine}
           </a>
         )}
       </div>
 
       {reportOpen && canSubmitFeedback && (
         <form className="kru-feedback__report" onSubmit={sendReport}>
-          <div className="kru-feedback__report-title"><AlertTriangle size={18} aria-hidden="true" /> แจ้งปัญหาเกี่ยวกับสื่อนี้</div>
-          <label>ประเภทปัญหา
+          <div className="kru-feedback__report-title"><AlertTriangle size={18} aria-hidden="true" />{T.reportTitle}</div>
+          <label>{T.reportType}
             <select value={reportCategory} onChange={(event) => setReportCategory(event.target.value as ResourceIssueCategory)}>
-              {issueOptions(extendedReports).map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+              {issueOptions(extendedReports, lang).map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
             </select>
           </label>
-          <label>รายละเอียด
-            <textarea value={reportDetails} maxLength={1000} rows={4} onChange={(event) => setReportDetails(event.target.value)} placeholder="บอกอาการที่พบ เพื่อให้ทีมงานตรวจสอบได้เร็วขึ้น" />
+          <label>{T.reportDetails}
+            <textarea value={reportDetails} maxLength={1000} rows={4} onChange={(event) => setReportDetails(event.target.value)} placeholder={T.reportPlaceholder} />
           </label>
           <div className="kru-feedback__actions">
-            <Button type="submit" loading={reporting}>ส่งรายงาน</Button>
-            <Button type="button" variant="ghost" onClick={() => setReportOpen(false)}>ยกเลิก</Button>
+            <Button type="submit" loading={reporting}>{T.sendReport}</Button>
+            <Button type="button" variant="ghost" onClick={() => setReportOpen(false)}>{T.cancel}</Button>
           </div>
         </form>
       )}
@@ -208,53 +293,53 @@ export function ResourceFeedback({
       {canSubmitFeedback ? (
         <form className="kru-feedback__form" onSubmit={saveReview}>
           <fieldset>
-            <legend>{hasOwnReview ? "แก้ไขคะแนนของคุณ" : "ให้คะแนนสื่อนี้"}</legend>
+            <legend>{hasOwnReview ? T.editRating : T.rate}</legend>
             <div className="kru-feedback__stars">
               {[1, 2, 3, 4, 5].map((value) => (
-                <label key={value} title={`${value} ดาว`}>
+                <label key={value} title={T.stars(value)}>
                   <input type="radio" name={`rating-${resourceId}`} value={value} checked={rating === value} onChange={() => setRating(value)} />
                   <Star size={28} fill={rating >= value ? "currentColor" : "none"} aria-hidden="true" />
-                  <span className="kru-visually-hidden">{value} ดาว</span>
+                  <span className="kru-visually-hidden">{T.stars(value)}</span>
                 </label>
               ))}
             </div>
           </fieldset>
-          <label>รีวิวของคุณ
-            <textarea value={body} maxLength={1000} rows={4} onChange={(event) => setBody(event.target.value)} placeholder="สื่อนี้ช่วยในการสอนอย่างไร" />
+          <label>{T.yourReview}
+            <textarea value={body} maxLength={1000} rows={4} onChange={(event) => setBody(event.target.value)} placeholder={T.reviewPlaceholder} />
           </label>
           <div className="kru-feedback__actions">
-            <Button type="submit" loading={saving}>{hasOwnReview ? "บันทึกการแก้ไข" : "ส่งรีวิว"}</Button>
-            {hasOwnReview && <Button type="button" variant="ghost" icon={Trash2} disabled={saving} onClick={() => void deleteReview()}>ลบรีวิว</Button>}
+            <Button type="submit" loading={saving}>{hasOwnReview ? T.saveEdit : T.sendReview}</Button>
+            {hasOwnReview && <Button type="button" variant="ghost" icon={Trash2} disabled={saving} onClick={() => void deleteReview()}>{T.deleteReview}</Button>}
           </div>
         </form>
       ) : !authenticated ? (
-        <p className="kru-feedback__notice">เข้าสู่ระบบและมีสิทธิ์ใช้สื่อนี้ก่อน จึงจะให้คะแนนหรือรายงานปัญหาได้</p>
+        <p className="kru-feedback__notice">{T.signInFirst}</p>
       ) : (
-        <p className="kru-feedback__notice">บัญชีของคุณยังไม่มีสิทธิ์ใช้สื่อนี้ จึงยังเขียนรีวิวไม่ได้</p>
+        <p className="kru-feedback__notice">{T.noAccess}</p>
       )}
 
       <p className="kru-feedback__context">
-        รีวิวที่ผ่านการดูแลจะแสดงต่อสาธารณะในชื่อกลาง “สมาชิก KruAorry” โดยไม่เปิดเผยชื่อหรือรูปโปรไฟล์ ส่วนการเขียนรีวิวและรายงานปัญหาสงวนไว้สำหรับสมาชิกที่เข้าสู่ระบบและมีสิทธิ์ใช้สื่อนี้
+        {T.context}
       </p>
 
-      {error && <p role="alert" className="kru-feedback__error">{error}</p>}
-      {message && <p role="status" className="kru-feedback__success">{message}</p>}
+      {error && <p role="alert" className="kru-feedback__error">{error[lang]}</p>}
+      {message && <p role="status" className="kru-feedback__success">{message[lang]}</p>}
 
       <div className="kru-feedback__list" aria-busy={loading}>
-        {loading ? <p>กำลังโหลดรีวิว...</p> : reviews.length === 0 ? (
-          <p>ยังไม่มีรีวิว เป็นคนแรกที่แชร์ประสบการณ์ใช้สื่อนี้ได้เลย</p>
+        {loading ? <p>{T.loading}</p> : reviews.length === 0 ? (
+          <p>{T.empty}</p>
         ) : reviews.map((review) => (
           <article key={review.id} className="kru-feedback__review">
-            <ProfileAvatar supabase={supabase} avatarPath={review.reviewerAvatarPath} name={review.reviewerName} size={42} />
+            <ProfileAvatar supabase={supabase} avatarPath={review.reviewerAvatarPath} name={T.reviewerName(review.reviewerName)} size={42} lang={lang} />
             <div>
-              <div className="kru-feedback__review-meta"><strong>{review.reviewerName}</strong><span aria-label={`${review.rating} ดาว`}>{"★".repeat(review.rating)}<span aria-hidden="true" className="kru-feedback__empty-stars">{"★".repeat(5 - review.rating)}</span></span></div>
+              <div className="kru-feedback__review-meta"><strong>{T.reviewerName(review.reviewerName)}</strong><span aria-label={T.stars(review.rating)}>{"★".repeat(review.rating)}<span aria-hidden="true" className="kru-feedback__empty-stars">{"★".repeat(5 - review.rating)}</span></span></div>
               <p>{review.body}</p>
             </div>
           </article>
         ))}
       </div>
       {!loading && initialCount > reviews.length && (
-        <p className="kru-feedback__context">แสดง {reviews.length} รีวิวล่าสุด จากทั้งหมด {initialCount} รีวิว</p>
+        <p className="kru-feedback__context">{T.showing(reviews.length, initialCount)}</p>
       )}
 
       <style jsx>{`

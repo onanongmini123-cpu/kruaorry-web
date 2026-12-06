@@ -1,15 +1,16 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Mascot } from "@/components/Mascot";
+import { LangButton } from "@/components/LangSwitch";
 
 /**
  * The English terms and privacy pages (ใช้ได้ทั่วโลก ขั้น 5, ครูเลือก "แปลตรงจากฉบับไทย"). They are
  * translations of /terms and /privacy, laid out like them; the Thai text is the one that applies.
+ * Its Thai title shows the Thai text here, at the same address (เว็บ 2 ภาษา แบบ Kahoot).
  */
-export function LegalPage({ title, updated, thaiHref, thaiTitle, children }: {
+export function LegalPage({ title, updated, thaiTitle, children }: {
   title: string;
   updated: string;
-  thaiHref: string;
   thaiTitle: string;
   children: ReactNode;
 }) {
@@ -23,7 +24,7 @@ export function LegalPage({ title, updated, thaiHref, thaiTitle, children }: {
       <p style={{ marginTop: "var(--sp-3)", color: "var(--text-muted)" }}>{updated}</p>
       <p style={{ marginTop: "var(--sp-4)", padding: "10px 14px", borderRadius: "var(--r-md)", background: "var(--surface-brand-wash)", fontSize: "var(--fs-14)" }}>
         This is an English translation of our Thai page. If the two differ, the Thai version applies:{" "}
-        <Link href={thaiHref} lang="th">{thaiTitle}</Link>
+        <LangButton to="th" className="kru-langlink">{thaiTitle}</LangButton>
       </p>
       <div style={{ marginTop: "var(--sp-7)", display: "grid", gap: "var(--sp-6)", fontSize: "var(--fs-16)", lineHeight: "var(--lh-loose)" }}>
         {children}

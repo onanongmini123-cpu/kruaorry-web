@@ -74,3 +74,17 @@ export function customerBenefitCopy(benefit: {
     description: scrub(benefit.description),
   };
 }
+
+/** English names for the known benefits (เว็บ 2 ภาษา: the member area in English). */
+const KNOWN_NAME_EN: Readonly<Record<string, string>> = {
+  "library.premium": "Pro games and resources",
+  "download.premium": "Pro downloads",
+  "favorites.enabled": "Save favourites",
+  "favorites.limit": "Number of favourites",
+  "live_quiz.max_sets": "Make-your-own question sets",
+  "live_quiz.max_players": "Students per room in live games",
+};
+
+export function customerBenefitNameEn(featureId: string): string {
+  return KNOWN_NAME_EN[featureId] ?? "Member benefit";
+}

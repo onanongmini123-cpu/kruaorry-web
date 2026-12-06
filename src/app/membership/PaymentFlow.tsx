@@ -2,19 +2,20 @@
 
 import { useEffect, useState } from "react";
 import { Check, Clipboard } from "lucide-react";
-import { MEMBERSHIP_STEPS } from "@/lib/membershipSteps";
+import { membershipText, wizardSteps } from "@/lib/membershipText";
+import type { SiteLang } from "@/lib/siteLang";
 import { accountNumberDigits } from "@/lib/accountNumberDigits";
 import { parseBankResponse, parseQrResponse, resolvePaymentView, type BankPayment, type MethodState, type PaymentView, type QrPayment } from "@/lib/paymentMethods";
 
-export function MembershipStepper({ current }: { current: number }) {
+export function MembershipStepper({ current, lang = "th" }: { current: number; lang?: SiteLang }) {
   return (
-    <nav className="kru-stepper" aria-label="ขั้นตอนสมัคร Teacher Pro">
+    <nav className="kru-stepper" aria-label={membershipText(lang).stepsAria}>
       <ol>
-        {MEMBERSHIP_STEPS.map((label, index) => {
+        {wizardSteps(lang).map((label, index) => {
           const number = index + 1;
           const state = number < current ? "done" : number === current ? "current" : "todo";
           return (
-            <li key={label} data-state={state} aria-current={state === "current" ? "step" : undefined}>
+            <li key={index} data-state={state} aria-current={state === "current" ? "step" : undefined}>
               <span className="kru-stepper__dot" aria-hidden="true">{state === "done" ? <Check size={14} /> : number}</span>
               <span className="kru-stepper__label">{label}</span>
             </li>
@@ -36,11 +37,12 @@ export function MembershipStepper({ current }: { current: number }) {
 }
 
 /** The amount to transfer: big, once, at the top of the transfer step. */
-export function TransferAmount({ amountThb }: { amountThb: number }) {
+export function TransferAmount({ amountThb, lang = "th" }: { amountThb: number; lang?: SiteLang }) {
+  const t = membershipText(lang);
   return (
     <div className="kru-ta" data-testid="transfer-amount">
-      <strong>{amountThb.toLocaleString("th-TH")} บาท</strong>
-      <span>โอนให้ตรงทุกบาท</span>
+      <strong>{t.baht(amountThb)}</strong>
+      <span>{t.exactAmount}</span>
       <style jsx>{`
         .kru-ta { display: grid; gap: 2px; justify-items: center; text-align: center; padding: var(--sp-4); background: var(--purple-50); border: 2px solid var(--purple-700); border-radius: var(--r-md); }
         .kru-ta strong { font-size: clamp(2rem, 10vw, 2.75rem); line-height: 1.1; color: var(--purple-700); }
@@ -55,17 +57,20 @@ export function ReferenceLine({
   referenceCode,
   copied,
   onCopy,
+  lang = "th",
 }: {
   referenceCode: string;
   copied: boolean;
   onCopy: (referenceCode: string) => void;
+  lang?: SiteLang;
 }) {
+  const t = membershipText(lang);
   return (
     <div className="kru-ref">
-      <span>เลขอ้างอิง <strong>{referenceCode}</strong></span>
-      <button type="button" onClick={() => onCopy(referenceCode)} aria-label={`คัดลอกเลขอ้างอิง ${referenceCode}`}>
+      <span>{t.reference}<strong>{referenceCode}</strong></span>
+      <button type="button" onClick={() => onCopy(referenceCode)} aria-label={t.copyReference(referenceCode)}>
         {copied ? <Check size={16} aria-hidden="true" /> : <Clipboard size={16} aria-hidden="true" />}
-        {copied ? "คัดลอกแล้ว" : "คัดลอก"}
+        {copied ? t.copied : t.copy}
       </button>
       <style jsx>{`
         .kru-ref { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap; color: var(--text-muted); font-size: var(--fs-14); }
@@ -91,10 +96,12 @@ export function TransferMethods({
   applicationId,
   amountThb,
   referenceCode,
+  lang = "th",
 }: {
   applicationId: string;
   amountThb: number;
   referenceCode: string;
+  lang?: SiteLang;
 }) {
   const [qr, setQr] = useState<MethodState<QrPayment>>({ status: "loading" });
   const [bank, setBank] = useState<MethodState<BankPayment>>({ status: "loading" });
@@ -130,6 +137,7 @@ export function TransferMethods({
       view={resolvePaymentView(qr, bank, { amountThb, referenceCode })}
       accountCopied={accountCopied}
       onCopyAccount={(accountNumber) => void copyAccount(accountNumber)}
+      lang={lang}
     />
   );
 }
@@ -139,17 +147,20 @@ export function PaymentDetailsView({
   view,
   accountCopied,
   onCopyAccount,
+  lang = "th",
 }: {
   view: PaymentView;
   accountCopied: boolean;
   onCopyAccount: (accountNumber: string) => void;
+  lang?: SiteLang;
 }) {
-  if (view.kind === "loading") return <p role="status" className="kru-pp-note">กำลังเตรียมช่องทางโอนเงิน…</p>;
+  const t = membershipText(lang);
+  if (view.kind === "loading") return <p role="status" className="kru-pp-note">{t.preparingMethods}</p>;
   if (view.kind === "line_only") {
-    return <p role="status" className="kru-pp-note">ยังไม่เปิดให้โอนผ่านเว็บ กรุณาแจ้งเลขอ้างอิงทาง LINE เพื่อรับรายละเอียดการโอน</p>;
+    return <p role="status" className="kru-pp-note">{t.notOpenOnWeb}</p>;
   }
   if (view.kind === "unavailable") {
-    return <p role="alert" className="kru-pp-note">แสดงช่องทางโอนเงินไม่ได้ในขณะนี้ กรุณาลองใหม่ หรือแจ้งเลขอ้างอิงทาง LINE เพื่อรับรายละเอียดการโอน</p>;
+    return <p role="alert" className="kru-pp-note">{t.methodsFailed}</p>;
   }
 
   const { qr, bank } = view;
@@ -158,36 +169,36 @@ export function PaymentDetailsView({
   return (
     <div className="kru-pp">
       {qr ? (
-        <section className="kru-pp__method" aria-label="โอนผ่านพร้อมเพย์">
-          <h3>สแกน QR พร้อมเพย์</h3>
+        <section className="kru-pp__method" aria-label={t.promptPayAria}>
+          <h3>{t.scanPromptPay}</h3>
           {/* The SVG is generated on the server from the payload only; it carries no scripts. */}
-          <div className="kru-pp__qr" role="img" aria-label={`QR พร้อมเพย์ ยอด ${qr.amountThb} บาท`} dangerouslySetInnerHTML={{ __html: qr.qrSvg }} />
-          {showQrName ? <dl><div><dt>ชื่อบัญชี</dt><dd>{qr.accountName}</dd></div></dl> : null}
+          <div className="kru-pp__qr" role="img" aria-label={t.qrAria(qr.amountThb)} dangerouslySetInnerHTML={{ __html: qr.qrSvg }} />
+          {showQrName ? <dl><div><dt>{t.accountName}</dt><dd>{qr.accountName}</dd></div></dl> : null}
         </section>
       ) : null}
 
       {bank ? (
-        <section className="kru-pp__method" aria-label="โอนเข้าบัญชีธนาคาร">
-          <h3>{qr ? "หรือโอนเข้าบัญชีธนาคาร" : "โอนเข้าบัญชีธนาคาร"}</h3>
+        <section className="kru-pp__method" aria-label={t.bankAria}>
+          <h3>{qr ? t.orBank : t.bank}</h3>
           <dl>
-            <div><dt>ธนาคาร</dt><dd>{bank.bankName}</dd></div>
+            <div><dt>{t.bankName}</dt><dd>{bank.bankName}</dd></div>
             <div>
-              <dt>เลขบัญชี</dt>
+              <dt>{t.accountNumber}</dt>
               <dd>
                 <strong>{bank.accountNumber}</strong>
-                <button type="button" onClick={() => onCopyAccount(bank.accountNumber)} aria-label={`คัดลอกเลขบัญชี ${bank.accountNumber}`}>
+                <button type="button" onClick={() => onCopyAccount(bank.accountNumber)} aria-label={t.copyAccount(bank.accountNumber)}>
                   {accountCopied ? <Check size={16} aria-hidden="true" /> : <Clipboard size={16} aria-hidden="true" />}
-                  {accountCopied ? "คัดลอกแล้ว" : "คัดลอก"}
+                  {accountCopied ? t.copied : t.copy}
                 </button>
               </dd>
             </div>
-            <div><dt>ชื่อบัญชี</dt><dd>{bank.accountName}</dd></div>
+            <div><dt>{t.accountName}</dt><dd>{bank.accountName}</dd></div>
           </dl>
         </section>
       ) : null}
 
       {view.partialFailure ? (
-        <p role="status" className="kru-pp-note">ช่องทางโอนอีกแบบแสดงไม่ได้ในขณะนี้ ใช้ช่องทางที่แสดงอยู่ หรือแจ้งเลขอ้างอิงทาง LINE</p>
+        <p role="status" className="kru-pp-note">{t.otherMethodFailed}</p>
       ) : null}
       <style jsx>{`
         .kru-pp { display: grid; gap: var(--sp-4); }

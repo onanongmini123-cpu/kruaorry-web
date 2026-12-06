@@ -13,7 +13,7 @@ const line = <a href={LINE_OA_URL} target="_blank" rel="noopener noreferrer" ref
 
 export default function EnglishPrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="Last updated: November 2026" thaiHref="/privacy" thaiTitle="นโยบายความเป็นส่วนตัว">
+    <LegalPage title="Privacy Policy" updated="Last updated: November 2026" thaiTitle="นโยบายความเป็นส่วนตัว">
       <section>
         <h2 style={h2Style}>The data we keep</h2>
         <p>When you sign up, we keep your email and your name, to create your account and to contact you about your account.</p>

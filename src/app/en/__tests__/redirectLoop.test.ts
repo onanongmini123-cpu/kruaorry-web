@@ -66,12 +66,13 @@ describe("/en/app never sends the visitor round in circles", () => {
     expect(await walk("signedOut", false)).toEqual({ visited: ["/en/app", "/en/login?next=%2Fen%2Fapp"], end: "login page shown" });
   });
 
-  it("the page and its data hook use these rules", () => {
-    const page = readFileSync(join(__dirname, "../app/page.tsx"), "utf8");
-    const hook = readFileSync(join(__dirname, "../useEnglishMemberAccount.ts"), "utf8");
-    expect(hook).toContain("classifySignInCheck(authResult)");
-    expect(hook).toContain('check === "checkFailed" ? "authError" : "guest"');
-    expect(page).toContain("loginRedirectAllowed(readLoginRedirectAt(storage), now)");
-    expect(page.match(/router\.replace\(`\/en\/login/g)?.length).toBe(1);
+  it("the member area (Thai and English, one page) uses these rules", () => {
+    const page = readFileSync(join(__dirname, "../../app/MemberArea.tsx"), "utf8");
+    expect(page).toContain("classifySignInCheck(authResult)");
+    expect(page).toContain('check === "checkFailed" || !loginRedirectAllowed(readLoginRedirectAt(storage), now)');
+    // One sign-in redirect only, and only after the check above.
+    const redirect = 'router.replace(`${currentSiteLang() === "en" ? "/en/login" : "/login"}';
+    expect(page.split(redirect).length - 1).toBe(1);
+    expect(page.indexOf("loginRedirectAllowed(")).toBeLessThan(page.indexOf(redirect));
   });
 });

@@ -344,7 +344,7 @@ describe("each fact appears at most once on any screen", () => {
 describe("page sources: removed boxes stay removed, wording is said once", () => {
   const dir = import.meta.dirname;
   const sources = readdirSync(dir).filter((f) => /\.(ts|tsx)$/.test(f) && !f.endsWith(".test.ts")).map((f) => readFileSync(path.join(dir, f), "utf8")).join("\n");
-  const copyLibs = ["../../lib/membershipPlanCopy.ts", "../../lib/membershipCopy.ts"].map((f) => readFileSync(new URL(f, import.meta.url), "utf8")).join("\n");
+  const copyLibs = ["../../lib/membershipPlanCopy.ts", "../../lib/membershipCopy.ts", "../../lib/membershipText.ts"].map((f) => readFileSync(new URL(f, import.meta.url), "utf8")).join("\n");
 
   it("the big price box, the facts cards, the yellow notice and the combined transfer/slip box are gone", () => {
     for (const gone of ["kru-membership-hero", "kru-membership-facts", "kru-membership-payment__notice", "kru-membership-capacity", "โอนเงินแล้วส่งสลิปทาง LINE", "PlanBenefits"]) {

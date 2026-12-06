@@ -13,7 +13,7 @@ describe("Founder public notice", () => {
   });
 
   it("is the only Founder availability text on the landing and member pages", () => {
-    for (const page of ["../../app/landing/PricingSection.tsx", "../../app/app/page.tsx"]) {
+    for (const page of ["../../app/landing/PricingSection.tsx", "../../app/app/MemberArea.tsx"]) {
       const source = read(page);
       expect(source, page).toMatch(/founderPublicNotice\(|FOUNDER_LIMIT_NOTICE/);
       expect(source, page).not.toMatch(/ยืนยันชำระแล้ว\s*\{/);
@@ -47,8 +47,8 @@ describe("Founder public notice", () => {
   });
 
   it("the membership page uses only that badge and never reads the used count", () => {
-    const source = read("../../app/membership/page.tsx");
-    expect(source).toContain("founderSeatsBadge(capacity)");
+    const source = read("../../app/membership/page.tsx") + read("../membershipText.ts");
+    expect(source).toContain("founderSeatsBadge(capacity, lang)");
     expect(source).not.toMatch(/\.(used)\b/);
     expect(source).not.toMatch(/\.remaining\b/);
   });

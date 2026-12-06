@@ -5,13 +5,35 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Home, MessageCircle } from "lucide-react";
 import { Mascot } from "@/components/Mascot";
+import { LangSwitch } from "@/components/LangSwitch";
 import { Badge, Button } from "@/components/ui";
 import { LINE_OA_URL } from "@/lib/config";
 import { lineSlipAction, lineSlipMessage } from "@/lib/lineSlipLink";
-import { TRIAL_NUDGE_BUTTON, trialNudgeCopy, trialNudgeFor } from "@/lib/trialNudge";
-import { PLAN_CARD_COPY, TEACHER_BILLING_OPTIONS, TRIAL_BUTTON_LABEL, TRIAL_HINT, TRIAL_SIGNED_OUT_HINT, membershipPlanWithInterval, planBenefitLines, trialUnavailableMessage, type MembershipBillingInterval } from "@/lib/membershipPlanCopy";
+import { trialNudgeFor } from "@/lib/trialNudge";
+import { useSiteLang } from "@/components/SiteLang";
+import { hrefInLang } from "@/lib/siteLang";
+import {
+  billingOptions,
+  both,
+  conversionConfirmWords,
+  errorWords,
+  failedChecksWords,
+  membershipDate,
+  membershipText,
+  planBenefits,
+  planCardCopy,
+  planChangeConfirmWords,
+  planCheckWords,
+  planWithInterval,
+  trialNudgeWords,
+  trialUnavailable,
+  trialWords,
+  type MembershipText,
+  type Words,
+} from "@/lib/membershipText";
+import { type MembershipBillingInterval } from "@/lib/membershipPlanCopy";
 import { resolveWizardStep, shouldShowMembershipStepper, type WizardStep } from "@/lib/membershipSteps";
-import { formatThaiDate, isTestCleanupReason, membershipApplicationPlanLabel } from "@/lib/membershipCopy";
+import { isTestCleanupReason, membershipApplicationPlanLabel } from "@/lib/membershipCopy";
 import { readSlipSent, writeSlipSent } from "@/lib/slipSentMark";
 import { resolveMembershipBodyMode } from "@/lib/membershipBodyMode";
 import { MembershipStepper } from "./PaymentFlow";
@@ -35,7 +57,6 @@ import {
 import { founderSeatsBadge, type FounderCapacity } from "@/lib/founderCapacity";
 import {
   fetchMembershipSchemaReadiness,
-  MEMBERSHIP_SCHEMA_UNAVAILABLE_MESSAGE,
   type MembershipSchemaReadiness,
 } from "@/lib/membershipSchemaReadiness";
 import { createClient } from "@/lib/supabase/client";
@@ -52,12 +73,9 @@ import {
   founderChecksBlockPlan,
   founderChecksBlockPlanSelection,
   founderChecksRequiredForPlanSelection,
-  founderApplicationConversionConfirmation,
   hasCurrentPaidMembership,
   membershipApplicationPlanMismatch,
   membershipAutoReturnDestination,
-  membershipDisplayError,
-  membershipPlanChangeConfirmation,
   membershipPlanUnlocksResource,
   membershipResourceHasSelectablePlan,
   membershipReturnResourceId,
@@ -70,10 +88,8 @@ import {
 import { createLatestRefreshRunner } from "@/lib/latestRefresh";
 import {
   failedMembershipChecks,
-  failedMembershipChecksMessage,
   membershipChecksLoading,
   onlyFounderChecksFailed,
-  planCheckLabel,
 } from "@/lib/membershipChecks";
 import { planDisplayName } from "@/lib/planDisplay";
 import { FREE_SIGNUP_HREF } from "@/lib/authReturnPath";
@@ -93,6 +109,12 @@ export default function MembershipPage() {
 
 function MembershipContent() {
   const router = useRouter();
+  // ไทย | English on this page itself (เว็บ 2 ภาษา): switching only changes the words; the
+  // plan, monthly/yearly, step and everything typed stay as they are, and nothing is sent.
+  const lang = useSiteLang();
+  const t = membershipText(lang);
+  const en = lang === "en";
+  const inLang = (href: string) => hrefInLang(href, lang);
   const searchParams = useSearchParams();
   const requestedPlan = searchParams.get("plan");
   const requestedPlanId = requestedMembershipPlan(requestedPlan);
@@ -139,15 +161,16 @@ function MembershipContent() {
   const [trialStatus, setTrialStatus] = useState<TeacherTrialStatus | null>(null);
   const [startingTrial, setStartingTrial] = useState(false);
   const [converting, setConverting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Words | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   // Wizard: the step the member moved to with next / back in this visit, and
   // whether "ส่งสลิปแล้ว" was pressed for the current reference (kept per
   // reference in this browser only, never in the database).
   const [requestedStep, setRequestedStep] = useState<WizardStep | null>(null);
   const [slipMark, setSlipMark] = useState<{ referenceCode: string; sent: boolean } | null>(null);
-  const [slipFeedback, setSlipFeedback] = useState<string | null>(null);
-  const [slipFallback, setSlipFallback] = useState<string | null>(null);
+  const [slipFeedback, setSlipFeedback] = useState<Words | null>(null);
+  // The LINE message could not be copied: show it to copy by hand (in the language on screen).
+  const [slipFallback, setSlipFallback] = useState(false);
   const [focusStepHeading, setFocusStepHeading] = useState(false);
   const [sawPendingApplication, setSawPendingApplication] = useState(false);
   const [stepScope, setStepScope] = useState<string | null | undefined>(undefined);
@@ -283,7 +306,7 @@ function MembershipContent() {
     if (pendingReference) setSawPendingApplication(true);
     setRequestedStep(null);
     setSlipFeedback(null);
-    setSlipFallback(null);
+    setSlipFallback(false);
     setSlipMark(trackedReference ? { referenceCode: trackedReference, sent: readSlipSent(trackedReference) } : null);
   }
   const slipMarkReady = trackedReference === null || slipMark?.referenceCode === trackedReference;
@@ -298,9 +321,10 @@ function MembershipContent() {
     && slipMark.sent;
   const slipMessageInput = pendingApplication
     ? {
-        planName: membershipPlanWithInterval(membershipApplicationPlanLabel(pendingApplication.planId), pendingApplication.billingInterval),
+        planName: planWithInterval(membershipApplicationPlanLabel(pendingApplication.planId), pendingApplication.billingInterval, lang),
         referenceCode: pendingApplication.referenceCode,
         amountThb: pendingApplication.quotedAmountThb,
+        lang,
       }
     : null;
   const slipMessage = slipMessageInput ? lineSlipMessage(slipMessageInput) : "";
@@ -311,16 +335,16 @@ function MembershipContent() {
     : currentPlanId;
   const currentMembershipPlanName = plans.find((plan) => plan.id === membershipStatusPlanId)?.name
     ?? planDisplayName(membershipStatusPlanId, subscription?.planName);
-  const returnActionLabel = returnTarget.canAutoReturn ? "กลับไปเปิดสื่อ" : "ไปที่คลังสื่อ";
+  const returnActionLabel = returnTarget.canAutoReturn ? t.backToResource : t.goToLibrary;
   const canConvertPendingFounderToTeacher = !returnResourceId
     || (returnResourceLoaded && !returnResourceError && returnResourcePlanIds.includes("teacher"));
   const teacherRequestedForPendingFounder = selectedPlanId === "teacher"
     && latestApplication?.status === "pending"
     && latestApplication.planId === "founder"
     && canConvertPendingFounderToTeacher;
-  const founderRenewalOrAlternativeCopy = canConvertPendingFounderToTeacher
-    ? "กรุณาต่ออายุ 599 บาท/ปี หรือเลือก Teacher Pro"
-    : "สื่อนี้รองรับเฉพาะสิทธิ์ Founder เดิม กรุณาใช้ขั้นตอนต่ออายุ 599 บาท/ปี";
+  const founderAlternative = (words: MembershipText) => canConvertPendingFounderToTeacher
+    ? words.founderRenewOrTeacher
+    : words.founderRenewOnly;
   const pendingFounderUnavailable = latestApplication?.status === "pending"
     && latestApplication.planId === "founder"
     && (capacity?.isFull === true || hasFounderHistory);
@@ -342,11 +366,11 @@ function MembershipContent() {
     || pendingResourceEligibilityUnknown
     || noSelectablePlanForResource;
   const legacyReturnQuery = new URLSearchParams({ returnTo });
-  const signInHref = `/login?next=${encodeURIComponent(`/membership?${legacyReturnQuery.toString()}`)}`;
-  const signupHref = FREE_SIGNUP_HREF;
+  const signInHref = `${en ? "/en/login" : "/login"}?next=${encodeURIComponent(`/membership?${legacyReturnQuery.toString()}`)}`;
+  const signupHref = inLang(FREE_SIGNUP_HREF);
   // After signing in, come back to this page with the chosen plan (and where to go next).
   const wizardReturnQuery = new URLSearchParams({ plan: selectedPlanId, returnTo });
-  const wizardSignInHref = `/login?next=${encodeURIComponent(`/membership?${wizardReturnQuery.toString()}`)}`;
+  const wizardSignInHref = `${en ? "/en/login" : "/login"}?next=${encodeURIComponent(`/membership?${wizardReturnQuery.toString()}`)}`;
   const wizardStep = resolveWizardStep({
     hasPendingApplication: hasOpenApplication,
     slipSent,
@@ -509,8 +533,8 @@ function MembershipContent() {
     );
     if (!destination) return;
     hasAutoReturned.current = true;
-    router.replace(destination);
-  }, [effectiveReturnPlanKey, entitlements, memberStatusLoaded, requestedReturnTo, returnResourceError, returnResourceLoaded, router]);
+    router.replace(hrefInLang(destination, lang));
+  }, [effectiveReturnPlanKey, entitlements, lang, memberStatusLoaded, requestedReturnTo, returnResourceError, returnResourceLoaded, router]);
 
   const handleRetrySchemaReadiness = async () => {
     if (!isSupabaseConfigured || schemaReadiness === "checking") return;
@@ -603,52 +627,52 @@ function MembershipContent() {
 
   const handleStartTrial = async () => {
     if (!userId || startingTrial || trialStatus !== "eligible") return;
-    if (!window.confirm("เริ่มทดลอง Teacher Pro ฟรี 7 วันเลยไหม?\n\nใช้ได้ทุกอย่างเหมือนสมาชิก ไม่ต้องโอนเงิน ครบ 7 วันกลับเป็นบัญชีฟรีเอง และได้ครั้งเดียวต่อบัญชี")) return;
+    if (!window.confirm(t.confirmTrial)) return;
     setStartingTrial(true);
     setError(null);
     trackEvent("checkout_start", { plan_id: "teacher", source: "membership", billing_interval: "trial" });
     const result = await startTeacherTrial(supabase);
     if (result.error || !result.endsAt) {
       setStartingTrial(false);
-      setError(membershipDisplayError(result.error, "เริ่มทดลองใช้ไม่สำเร็จ กรุณาลองใหม่"));
+      setError(errorWords(result.error, (words) => words.trialFailed));
       setTrialStatus(await fetchMyTeacherTrialStatus(supabase));
       return;
     }
     trackEvent("pro_activated", { plan_id: "teacher", source: "trial" });
-    window.location.assign(returnTo ?? "/app");
+    window.location.assign(inLang(returnTo ?? "/app"));
   };
 
   const handleCreateApplication = async () => {
     if (!userId || submitting) return;
     if (schemaReadiness !== "ready") {
-      setError(MEMBERSHIP_SCHEMA_UNAVAILABLE_MESSAGE);
+      setError(both((words) => words.systemUnavailable));
       return;
     }
     if (applicationFounderChecksUnavailable) {
-      setError("ยังตรวจสอบประวัติ Founder หรือจำนวนสิทธิ์ไม่ได้ จึงยังไม่รับใบสมัครหรือการชำระ กรุณาลองตรวจสอบอีกครั้ง");
+      setError(both((words) => words.founderChecksBlocked));
       return;
     }
     if (!canCreateApplication) {
-      setError(memberStatusError || applicationsError || applicationFounderHistoryError
-        ? "ยังตรวจสอบสถานะสมาชิกไม่ได้ จึงปิดการส่งใบสมัครซ้ำชั่วคราว กรุณาลองใหม่"
+      setError(both((words) => memberStatusError || applicationsError || applicationFounderHistoryError
+        ? words.statusUnknownNoResend
         : hasOpenApplication
-          ? "มีใบสมัครที่รอดำเนินการอยู่แล้ว กรุณาใช้เลขอ้างอิงเดิม"
+          ? words.pendingExists
           : applicationPlanId === "founder" && hasFounderHistory
-            ? `บัญชีนี้เคยได้รับสิทธิ์ Founder ปีแรก 299 บาทแล้ว ${founderRenewalOrAlternativeCopy}`
-          : "บัญชีนี้มีสิทธิ์สมาชิกที่ใช้งานอยู่แล้ว ไม่จำเป็นต้องส่งใบสมัครซ้ำ");
+            ? words.founderUsed299(founderAlternative(words))
+          : words.alreadyMember));
       return;
     }
     if (applicationPlanId === "founder" && !capacity) {
-      setError("ยังตรวจสอบจำนวนสิทธิ์ Founder ไม่ได้ จึงปิดการส่งใบสมัครชั่วคราว");
+      setError(both((words) => words.founderSeatsUnknown));
       return;
     }
     if (applicationPlanId === "founder" && capacity?.isFull) {
-      setError(canConvertPendingFounderToTeacher
-        ? "สิทธิ์ Founder ครบแล้ว กรุณาเลือกแพ็ก Teacher Pro 699 บาท/ปี"
-        : "สิทธิ์ Founder ครบแล้ว และ Teacher Pro ไม่สามารถเปิดสื่อรายการนี้ได้");
+      setError(both((words) => canConvertPendingFounderToTeacher
+        ? words.founderFullChooseTeacher
+        : words.founderFullTeacherCannot));
       return;
     }
-    const planChangeConfirmation = membershipPlanChangeConfirmation(subscription, applicationPlanId);
+    const planChangeConfirmation = planChangeConfirmWords(subscription, applicationPlanId, lang);
     if (planChangeConfirmation && !window.confirm(planChangeConfirmation)) return;
     setSubmitting(true);
     setError(null);
@@ -667,12 +691,12 @@ function MembershipContent() {
       setApplicationsError(applicationResult.error);
       if (applicationPlanId === "founder") setCapacity(nextCapacity);
       setError(applicationResult.error
-        ? "ยังตรวจสอบใบสมัครล่าสุดไม่ได้ กรุณาอย่าส่งซ้ำและลองใหม่"
+        ? both((words) => words.latestUnknownNoResend)
         : applicationResult.applications.some((application) => application.status === "pending")
         ? null
         : /Founder first-year offer cannot be claimed twice/i.test(result.error ?? "")
-          ? `บัญชีนี้เคยได้รับสิทธิ์ Founder ปีแรกแล้ว ${founderRenewalOrAlternativeCopy}`
-          : membershipDisplayError(result.error, "ส่งใบสมัครไม่สำเร็จ กรุณาลองอีกครั้ง"));
+          ? both((words) => words.founderUsed(founderAlternative(words)))
+          : errorWords(result.error, (words) => words.applyFailed));
       return;
     }
     const application = result.application;
@@ -685,23 +709,24 @@ function MembershipContent() {
   const handleConvertToTeacher = async () => {
     if (!latestApplication || latestApplication.status !== "pending" || latestApplication.planId !== "founder" || converting) return;
     if (applicationsError) {
-      setError("ยังตรวจสอบใบสมัครล่าสุดไม่ได้ จึงปิดการเปลี่ยนแพ็กชั่วคราว");
+      setError(both((words) => words.latestUnknownNoChange));
       return;
     }
     if (!canConvertPendingFounderToTeacher) {
-      setError("สื่อนี้ไม่รองรับแพ็ก Teacher Pro จึงไม่สามารถเปลี่ยนใบสมัครเป็น Teacher Pro เพื่อปลดล็อกรายการนี้");
+      setError(both((words) => words.teacherCannotUnlock));
       return;
     }
     if (schemaReadiness !== "ready") {
-      setError(MEMBERSHIP_SCHEMA_UNAVAILABLE_MESSAGE);
+      setError(both((words) => words.systemUnavailable));
       return;
     }
-    if (!window.confirm(founderApplicationConversionConfirmation(subscription))) return;
+    if (!window.confirm(conversionConfirmWords(subscription, lang))) return;
     setConverting(true);
     setError(null);
     const result = await convertFounderApplicationToTeacher(supabase, latestApplication.id);
     if (result.error || !result.application) {
-      setError(`เปลี่ยนแพ็กไม่สำเร็จ: ${membershipDisplayError(result.error, "ระบบไม่ได้ส่งข้อมูลใบสมัครกลับมา")}`);
+      const reason = errorWords(result.error, (words) => words.noApplicationReturned);
+      setError(both((words, shown) => words.changeFailed(reason[shown])));
     } else if (userId) {
       const application = result.application;
       setSelectedPlanPreference("teacher");
@@ -717,7 +742,7 @@ function MembershipContent() {
       setCopied(referenceCode);
       window.setTimeout(() => setCopied((current) => current === referenceCode ? null : current), 2500);
     } catch {
-      setError("คัดลอกเลขอ้างอิงไม่สำเร็จ กรุณาแตะค้างที่เลขแล้วคัดลอกด้วยตนเอง");
+      setError(both((words) => words.copyReferenceFailed));
     }
   };
 
@@ -756,24 +781,24 @@ function MembershipContent() {
   const handleOpenLine = () => {
     if (!pendingApplication || !slipAction) return;
     setError(null);
-    setSlipFallback(null);
+    setSlipFallback(false);
     trackEvent("payment_submit", { plan_id: pendingApplication.planId, stage: "line_opened" });
     if (!slipAction.copyFirst) {
-      setSlipFeedback("กำลังเปิด LINE — ข้อความถูกเตรียมไว้ในแชตแล้ว แนบรูปสลิปแล้วกดส่ง");
+      setSlipFeedback(both((words) => words.lineOpenedWithMessage));
       return;
     }
     const failed = () => {
-      setSlipFeedback("คัดลอกข้อความไม่สำเร็จ แตะค้างที่ข้อความด้านล่างเพื่อคัดลอก แล้ววางในแชต");
-      setSlipFallback(slipMessage);
+      setSlipFeedback(both((words) => words.copyMessageFailed));
+      setSlipFallback(true);
     };
-    setSlipFeedback("กำลังเปิด LINE…");
+    setSlipFeedback(both((words) => words.openingLine));
     try {
       const write = navigator.clipboard?.writeText(slipMessage);
       if (!write) {
         failed();
         return;
       }
-      void write.then(() => setSlipFeedback("คัดลอกข้อความแล้ว วางในแชตได้เลย"), failed);
+      void write.then(() => setSlipFeedback(both((words) => words.messageCopied)), failed);
     } catch {
       failed();
     }
@@ -784,58 +809,58 @@ function MembershipContent() {
         <div role="alert" className="kru-membership-conversion">
           <strong>
             {memberStatusError
-              ? "ยังตรวจสอบสิทธิ์สมาชิกไม่ได้"
+              ? t.blocked.memberStatus
               : applicationsError
-              ? "ยังตรวจสอบใบสมัครล่าสุดไม่ได้"
+              ? t.blocked.applications
               : pendingFounderChecksUnavailable
-              ? "ยังตรวจสอบประวัติ Founder หรือจำนวนสิทธิ์ไม่ได้"
+              ? t.blocked.founderChecks
               : pendingResourceEligibilityUnknown
-              ? "กำลังตรวจสอบแพ็กที่ใช้เปิดสื่อนี้"
+              ? t.blocked.resourceChecking
               : pendingPlanMismatch
-                ? `ใบสมัคร ${membershipApplicationPlanLabel(latestApplication.planId)} นี้ไม่สามารถเปิดสื่อที่เลือกได้`
+                ? t.blocked.planMismatch(membershipApplicationPlanLabel(latestApplication.planId))
                 : noSelectablePlanForResource
-                  ? "สื่อนี้ไม่มีแพ็กที่เปิดจำหน่ายรองรับ"
+                  ? t.blocked.noSellablePlan
                 : hasFounderHistory
-                  ? "บัญชีนี้ใช้สิทธิ์ Founder ปีแรกแล้ว"
-                  : "Founder ครบ 100 สิทธิ์ก่อนการยืนยันยอด"}
+                  ? t.blocked.founderUsed
+                  : t.blocked.founderFull}
           </strong>
           {memberStatusError ? (
             <>
-              <p>ระบบปิดปุ่ม LINE การแจ้งชำระ และการเปลี่ยนแพ็กไว้จนกว่าจะตรวจสอบสิทธิ์สมาชิกสำเร็จ</p>
-              <Button type="button" variant="secondary" onClick={() => void handleRetrySchemaReadiness()}>ลองตรวจสอบอีกครั้ง</Button>
+              <p>{t.blocked.memberStatusText}</p>
+              <Button type="button" variant="secondary" onClick={() => void handleRetrySchemaReadiness()}>{t.retryCheck}</Button>
             </>
           ) : applicationsError ? (
             <>
-              <p>ระบบปิดปุ่ม LINE การแจ้งชำระ และการเปลี่ยนแพ็กเพื่อไม่ให้ใช้รายการเก่าที่อาจมีสถานะเปลี่ยนไปแล้ว</p>
-              <Button type="button" variant="secondary" onClick={() => void handleRetrySchemaReadiness()}>ลองตรวจสอบอีกครั้ง</Button>
+              <p>{t.blocked.applicationsText}</p>
+              <Button type="button" variant="secondary" onClick={() => void handleRetrySchemaReadiness()}>{t.retryCheck}</Button>
             </>
           ) : pendingFounderChecksUnavailable ? (
             <>
-              <p>ระบบปิดปุ่ม LINE และการแจ้งชำระสำหรับใบสมัคร Founder ไว้จนกว่าจะตรวจสอบข้อมูลสำเร็จ</p>
+              <p>{t.blocked.founderChecksText}</p>
               {teacherRequestedForPendingFounder && (
                 <Button size="lg" block loading={converting} onClick={() => void handleConvertToTeacher()}>
-                  ยืนยันเปลี่ยนเป็น Teacher Pro 699 บาท/ปี
+                  {t.blocked.convertToTeacher}
                 </Button>
               )}
               {!teacherRequestedForPendingFounder && (
-                <Button type="button" variant="secondary" onClick={() => void handleRetrySchemaReadiness()}>ลองตรวจสอบอีกครั้ง</Button>
+                <Button type="button" variant="secondary" onClick={() => void handleRetrySchemaReadiness()}>{t.retryCheck}</Button>
               )}
             </>
           ) : pendingResourceEligibilityUnknown ? (
-            <p>ระบบปิดการแจ้งชำระไว้จนกว่าจะตรวจสอบสิทธิ์ของสื่อสำเร็จ กรุณาลองใหม่อีกครั้ง</p>
+            <p>{t.blocked.resourceCheckingText}</p>
           ) : noSelectablePlanForResource ? (
-            <p>ระบบปิดปุ่ม LINE การแจ้งชำระ และการเปลี่ยนแพ็ก เพราะไม่มีแพ็กที่เปิดจำหน่ายใดเปิดสื่อนี้ได้</p>
+            <p>{t.blocked.noSellablePlanText}</p>
           ) : latestApplication.planId === "founder" && canConvertPendingFounderToTeacher ? (
             <>
-              <p>ใบสมัคร Founder นี้ไม่สามารถส่งต่อเพื่อยืนยันได้ เปลี่ยนเป็น Teacher Pro 699 บาท/ปีโดยใช้เลขอ้างอิงเดิมได้</p>
+              <p>{t.blocked.founderConvertText}</p>
               <Button size="lg" block loading={converting} onClick={() => void handleConvertToTeacher()}>
-                ยืนยันเปลี่ยนเป็น Teacher Pro 699 บาท/ปี
+                {t.blocked.convertToTeacher}
               </Button>
             </>
           ) : pendingPlanMismatch ? (
-            <p>ระบบปิดการแจ้งชำระเพื่อป้องกันการชำระแพ็กที่เปิดสื่อนี้ไม่ได้ กรุณาติดต่อทีมงานเพื่อจัดการใบสมัครเดิมก่อนเลือกแพ็กที่รองรับ</p>
+            <p>{t.blocked.planMismatchText}</p>
           ) : (
-            <p>สื่อที่ต้องการรองรับเฉพาะ Founder จึงไม่เสนอให้เปลี่ยนเป็น Teacher Pro ซึ่งจะเปิดสื่อนี้ไม่ได้ กรุณาใช้ขั้นตอนต่ออายุ 599 บาท/ปีหากมีสิทธิ์ Founder เดิม</p>
+            <p>{t.blocked.founderOnlyText}</p>
           )}
         </div>
   ) : null;
@@ -844,7 +869,7 @@ function MembershipContent() {
     .filter((id) => (plans.length === 0 || plans.some((plan) => plan.id === id))
       && (!returnResourceId || !returnResourceLoaded || returnResourcePlanIds.includes(id)))
     .map((id) => {
-      const copy = PLAN_CARD_COPY[id];
+      const copy = planCardCopy(id, lang);
       const founderChecksDeferred = id === "founder" && !shouldLoadFounderChecks;
       const founderUnavailable = id === "founder" && (
         founderChecksBlockPlanSelection(id, founderChecksUnavailable, founderChecksDeferred)
@@ -859,8 +884,8 @@ function MembershipContent() {
         title: copy.title,
         price: copy.price,
         priceNote: copy.priceNote,
-        badge: id === "founder" && !unavailable && capacity && !capacity.isFull ? founderSeatsBadge(capacity) : null,
-        unavailableLabel: unavailable ? (checking ? planCheckLabel(checksLoading) : hasFounderHistory ? "ใช้สิทธิ์ปีแรกแล้ว" : "เต็มแล้ว") : null,
+        badge: id === "founder" && !unavailable && capacity && !capacity.isFull ? founderSeatsBadge(capacity, lang) : null,
+        unavailableLabel: unavailable ? (checking ? planCheckWords(checksLoading, lang) : hasFounderHistory ? t.firstYearUsed : t.full) : null,
         selected: selectedPlanId === id,
       };
     });
@@ -869,26 +894,26 @@ function MembershipContent() {
   const planNotices = (
     <>
       {checksLoading && schemaReadiness !== "unavailable" && (
-        <p role="status" className="kru-membership-alert">กำลังตรวจสอบสิทธิ์ของบัญชี…</p>
+        <p role="status" className="kru-membership-alert">{t.checkingAccount}</p>
       )}
       {failedChecks.length > 0 && schemaReadiness === "ready" && (
         <div role="alert" className="kru-membership-alert kru-membership-alert--warning" style={{ display: "grid", gap: "var(--sp-3)" }}>
-          <strong>{failedMembershipChecksMessage(failedChecks)}</strong>
+          <strong>{failedChecksWords(failedChecks, lang)}</strong>
           <span>
             {onlyFounderChecksFailed(failedChecks)
-              ? "ยังเลือก Teacher Pro ได้ตามปกติ ส่วน Founder ต้องตรวจสอบให้สำเร็จก่อน"
-              : "เกิดจากการเชื่อมต่อไม่สำเร็จ ไม่ได้แปลว่าสิทธิ์ของคุณหายไป ระบบยังไม่แก้ไขข้อมูลใด ๆ"}
+              ? t.onlyFounderFailed
+              : t.connectionFailed}
           </span>
-          <Button type="button" variant="secondary" onClick={() => void handleRetrySchemaReadiness()}>ลองอีกครั้ง</Button>
+          <Button type="button" variant="secondary" onClick={() => void handleRetrySchemaReadiness()}>{t.retry}</Button>
         </div>
       )}
       {bodyMode === "create" && founderOnlyBlocked && (
         <p className="kru-membership-alert kru-membership-alert--warning">
           {hasFounderHistory
-            ? `สิทธิ์ Founder 299 บาทใช้ได้เฉพาะปีแรกและครั้งแรกเท่านั้น ${founderRenewalOrAlternativeCopy}`
+            ? t.founderOnceOnly(founderAlternative(t))
             : canConvertPendingFounderToTeacher
-              ? "Founder ครบ 100 สิทธิ์แล้ว กรุณาเลือก Teacher Pro เพื่อสร้างใบสมัครใหม่"
-              : "Founder ครบ 100 สิทธิ์แล้ว และ Teacher Pro ไม่สามารถเปิดสื่อรายการนี้ได้"}
+              ? t.founderFullNew
+              : t.founderFullNoTeacher}
         </p>
       )}
     </>
@@ -897,39 +922,41 @@ function MembershipContent() {
   return (
     <div className="kru-membership-page">
       <header className="kru-membership-header">
-        <Link href="/" className="kru-membership-brand" aria-label="กลับหน้าแรก KruAorry">
+        <Link href={inLang("/")} className="kru-membership-brand" aria-label={t.homeAria}>
           <Mascot size={36} />
           <strong>KruAorry</strong>
         </Link>
-        <nav aria-label="เมนูสมาชิก">
-          <Link href="/" className="kru-btn kru-btn--ghost"><Home size={17} aria-hidden="true" /> หน้าแรก</Link>
-          <Link href={returnTo} className="kru-btn kru-btn--ghost"><ArrowLeft size={17} aria-hidden="true" /> กลับไปดูสื่อ</Link>
+        <nav aria-label={t.menu}>
+          {/* ไทย | English (เว็บ 2 ภาษา): translates this page where it is; the wizard keeps its place. */}
+          <LangSwitch label={t.language} shortOnPhones inPlace />
+          <Link href={inLang("/")} className="kru-btn kru-btn--ghost"><Home size={17} aria-hidden="true" />{t.home}</Link>
+          <Link href={inLang(returnTo)} className="kru-btn kru-btn--ghost"><ArrowLeft size={17} aria-hidden="true" />{t.backToResources}</Link>
           {authLoaded && userId ? (
-            <Link href="/app" className="kru-btn kru-btn--soft">พื้นที่สมาชิก</Link>
+            <Link href={inLang("/app")} className="kru-btn kru-btn--soft">{t.memberArea}</Link>
           ) : noSelectablePlanForResource ? (
-            <Link href={signInHref} className="kru-btn kru-btn--soft">เข้าสู่ระบบตรวจสอบสิทธิ์</Link>
+            <Link href={signInHref} className="kru-btn kru-btn--soft">{t.signInToCheck}</Link>
           ) : (
-            <Link href={signupHref} className="kru-btn kru-btn--soft">เข้าสู่ระบบ / สมัครบัญชี</Link>
+            <Link href={signupHref} className="kru-btn kru-btn--soft">{t.signInOrUp}</Link>
           )}
         </nav>
       </header>
 
       <main>
-        {showStepper && <MembershipStepper current={stepperCurrent} />}
+        {showStepper && <MembershipStepper current={stepperCurrent} lang={lang} />}
         <section className="kru-card kru-membership-wizard" aria-busy={bodyMode === "pending" && !slipMarkReady}>
           {userId && memberStatusLoaded && !trialNudge && subscription?.source === "trial" && subscription.currentPeriodEnd && !isMembershipExpired(subscription) && (
             <p role="status" className="kru-membership-alert">
-              🎁 กำลังทดลอง Teacher Pro ฟรี ใช้ได้ถึง {formatThaiDate(subscription.currentPeriodEnd)} · ถ้าชอบ สมัครแพ็กด้านล่างได้เลย (สิทธิ์ต่อเนื่องทันทีที่ครูอรรี่ตรวจยอด)
+              {t.trialActive(membershipDate(subscription.currentPeriodEnd, lang))}
             </p>
           )}
           {userId && memberStatusLoaded && trialNudge && (
             <div role="status" className="kru-membership-alert kru-trial-nudge" style={{ display: "grid", gap: "var(--sp-3)" }}>
-              <strong>{trialNudgeCopy(trialNudge).title}</strong>
-              <span>{trialNudgeCopy(trialNudge).body}</span>
+              <strong>{trialNudgeWords(trialNudge, lang).title}</strong>
+              <span>{trialNudgeWords(trialNudge, lang).body}</span>
               {bodyMode === "create" && (
                 <div>
                   <button type="button" className="kru-btn kru-btn--primary" onClick={handleTrialNudge}>
-                    {TRIAL_NUDGE_BUTTON}
+                    {trialNudgeWords(trialNudge, lang).button}
                   </button>
                 </div>
               )}
@@ -939,20 +966,20 @@ function MembershipContent() {
             <section className="kru-membership-current" aria-live="polite">
               <div>
                 <Badge tone={membershipNeedsRenewal ? "warning" : "success"}>
-                  {membershipNeedsRenewal ? "ต้องต่ออายุสมาชิก" : "สิทธิ์สมาชิกใช้งานอยู่"}
+                  {membershipNeedsRenewal ? t.needsRenewal : t.active}
                 </Badge>
-                <strong>แพ็กปัจจุบัน: {currentMembershipPlanName}{subscription?.source === "trial" ? " (ทดลองฟรี 7 วัน)" : ""}</strong>
+                <strong>{t.currentPlan(currentMembershipPlanName, subscription?.source === "trial")}</strong>
                 {subscription?.currentPeriodEnd && (
-                  <span>สิ้นสุดรอบสมาชิก {formatThaiDate(subscription.currentPeriodEnd)}</span>
+                  <span>{t.periodEnds(membershipDate(subscription.currentPeriodEnd, lang))}</span>
                 )}
               </div>
               <div className="kru-membership-current__actions">
                 {hasUnlockedMembership && (
-                  <Link className="kru-btn kru-btn--primary" href={returnTo}>{returnActionLabel}</Link>
+                  <Link className="kru-btn kru-btn--primary" href={inLang(returnTo)}>{returnActionLabel}</Link>
                 )}
                 {membershipNeedsRenewal && !noSelectablePlanForResource && schemaReadiness === "ready" && !applicationsError && !founderChecksBlockPlan(membershipStatusPlanId, founderChecksUnavailable) && (
                   <a className="kru-btn kru-btn--soft" href={LINE_OA_URL} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
-                    <MessageCircle size={17} aria-hidden="true" /> ขอเลขอ้างอิงต่ออายุ
+                    <MessageCircle size={17} aria-hidden="true" />{t.askRenewal}
                   </a>
                 )}
               </div>
@@ -964,13 +991,14 @@ function MembershipContent() {
               planName={currentMembershipPlanName}
               celebrate={sawPendingApplication}
               periodEnd={subscription?.currentPeriodEnd ?? null}
-              href={returnTo}
+              href={inLang(returnTo)}
               actionLabel={returnActionLabel}
+              lang={lang}
             />
           ) : bodyMode === "rejected" ? (
-            <RejectedPanel onStartOver={handleStartOver} focusHeading={focusStepHeading} />
+            <RejectedPanel onStartOver={handleStartOver} focusHeading={focusStepHeading} lang={lang} />
           ) : bodyMode === "pending" && latestApplication && !slipMarkReady ? (
-            <p role="status" className="kru-membership-alert">กำลังตรวจสอบสถานะใบสมัคร…</p>
+            <p role="status" className="kru-membership-alert">{t.checkingApplication}</p>
           ) : bodyMode === "pending" && latestApplication && wizardStep === 1 ? (
             <PendingSummary
               planLabel={membershipApplicationPlanLabel(latestApplication.planId)}
@@ -978,6 +1006,7 @@ function MembershipContent() {
               onContinue={pendingPaymentBlocked ? null : () => goToStep(2)}
               extra={pendingBlockedBox}
               focusHeading={focusStepHeading}
+              lang={lang}
             />
           ) : bodyMode === "pending" && latestApplication && wizardStep === 2 ? (
             <TransferStep
@@ -989,17 +1018,19 @@ function MembershipContent() {
               onNext={() => goToStep(3)}
               onAlreadySent={handleSlipSent}
               focusHeading={focusStepHeading}
+              lang={lang}
             />
           ) : bodyMode === "pending" && latestApplication && wizardStep === 3 ? (
             <SlipStep
               href={slipAction?.href ?? ""}
               copyFirst={slipAction?.copyFirst ?? false}
-              feedback={slipFeedback}
-              fallbackMessage={slipFallback}
+              feedback={slipFeedback?.[lang] ?? null}
+              fallbackMessage={slipFallback ? slipMessage : null}
               onOpenLine={handleOpenLine}
               onSent={handleSlipSent}
               onBack={() => goToStep(2)}
               focusHeading={focusStepHeading}
+              lang={lang}
             />
           ) : bodyMode === "pending" && latestApplication && wizardStep === 4 ? (
             <WaitingStep
@@ -1010,78 +1041,80 @@ function MembershipContent() {
               onCopyReference={(referenceCode) => void handleCopyReference(referenceCode)}
               onBackToSlip={handleBackToSlip}
               focusHeading={focusStepHeading}
+              lang={lang}
             />
           ) : bodyMode === "signedOut" || bodyMode === "create" ? (
             <PlanStep
               cards={planCards}
-              benefits={planBenefitLines(selectedPlanId)}
+              benefits={planBenefits(selectedPlanId, lang)}
               billing={selectedPlanId === "teacher" ? {
                 value: billingInterval,
-                options: TEACHER_BILLING_OPTIONS,
+                options: billingOptions(lang),
                 onChange: setBillingInterval,
               } : null}
               cta={bodyMode === "signedOut"
-                ? { kind: "link", href: wizardSignInHref, label: "เข้าสู่ระบบ / สมัครฟรี เพื่อไปต่อ" }
+                ? { kind: "link", href: wizardSignInHref, label: t.signInToContinue }
                 : founderOnlyBlocked
                   ? null
-                  : { kind: "button", label: "สมัครแพ็กนี้", loading: submitting, disabled: false, onClick: () => void handleCreateApplication() }}
+                  : { kind: "button", label: t.applyThisPlan, loading: submitting, disabled: false, onClick: () => void handleCreateApplication() }}
               trial={bodyMode === "signedOut"
-                ? { label: null, hint: TRIAL_SIGNED_OUT_HINT }
+                ? { label: null, hint: trialWords(lang).signedOutHint }
                 : userId && trialStatus === "eligible"
-                  ? { label: TRIAL_BUTTON_LABEL, hint: TRIAL_HINT, loading: startingTrial, onClick: () => void handleStartTrial() }
-                  : trialUnavailableMessage(trialStatus)
-                    ? { label: null, hint: trialUnavailableMessage(trialStatus) as string }
+                  ? { label: trialWords(lang).button, hint: trialWords(lang).hint, loading: startingTrial, onClick: () => void handleStartTrial() }
+                  : trialUnavailable(trialStatus, lang)
+                    ? { label: null, hint: trialUnavailable(trialStatus, lang) as string }
                     : null}
               notices={planNotices}
               onSelect={selectPlan}
               focusHeading={focusStepHeading}
+              lang={lang}
             />
           ) : (
             <div className="kru-membership-action-block">
               {bodyMode === "unconfigured" ? (
-                <p role="status" className="kru-membership-alert kru-membership-alert--warning">ระบบสมาชิกยังไม่พร้อมใช้งาน กรุณากลับมาใหม่ภายหลัง</p>
+                <p role="status" className="kru-membership-alert kru-membership-alert--warning">{t.notReady}</p>
               ) : bodyMode === "checking" ? (
-                <p role="status" className="kru-membership-alert">กำลังตรวจสอบความพร้อมของระบบสมัครสมาชิก…</p>
+                <p role="status" className="kru-membership-alert">{t.checkingSystem}</p>
               ) : bodyMode === "unavailable" ? (
                 <>
-                  <p role="alert" className="kru-membership-alert kru-membership-alert--warning">{MEMBERSHIP_SCHEMA_UNAVAILABLE_MESSAGE}</p>
-                  <Button type="button" variant="secondary" onClick={() => void handleRetrySchemaReadiness()}>ลองตรวจสอบอีกครั้ง</Button>
+                  <p role="alert" className="kru-membership-alert kru-membership-alert--warning">{t.systemUnavailable}</p>
+                  <Button type="button" variant="secondary" onClick={() => void handleRetrySchemaReadiness()}>{t.retryCheck}</Button>
                 </>
               ) : bodyMode === "authLoading" ? (
-                <p role="status" className="kru-membership-alert">กำลังตรวจสอบบัญชีสมาชิก…</p>
+                <p role="status" className="kru-membership-alert">{t.checkingMember}</p>
               ) : bodyMode === "legacySignIn" ? (
                 <>
-                  <p>สื่อนี้ไม่มีแพ็กที่เปิดจำหน่ายซึ่งใช้ปลดล็อกได้ เข้าสู่ระบบด้วยบัญชีสมาชิกเดิมเพื่อตรวจสอบสิทธิ์ Plus, Lifetime หรือสิทธิ์เฉพาะของคุณ</p>
-                  <Link href={signInHref} className="kru-btn kru-btn--primary kru-btn--lg kru-btn--block">เข้าสู่ระบบเพื่อตรวจสอบสิทธิ์เดิม</Link>
+                  <p>{t.legacySignInText}</p>
+                  <Link href={signInHref} className="kru-btn kru-btn--primary kru-btn--lg kru-btn--block">{t.legacySignIn}</Link>
                 </>
               ) : bodyMode === "legacyNote" ? (
                 <p role="status" className="kru-membership-alert kru-membership-alert--warning">
-                  สื่อนี้ไม่มีแพ็กที่เปิดจำหน่ายซึ่งใช้ปลดล็อกได้ ระบบจึงไม่แสดงปุ่มสมัครหรือ LINE สำหรับรายการนี้ กรุณาตรวจสอบด้วยบัญชีที่มีสิทธิ์เดิม
+                  {t.legacyNote}
                 </p>
               ) : bodyMode === "updating" ? (
-                <p role="status" className="kru-membership-alert">ระบบอนุมัติแพ็ก {currentMembershipPlanName} แล้ว กำลังอัปเดตสิทธิ์เปิดสื่อให้บัญชีนี้…</p>
+                <p role="status" className="kru-membership-alert">{t.updating(currentMembershipPlanName)}</p>
               ) : (
                 <>
                   <p role="alert" className="kru-membership-alert kru-membership-alert--warning">
                     {applicationFounderHistoryError || applicationFounderChecksUnavailable
-                      ? "ยังตรวจสอบประวัติ Founder หรือจำนวนสิทธิ์ไม่ได้ ระบบจึงปิดใบสมัครและการชำระไว้ชั่วคราว"
-                      : "ยังตรวจสอบสถานะสมาชิกหรือใบสมัครล่าสุดไม่ได้ ระบบจึงปิดการดำเนินการไว้ชั่วคราว"}
+                      ? t.founderBlockedAll
+                      : t.statusBlockedAll}
                   </p>
-                  <Button type="button" variant="secondary" onClick={() => void handleRetrySchemaReadiness()}>ลองตรวจสอบอีกครั้ง</Button>
+                  <Button type="button" variant="secondary" onClick={() => void handleRetrySchemaReadiness()}>{t.retryCheck}</Button>
                 </>
               )}
             </div>
           )}
 
-          {error && <p role="alert" className="kru-membership-alert kru-membership-alert--danger">{error}</p>}
+          {error && <p role="alert" className="kru-membership-alert kru-membership-alert--danger">{error[lang]}</p>}
         </section>
 
-        {userId ? <ApplicationHistory applications={applications} /> : null}
+        {userId ? <ApplicationHistory applications={applications} lang={lang} /> : null}
       </main>
 
       <footer>
-        <span>KruAorry — ระบบสมาชิกสำหรับครูไทย</span>
-        <span><Link href="/terms">เงื่อนไขการใช้งาน</Link> · <Link href="/privacy">นโยบายความเป็นส่วนตัว</Link></span>
+        <span>{t.footer}</span>
+        <span><Link href={inLang("/terms")}>{t.terms}</Link> · <Link href={inLang("/privacy")}>{t.privacy}</Link></span>
       </footer>
 
       <style jsx>{`
