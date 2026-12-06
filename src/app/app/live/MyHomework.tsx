@@ -8,8 +8,24 @@ import { myHomework, type HomeworkSummary } from "@/lib/liveQuizHomework";
 import { formatDue, homeworkText } from "@/lib/liveQuizHomeworkText";
 import type { LiveLang } from "@/lib/liveQuizText";
 
-/** "การบ้านของฉัน" on the สร้างเกมเอง hub. Shown once the teacher has given homework. */
-export function MyHomework({ supabase, lang, refreshKey }: { supabase: SupabaseClient; lang: LiveLang; refreshKey: number }) {
+/**
+ * "การบ้านของฉัน" on the สร้างเกมเอง hub. Shown once the teacher has given homework; with
+ * `showEmpty` (the hub's homework tab) an empty list says how to give one. `onCount` tells the
+ * tab how many there are.
+ */
+export function MyHomework({
+  supabase,
+  lang,
+  refreshKey,
+  showEmpty = false,
+  onCount,
+}: {
+  supabase: SupabaseClient;
+  lang: LiveLang;
+  refreshKey: number;
+  showEmpty?: boolean;
+  onCount?: (count: number) => void;
+}) {
   const t = homeworkText(lang);
   const [items, setItems] = useState<HomeworkSummary[]>([]);
 
@@ -17,12 +33,15 @@ export function MyHomework({ supabase, lang, refreshKey }: { supabase: SupabaseC
     let active = true;
     void myHomework(supabase).then((result) => {
       // Before 073 (or on an error) the hub simply has no homework list.
-      if (active) setItems(result.ok ? result.value : []);
+      if (!active) return;
+      const next = result.ok ? result.value : [];
+      setItems(next);
+      onCount?.(next.length);
     });
     return () => { active = false; };
-  }, [supabase, refreshKey]);
+  }, [supabase, refreshKey, onCount]);
 
-  if (items.length === 0) return null;
+  if (items.length === 0) return showEmpty ? <p className="kru-live-empty">{t.noHomework}</p> : null;
   return (
     <section className="kru-live-hw" aria-labelledby="live-hw-title">
       <h2 id="live-hw-title"><Backpack size={20} aria-hidden="true" /> {t.myHomework}</h2>

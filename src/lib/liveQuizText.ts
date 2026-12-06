@@ -274,6 +274,13 @@ const th = {
 
   // Classroom tools (no question set needed)
   toolsTitle: "เครื่องมือในห้องเรียน",
+  /* Tabs on the hub (ครูเลือกแบบ A แท็บสลับหน้าต่าง 6 ธ.ค. 2569) */
+  tabsLabel: "ส่วนต่างๆ ของหน้าสร้างเกมเอง",
+  tabSets: (n: number | null) => (n === null ? "ชุดคำถาม" : `ชุดคำถาม (${n})`),
+  tabHomework: (n: number | null) => (n ? `การบ้าน (${n})` : "การบ้าน"),
+  tabTools: "เครื่องมือ",
+  showAllSets: (n: number) => `ดูทั้งหมด ${n} ชุด`,
+  showFewerSets: (n: number) => `ย่อเหลือ ${n} ชุดล่าสุด`,
   toolsIntro: "ใช้ได้ทันที ไม่ต้องมีชุดคำถาม · รายชื่อนักเรียนเก็บไว้ในเครื่องนี้เท่านั้น",
   toolPicker: "สุ่มชื่อ",
   toolPickerDesc: "สุ่มเรียกชื่อนักเรียนมาตอบ ไม่ซ้ำคนเดิม",
@@ -794,6 +801,12 @@ const en: LiveText = {
   phoneScoringAccuracy: "Take your time: every right answer scores full points ✅",
 
   toolsTitle: "Classroom tools",
+  tabsLabel: "Sections of your game hub",
+  tabSets: (n: number | null) => (n === null ? "Question sets" : `Question sets (${n})`),
+  tabHomework: (n: number | null) => (n ? `Homework (${n})` : "Homework"),
+  tabTools: "Tools",
+  showAllSets: (n: number) => `Show all ${n} sets`,
+  showFewerSets: (n: number) => `Show the latest ${n} only`,
   toolsIntro: "Ready to use, no question set needed · Class lists stay on this device only",
   toolPicker: "Name picker",
   toolPickerDesc: "Pick a student at random, with no repeats",

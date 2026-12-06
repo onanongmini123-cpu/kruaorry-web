@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ImageIcon, Pencil, Play, Plus, Printer, Share2, Sparkles, Trash2, Zap } from "lucide-react";
+import { ChevronDown, ChevronUp, ImageIcon, Pencil, Play, Plus, Printer, Share2, Sparkles, Trash2, Zap } from "lucide-react";
 import { Mascot } from "@/components/Mascot";
 import { LiveLangToggle } from "@/components/LiveLangToggle";
 import { Button } from "@/components/ui";
@@ -12,6 +12,7 @@ import { fetchEntitlementsResult } from "@/lib/data";
 import { entitlementLimit } from "@/lib/entitlement";
 import { FALLBACK_MAX_PLAYERS, LIVE_QUIZ_FEATURE_ID, LIVE_QUIZ_SETS_FEATURE_ID, SAMPLE_SETS, type LiveQuizSet } from "@/lib/liveQuiz";
 import { trackEvent } from "@/lib/analytics";
+import { HUB_TABS, SETS_PREVIEW, nextHubTab, previewSets, useHubTab, type HubTab } from "@/lib/liveHubTabs";
 import { deleteLiveQuizSet, listLiveQuizSets, saveLiveQuizSet } from "@/lib/liveQuizData";
 import { copySharedSet, libraryStatus, myLibraryEntries, type MyLibraryEntry } from "@/lib/liveQuizLibrary";
 import { PLAY_MODES, type PlayMode } from "@/lib/liveQuizModes";
@@ -89,6 +90,9 @@ export default function LiveQuizPage() {
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [homeworkKey, setHomeworkKey] = useState(0);
+  const [hubTab, setHubTab] = useHubTab();
+  const [showAllSets, setShowAllSets] = useState(false);
+  const [homeworkCount, setHomeworkCount] = useState<number | null>(null);
   const dateFormat = useMemo(
     () => new Intl.DateTimeFormat(lang === "th" ? "th-TH" : "en-GB", { day: "numeric", month: "short", year: "2-digit" }),
     [lang],
@@ -365,84 +369,124 @@ export default function LiveQuizPage() {
                     {t.setLimitReached(setLimit)} <Link href={lang === "en" ? "/en/membership" : "/membership"}>{t.unlimitedUpsell}</Link>
                   </p>
                 )}
-
-                {sets.length === 0 ? (
-                  <p className="kru-live-empty">{t.empty}</p>
-                ) : (
-                  <ul className="kru-live-sets">
-                    {sets.map((set) => (
-                      <li key={set.id} className="kru-live-set">
-                        <div className="kru-live-set__info">
-                          <h2>{set.title}</h2>
-                          <p>
-                            {t.setMeta(set.questions.length, dateFormat.format(new Date(set.updatedAt)))}
-                            {library.has(set.id) && (() => {
-                              const status = libraryStatus(library.get(set.id)!);
-                              return (
-                                <button type="button" className={`kru-live-libbadge kru-live-libbadge--${status}`} onClick={() => setSharing(set)}>
-                                  {t.libBadge[status]}
-                                </button>
-                              );
-                            })()}
-                          </p>
-                        </div>
-                        <div className="kru-live-set__actions">
-                          <Button icon={Play} onClick={() => setScreen({ kind: "modes", set })} disabled={set.questions.length === 0}>
-                            {t.play}
-                          </Button>
-                          <Button variant="secondary" icon={Printer} onClick={() => setScreen({ kind: "print", set, from: "list" })} disabled={set.questions.length === 0} aria-label={`${t.print} ${set.title}`}>
-                            {t.print}
-                          </Button>
-                          <Button variant="secondary" icon={Share2} onClick={() => setSharing(set)} aria-label={`${t.share} ${set.title}`}>
-                            {set.shareCode ? `${t.share} ✓` : t.share}
-                          </Button>
-                          <Button variant="secondary" icon={Pencil} onClick={() => setScreen({ kind: "edit", draft: draftFromSet(set) })}>
-                            {t.edit}
-                          </Button>
-                          {confirmDelete === set.id ? (
-                            <span className="kru-live-confirm">
-                              {t.deleteAsk}
-                              <Button variant="ghost" size="sm" onClick={() => setConfirmDelete(null)}>{t.keep}</Button>
-                              <Button variant="secondary" size="sm" icon={Trash2} onClick={() => remove(set.id)} loading={busyId === set.id}>{t.remove}</Button>
-                            </span>
-                          ) : (
-                            <button type="button" className="kru-live-icon kru-live-icon--danger" onClick={() => setConfirmDelete(set.id)} aria-label={t.deleteSet(set.title)}>
-                              <Trash2 size={18} />
-                            </button>
-                          )}
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-
-                <MyHomework supabase={supabase} lang={lang} refreshKey={homeworkKey} />
-
-                <details className="kru-live-howto">
-                  <summary>{t.howTo}</summary>
-                  <ol>
-                    {t.howToSteps.map((step) => <li key={step}>{step}</li>)}
-                  </ol>
-                </details>
               </>
             )}
 
-            <section className="kru-live-tools" aria-labelledby="live-tools-title">
-              <h2 id="live-tools-title">{t.toolsTitle}</h2>
-              <p className="kru-live-hint">{t.toolsIntro}</p>
-              <ul className="kru-live-modes__grid">
-                {TOOLS.map((tool) => (
-                  <li key={tool}>
-                    <button type="button" className="kru-live-mode" data-tool="true" onClick={() => setScreen({ kind: "tool", tool })}>
-                      <span className="kru-live-mode__icon" aria-hidden="true">{TOOL_ICON[tool]}</span>
-                      <span className="kru-live-mode__name">{tool === "picker" ? t.toolPicker : t.toolTeams}</span>
-                      <span className="kru-live-mode__desc">{tool === "picker" ? t.toolPickerDesc : t.toolTeamsDesc}</span>
-                      <span className="kru-live-mode__tag">{t.toolTag}</span>
+            <div className="kru-live-tabs" role="tablist" aria-label={t.tabsLabel} onKeyDown={(event) => {
+              const next = nextHubTab(hubTab, event.key);
+              if (!next) return;
+              event.preventDefault();
+              setHubTab(next);
+              document.getElementById(`live-tab-${next}`)?.focus();
+            }}>
+              {HUB_TABS.map((id: HubTab) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  id={`live-tab-${id}`}
+                  className="kru-live-tab"
+                  aria-selected={hubTab === id}
+                  aria-controls={`live-panel-${id}`}
+                  tabIndex={hubTab === id ? 0 : -1}
+                  onClick={() => setHubTab(id)}
+                >
+                  {id === "sets" ? t.tabSets(status === "ready" ? sets.length : null) : id === "homework" ? t.tabHomework(homeworkCount) : t.tabTools}
+                </button>
+              ))}
+            </div>
+
+            <div role="tabpanel" id="live-panel-sets" aria-labelledby="live-tab-sets" className="kru-live-panel" hidden={hubTab !== "sets"}>
+              {status === "ready" && (
+                <>
+                  {sets.length === 0 ? (
+                    <p className="kru-live-empty">{t.empty}</p>
+                  ) : (
+                    <ul className="kru-live-sets">
+                      {previewSets(sets, showAllSets).map((set) => (
+                        <li key={set.id} className="kru-live-set">
+                          <div className="kru-live-set__info">
+                            <h2>{set.title}</h2>
+                            <p>
+                              {t.setMeta(set.questions.length, dateFormat.format(new Date(set.updatedAt)))}
+                              {library.has(set.id) && (() => {
+                                const status = libraryStatus(library.get(set.id)!);
+                                return (
+                                  <button type="button" className={`kru-live-libbadge kru-live-libbadge--${status}`} onClick={() => setSharing(set)}>
+                                    {t.libBadge[status]}
+                                  </button>
+                                );
+                              })()}
+                            </p>
+                          </div>
+                          <div className="kru-live-set__actions">
+                            <Button icon={Play} onClick={() => setScreen({ kind: "modes", set })} disabled={set.questions.length === 0}>
+                              {t.play}
+                            </Button>
+                            <Button variant="secondary" icon={Printer} onClick={() => setScreen({ kind: "print", set, from: "list" })} disabled={set.questions.length === 0} aria-label={`${t.print} ${set.title}`}>
+                              {t.print}
+                            </Button>
+                            <Button variant="secondary" icon={Share2} onClick={() => setSharing(set)} aria-label={`${t.share} ${set.title}`}>
+                              {set.shareCode ? `${t.share} ✓` : t.share}
+                            </Button>
+                            <Button variant="secondary" icon={Pencil} onClick={() => setScreen({ kind: "edit", draft: draftFromSet(set) })}>
+                              {t.edit}
+                            </Button>
+                            {confirmDelete === set.id ? (
+                              <span className="kru-live-confirm">
+                                {t.deleteAsk}
+                                <Button variant="ghost" size="sm" onClick={() => setConfirmDelete(null)}>{t.keep}</Button>
+                                <Button variant="secondary" size="sm" icon={Trash2} onClick={() => remove(set.id)} loading={busyId === set.id}>{t.remove}</Button>
+                              </span>
+                            ) : (
+                              <button type="button" className="kru-live-icon kru-live-icon--danger" onClick={() => setConfirmDelete(set.id)} aria-label={t.deleteSet(set.title)}>
+                                <Trash2 size={18} />
+                              </button>
+                            )}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {sets.length > SETS_PREVIEW && (
+                    <button type="button" className="kru-live-more" aria-expanded={showAllSets} onClick={() => setShowAllSets((open) => !open)}>
+                      {showAllSets ? t.showFewerSets(SETS_PREVIEW) : t.showAllSets(sets.length)}
+                      {showAllSets ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}
                     </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
+                  )}
+
+                  <details className="kru-live-howto">
+                    <summary>{t.howTo}</summary>
+                    <ol>
+                      {t.howToSteps.map((step) => <li key={step}>{step}</li>)}
+                    </ol>
+                  </details>
+                </>
+              )}
+            </div>
+
+            <div role="tabpanel" id="live-panel-homework" aria-labelledby="live-tab-homework" className="kru-live-panel" hidden={hubTab !== "homework"}>
+              {status === "ready" && <MyHomework supabase={supabase} lang={lang} refreshKey={homeworkKey} showEmpty onCount={setHomeworkCount} />}
+            </div>
+
+            <div role="tabpanel" id="live-panel-tools" aria-labelledby="live-tab-tools" className="kru-live-panel" hidden={hubTab !== "tools"}>
+              <section className="kru-live-tools" aria-labelledby="live-tools-title">
+                <h2 id="live-tools-title">{t.toolsTitle}</h2>
+                <p className="kru-live-hint">{t.toolsIntro}</p>
+                <ul className="kru-live-modes__grid">
+                  {TOOLS.map((tool) => (
+                    <li key={tool}>
+                      <button type="button" className="kru-live-mode" data-tool="true" onClick={() => setScreen({ kind: "tool", tool })}>
+                        <span className="kru-live-mode__icon" aria-hidden="true">{TOOL_ICON[tool]}</span>
+                        <span className="kru-live-mode__name">{tool === "picker" ? t.toolPicker : t.toolTeams}</span>
+                        <span className="kru-live-mode__desc">{tool === "picker" ? t.toolPickerDesc : t.toolTeamsDesc}</span>
+                        <span className="kru-live-mode__tag">{t.toolTag}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </div>
           </section>
         )}
       </main>
