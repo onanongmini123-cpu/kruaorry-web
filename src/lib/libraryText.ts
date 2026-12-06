@@ -1,5 +1,6 @@
 import type { LiveLang } from "@/lib/liveQuizText";
 import { REPORT_REASON_TEXT, type ReportReason } from "@/lib/liveQuizLibrary";
+import { SITE_EN } from "@/lib/siteText";
 
 /**
  * Thai / English wording for the public "เกมจากเพื่อนครู" pages (ครูเลือก 5 ธ.ค.: ใช้ได้ทั่วโลก ไทย + อังกฤษ).
@@ -126,7 +127,7 @@ export type LibraryText = typeof th;
 const en: LibraryText = {
   metaTitle: "Teacher Games — free classroom quiz games, ready to play",
   metaDescription: "Free quiz games made by teachers: English, maths, science, social studies, art. Play on the board right away as mystery boxes, a spinning wheel, flashcards or matching, run a live quiz on phones, or print a worksheet.",
-  libraryName: "Teacher Games",
+  libraryName: SITE_EN.common.teacherGames,
   tagline: "Pick a game and play right away — free",
   searchPlaceholder: "What are you teaching today?",
   searchLabel: "Search question sets",

@@ -5,7 +5,8 @@ import { useCallback, useId, useRef } from "react";
 import { ResourceCard } from "@/components/ui";
 import type { Resource } from "@/lib/data";
 import { accessTier } from "@/lib/resourceAccess";
-import { resourceHref } from "@/lib/resourceUrl";
+import { resourceHref, resourceHrefEn } from "@/lib/resourceUrl";
+import { SITE_EN } from "@/lib/siteText";
 
 /** One row shows four cards on desktop; more than that scrolls. */
 export const FREE_ROW_VISIBLE = 4;
@@ -32,7 +33,8 @@ export function pickFreeSamples<T extends { accessMode: string; publishedAt?: st
  * (with arrow buttons) when there are more than four, and centred when there are fewer so
  * no empty gap is left on the right.
  */
-export function FreeSamplesRow({ samples }: { samples: readonly Resource[] }) {
+export function FreeSamplesRow({ samples, lang = "th" }: { samples: readonly (Resource & { inThai?: boolean })[]; lang?: "th" | "en" }) {
+  const en = lang === "en";
   const trackRef = useRef<HTMLUListElement>(null);
   const headingId = useId();
   const scrolls = samples.length > FREE_ROW_VISIBLE;
@@ -48,11 +50,11 @@ export function FreeSamplesRow({ samples }: { samples: readonly Resource[] }) {
   return (
     <div className="kru-free-row" data-count={Math.min(samples.length, FREE_ROW_VISIBLE)}>
       <div className="kru-free-row__head">
-        <h3 id={headingId}>สื่อฟรี ใช้ได้ทันที</h3>
+        <h3 id={headingId}>{en ? SITE_EN.freeSamples.title : "สื่อฟรี ใช้ได้ทันที"}</h3>
         {scrolls && (
-          <div className="kru-free-row__arrows" aria-label="เลื่อนสื่อฟรี">
-            <button type="button" aria-label="ดูสื่อฟรีก่อนหน้า" onClick={() => step(-1)}><ChevronLeft size={20} aria-hidden="true" /></button>
-            <button type="button" aria-label="ดูสื่อฟรีถัดไป" onClick={() => step(1)}><ChevronRight size={20} aria-hidden="true" /></button>
+          <div className="kru-free-row__arrows" aria-label={en ? SITE_EN.freeSamples.scroll : "เลื่อนสื่อฟรี"}>
+            <button type="button" aria-label={en ? SITE_EN.freeSamples.prev : "ดูสื่อฟรีก่อนหน้า"} onClick={() => step(-1)}><ChevronLeft size={20} aria-hidden="true" /></button>
+            <button type="button" aria-label={en ? SITE_EN.freeSamples.next : "ดูสื่อฟรีถัดไป"} onClick={() => step(1)}><ChevronRight size={20} aria-hidden="true" /></button>
           </div>
         )}
       </div>
@@ -69,7 +71,9 @@ export function FreeSamplesRow({ samples }: { samples: readonly Resource[] }) {
               accessTier={accessTier(sample.accessMode)}
               coverImageUrl={sample.coverImageUrl}
               isNew={sample.isNew}
-              href={resourceHref(sample)}
+              href={en ? resourceHrefEn(sample) : resourceHref(sample)}
+              lang={lang}
+              inThai={sample.inThai}
             />
           </li>
         ))}

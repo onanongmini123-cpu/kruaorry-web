@@ -176,7 +176,7 @@ describe("ไทย | English switch", () => {
     }));
     expect(html).toContain('href="/games/abc"');
     expect(html).toContain('href="/en/games/abc"');
-    expect(html).toMatch(/aria-current="page"[^>]*>English</);
+    expect(html).toMatch(/aria-current="page"[^>]*><span class="kru-langswitch__full">English<\/span><span class="kru-langswitch__short"[^>]*>EN</);
     expect(html).toContain('aria-label="Language"');
   });
 

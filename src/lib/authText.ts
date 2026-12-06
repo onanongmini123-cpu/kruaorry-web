@@ -147,8 +147,8 @@ const TH: AuthText = {
 };
 
 const EN: AuthText = {
-  homeHref: "/en/games",
-  homeLabel: "KruAorry home: free classroom games",
+  homeHref: "/en",
+  homeLabel: "KruAorry home",
   loading: "Loading...",
   brandLines: ["Teachers have enough to do.", "Let KruAorry help."],
   points: [

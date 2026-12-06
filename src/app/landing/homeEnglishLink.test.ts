@@ -5,11 +5,11 @@ const source = readFileSync(new URL("./LandingExperience.tsx", import.meta.url),
 const myHome = readFileSync(new URL("./MyHome.tsx", import.meta.url), "utf8");
 const header = source.slice(source.indexOf("<header"), source.indexOf("</header>"));
 
-// ครูเลือก 5 ธ.ค.: ปุ่ม English เล็ก ๆ บนหน้าแรก ไปคลังเกมภาษาอังกฤษ ส่วนอื่นของหน้าแรกเหมือนเดิม
+// ครูเลือก 5 ธ.ค.: ปุ่ม English เล็ก ๆ บนหน้าแรก ไปหน้าแรกภาษาอังกฤษ (/en, เว็บ 2 ภาษา) ส่วนอื่นของหน้าแรกเหมือนเดิม
 // และเอา "เกมจากเพื่อนครู" ออกจากแถบบน ให้อยู่ในเมนูพอ
 describe("homepage header", () => {
-  it("links the English games library, marked English, and remembers the choice", () => {
-    expect(header).toContain('<Link href="/en/games" lang="en" hrefLang="en" aria-label="English" className="kru-home-englishlink" onClick={() => rememberLiveLang("en")}>');
+  it("links the English home page, marked English, and remembers the choice", () => {
+    expect(header).toContain('<Link href="/en" lang="en" hrefLang="en" aria-label="English" className="kru-home-englishlink" onClick={() => rememberLiveLang("en")}>');
   });
 
   it("no longer has the เกมจากเพื่อนครู link; the menus below still do", () => {

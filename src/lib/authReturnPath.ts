@@ -78,7 +78,8 @@ function safeAdminPath(url: URL): string | null {
 }
 
 function safeResourceDetailPath(url: URL): string | null {
-  const match = /^\/resources\/([^/]+)$/.exec(url.pathname);
+  // The English copy (/en/resources/…, เว็บ 2 ภาษา) is the same page in English.
+  const match = /^(?:\/en)?\/resources\/([^/]+)$/.exec(url.pathname);
   // A detail page is addressed by UUID (every older link) or by slug.
   return match && (UUID.test(match[1]) || isValidSlug(match[1])) && hasOnlyParams(url.searchParams, [])
     ? url.pathname
@@ -142,7 +143,8 @@ export function safeAuthNext(raw: string | null | undefined): string {
     if (membershipPath) return membershipPath;
     if (url.pathname === "/membership") return MEMBER_HOME;
 
-    const match = /^\/download\/([^/]+)$/.exec(url.pathname);
+    // The English download page (/en/download/<id>) comes back to itself, so the visitor stays in English.
+    const match = /^(?:\/en)?\/download\/([^/]+)$/.exec(url.pathname);
     if (!match || !UUID.test(match[1]) || !hasOnlyParams(url.searchParams, ["name", "autoclose"])) {
       return MEMBER_HOME;
     }

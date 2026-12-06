@@ -1,3 +1,5 @@
+import { SITE_EN } from "@/lib/siteText";
+
 // Why the previous fix still left a blank tab: the new tab was navigated
 // (directly, or via a same-origin redirect) straight to a URL that
 // responds with Content-Disposition: attachment. A browser never commits
@@ -179,6 +181,13 @@ export function shouldCloseTabAfterDownload(openedAsPopup: boolean, result: Blob
 // returns as an HTML error page — but since this page reaches that route
 // via fetch() (to get the file as a Blob), it never renders that HTML
 // body, so the status code is translated back into the same wording here.
+/** The same messages on the English download page (เว็บ 2 ภาษา); the words live in siteText.ts. */
+export function englishDownloadErrorMessage(status: number | undefined): string {
+  if (status === 401) return SITE_EN.download.needLogin;
+  if (status === 404) return SITE_EN.download.notFound;
+  return SITE_EN.download.failed;
+}
+
 export function thaiDownloadErrorMessage(status: number | undefined): string {
   if (status === 401) return "กรุณาเข้าสู่ระบบก่อนดาวน์โหลดไฟล์";
   if (status === 404) return "ไม่พบไฟล์นี้ หรือคุณไม่มีสิทธิ์เข้าถึง";

@@ -4,9 +4,9 @@ import { DEFAULT_SHARE_IMAGE } from "@/lib/site";
 import { HtmlLang } from "./HtmlLang";
 
 /*
- * English copies of the public "เกมจากเพื่อนครู" pages (ครูเลือก 5 ธ.ค.: ใช้ได้ทั่วโลก ไทย + อังกฤษ,
- * ลิงก์อังกฤษแยก kruaorry.com/en/...). Only /en/games and /en/s live here; the rest of the site
- * stays Thai.
+ * English copies of the public pages (ครูเลือก 5 ธ.ค.: ใช้ได้ทั่วโลก ไทย + อังกฤษ, ลิงก์อังกฤษแยก
+ * kruaorry.com/en/...; later the same day: เว็บ 2 ภาษาทั้งเว็บ): the home page, the resource library,
+ * "เกมจากเพื่อนครู", sign-in and the legal pages.
  */
 
 const title = "KruAorry — free classroom games for teachers";

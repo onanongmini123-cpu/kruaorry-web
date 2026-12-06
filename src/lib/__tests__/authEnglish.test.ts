@@ -93,7 +93,8 @@ describe("English pages render in English", () => {
       expect(html).toContain('href="/en/terms"');
       expect(html).toContain('href="/en/privacy"');
       expect(html).toContain('href="/login"');
-      expect(html).toContain('href="/en/games"');
+      // The logo goes to the English home page (เว็บ 2 ภาษา).
+      expect(html).toContain('href="/en"');
     }
     expect(render(EnglishLoginPage, "mode=signup")).toContain("Create a free teacher account");
   });
@@ -151,13 +152,13 @@ describe("the English terms and privacy follow the Thai pages", () => {
 });
 
 describe("English pages lead to the English sign-in", () => {
-  it("the English top bar's logo goes to the English games home, with no Thai label", async () => {
+  it("the English top bar's logo goes to the English home page, with no Thai label", async () => {
     const { PublicTopBar } = await import("@/components/PublicTopBar");
     const html = renderToStaticMarkup(React.createElement(PublicTopBar, {
       actionHref: "/app/live", actionLabel: "Make your own",
       lang: { current: "en", thHref: "/games", enHref: "/en/games", label: "Language" },
     }));
-    expect(html).toContain('class="kru-topbar__brand" href="/en/games"');
+    expect(html).toContain('class="kru-topbar__brand" href="/en"');
     expect(thaiIn(html)).toEqual(["ไทย"]);
     const thai = renderToStaticMarkup(React.createElement(PublicTopBar, { actionHref: "/login", actionLabel: "เข้าสู่ระบบ" }));
     expect(thai).toContain('class="kru-topbar__brand" href="/"');

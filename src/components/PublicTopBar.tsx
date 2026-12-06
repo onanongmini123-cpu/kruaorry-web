@@ -7,7 +7,7 @@ import "./PublicTopBar.css";
 interface PublicTopBarProps {
   actionHref: string;
   actionLabel: string;
-  /** ไทย | English beside the action link (the "เกมจากเพื่อนครู" pages only). */
+  /** ไทย | English beside the action link (เกมจากเพื่อนครู and the resource library); TH | EN on phones. */
   lang?: { current: LiveLang; thHref: string; enHref: string; label: string };
 }
 
@@ -17,13 +17,13 @@ export function PublicTopBar({ actionHref, actionLabel, lang }: PublicTopBarProp
   return (
     <header className="kru-topbar">
       <div className="kru-topbar__inner">
-        {/* The rest of the site is Thai, so the English pages' brand link goes to the English games home. */}
+        {/* English pages' brand link goes to the English home page (เว็บ 2 ภาษา). */}
         {lang?.current === "en"
-          ? <Link href="/en/games" className="kru-topbar__brand"><Mascot size={34} decorative /> KruAorry</Link>
+          ? <Link href="/en" className="kru-topbar__brand"><Mascot size={34} decorative /> KruAorry</Link>
           : <Link href="/" className="kru-topbar__brand"><Mascot size={34} /> KruAorry</Link>}
         {lang ? (
           <div className="kru-topbar__end">
-            <LangSwitch {...lang} />
+            <LangSwitch {...lang} shortOnPhones />
             {action}
           </div>
         ) : action}

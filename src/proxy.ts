@@ -97,10 +97,10 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-// /resources pages are rendered on the server and read the member's session
+// /resources pages (and their English copies under /en/resources) are rendered on the server and read the member's session
 // (viewer-specific access labels). Running the proxy there lets an expired
 // access token be refreshed and the new cookies saved to the browser, instead
 // of the refresh being lost when a Server Component cannot write cookies.
 export const config = {
-  matcher: ["/login", "/en/login", "/app/:path*", "/admin/:path*", "/resources", "/resources/:path*"],
+  matcher: ["/login", "/en/login", "/app/:path*", "/admin/:path*", "/resources", "/resources/:path*", "/en/resources", "/en/resources/:path*"],
 };
