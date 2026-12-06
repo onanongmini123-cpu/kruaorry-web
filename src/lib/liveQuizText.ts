@@ -467,7 +467,9 @@ const th = {
   sheetModeBlocked: {
     "same-questions": "ใช้ไม่ได้กับชุดนี้ เพราะคำถามเหมือนกันหลายข้อ (ไม่มีรูปให้แยก)",
     "picture-answers": "ใช้ไม่ได้กับชุดนี้ เพราะคำตอบบางข้อเป็นรูป ไม่มีคำให้เขียน",
-  } as Record<"same-questions" | "picture-answers", string>,
+    "negative-answer": "ชุดนี้มีข้อที่คำตอบตั้งใจเป็นคำผิดหรือข้อความไม่ถูกต้อง ใช้แบบเลือกตอบแทน เพื่อไม่ให้เด็กคัดคำผิด",
+    "selection-question": "คำถามแบบ ‘ข้อใด/คำใด’ ต้องเห็นตัวเลือก จึงไม่เหมาะกับการเติมคำหรือจับคู่",
+  } as Record<"same-questions" | "picture-answers" | "negative-answer" | "selection-question", string>,
   sheetWordBankToggle: "กล่องคำให้เลือก",
   sheetPart: (n: number) => `ตอนที่ ${n}`,
   sheetFillInstructions: "เขียนคำตอบที่ถูกต้องลงในช่องว่าง",
@@ -982,6 +984,8 @@ const en: LiveText = {
   sheetModeBlocked: {
     "same-questions": "Not for this set: several questions are the same (no picture to tell them apart)",
     "picture-answers": "Not for this set: some answers are pictures, with no word to write",
+    "negative-answer": "This set includes an answer that is deliberately wrong. Use multiple choice so students do not copy it as a correct word or fact.",
+    "selection-question": "A ‘which one’ question needs its choices, so fill-in and matching are unavailable for this set.",
   },
   sheetWordBankToggle: "Word bank",
   sheetPart: (n) => `Part ${n}`,

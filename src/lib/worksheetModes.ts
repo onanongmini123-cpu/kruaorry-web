@@ -11,7 +11,7 @@ export type WorksheetMode = "choice" | "fill" | "write" | "match" | "truefalse";
 export const WORKSHEET_MODES: readonly WorksheetMode[] = Object.freeze(["choice", "fill", "write", "match", "truefalse"]);
 
 /** Why a kind cannot be made from a set; the toolbar says so instead of printing a broken sheet. */
-export type WorksheetBlock = "same-questions" | "picture-answers";
+export type WorksheetBlock = "same-questions" | "picture-answers" | "negative-answer" | "selection-question";
 
 /** Matching is printed in groups of this size, so the lines stay easy to draw. */
 export const MATCH_GROUP_SIZE = 5;
@@ -30,18 +30,26 @@ function questionKey(question: LiveQuestion): string {
   return [question.text.trim(), question.pic ?? "", question.img ?? ""].join("\u0000");
 }
 
+/** A negative prompt can make the designated answer a deliberately wrong word or statement. */
+const NEGATIVE_PROMPT = /ผิด|ไม่ถูกต้อง|ไม่ใช่|ไม่เหมาะ|ยกเว้น|\b(?:incorrect|wrong|false|not|except)\b/i;
+
+/** A choice-selection stem loses its meaning when the choices are removed. */
+const SELECTION_PROMPT = /(?:ข้อ|คำ|ตัวเลือก)\s*ใด|\b(?:which|choose|select|pick)\b/i;
+
 /**
  * Whether a kind can be printed from these questions, and why not. Multiple choice always can.
- * Kinds that print the answer as words need every answer to have words. Fill-in and matching
- * also need the questions to differ: ten copies of "คำใดเป็นคำควบกล้ำ?" without pictures
- * cannot be told apart once the choices are gone.
+ * A set is blocked as a whole when even one item would teach a wrong answer or lose the
+ * choices needed to understand its question. This is deliberately conservative: a teacher
+ * can keep using the original multiple-choice sheet for these sets.
  */
 export function worksheetBlock(mode: WorksheetMode, questions: readonly LiveQuestion[]): WorksheetBlock | null {
   if (mode === "choice") return null;
   if (questions.some((question) => !answerText(question))) return "picture-answers";
+  if (questions.some((question) => NEGATIVE_PROMPT.test(question.text))) return "negative-answer";
   if (mode === "fill" || mode === "match") {
     const keys = new Set(questions.map(questionKey));
     if (keys.size < questions.length) return "same-questions";
+    if (questions.some((question) => SELECTION_PROMPT.test(question.text))) return "selection-question";
   }
   return null;
 }
