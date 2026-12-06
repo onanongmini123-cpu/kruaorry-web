@@ -18,6 +18,7 @@
     "test:privilege-hardening-sql": "node scripts/test-privilege-hardening-sql.mjs",
     "test:resource-slug-sql": "node scripts/test-resource-slug-sql.mjs",
     "test:migration-chain-sql": "node scripts/test-migration-chain-sql.mjs",
+    "test:085-sql": "node scripts/test-085-reminder-retry-sql.mjs",
     "test:admin-save-slug-sql": "node scripts/test-admin-save-resource-slug-sql.mjs",
     "test:admin-overview-sql": "node scripts/test-admin-overview-insights-sql.mjs",
     "test:admin-plan-resources-sql": "node scripts/test-admin-plan-resources-sql.mjs",
@@ -33,7 +34,8 @@
     "test:owner-goals-sql": "node scripts/test-owner-goals-sql.mjs",
     "test:admin-unconfirmed-emails-sql": "node scripts/test-admin-unconfirmed-emails-sql.mjs",
     "test:resource-copy-sql": "node scripts/test-resource-copy-cleanup-sql.mjs",
-    "test:live-quiz-sql": "node scripts/test-live-quiz-sql.mjs && node scripts/test-live-quiz-share-sql.mjs && node scripts/test-live-quiz-library-sql.mjs && node scripts/test-live-quiz-library-previews-sql.mjs && node scripts/test-live-quiz-homework-sql.mjs && node scripts/test-live-quiz-library-live-sql.mjs && node scripts/test-live-quiz-pictures-sql.mjs && node scripts/test-live-quiz-sounds-sql.mjs && node scripts/test-live-quiz-library-lang-sql.mjs"
+    "test:live-quiz-sql": "node scripts/test-live-quiz-sql.mjs && node scripts/test-live-quiz-share-sql.mjs && node scripts/test-live-quiz-library-sql.mjs && node scripts/test-live-quiz-library-previews-sql.mjs && node scripts/test-live-quiz-homework-sql.mjs && node scripts/test-live-quiz-library-live-sql.mjs && node scripts/test-live-quiz-pictures-sql.mjs && node scripts/test-live-quiz-sounds-sql.mjs && node scripts/test-live-quiz-library-lang-sql.mjs",
+    "test:086-sql": "node scripts/test-086-random-reference-codes-sql.mjs"
   },
   "dependencies": {
     "@breezystack/lamejs": "1.2.7",

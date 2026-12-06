@@ -8,6 +8,7 @@ import { Mascot } from "@/components/Mascot";
 import { Badge, Button } from "@/components/ui";
 import { LINE_OA_URL } from "@/lib/config";
 import { lineSlipAction, lineSlipMessage } from "@/lib/lineSlipLink";
+import { TRIAL_NUDGE_BUTTON, trialNudgeCopy, trialNudgeFor } from "@/lib/trialNudge";
 import { PLAN_CARD_COPY, TEACHER_BILLING_OPTIONS, TRIAL_BUTTON_LABEL, TRIAL_HINT, TRIAL_SIGNED_OUT_HINT, membershipPlanWithInterval, planBenefitLines, trialUnavailableMessage, type MembershipBillingInterval } from "@/lib/membershipPlanCopy";
 import { resolveWizardStep, shouldShowMembershipStepper, type WizardStep } from "@/lib/membershipSteps";
 import { formatThaiDate, isTestCleanupReason, membershipApplicationPlanLabel } from "@/lib/membershipCopy";
@@ -566,6 +567,18 @@ function MembershipContent() {
     setMemberStatusLoaded(true);
   };
 
+  // Trial ending (≤2 days) or ended: invite on this page only (no marketing messages are sent).
+  // Hidden while an application is open or approved, and once a paid membership is active.
+  const trialNudge = bodyMode === "pending" || bodyMode === "approved"
+    ? null
+    : trialNudgeFor(subscription, hasCurrentMembership);
+  const handleTrialNudge = () => {
+    selectPlan("teacher");
+    const heading = document.getElementById("kru-step-title");
+    heading?.scrollIntoView({ behavior: "smooth", block: "center" });
+    heading?.focus({ preventScroll: true });
+  };
+
   const selectPlan = (planId: MembershipPlanId) => {
     if (hasOpenApplication || (hasCurrentMembership && !requestedPlanMismatch)) return;
     if (schemaReadiness !== "ready" || memberStatusError || applicationsError) return;
@@ -904,10 +917,23 @@ function MembershipContent() {
       <main>
         {showStepper && <MembershipStepper current={stepperCurrent} />}
         <section className="kru-card kru-membership-wizard" aria-busy={bodyMode === "pending" && !slipMarkReady}>
-          {userId && memberStatusLoaded && subscription?.source === "trial" && subscription.currentPeriodEnd && !isMembershipExpired(subscription) && (
+          {userId && memberStatusLoaded && !trialNudge && subscription?.source === "trial" && subscription.currentPeriodEnd && !isMembershipExpired(subscription) && (
             <p role="status" className="kru-membership-alert">
               🎁 กำลังทดลอง Teacher Pro ฟรี ใช้ได้ถึง {formatThaiDate(subscription.currentPeriodEnd)} · ถ้าชอบ สมัครแพ็กด้านล่างได้เลย (สิทธิ์ต่อเนื่องทันทีที่ครูอรรี่ตรวจยอด)
             </p>
+          )}
+          {userId && memberStatusLoaded && trialNudge && (
+            <div role="status" className="kru-membership-alert kru-trial-nudge" style={{ display: "grid", gap: "var(--sp-3)" }}>
+              <strong>{trialNudgeCopy(trialNudge).title}</strong>
+              <span>{trialNudgeCopy(trialNudge).body}</span>
+              {bodyMode === "create" && (
+                <div>
+                  <button type="button" className="kru-btn kru-btn--primary" onClick={handleTrialNudge}>
+                    {TRIAL_NUDGE_BUTTON}
+                  </button>
+                </div>
+              )}
+            </div>
           )}
           {userId && memberStatusLoaded && bodyMode !== "approved" && (hasCurrentMembership || membershipNeedsRenewal) && (
             <section className="kru-membership-current" aria-live="polite">

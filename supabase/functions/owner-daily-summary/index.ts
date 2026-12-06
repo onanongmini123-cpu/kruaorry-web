@@ -5,6 +5,7 @@
 //   จึงไม่ต้องมีรหัสลับ และไม่กินโควตา LINE เกินวันละ 1 ข้อความ
 // - ไม่มีข้อมูลส่วนตัวของลูกค้าในข้อความ (มีแต่จำนวนและยอดเงิน)
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { isSummaryTime } from "./time.ts";
 
 const SITE = "https://kruaorry.com";
 
@@ -86,6 +87,9 @@ async function retryKey(seed: string): Promise<string> {
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("method not allowed", { status: 405 });
+  // ก่อน 21:00 น. ไม่ทำอะไร: กันคนเรียก URL ล่วงหน้าแล้วจองสิทธิ์ส่งของวันนั้นด้วยยอดที่ยังไม่ครบวัน
+  // (Codex ตรวจพบ 6 ธ.ค. 2569)
+  if (!isSummaryTime(Date.now())) return Response.json({ sent: false, reason: "too early" });
 
   const { data, error } = await supabase.rpc("owner_daily_summary");
   if (error || !data) {
