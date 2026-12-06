@@ -92,7 +92,8 @@ describe("English pages render in English", () => {
       expect(thaiIn(html), query).toEqual(["ภาษาไทย"]);
       expect(html).toContain('href="/en/terms"');
       expect(html).toContain('href="/en/privacy"');
-      expect(html).toContain('href="/login"');
+      // The Thai sign-in page, keeping sign-up mode (ปุ่มภาษา 6 ธ.ค.).
+      expect(html).toContain(query === "mode=signup" ? 'href="/login?mode=signup"' : 'href="/login"');
       // The logo goes to the English home page (เว็บ 2 ภาษา).
       expect(html).toContain('href="/en"');
     }

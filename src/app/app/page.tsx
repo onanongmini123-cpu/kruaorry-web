@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { House, FolderOpen, IdCard, LogOut, ArrowLeft, ArrowRight, Heart, ShieldCheck, MessageSquareText, Sparkles, UserRound, CheckCircle2, Zap, Users } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Mascot } from "@/components/Mascot";
+import { LangSwitch } from "@/components/LangSwitch";
 import { MemberAccountStatus } from "@/components/MemberAccountStatus";
 import { MemberContactMenu } from "@/components/MemberContactMenu";
 import { ProfileAvatar } from "@/components/ProfileAvatar";
@@ -554,6 +555,8 @@ export default function TeacherAppPage() {
               style={{ flex: 1, maxWidth: 560 }}
             />
             <div style={{ flex: 1 }} />
+            {/* ไทย | English (เว็บ 2 ภาษา): English is "My account" (/en/app). */}
+            <LangSwitch current="th" thHref="/app" enHref="/en/app" label="ภาษา" shortOnPhones />
             {(profile?.role === "admin" || profile?.role === "owner") && (
               <Button
                 size="sm"

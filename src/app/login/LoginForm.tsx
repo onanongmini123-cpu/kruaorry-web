@@ -16,6 +16,7 @@ import {
   MEMBERSHIP_NEXT_METADATA_KEY,
   safeMembershipReturn,
   type AuthEntryMode,
+  loginLanguageHref,
 } from "@/lib/authReturnPath";
 import { LINE_OA_URL } from "@/lib/config";
 import { trackEvent } from "@/lib/analytics";
@@ -523,7 +524,12 @@ export function LoginForm({ lang = "th" }: { lang?: LiveLang }) {
               {mode === "signup" ? t.legal.and : t.legal.signinAnd}
               <Link href="/en/privacy">{t.legal.privacy}</Link>
               {mode === "signup" ? "." : ""}
-              {" · "}<Link href="/login" lang="th">{t.legal.thai}</Link>
+              {" · "}<Link href={loginLanguageHref("th", mode, rawNext)} lang="th" hrefLang="th" onClick={() => rememberLiveLang("th")}>{t.legal.thai}</Link>
+            </p>
+          )}
+          {t.englishLink && (
+            <p style={{ marginTop: "var(--sp-6)", fontSize: "var(--fs-13)", color: "var(--text-muted)", textAlign: "center" }}>
+              <Link href={loginLanguageHref("en", mode, rawNext)} lang="en" hrefLang="en" onClick={() => rememberLiveLang("en")}>{t.englishLink}</Link>
             </p>
           )}
         </div>

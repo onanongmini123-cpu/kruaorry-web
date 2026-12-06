@@ -67,6 +67,8 @@ export interface AuthText {
   contactBefore: string;
   /** English only: the line under the form with the terms, privacy and Thai links. */
   legal: { before: string; terms: string; and: string; privacy: string; thai: string; signinBefore: string; signinAnd: string } | null;
+  /** Thai only: the "English" link under the form (the English page has its Thai link in `legal`). */
+  englishLink: string | null;
   checkEmail: { sentTo: string; tips: readonly CheckEmailTip[] };
   reset: {
     title: string;
@@ -132,6 +134,7 @@ const TH: AuthText = {
   resend: "ส่งอีเมลยืนยันอีกครั้ง",
   contactBefore: "หากยังไม่ได้รับอีเมล กรุณาติดต่อทีมงานทาง",
   legal: null,
+  englishLink: "English",
   checkEmail: { sentTo: "ลิงก์ยืนยันส่งไปที่", tips: CHECK_EMAIL_TIPS },
   reset: {
     title: "ตั้งรหัสผ่านใหม่",
@@ -197,6 +200,7 @@ const EN: AuthText = {
   resend: "Send the confirmation email again",
   contactBefore: "Still no email? Contact us on",
   legal: { before: "By signing up you agree to the ", terms: "Terms of Use", and: " and the ", privacy: "Privacy Policy", thai: "ภาษาไทย", signinBefore: "", signinAnd: " · " },
+  englishLink: null,
   checkEmail: {
     sentTo: "The confirmation link was sent to",
     tips: [

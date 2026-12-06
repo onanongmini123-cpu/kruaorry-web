@@ -211,3 +211,43 @@ export function buildOAuthRedirect(origin: string, lang: "th" | "en", rawNext: s
 export function oauthCompletionDestination(rawNext: string | null | undefined, english: boolean): string {
   return english ? englishAuthDestination("signin", rawNext) : safeAuthNext(rawNext);
 }
+
+/**
+ * The same page in the other language, for a `next` that already passed the sign-in allowlist:
+ * resource, download and "เกมจากเพื่อนครู" pages, "My account" (/app ↔ /en/app) and the
+ * membership page (/membership ↔ /en/membership; its plan and returnTo are Thai-page only).
+ * Anything else (the live quiz, the back office) is the same address in both languages.
+ */
+function nextInLanguage(next: string, lang: "th" | "en"): string {
+  const url = internalUrl(next);
+  if (!url) return next;
+  const path = url.pathname;
+  if (lang === "en") {
+    if (path === "/app" && !url.search) return "/en/app";
+    if (path === "/membership") return "/en/membership";
+    if (/^\/(resources|download|games)\//.test(path)) return `/en${path}${url.search}`;
+    return next;
+  }
+  if (path === "/en/app") return "/app";
+  if (path === "/en/membership") return "/membership";
+  if (/^\/en\/(resources|download|games)\//.test(path)) return `${path.slice(3)}${url.search}`;
+  return next;
+}
+
+/**
+ * The language link on the sign-in page (/login ↔ /en/login, ครูเลือก 6 ธ.ค.): the same form in the
+ * other language, keeping sign-up mode and where the visitor was going. `next` is checked against
+ * the sign-in allowlist before it is carried over and again on the other page, so the link can
+ * never carry an address the sign-in page would not accept.
+ */
+export function loginLanguageHref(target: "th" | "en", mode: AuthEntryMode, rawNext: string | null | undefined): string {
+  const params = new URLSearchParams();
+  if (mode === "signup") params.set("mode", "signup");
+  const safe = safeAuthNext(rawNext);
+  if (safe !== MEMBER_HOME) {
+    const moved = safeAuthNext(nextInLanguage(safe, target));
+    if (moved !== MEMBER_HOME) params.set("next", moved);
+  }
+  const query = params.toString();
+  return `${target === "en" ? "/en/login" : "/login"}${query ? `?${query}` : ""}`;
+}

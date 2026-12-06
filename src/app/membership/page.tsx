@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Home, MessageCircle } from "lucide-react";
 import { Mascot } from "@/components/Mascot";
+import { LangSwitch } from "@/components/LangSwitch";
 import { Badge, Button } from "@/components/ui";
 import { LINE_OA_URL } from "@/lib/config";
 import { lineSlipAction, lineSlipMessage } from "@/lib/lineSlipLink";
@@ -902,6 +903,8 @@ function MembershipContent() {
           <strong>KruAorry</strong>
         </Link>
         <nav aria-label="เมนูสมาชิก">
+          {/* ไทย | English (เว็บ 2 ภาษา): the English page explains membership and how to pay; applying stays here. */}
+          <LangSwitch current="th" thHref={`/membership${searchParams.toString() ? `?${searchParams.toString()}` : ""}`} enHref="/en/membership" label="ภาษา" shortOnPhones />
           <Link href="/" className="kru-btn kru-btn--ghost"><Home size={17} aria-hidden="true" /> หน้าแรก</Link>
           <Link href={returnTo} className="kru-btn kru-btn--ghost"><ArrowLeft size={17} aria-hidden="true" /> กลับไปดูสื่อ</Link>
           {authLoaded && userId ? (
