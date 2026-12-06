@@ -56,7 +56,7 @@ const plexMono = localFont({
 
 // Search result title: words teachers actually search for (SEO review 6 Dec 2026).
 // Share cards (Facebook/LINE) keep the brand line below.
-const SEARCH_TITLE = "KruAorry ครูอรรี่ — สื่อการสอน เกมการศึกษา เทมเพลตเอกสาร และเครื่องมือในห้องเรียน";
+const SEARCH_TITLE = "KruAorry ครูอรรี่ — สื่อการสอน เกมการศึกษา และเทมเพลตเอกสาร";
 const SHARE_TITLE = "KruAorry — ครูมีงานเยอะพออยู่แล้ว ให้ครูอรรี่ช่วย";
 const title = SHARE_TITLE;
 const description =

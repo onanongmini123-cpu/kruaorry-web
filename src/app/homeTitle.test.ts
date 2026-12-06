@@ -6,7 +6,7 @@ const searchTitle = layout.match(/SEARCH_TITLE = "([^"]+)"/)?.[1] ?? "";
 
 describe("home page search title (SEO review 6 Dec 2026)", () => {
   it("has the words teachers search for and the brand", () => {
-    for (const word of ["KruAorry", "ครูอรรี่", "สื่อการสอน", "เกมการศึกษา", "เทมเพลตเอกสาร", "เครื่องมือในห้องเรียน"]) expect(searchTitle).toContain(word);
+    for (const word of ["KruAorry", "ครูอรรี่", "สื่อการสอน", "เกมการศึกษา", "เทมเพลตเอกสาร"]) expect(searchTitle).toContain(word);
   });
   it("says it is for everyone, not only teachers", () => {
     expect(layout).toContain("ทั้งครู ผู้ปกครอง และนักเรียน");
