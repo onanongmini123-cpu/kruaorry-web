@@ -207,3 +207,67 @@
 /* 076: sounds in the screen games */
 .kru-mode-qcard__textrow .kru-sound--big { width: clamp(52px, 7vh, 72px); height: clamp(52px, 7vh, 72px); }
 .kru-mode-qcard__sound { margin-left: auto; }
+
+/* Wheel fits one screen: projector 16:9 and phones (portrait + landscape).
+   The wheel takes the largest circle that fits the space left under the top bar. */
+.kru-mode--fit { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+.kru-mode--fit .kru-mode__body { min-height: 0; }
+.kru-mode--fit .kru-wheel { min-height: 0; align-items: stretch; grid-template-rows: minmax(0, 1fr); }
+.kru-mode--fit .kru-wheel__stage { min-width: 0; min-height: 0; container-type: size; }
+.kru-mode--fit .kru-wheel__wrap { width: min(calc(100cqw - 8px), calc(100cqh - 28px), 860px); }
+.kru-mode--fit .kru-wheel__side { align-self: center; }
+.kru-mode--fit .kru-mode-done { max-height: 100%; overflow: auto; }
+
+@media (max-width: 860px) {
+  .kru-mode--fit .kru-mode__body { padding: var(--sp-3) var(--sp-4) var(--sp-4); }
+  .kru-mode--fit .kru-wheel { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: var(--sp-3); }
+  .kru-mode--fit .kru-wheel__side { align-self: end; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--sp-3); padding: var(--sp-3); border-radius: 20px; }
+  .kru-mode--fit .kru-wheel__side .kru-mode-btn--big { grid-column: 1 / -1; min-height: 56px; }
+  .kru-mode--fit .kru-wheel__side .kru-mode-check { font-size: var(--fs-14, 14px); padding: var(--sp-2) var(--sp-3); }
+  .kru-mode--fit .kru-wheel__side .kru-mode-btn:not(.kru-mode-btn--big) { padding: 0 var(--sp-4); }
+}
+
+/* Big projector screens: larger buttons beside the wheel. */
+@media (min-width: 1400px) and (min-height: 760px) {
+  .kru-mode--fit .kru-wheel { grid-template-columns: minmax(0, 1fr) 340px; }
+  .kru-mode--fit .kru-wheel__side { gap: var(--sp-6); padding: var(--sp-7); }
+  .kru-mode--fit .kru-wheel__side .kru-mode-btn--big { min-height: 80px; font-size: 28px; }
+  .kru-mode--fit .kru-wheel__side .kru-mode-btn:not(.kru-mode-btn--big), .kru-mode--fit .kru-wheel__side .kru-mode-check { font-size: 20px; min-height: 56px; }
+}
+
+/* Phone on its side / short screens: wheel left, buttons right. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .kru-mode--fit .kru-mode__body { padding: var(--sp-2) var(--sp-4); }
+  .kru-mode--fit .kru-wheel { grid-template-columns: minmax(0, 1fr) minmax(180px, 32%); grid-template-rows: minmax(0, 1fr); gap: var(--sp-4); }
+  .kru-mode--fit .kru-wheel__side { align-self: center; grid-template-columns: minmax(0, 1fr); padding: var(--sp-3); gap: var(--sp-3); }
+  .kru-mode--fit .kru-wheel__side .kru-mode-btn--big { grid-column: auto; min-height: 52px; padding: 0 var(--sp-4); font-size: var(--fs-18, 18px); }
+  .kru-mode--fit .kru-live-bar { padding: var(--sp-2) var(--sp-4); gap: var(--sp-3); }
+  .kru-mode--fit .kru-live-bar__left, .kru-mode--fit .kru-live-bar__right { gap: var(--sp-3); }
+  .kru-mode--fit .kru-live-bar__left { flex: 1 1 auto; }
+  .kru-mode--fit .kru-live-bar__left > .kru-live-chip { display: none; }
+  .kru-mode--fit .kru-wheel__pointer { top: -10px; border-left-width: 14px; border-right-width: 14px; border-top-width: 28px; }
+}
+
+/* Question pop-up on phones: smaller spacing, buttons always visible at the bottom. */
+@media (max-width: 860px), (max-height: 560px) {
+  .kru-mode-overlay { padding: var(--sp-3); }
+  .kru-mode-qcard { gap: var(--sp-3); padding: var(--sp-5) var(--sp-4) 0; border-radius: 24px; box-shadow: 0 6px 0 var(--t-accent-edge, var(--brand-press)), 0 20px 40px rgba(20, 14, 50, 0.3); }
+  .kru-mode-qcard__text { font-size: clamp(22px, 6vw, 32px); }
+  .kru-mode-qcard__choices { gap: var(--sp-3); }
+  .kru-mode-qcard__choices li { gap: var(--sp-3); padding: var(--sp-3); border-radius: 16px; font-size: clamp(17px, 4.6vw, 22px); }
+  .kru-mode-qcard__letter { width: 40px; height: 40px; border-radius: 12px; }
+  .kru-mode-qcard__actions { position: sticky; bottom: 0; z-index: 1; justify-content: center; flex-wrap: wrap; width: 100%; padding: var(--sp-3) 0 var(--sp-4); background: #ffffff; box-shadow: 0 -8px 12px -8px rgba(20, 14, 50, 0.18); }
+  .kru-mode-qcard__photo { max-height: 24vh; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .kru-mode-qcard { width: min(960px, 100%); max-height: 100%; }
+  .kru-mode-qcard__choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kru-mode-qcard__text { font-size: clamp(20px, 6vh, 28px); }
+  .kru-mode-qcard__pic { font-size: 44px; }
+  .kru-mode-qcard__photo { max-height: 30vh; }
+}
+/* Big projector screens: wider question pop-up and bigger buttons. */
+@media (min-width: 1400px) and (min-height: 760px) {
+  .kru-mode-qcard { width: min(1200px, 100%); }
+  .kru-mode-qcard__actions .kru-mode-btn { min-height: 64px; padding: 0 var(--sp-9); font-size: 24px; }
+}

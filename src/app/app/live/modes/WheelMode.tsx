@@ -98,6 +98,7 @@ export function WheelMode({
       burst={burst}
       onLangChange={onLangChange}
       onBack={onBack}
+      fit
       status={<span className="kru-live-chip">{t.questionsLeft(count)}</span>}
     >
       <div className="kru-wheel">

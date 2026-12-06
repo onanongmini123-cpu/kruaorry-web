@@ -25,6 +25,7 @@ export function ModeFrame({
   onThemeChange,
   onBack,
   status,
+  fit = false,
   children,
 }: {
   title: string;
@@ -38,6 +39,8 @@ export function ModeFrame({
   onThemeChange?: (theme: LiveThemeId) => void;
   onBack: () => void;
   status?: ReactNode;
+  /** Keep the whole mode inside one screen (no page scroll), e.g. the wheel. */
+  fit?: boolean;
   children: ReactNode;
 }) {
   const t = liveText(lang);
@@ -47,7 +50,7 @@ export function ModeFrame({
     else if (element.requestFullscreen) void element.requestFullscreen().catch(() => undefined);
   };
   return (
-    <section className="kru-live-stage kru-themed kru-mode" data-dark={theme.dark ? "true" : "false"} style={themeStyle(theme)}>
+    <section className={`kru-live-stage kru-themed kru-mode${fit ? " kru-mode--fit" : ""}`} data-dark={theme.dark ? "true" : "false"} style={themeStyle(theme)}>
       <ThemeBackdrop theme={theme} />
       <Confetti burst={burst} colors={theme.answers.map((palette) => palette.color)} />
       <header className="kru-live-bar kru-layer">
