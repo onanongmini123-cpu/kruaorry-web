@@ -60,7 +60,7 @@ export function TrialInvite({ lang = "th", hideGuestAction = false }: { lang?: "
     <aside className="kru-trial-invite" aria-label={title} lang={lang}>
       <div className="kru-trial-invite__copy">
         <strong>
-          <span className="kru-trial-invite__crown" aria-hidden="true"><Crown size={16} strokeWidth={2.4} /></span>
+          <span className="kru-trial-invite__crown" aria-hidden="true"><Crown size={20} strokeWidth={2.2} /></span>
           {title}
         </strong>
         <span>{detail}</span>
