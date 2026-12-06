@@ -6,7 +6,7 @@
 -- รูปแบบเดิมไม่เปลี่ยน (KA- + ตัวเลข 8 หลัก) → หน้าเว็บ แอดมิน และ line-webhook ใช้ต่อได้โดยไม่ต้องแก้
 -- เลขสุ่มเริ่มที่ 10000000 จึงไม่ชนเลขเรียงเดิม (ตอนนี้ถึง 49) · unique index เดิมกันซ้ำอีกชั้น
 -- ไม่แก้เลขของคำขอเดิม (ลูกค้าอาจจดไว้ในสลิปแล้ว) · ไม่ลบ sequence (rollback ใช้ต่อ)
--- rollback: supabase/rollbacks/20261206100000_086_random_reference_codes.rollback.sql
+-- rollback: supabase/rollbacks/20261206011214_086_random_reference_codes.rollback.sql
 
 create or replace function public.new_membership_reference_code()
 returns text
