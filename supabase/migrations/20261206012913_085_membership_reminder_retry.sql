@@ -9,7 +9,7 @@
 --   * cron อ่าน URL ฟังก์ชันจาก public.app_runtime_config ของฐานนั้นเอง → staging ที่ไม่ได้ตั้งค่าจะไม่เรียก production
 --   * แถวที่ตัวส่งเก่า (081) เขียน: via_line/via_email = ส่งแล้ว · แถว 081 อายุไม่ถึง 15 นาทีที่ยังไม่มีผล = อาจกำลังส่งอยู่ ห้ามแตะ
 -- ลำดับขึ้นจริง: deploy ตัวส่งใหม่ (ไม่ส่งอะไรจนกว่า RPC จะมี) → apply 085 → ตั้ง functions_base_url ของฐานนั้น
--- rollback: supabase/rollbacks/20261206090000_085_membership_reminder_retry.rollback.sql
+-- rollback: supabase/rollbacks/20261206012913_085_membership_reminder_retry.rollback.sql
 -- verify:   supabase/verification/085-verify.sql
 
 alter table public.membership_reminders_sent

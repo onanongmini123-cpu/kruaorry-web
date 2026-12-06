@@ -11,8 +11,8 @@ import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
-const migration = read("supabase/migrations/20261206090000_085_membership_reminder_retry.sql");
-const rollback = read("supabase/rollbacks/20261206090000_085_membership_reminder_retry.rollback.sql");
+const migration = read("supabase/migrations/20261206012913_085_membership_reminder_retry.sql");
+const rollback = read("supabase/rollbacks/20261206012913_085_membership_reminder_retry.rollback.sql");
 const migrationVerification = read("supabase/verification/085-verify.sql");
 const configVerification = read("supabase/verification/085-verify-config.sql");
 
