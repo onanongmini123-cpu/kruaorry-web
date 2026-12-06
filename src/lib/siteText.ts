@@ -281,9 +281,4 @@ export const SITE_EN = {
     home: "Back to the home page",
   },
 
-  /** Shown on the English home page when the language switch came from a Thai page with no English copy. */
-  noEnglishCopy: {
-    text: "That page is only in Thai for now, so here is the English home page.",
-    dismiss: "Close",
-  },
 } as const;

@@ -740,7 +740,8 @@ const en: LiveText = {
   modeBoxes: "Mystery boxes",
   modeBoxesDesc: "Open a box to reveal a question, with a team scoreboard",
   setsUsed: (n, max) => `Question sets ${n}/${max} (free account)`,
-  unlimitedUpsell: "Teacher members get unlimited sets",
+  // The membership page it opens is Thai for now (เว็บ 2 ภาษา: membership in English waits for PR #94).
+  unlimitedUpsell: "Teacher members get unlimited sets (page in Thai)",
   setLimitReached: (max) => `Free accounts can keep ${max} question sets. Delete one, or become a Teacher member for unlimited sets.`,
   spin: "Spin",
   spinning: "Spinning…",
