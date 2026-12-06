@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { LandingExperience } from "@/app/landing/LandingExperience";
 import { loadLandingData } from "@/lib/landingData";
+import { jsonLdScript } from "@/lib/resourceSeo";
+import { siteJsonLd } from "@/lib/siteJsonLd";
 
 // Public, viewer-independent content: rendered on the server and revalidated
 // in the background. Account-specific parts (header buttons) hydrate on the
@@ -14,5 +16,10 @@ export const metadata: Metadata = {
 
 export default async function HomePage() {
   const initial = await loadLandingData();
-  return <LandingExperience initial={initial} />;
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(siteJsonLd()) }} />
+      <LandingExperience initial={initial} />
+    </>
+  );
 }
