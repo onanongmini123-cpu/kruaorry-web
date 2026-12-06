@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BookOpen, Search } from "lucide-react";
 import { PublicTopBar } from "@/components/PublicTopBar";
+import { TrialInvite } from "@/components/TrialInvite";
 import { EnglishOffer } from "@/components/LangSwitch";
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
 import { FilterSheet, ResourceCard } from "@/components/ui";
@@ -115,6 +116,7 @@ export async function ResourceLibrary({ params, lang }: { params: Awaited<Search
       {!en && <EnglishOffer />}
 
       <main>
+        <TrialInvite lang={lang} />
         {result.status === "ready" && hasFilters && (
           <TrackOnMount
             event="search"

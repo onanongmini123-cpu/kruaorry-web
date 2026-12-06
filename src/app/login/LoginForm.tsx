@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { navigateAfterAuthChange } from "@/lib/authNavigation";
 import { Mail, KeyRound, Eye, EyeOff, CheckCircle2, User } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
+import { TrialInvite } from "@/components/TrialInvite";
 import { CheckEmailGuide } from "@/components/auth/CheckEmailGuide";
 import { Button, Input, IconButton } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
@@ -345,6 +346,7 @@ export function LoginForm({ lang: routeLang = "th" }: { lang?: LiveLang }) {
         <div style={{ width: "100%", maxWidth: 420, margin: "0 auto" }}>
           <BrandLogo href={t.homeHref} mascotSize={64} className="kru-login-form-brand" {...(t.homeLabel ? { ariaLabel: t.homeLabel } : {})} />
           <h1 style={{ fontSize: "var(--fs-30)" }}>{mode === "signin" ? t.signinTitle : t.signupTitle}</h1>
+          <TrialInvite lang={lang} hideGuestAction />
           <p style={{ margin: "var(--sp-3) 0 var(--sp-6)", fontSize: "var(--fs-14)", color: "var(--text-muted)" }}>
             {mode === "signin" ? t.noAccount : t.haveAccount}
             <button

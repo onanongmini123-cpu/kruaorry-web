@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft, Heart, Play } from "lucide-react";
 import { PublicTopBar } from "@/components/PublicTopBar";
+import { TrialInvite } from "@/components/TrialInvite";
 import { EnglishOffer } from "@/components/LangSwitch";
 import { Mascot } from "@/components/Mascot";
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
@@ -111,6 +112,7 @@ export async function LibrarySetPage({ code, lang }: { code: string; lang: LiveL
       {lang === "th" && <EnglishOffer />}
       {!viewer.authenticated && <SignupBanner code={set.code} lang={lang} />}
       <main className="kru-fg__main">
+        <TrialInvite lang={lang} />
         <Link href={home} className="kru-fg-back"><ChevronLeft size={18} aria-hidden="true" /> {t.libraryName}</Link>
 
         <header className="kru-fg-set">

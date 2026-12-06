@@ -15,6 +15,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { Mascot } from "@/components/Mascot";
+import { TrialInvite } from "@/components/TrialInvite";
 import { Button, ResourceCard } from "@/components/ui";
 import { fetchFounderCapacity, fetchPlans, fetchPublishedResources, type Plan, type Resource } from "@/lib/data";
 import type { LandingData } from "@/lib/landingData";
@@ -339,6 +340,7 @@ export function LandingExperience({ initial, lang = "th" }: { initial: LandingDa
       {!en && <EnglishOffer />}
 
       <main style={{ flex: 1 }}>
+        <TrialInvite lang={lang} />
         <section className={`kru-discovery-hero${compactHero ? " kru-discovery-hero--compact" : ""}${en ? " kru-discovery-hero--en" : ""}`}>
           <div className="kru-discovery-hero__grid">
             <div className="kru-discovery-hero__content">
