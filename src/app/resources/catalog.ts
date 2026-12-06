@@ -143,22 +143,31 @@ export function signupHref(): string {
 
 type UpgradeResource = Pick<PublicResource, "id" | "requiredPlanIds">;
 
+/**
+ * The plan an upgrade button names and opens on the membership page: Teacher Pro whenever it
+ * unlocks the resource, Founder only when Founder is the one plan on sale that does. The button's
+ * words and the plan it opens come from here together, so "ใช้ด้วย Teacher Pro" never opens Founder
+ * (ครูพบ 6 ธ.ค.: ปุ่ม Teacher Pro เปิด plan=founder). The member can still choose the other plan there.
+ */
+export function upgradePlanFor(resource: Pick<PublicResource, "requiredPlanIds">): "teacher" | "founder" | null {
+  if (resource.requiredPlanIds.includes("teacher")) return "teacher";
+  if (resource.requiredPlanIds.includes("founder")) return "founder";
+  return null;
+}
+
 /** Build an intentional paid-upgrade CTA without accepting an arbitrary URL. */
 export function membershipUpgradeHref(
   resource: UpgradeResource,
   requestedReturnTo: string = resourceHref(resource),
 ): string {
-  const preferredPlan = resource.requiredPlanIds.includes("founder")
-    ? "founder"
-    : resource.requiredPlanIds.includes("teacher")
-      ? "teacher"
-      : null;
-  return proUpgradeHref({ planId: preferredPlan, returnTo: requestedReturnTo });
+  return proUpgradeHref({ planId: upgradePlanFor(resource), returnTo: requestedReturnTo });
 }
 
 /** Main button wording per tier (what the resource asks of the viewer). */
 export const SIGNUP_TO_USE_LABEL = "สมัครฟรีเพื่อใช้งาน";
 export const USE_WITH_PRO_LABEL = "ใช้ด้วย Teacher Pro";
+/** Only for a resource that Founder alone unlocks (the button opens Founder). */
+export const USE_WITH_FOUNDER_LABEL = "ใช้ด้วย Founder 100";
 
 const ACTION_LABEL: Record<PublicResource["deliveryMode"], string> = {
   web_app: "เปิดใช้งาน",
@@ -235,7 +244,7 @@ export function publicResourceAction(resource: PublicResource, viewer: PublicRes
         ? "ติดตามคำขออัปเกรด"
         : !hasSaleablePlan
           ? viewer.authenticated ? "ตรวจสอบสิทธิ์สมาชิกเดิม" : "เข้าสู่ระบบเพื่อตรวจสอบสิทธิ์เดิม"
-          : USE_WITH_PRO_LABEL,
+          : upgradePlanFor(resource) === "founder" ? USE_WITH_FOUNDER_LABEL : USE_WITH_PRO_LABEL,
       canUse: false,
       locked: true,
       opensNewTab: false,

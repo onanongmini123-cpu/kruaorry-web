@@ -100,7 +100,8 @@ describe("the main button leads somewhere sensible for every viewer", () => {
     for (const viewer of ["anonymous", "freeMember", "expiredPro"] as const) {
       const upgrade = publicResourceAction(resources.plans, viewers[viewer]);
       expect(upgrade.label, viewer).toBe("ใช้ด้วย Teacher Pro");
-      expect(upgrade.href, viewer).toBe(`/membership?plan=founder&returnTo=${encodeURIComponent(`/resources/${id}`)}`);
+      // The button says Teacher Pro, so it opens Teacher Pro (ครูพบ 6 ธ.ค.); Founder stays one tap away there.
+      expect(upgrade.href, viewer).toBe(`/membership?plan=teacher&returnTo=${encodeURIComponent(`/resources/${id}`)}`);
     }
 
     const pending = publicResourceAction(resources.plans, viewers.pendingUpgrade);

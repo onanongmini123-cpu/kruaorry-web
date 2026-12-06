@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { membershipUpgradeHref, PUBLIC_RESOURCE_SELECT, publicResourceAction, requiredPlansLabel, signupHref, toPublicResource } from "../catalog";
+import { membershipUpgradeHref, PUBLIC_RESOURCE_SELECT, publicResourceAction, requiredPlansLabel, signupHref, toPublicResource, upgradePlanFor } from "../catalog";
 import { FREE_SIGNUP_HREF } from "@/lib/authReturnPath";
 import { EMPTY_ENTITLEMENTS } from "@/lib/entitlement";
 
@@ -143,7 +143,7 @@ describe("public resource showcase", () => {
       entitlements: EMPTY_ENTITLEMENTS,
     });
     expect(guest).toMatchObject({ label: "ใช้ด้วย Teacher Pro", locked: true, canUse: false });
-    expect(guest.href).toBe(`/membership?plan=founder&returnTo=${encodeURIComponent(`/resources/${id}`)}`);
+    expect(guest.href).toBe(`/membership?plan=teacher&returnTo=${encodeURIComponent(`/resources/${id}`)}`);
     expect(guest.href).not.toContain("mode=signup");
     expect(guest.href).not.toMatch(/file_path|token|worksheet[.]pdf/);
 
@@ -161,7 +161,7 @@ describe("public resource showcase", () => {
       entitlements: EMPTY_ENTITLEMENTS,
     });
     expect(freeMember).toEqual({
-      href: `/membership?plan=founder&returnTo=${encodeURIComponent(`/resources/${id}`)}`,
+      href: `/membership?plan=teacher&returnTo=${encodeURIComponent(`/resources/${id}`)}`,
       label: "ใช้ด้วย Teacher Pro",
       canUse: false,
       locked: true,
@@ -175,7 +175,7 @@ describe("public resource showcase", () => {
       pendingPlanIds: ["founder"],
     });
     expect(pendingMember).toMatchObject({
-      href: `/membership?plan=founder&returnTo=${encodeURIComponent(`/resources/${id}`)}`,
+      href: `/membership?plan=teacher&returnTo=${encodeURIComponent(`/resources/${id}`)}`,
       label: "ติดตามคำขออัปเกรด",
       canUse: false,
       locked: true,
@@ -244,5 +244,35 @@ describe("public resource showcase", () => {
       .toBe(`/membership?plan=teacher&returnTo=${encodeURIComponent(`/app?resource=${id}`)}`);
     expect(membershipUpgradeHref(premium, "https://evil.example/steal"))
       .toBe("/membership?plan=teacher&returnTo=%2Fapp");
+  });
+});
+
+describe("the upgrade button opens the plan it names (ครูพบ 6 ธ.ค.)", () => {
+  const pro = toPublicResource({
+    ...base,
+    is_free: false,
+    access_mode: "plans",
+    required_plan_ids: ["founder", "teacher"],
+    required_plan_names: ["Founder 100", "Teacher"],
+  })!;
+  const guest = { authenticated: false, role: null, entitlements: EMPTY_ENTITLEMENTS };
+
+  it("Teacher Pro whenever Teacher Pro unlocks the resource, Founder only when it alone does", () => {
+    expect(upgradePlanFor({ requiredPlanIds: ["founder", "teacher"] })).toBe("teacher");
+    expect(upgradePlanFor({ requiredPlanIds: ["teacher", "founder"] })).toBe("teacher");
+    expect(upgradePlanFor({ requiredPlanIds: ["teacher"] })).toBe("teacher");
+    expect(upgradePlanFor({ requiredPlanIds: ["founder"] })).toBe("founder");
+    expect(upgradePlanFor({ requiredPlanIds: ["legacy"] })).toBeNull();
+  });
+
+  it("the words and the link always agree", () => {
+    const both = publicResourceAction(pro, guest);
+    expect(both.label).toBe("ใช้ด้วย Teacher Pro");
+    expect(both.href).toContain("plan=teacher");
+    expect(both.href).not.toContain("founder");
+    const founderOnly = publicResourceAction({ ...pro, requiredPlanIds: ["founder"], requiredPlanNames: ["Founder 100"] }, guest);
+    expect(founderOnly.label).toBe("ใช้ด้วย Founder 100");
+    expect(founderOnly.href).toContain("plan=founder");
+    expect(membershipUpgradeHref(pro, "/app?resource=" + pro.id)).toBe(`/membership?plan=teacher&returnTo=${encodeURIComponent(`/app?resource=${pro.id}`)}`);
   });
 });
