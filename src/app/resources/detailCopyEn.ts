@@ -9,8 +9,9 @@ import type { ResourceAccessCopy } from "./detailCopy";
  * The English resource page's buttons (เว็บ 2 ภาษา). What a button does is decided by
  * publicResourceAction, exactly as on the Thai page; only its words change, plus two English
  * doors: "Sign up free to use" opens the English sign-up, and "Log in to check my plan" opens the
- * English sign-in and comes back to this English page. Membership and payment pages are Thai for
- * now (ครูเลือก 6 ธ.ค.: รอ PR #94), so those buttons say "(in Thai)". The words live in siteText.ts.
+ * English sign-in and comes back to this English page. The membership buttons open the English
+ * membership page (/en/membership), which explains how to pay and links on to the Thai page where
+ * members apply (ครูเลือก 6 ธ.ค.: บอกวิธีจ่าย ยังไม่โชว์ราคา). The words live in siteText.ts.
  */
 const A = SITE_EN.actions;
 const LOG_IN_TO_CHECK = "เข้าสู่ระบบเพื่อตรวจสอบสิทธิ์เดิม";
@@ -42,7 +43,9 @@ export function englishResourceAction(action: PublicResourceAction, englishPath:
       ? `/en/login?next=${encodeURIComponent(englishPath)}`
       : action.href.startsWith("/download/")
         ? `/en${action.href}`
-        : action.href;
+        : action.href === "/membership" || action.href.startsWith("/membership?")
+          ? "/en/membership"
+          : action.href;
   return { ...action, label, href };
 }
 

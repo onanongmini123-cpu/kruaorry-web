@@ -138,6 +138,11 @@ export function safeAuthNext(raw: string | null | undefined): string {
   const libraryPath = safeLibrarySetPath(url);
   if (libraryPath) return libraryPath;
 
+  // The English member pages (เว็บ 2 ภาษา): "My account" and the membership page, without parameters.
+  if ((url.pathname === "/en/app" || url.pathname === "/en/membership") && hasOnlyParams(url.searchParams, [])) {
+    return url.pathname;
+  }
+
   try {
     const membershipPath = safeMembershipReturn(raw);
     if (membershipPath) return membershipPath;
@@ -174,12 +179,11 @@ export function authCompletionDestination(
 }
 
 /**
- * Where the English sign-in page (/en/login) sends a member. The rest of the member area is
- * Thai, so an English visitor starts in "Make your own" (/app/live, which has English) instead
- * of the Thai home page. Sign-in still resumes any allowlisted destination; sign-up always
- * lands on /app/live (no membership plans are offered in English yet).
+ * Where the English sign-in page (/en/login) sends a member: "My account" in English (/en/app),
+ * with their plan, favourites and tools, instead of the Thai home page. Sign-in still resumes any
+ * allowlisted destination; sign-up always lands here.
  */
-export const ENGLISH_MEMBER_HOME = "/app/live";
+export const ENGLISH_MEMBER_HOME = "/en/app";
 
 export function englishAuthDestination(mode: AuthEntryMode, rawNext: string | null | undefined): string {
   if (mode === "signup") return ENGLISH_MEMBER_HOME;

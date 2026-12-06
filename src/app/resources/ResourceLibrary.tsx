@@ -119,7 +119,7 @@ export async function ResourceLibrary({ params, lang }: { params: Awaited<Search
   const narrowing = activeFilterCount(filters);
   const hasFilters = Boolean(filters.query) || narrowing > 0;
   const accountAction = en
-    ? viewer.authenticated ? { href: ENGLISH_MEMBER_HOME, label: SITE_EN.common.myGames } : { href: "/en/login?mode=signup", label: SITE_EN.common.signUpFree }
+    ? viewer.authenticated ? { href: ENGLISH_MEMBER_HOME, label: SITE_EN.common.myAccount } : { href: "/en/login?mode=signup", label: SITE_EN.common.signUpFree }
     : publicFreeAccountAction(viewer.authenticated ? "member" : "guest")!;
   const t = en ? EN : TH;
 

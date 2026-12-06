@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui";
 import { LINE_OA_URL } from "@/lib/config";
 import type { Plan, UpgradeRequest } from "@/lib/data";
 import { planDisplayName } from "@/lib/planDisplay";
+import { SITE_EN } from "@/lib/siteText";
 import {
   canRequestMembershipRenewal,
   isMembershipExpired,
@@ -22,70 +23,131 @@ interface MemberAccountStatusProps {
   applications: UpgradeRequest[];
   applicationsError: boolean;
   now?: number;
+  /** "en" on the English member pages (/en/app, /en/membership; เว็บ 2 ภาษา). Thai stays the default. */
+  lang?: "th" | "en";
+  /** The English membership page hides the button that would open itself. */
+  showMembershipLink?: boolean;
 }
 
-function formatThaiDate(value: string): string {
+const TH = {
+  dateLocale: "th-TH",
+  noDate: "ตรวจสอบไม่ได้",
+  checking: "กำลังตรวจสอบ",
+  cantCheck: "ตรวจสอบไม่ได้",
+  active: "ใช้งานอยู่",
+  freeAccount: "บัญชีฟรี",
+  pastDue: "รอต่ออายุ",
+  expired: "หมดอายุ",
+  approved: "อนุมัติแล้ว",
+  closed: "ปิดคำขอแล้ว",
+  slipReceived: "รับสลิปทาง LINE แล้ว · รอตรวจยอด",
+  paymentReported: "มีสถานะแจ้งชำระเดิม · รอยืนยันยอด",
+  waitingSlip: "รอส่งเลขอ้างอิงและสลิปทาง LINE",
+  checkingPlan: "กำลังตรวจสอบสิทธิ์…",
+  cantCheckYet: "ยังตรวจสอบไม่ได้",
+  noEnd: "ไม่กำหนดวันหมดอายุ",
+  noPaidPeriod: "ไม่มีรอบสมาชิกแบบชำระเงิน",
+  eyebrow: " สิทธิ์จากระบบสมาชิก",
+  title: "สถานะสมาชิก",
+  entitlementFromPeriod: "ยังตรวจสอบสิทธิ์จากระบบไม่ได้ ขณะนี้แสดงแพ็กจากรอบสมาชิกที่ยืนยันล่าสุด",
+  entitlementFromEarlier: "ยังตรวจสอบสิทธิ์ล่าสุดไม่ได้ ขณะนี้ยังใช้ข้อมูลที่ตรวจสอบสำเร็จก่อนหน้า",
+  entitlementUnknown: "ยังตรวจสอบสิทธิ์แพ็กไม่ได้ กรุณาลองอีกครั้ง",
+  retry: "ลองตรวจสอบสิทธิ์อีกครั้ง",
+  subscriptionError: "ยังตรวจสอบรอบสมาชิกไม่ได้ในขณะนี้ กรุณาลองเปิดหน้านี้ใหม่ภายหลัง",
+  currentPlan: "แพ็กปัจจุบัน",
+  endDate: " วันสิ้นสุดสิทธิ์",
+  daysLeft: "จำนวนวันที่เหลือ",
+  endedAlready: "หมดอายุแล้ว",
+  days: (n: number) => `${n.toLocaleString("th-TH")} วัน`,
+  lastRequest: " สถานะคำขอล่าสุด",
+  cantCheckNow: "ตรวจสอบไม่ได้ในขณะนี้",
+  noRequest: "ยังไม่มีคำขอ",
+  reference: "เลขอ้างอิง ",
+  requestFor: "คำขอแพ็ก ",
+  viewRequest: "ดูคำขอและสถานะ",
+  renewOnLine: " ขอรหัสอ้างอิงต่ออายุทาง LINE",
+  seePlans: "ดูแพ็กสมาชิก",
+  details: "ดูรายละเอียดสมาชิก",
+  renewNote: "ขอรหัสอ้างอิงต่ออายุจากทีมงานก่อน แล้วจึงชำระและส่งหลักฐานทาง LINE ทีมงานจะตรวจยอดก่อนยืนยันวันต่ออายุในระบบ",
+  membershipHref: "/membership",
+};
+
+// The leading spaces sit after an icon, as in the Thai words above.
+const M = SITE_EN.memberStatus;
+const EN: typeof TH = {
+  ...M,
+  dateLocale: "en-GB",
+  eyebrow: ` ${M.eyebrow}`,
+  endDate: ` ${M.endDate}`,
+  lastRequest: ` ${M.lastRequest}`,
+  renewOnLine: ` ${M.renewOnLine}`,
+  membershipHref: "/en/membership",
+};
+
+function formatDate(value: string, T: typeof TH): string {
   const date = new Date(value);
   return Number.isFinite(date.getTime())
-    ? date.toLocaleDateString("th-TH", { dateStyle: "long" })
-    : "ตรวจสอบไม่ได้";
+    ? date.toLocaleDateString(T.dateLocale, { dateStyle: "long" })
+    : T.noDate;
 }
 
 function subscriptionStatus(
   subscription: MemberSubscription | null,
   currentPlanId: string | null,
   entitlementsStatus: MemberAccountStatusProps["entitlementsStatus"],
+  T: typeof TH,
   now?: number,
 ): { label: string; tone: "success" | "warning" | "danger" | "neutral" } {
   if (!subscription) {
-    if (entitlementsStatus === "loading") return { label: "กำลังตรวจสอบ", tone: "neutral" };
-    if (entitlementsStatus === "error") return { label: "ตรวจสอบไม่ได้", tone: "warning" };
+    if (entitlementsStatus === "loading") return { label: T.checking, tone: "neutral" };
+    if (entitlementsStatus === "error") return { label: T.cantCheck, tone: "warning" };
     return currentPlanId && currentPlanId !== "free"
-      ? { label: "ใช้งานอยู่", tone: "success" }
-      : { label: "บัญชีฟรี", tone: "neutral" };
+      ? { label: T.active, tone: "success" }
+      : { label: T.freeAccount, tone: "neutral" };
   }
-  if (subscription.status === "past_due") return { label: "รอต่ออายุ", tone: "warning" };
-  if (isMembershipExpired(subscription, now)) return { label: "หมดอายุ", tone: "danger" };
-  return { label: "ใช้งานอยู่", tone: "success" };
+  if (subscription.status === "past_due") return { label: T.pastDue, tone: "warning" };
+  if (isMembershipExpired(subscription, now)) return { label: T.expired, tone: "danger" };
+  return { label: T.active, tone: "success" };
 }
 
-function applicationStatus(application: UpgradeRequest): { label: string; tone: "success" | "warning" | "info" | "neutral" } {
-  if (application.status === "approved") return { label: "อนุมัติแล้ว", tone: "success" };
-  if (application.status === "declined") return { label: "ปิดคำขอแล้ว", tone: "neutral" };
-  if (application.lineSlipReceivedAt) return { label: "รับสลิปทาง LINE แล้ว · รอตรวจยอด", tone: "info" };
+function applicationStatus(application: UpgradeRequest, T: typeof TH): { label: string; tone: "success" | "warning" | "info" | "neutral" } {
+  if (application.status === "approved") return { label: T.approved, tone: "success" };
+  if (application.status === "declined") return { label: T.closed, tone: "neutral" };
+  if (application.lineSlipReceivedAt) return { label: T.slipReceived, tone: "info" };
   return application.paymentReportedAt
-    ? { label: "มีสถานะแจ้งชำระเดิม · รอยืนยันยอด", tone: "info" }
-    : { label: "รอส่งเลขอ้างอิงและสลิปทาง LINE", tone: "warning" };
+    ? { label: T.paymentReported, tone: "info" }
+    : { label: T.waitingSlip, tone: "warning" };
 }
 
-export function MemberAccountStatus({ currentPlanId, entitlementsStatus, onRetryEntitlements, plans, subscription, subscriptionError, applications, applicationsError, now }: MemberAccountStatusProps) {
+export function MemberAccountStatus({ currentPlanId, entitlementsStatus, onRetryEntitlements, plans, subscription, subscriptionError, applications, applicationsError, now, lang = "th", showMembershipLink = true }: MemberAccountStatusProps) {
+  const T = lang === "en" ? EN : TH;
   const planNameById = new Map(plans.map((plan) => [plan.id, planDisplayName(plan.id, plan.name)]));
   const currentPlanName = entitlementsStatus !== "loaded" && currentPlanId === "free"
-    ? entitlementsStatus === "loading" ? "กำลังตรวจสอบสิทธิ์…" : "ยังตรวจสอบไม่ได้"
+    ? entitlementsStatus === "loading" ? T.checkingPlan : T.cantCheckYet
     : currentPlanId
     ? planNameById.get(currentPlanId)
       ?? (subscription?.planId === currentPlanId ? planDisplayName(currentPlanId, subscription.planName) : null)
       ?? (currentPlanId === "free" ? "Free" : planDisplayName(currentPlanId))
     : entitlementsStatus === "loading"
-      ? "กำลังตรวจสอบสิทธิ์…"
-      : "ยังตรวจสอบไม่ได้";
+      ? T.checkingPlan
+      : T.cantCheckYet;
   const request = preferredMembershipApplication(applications);
-  const requestStatus = request ? applicationStatus(request) : null;
-  const status = subscriptionStatus(subscription, currentPlanId, entitlementsStatus, now);
+  const requestStatus = request ? applicationStatus(request, T) : null;
+  const status = subscriptionStatus(subscription, currentPlanId, entitlementsStatus, T, now);
   const daysRemaining = membershipDaysRemaining(subscription?.currentPeriodEnd ?? null, now);
   const canRenew = canRequestMembershipRenewal(subscription, now);
   const expirationCopy = subscription?.currentPeriodEnd
-    ? formatThaiDate(subscription.currentPeriodEnd)
+    ? formatDate(subscription.currentPeriodEnd, T)
     : subscription
-      ? "ไม่กำหนดวันหมดอายุ"
-      : "ไม่มีรอบสมาชิกแบบชำระเงิน";
+      ? T.noEnd
+      : T.noPaidPeriod;
 
   return (
     <section className="kru-account-membership" aria-labelledby="account-membership-heading">
       <div className="kru-account-membership__heading">
         <div>
-          <span><ShieldCheck size={16} aria-hidden="true" /> สิทธิ์จากระบบสมาชิก</span>
-          <h2 id="account-membership-heading">สถานะสมาชิก</h2>
+          <span><ShieldCheck size={16} aria-hidden="true" />{T.eyebrow}</span>
+          <h2 id="account-membership-heading">{T.title}</h2>
         </div>
         {!subscriptionError && <Badge tone={status.tone}>{status.label}</Badge>}
       </div>
@@ -93,33 +155,33 @@ export function MemberAccountStatus({ currentPlanId, entitlementsStatus, onRetry
       {entitlementsStatus === "error" && (
         <div role="alert" className="kru-account-membership__entitlement-error">
           <p>{subscription && currentPlanId !== null
-            ? "ยังตรวจสอบสิทธิ์จากระบบไม่ได้ ขณะนี้แสดงแพ็กจากรอบสมาชิกที่ยืนยันล่าสุด"
+            ? T.entitlementFromPeriod
             : currentPlanId !== null
-              ? "ยังตรวจสอบสิทธิ์ล่าสุดไม่ได้ ขณะนี้ยังใช้ข้อมูลที่ตรวจสอบสำเร็จก่อนหน้า"
-            : "ยังตรวจสอบสิทธิ์แพ็กไม่ได้ กรุณาลองอีกครั้ง"}</p>
-          <button type="button" className="kru-btn kru-btn--soft" onClick={onRetryEntitlements}>ลองตรวจสอบสิทธิ์อีกครั้ง</button>
+              ? T.entitlementFromEarlier
+            : T.entitlementUnknown}</p>
+          <button type="button" className="kru-btn kru-btn--soft" onClick={onRetryEntitlements}>{T.retry}</button>
         </div>
       )}
 
       {subscriptionError ? (
-        <p role="alert" className="kru-account-membership__error">ยังตรวจสอบรอบสมาชิกไม่ได้ในขณะนี้ กรุณาลองเปิดหน้านี้ใหม่ภายหลัง</p>
+        <p role="alert" className="kru-account-membership__error">{T.subscriptionError}</p>
       ) : (
         <dl className="kru-account-membership__facts">
           <div>
-            <dt>แพ็กปัจจุบัน</dt>
+            <dt>{T.currentPlan}</dt>
             <dd>{currentPlanName}</dd>
           </div>
           <div>
-            <dt><CalendarClock size={15} aria-hidden="true" /> วันสิ้นสุดสิทธิ์</dt>
+            <dt><CalendarClock size={15} aria-hidden="true" />{T.endDate}</dt>
             <dd>{expirationCopy}</dd>
           </div>
           <div>
-            <dt>จำนวนวันที่เหลือ</dt>
-            <dd>{daysRemaining === null ? "—" : daysRemaining === 0 ? "หมดอายุแล้ว" : `${daysRemaining.toLocaleString("th-TH")} วัน`}</dd>
+            <dt>{T.daysLeft}</dt>
+            <dd>{daysRemaining === null ? "—" : daysRemaining === 0 ? T.endedAlready : T.days(daysRemaining)}</dd>
           </div>
           <div>
-            <dt><ReceiptText size={15} aria-hidden="true" /> สถานะคำขอล่าสุด</dt>
-            <dd>{applicationsError ? "ตรวจสอบไม่ได้ในขณะนี้" : requestStatus ? <Badge tone={requestStatus.tone}>{requestStatus.label}</Badge> : "ยังไม่มีคำขอ"}</dd>
+            <dt><ReceiptText size={15} aria-hidden="true" />{T.lastRequest}</dt>
+            <dd>{applicationsError ? T.cantCheckNow : requestStatus ? <Badge tone={requestStatus.tone}>{requestStatus.label}</Badge> : T.noRequest}</dd>
           </div>
         </dl>
       )}
@@ -127,24 +189,25 @@ export function MemberAccountStatus({ currentPlanId, entitlementsStatus, onRetry
       {request && (
         <div className="kru-account-membership__request">
           <div>
-            <span>เลขอ้างอิง {request.referenceCode}</span>
-            <strong>คำขอแพ็ก {planNameById.get(request.planId) ?? planDisplayName(request.planId)}</strong>
+            <span>{T.reference}{request.referenceCode}</span>
+            <strong>{T.requestFor}{planNameById.get(request.planId) ?? planDisplayName(request.planId)}</strong>
           </div>
-          <Link href={`/membership?plan=${encodeURIComponent(request.planId)}`}>ดูคำขอและสถานะ</Link>
+          {/* The request itself is on the Thai membership page (it shows how to pay), in both languages. */}
+          <Link href={`/membership?plan=${encodeURIComponent(request.planId)}`}>{T.viewRequest}</Link>
         </div>
       )}
 
       <div className="kru-account-membership__actions">
         {entitlementsStatus !== "loaded" ? null : canRenew ? (
           <a className="kru-btn kru-btn--primary" href={LINE_OA_URL} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
-            <RefreshCw size={17} aria-hidden="true" /> ขอรหัสอ้างอิงต่ออายุทาง LINE
+            <RefreshCw size={17} aria-hidden="true" />{T.renewOnLine}
           </a>
-        ) : currentPlanId === "free" ? (
-          <Link className="kru-btn kru-btn--primary" href="/membership">ดูแพ็กสมาชิก</Link>
+        ) : !showMembershipLink ? null : currentPlanId === "free" ? (
+          <Link className="kru-btn kru-btn--primary" href={T.membershipHref}>{T.seePlans}</Link>
         ) : currentPlanId ? (
-          <Link className="kru-btn kru-btn--soft" href="/membership">ดูรายละเอียดสมาชิก</Link>
+          <Link className="kru-btn kru-btn--soft" href={T.membershipHref}>{T.details}</Link>
         ) : null}
-        {entitlementsStatus === "loaded" && canRenew && <p>ขอรหัสอ้างอิงต่ออายุจากทีมงานก่อน แล้วจึงชำระและส่งหลักฐานทาง LINE ทีมงานจะตรวจยอดก่อนยืนยันวันต่ออายุในระบบ</p>}
+        {entitlementsStatus === "loaded" && canRenew && <p>{T.renewNote}</p>}
       </div>
 
       <style jsx>{`

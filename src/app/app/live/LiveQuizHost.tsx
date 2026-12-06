@@ -589,7 +589,7 @@ export function LiveQuizHost({
             {list.length === 0 && <p className="kru-live-hint">{t.waitingPlayers}</p>}
             {room.maxPlayers <= 10 && (
               <p className="kru-live-upsell">
-                {t.freeLimit(room.maxPlayers)} · <Link href="/membership">{t.upsell}</Link>
+                {t.freeLimit(room.maxPlayers)} · <Link href={lang === "en" ? "/en/membership" : "/membership"}>{t.upsell}</Link>
               </p>
             )}
             {list.length >= room.maxPlayers && <p className="kru-live-hint">{t.roomFull}</p>}

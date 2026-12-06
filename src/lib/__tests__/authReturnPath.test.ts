@@ -193,15 +193,27 @@ describe("English sign-in page destinations (/en/login)", () => {
     expect(safeAuthNext("//en/games/0123456789ab")).toBe(MEMBER_HOME);
   });
 
-  it("starts English members in Make your own, and resumes only allowlisted pages", () => {
-    expect(ENGLISH_MEMBER_HOME).toBe("/app/live");
-    expect(englishAuthDestination("signup", "/en/games/0123456789ab")).toBe("/app/live");
-    expect(englishAuthDestination("signup", "/membership?plan=teacher")).toBe("/app/live");
-    expect(englishAuthDestination("signin", null)).toBe("/app/live");
-    expect(englishAuthDestination("signin", "/")).toBe("/app/live");
-    expect(englishAuthDestination("signin", "https://evil.example")).toBe("/app/live");
+  it("starts English members in My account (/en/app), and resumes only allowlisted pages", () => {
+    expect(ENGLISH_MEMBER_HOME).toBe("/en/app");
+    expect(englishAuthDestination("signup", "/en/games/0123456789ab")).toBe("/en/app");
+    expect(englishAuthDestination("signup", "/membership?plan=teacher")).toBe("/en/app");
+    expect(englishAuthDestination("signin", null)).toBe("/en/app");
+    expect(englishAuthDestination("signin", "/")).toBe("/en/app");
+    expect(englishAuthDestination("signin", "https://evil.example")).toBe("/en/app");
     expect(englishAuthDestination("signin", "/en/games/0123456789ab")).toBe("/en/games/0123456789ab");
     expect(englishAuthDestination("signin", "/app/live?copy=0123456789ab")).toBe("/app/live?copy=0123456789ab");
     expect(englishAuthDestination("signin", "/admin")).toBe("/admin");
+    expect(englishAuthDestination("signin", "/en/membership")).toBe("/en/membership");
+  });
+
+  it("returns to the English member pages only without parameters", () => {
+    expect(safeAuthNext("/en/app")).toBe("/en/app");
+    expect(safeAuthNext("/en/membership")).toBe("/en/membership");
+    expect(safeAuthNext("/en/app?x=1")).toBe(MEMBER_HOME);
+    expect(safeAuthNext("/en/membership?plan=teacher")).toBe(MEMBER_HOME);
+    expect(safeAuthNext("/en/app/other")).toBe(MEMBER_HOME);
+    expect(safeAuthNext("/en/membership#x")).toBe(MEMBER_HOME);
+    // Sign-up still never carries anything but the Thai membership page.
+    expect(authCompletionDestination("signup", "/en/app")).toBe(SIGNUP_DESTINATION);
   });
 });

@@ -83,7 +83,7 @@ const EN = {
   signIn: SITE_EN.common.logIn,
   signUp: SITE_EN.common.signUpFree,
   signUpShort: SITE_EN.common.signUp,
-  myArea: SITE_EN.common.myGames,
+  myArea: SITE_EN.common.myAccount,
   terms: SITE_EN.common.terms,
   privacy: SITE_EN.common.privacy,
 };

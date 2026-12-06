@@ -113,7 +113,7 @@ export function HomeworkForm({
       </label>
       {problem && (
         <p className="kru-hwf__msg" role="alert">
-          {problem === "limit" ? <>{t.limitFree} <Link href="/membership">→</Link></>
+          {problem === "limit" ? <>{t.limitFree} <Link href={lang === "en" ? "/en/membership" : "/membership"}>→</Link></>
             : problem === "date" ? t.badDate
             : problem === "signin" ? t.needSignin
             : t.createFailed}

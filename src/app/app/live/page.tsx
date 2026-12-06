@@ -307,7 +307,7 @@ export default function LiveQuizPage() {
                 <p className="kru-live-hint">
                   <b>{t.capacity(maxPlayers)}</b>
                   {setLimit !== null && <> · <b>{t.setsUsed(Math.min(sets.length, setLimit), setLimit)}</b></>}
-                  {(maxPlayers <= FALLBACK_MAX_PLAYERS || setLimit !== null) && <> · <Link href="/membership">{setLimit !== null ? t.unlimitedUpsell : t.upsell}</Link></>}
+                  {(maxPlayers <= FALLBACK_MAX_PLAYERS || setLimit !== null) && <> · <Link href={lang === "en" ? "/en/membership" : "/membership"}>{setLimit !== null ? t.unlimitedUpsell : t.upsell}</Link></>}
                 </p>
               </div>
             </div>
@@ -362,7 +362,7 @@ export default function LiveQuizPage() {
                 </p>
                 {atLimit && setLimit !== null && (
                   <p className="kru-live-upsell kru-live-upsell--light">
-                    {t.setLimitReached(setLimit)} <Link href="/membership">{t.unlimitedUpsell}</Link>
+                    {t.setLimitReached(setLimit)} <Link href={lang === "en" ? "/en/membership" : "/membership"}>{t.unlimitedUpsell}</Link>
                   </p>
                 )}
 

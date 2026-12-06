@@ -150,6 +150,8 @@ describe("English buttons", () => {
             expect(english.opensNewTab).toBe(thai.opensNewTab);
             if (english.href.startsWith("/en/login")) expect(thai.href).not.toMatch(/^\/(api|download)\//);
             else if (english.href.startsWith("/en/download/")) expect(english.href).toBe(`/en${thai.href}`);
+            // Membership buttons open the English membership page (it explains how to pay).
+            else if (english.href === "/en/membership") expect(thai.href).toMatch(/^\/membership(\?|$)/);
             else expect(english.href).toBe(thai.href);
             const copy = resourceAccessCopyEn(item, who, thai);
             expect(`${copy.coverCaption}${copy.heading}${copy.description}`).not.toMatch(/[฀-๿]/);
@@ -171,7 +173,7 @@ describe("Staying in English through sign-in", () => {
 
   it("does not send anyone off-site or to an unknown page", () => {
     for (const bad of ["https://evil.example/en/resources/x", "//evil.example", "/en/resources/x/y", "/en/download/not-a-uuid", "/en/resources/%2e%2e", "/en/anything"]) {
-      expect(["/", "/app/live"]).toContain(englishAuthDestination("signin", bad));
+      expect(["/", "/en/app"]).toContain(englishAuthDestination("signin", bad));
       expect(safeAuthNext(bad)).toBe("/");
     }
   });
