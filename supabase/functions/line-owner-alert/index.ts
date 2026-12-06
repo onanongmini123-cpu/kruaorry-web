@@ -84,9 +84,6 @@ async function buildCustomerNotice(id: string): Promise<{ to: string; text: stri
 }
 
 async function buildMessage(event: string, id: string): Promise<string | null> {
-  if (event === "test") {
-    return "✅ ทดสอบระบบแจ้งเตือน KruAorry\nถ้าครูเห็นข้อความนี้ แปลว่าเชื่อมต่อสำเร็จแล้ว";
-  }
   if (event === "new_request" || event === "payment_reported") {
     const { data: r } = await supabase
       .from("upgrade_requests")
@@ -124,7 +121,12 @@ Deno.serve(async (req) => {
   const event = typeof body.event === "string" ? body.event : "";
   const id = typeof body.id === "string" ? body.id : "";
   const uuidOk = /^[0-9a-f-]{36}$/i.test(id);
-  if (event !== "test" && !uuidOk) return new Response("bad id", { status: 400 });
+  // ไม่มี event "test" สาธารณะแล้ว (6 ธ.ค. 2569 — Codex พบว่าคนนอกเปลี่ยน id ยิงข้อความทดสอบรัว ๆ ได้)
+  // event ที่รับมีแต่เหตุการณ์จริงที่อ่านซ้ำจากฐาน และต้องเกิดไม่เกิน 15 นาที
+  if (!["new_request", "payment_reported", "issue_report", "request_approved"].includes(event)) {
+    return new Response("unknown event", { status: 400 });
+  }
+  if (!uuidOk) return new Response("bad id", { status: 400 });
 
   try {
     let to = Deno.env.get("LINE_OWNER_USER_ID");
@@ -138,8 +140,7 @@ Deno.serve(async (req) => {
     }
     if (!text) return Response.json({ sent: false, reason: "skipped" });
 
-    // test: ได้วันละ 1 ครั้งต่อ id ทดสอบ (กันคนยิงซ้ำ)
-    const seed = event === "test" ? `test:${new Date().toISOString().slice(0, 10)}:${id}` : `${event}:${id}`;
+    const seed = `${event}:${id}`;
     const res = await fetch("https://api.line.me/v2/bot/message/push", {
       method: "POST",
       headers: {
