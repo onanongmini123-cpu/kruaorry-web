@@ -221,6 +221,7 @@ export const SITE_EN = {
     checkPlan: "Check my plan",
     logInToCheck: "Log in to check my plan",
     getPro: "Get Teacher Pro",
+    getFounder: "Get Founder 100",
   },
 
   /** The box beside the resource page's main button. */

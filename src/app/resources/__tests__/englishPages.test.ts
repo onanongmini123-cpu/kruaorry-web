@@ -153,8 +153,8 @@ describe("English buttons", () => {
             expect(english.opensNewTab).toBe(thai.opensNewTab);
             if (english.href.startsWith("/en/login")) expect(thai.href).not.toMatch(/^\/(api|download)\//);
             else if (english.href.startsWith("/en/download/")) expect(english.href).toBe(`/en${thai.href}`);
-            // Membership buttons open the English membership page (it explains how to pay).
-            else if (english.href === "/en/membership") expect(thai.href).toMatch(/^\/membership(\?|$)/);
+            // Membership buttons open the English membership page: the same wizard, plan and way back.
+            else if (english.href.startsWith("/en/membership")) expect(english.href).toBe(`/en${thai.href}`);
             else expect(english.href).toBe(thai.href);
             const copy = resourceAccessCopyEn(item, who, thai);
             expect(`${copy.coverCaption}${copy.heading}${copy.description}`).not.toMatch(/[฀-๿]/);

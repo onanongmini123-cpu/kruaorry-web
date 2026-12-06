@@ -2,7 +2,7 @@ import { ACCESS_TIER_LABEL_EN } from "@/lib/resourceAccess";
 import { planAudienceLabel } from "@/lib/planDisplay";
 import { SITE_EN } from "@/lib/siteText";
 import type { PublicResource, PublicResourceAction, PublicResourceViewer } from "./catalog";
-import { SIGNUP_TO_USE_LABEL, USE_WITH_PRO_LABEL } from "./catalog";
+import { SIGNUP_TO_USE_LABEL, USE_WITH_FOUNDER_LABEL, USE_WITH_PRO_LABEL } from "./catalog";
 import type { ResourceAccessCopy } from "./detailCopy";
 
 /*
@@ -10,8 +10,8 @@ import type { ResourceAccessCopy } from "./detailCopy";
  * publicResourceAction, exactly as on the Thai page; only its words change, plus two English
  * doors: "Sign up free to use" opens the English sign-up, and "Log in to check my plan" opens the
  * English sign-in and comes back to this English page. The membership buttons open the English
- * membership page (/en/membership), which explains how to pay and links on to the Thai page where
- * members apply (ครูเลือก 6 ธ.ค.: บอกวิธีจ่าย ยังไม่โชว์ราคา). The words live in siteText.ts.
+ * membership page (/en/membership, the same wizard as Thai) with the same plan and way back as the
+ * Thai button. The words live in siteText.ts.
  */
 const A = SITE_EN.actions;
 const LOG_IN_TO_CHECK = "เข้าสู่ระบบเพื่อตรวจสอบสิทธิ์เดิม";
@@ -30,6 +30,7 @@ const ACTION_LABEL_EN: Record<string, string> = {
   "ตรวจสอบสิทธิ์สมาชิกเดิม": A.checkPlan,
   [LOG_IN_TO_CHECK]: A.logInToCheck,
   [USE_WITH_PRO_LABEL]: A.getPro,
+  [USE_WITH_FOUNDER_LABEL]: A.getFounder,
 };
 
 export const ENGLISH_ACTION_LABELS = ACTION_LABEL_EN;
@@ -44,7 +45,7 @@ export function englishResourceAction(action: PublicResourceAction, englishPath:
       : action.href.startsWith("/download/")
         ? `/en${action.href}`
         : action.href === "/membership" || action.href.startsWith("/membership?")
-          ? "/en/membership"
+          ? `/en${action.href}`
           : action.href;
   return { ...action, label, href };
 }
