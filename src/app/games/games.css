@@ -168,3 +168,14 @@
 
 /* English pages: a set written in Thai says so on its card (ครูเลือก 5 ธ.ค.). */
 .kru-fg-langtag { margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--ink-100); color: var(--ink-700); font-size: 11px; font-weight: 700; white-space: nowrap; }
+
+/* "ใบงานสำหรับ Teacher Pro" (ครูกำหนด 6 ธ.ค.): under the print button and on the worksheet page. */
+.kru-fg-lock { grid-column: 1 / -1; display: grid; gap: 8px; margin-top: 10px; padding: 14px 16px; border-radius: 16px; background: var(--purple-50); border: 1px solid var(--purple-200, var(--ink-200)); text-align: left; }
+.kru-fg-lock__title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 17px; font-weight: 800; color: var(--purple-700); }
+.kru-fg-lock p { margin: 0; color: var(--text-strong); font-size: 15px; line-height: 1.55; }
+.kru-fg-lock p.kru-fg-lock__free { color: var(--text-muted); font-size: 14px; }
+.kru-fg-lock .kru-fg-actions { margin-top: 4px; }
+.kru-fg-lockpage { display: grid; justify-items: center; gap: 12px; max-width: 560px; margin: 24px auto 0; padding: 24px 18px; text-align: center; background: #fff; border: 1px solid var(--ink-200); border-radius: 20px; }
+.kru-fg-lockpage__set { margin: 0; font-weight: 700; color: var(--text-strong); overflow-wrap: anywhere; }
+.kru-fg-lockpage .kru-fg-lock { width: 100%; margin-top: 0; }
+.kru-fg-actions-note { grid-column: 1 / -1; }

@@ -4,7 +4,7 @@ vi.mock("@supabase/ssr", () => ({ createServerClient: vi.fn() }));
 
 import { createServerClient } from "@supabase/ssr";
 import { NextRequest } from "next/server";
-import { config, proxy } from "./proxy";
+import { config, needsSession, proxy } from "./proxy";
 
 const mockedCreateServerClient = vi.mocked(createServerClient);
 
@@ -286,6 +286,17 @@ describe("application proxy", () => {
       await proxy(req("https://example.com/", { cookie: "kru_lang=en" }));
       await proxy(req("https://example.com/games", { "accept-language": "en" }));
       expect(mockedCreateServerClient).not.toHaveBeenCalled();
+    });
+
+    it("keeps the session fresh on a game set and its worksheet (the plan is read there), without sending guests away", async () => {
+      for (const path of ["/games/0123456789ab", "/games/0123456789ab/print", "/en/games/0123456789ab/print"]) {
+        expect(needsSession(path), path).toBe(true);
+        mockSession(null);
+        const response = await proxy(req(`https://example.com${path}?answers=1`));
+        expect(response.headers.get("location"), path).toBeNull();
+      }
+      expect(needsSession("/games")).toBe(false);
+      expect(needsSession("/games/0123456789ab/print/extra")).toBe(false);
     });
 
     it("signs an English visitor in in English, keeping the requested address", async () => {

@@ -11,7 +11,7 @@ import { SITE_EN } from "@/lib/siteText";
 const th = {
   // Catalogue
   metaTitle: "เกมจากเพื่อนครู — เลือกเกม แล้วกดเล่นได้เลย",
-  metaDescription: "เกมพร้อมเล่น ไทย อังกฤษ คณิต วิทย์ สังคม ศิลปะ เลือกแล้วเปิดเล่นบนจอได้ทันที กล่องปริศนา วงล้อ บัตรคำ จับคู่ พิมพ์เป็นใบงานได้",
+  metaDescription: "เกมพร้อมเล่น ไทย อังกฤษ คณิต วิทย์ สังคม ศิลปะ เลือกแล้วเปิดเล่นบนจอได้ทันที กล่องปริศนา วงล้อ บัตรคำ จับคู่ · สมาชิก Teacher Pro พิมพ์เป็นใบงานได้",
   libraryName: "เกมจากเพื่อนครู",
   tagline: "เลือกเกม แล้วกดเล่นได้เลย",
   searchPlaceholder: "วันนี้สอนเรื่องอะไรดี?",
@@ -53,7 +53,7 @@ const th = {
   // One set
   setMissingTitle: "ไม่พบชุดคำถาม",
   setMetaTitle: (title: string, subject: string, grade: string) => `${title} — ${subject} ${grade} | เกมจากเพื่อนครู`,
-  setMetaDescription: (n: number, subject: string, grade: string) => `${n} ข้อ · ${subject} ${grade} · เปิดเล่นบนจอได้ทันที ไม่ต้องสมัคร กล่องปริศนา วงล้อ บัตรคำ จับคู่ หรือพิมพ์เป็นใบงาน`,
+  setMetaDescription: (n: number, subject: string, grade: string) => `${n} ข้อ · ${subject} ${grade} · เปิดเล่นบนจอได้ทันที ไม่ต้องสมัคร กล่องปริศนา วงล้อ บัตรคำ จับคู่ · สมาชิก Teacher Pro พิมพ์เป็นใบงานได้`,
   setFailed: "โหลดชุดคำถามไม่สำเร็จ ลองรีเฟรชอีกครั้ง",
   goLibrary: "ไปที่เกมจากเพื่อนครู",
   byCreator: (name: string) => ` · โดย ${name}`,
@@ -68,6 +68,7 @@ const th = {
   listenTag: "🎧 ฝึกฟัง · ",
   moreQuestions: (n: number) => `…และอีก ${n} ข้อ`,
   seeAllWithAnswers: "ดูทั้งหมดพร้อมเฉลย",
+  seeAllWithAnswersPro: "ดูทั้งหมดพร้อมเฉลย (Teacher Pro)",
 
   // Copy to "สร้างเกมเอง"
   copyEdit: "คัดลอกไปแก้",
@@ -118,6 +119,17 @@ const th = {
   printMetaTitle: (title: string) => `ใบงาน: ${title}`,
   printMissing: "ไม่พบใบงาน",
 
+  // Worksheets are for Teacher Pro (ครูกำหนด 6 ธ.ค.)
+  worksheetLockTitle: "ใบงานสำหรับ Teacher Pro",
+  worksheetLockText: "พิมพ์และบันทึกใบงานพร้อมเฉลยเป็น PDF ได้เมื่อใช้ Teacher Pro, Founder หรือช่วงทดลอง Teacher Pro ฟรี 7 วัน",
+  worksheetLockPlay: "เล่นเกมนี้บนจอได้ฟรีเหมือนเดิม",
+  worksheetUnknown: "ยังตรวจสอบสิทธิ์ของบัญชีไม่ได้ ลองใหม่อีกครั้งนะคะ",
+  worksheetSeePlan: "ดูแพ็ก Teacher Pro",
+  worksheetSignIn: "เข้าสู่ระบบ",
+  worksheetRetry: "ลองอีกครั้ง",
+  worksheetBack: "กลับไปเล่นเกม",
+  worksheetPanelLabel: "ใบงานสำหรับ Teacher Pro",
+
   // Language switch
   langNav: "ภาษา",
 };
@@ -126,7 +138,7 @@ export type LibraryText = typeof th;
 
 const en: LibraryText = {
   metaTitle: "Teacher Games — free classroom quiz games, ready to play",
-  metaDescription: "Free quiz games made by teachers: English, maths, science, social studies, art. Play on the board right away as mystery boxes, a spinning wheel, flashcards or matching, run a live quiz on phones, or print a worksheet.",
+  metaDescription: "Free quiz games made by teachers: English, maths, science, social studies, art. Play on the board right away as mystery boxes, a spinning wheel, flashcards or matching, or run a live quiz on phones. Teacher Pro members can also print worksheets.",
   libraryName: SITE_EN.common.teacherGames,
   tagline: "Pick a game and play right away — free",
   searchPlaceholder: "What are you teaching today?",
@@ -166,7 +178,7 @@ const en: LibraryText = {
 
   setMissingTitle: "Question set not found",
   setMetaTitle: (title: string, subject: string, grade: string) => `${title} — ${subject} ${grade} | Teacher Games`,
-  setMetaDescription: (n: number, subject: string, grade: string) => `${n} questions · ${subject} ${grade} · Play on the board right away, no sign-up: mystery boxes, spinning wheel, flashcards, matching, or print a worksheet.`,
+  setMetaDescription: (n: number, subject: string, grade: string) => `${n} questions · ${subject} ${grade} · Play on the board right away, no sign-up: mystery boxes, spinning wheel, flashcards, matching. Teacher Pro members can print a worksheet.`,
   setFailed: "Couldn't load this set. Please refresh the page.",
   goLibrary: "Go to Teacher Games",
   byCreator: (name: string) => ` · by ${name}`,
@@ -181,6 +193,7 @@ const en: LibraryText = {
   listenTag: "🎧 Listening · ",
   moreQuestions: (n: number) => `…and ${n} more`,
   seeAllWithAnswers: "See all with answers",
+  seeAllWithAnswersPro: "See all with answers (Teacher Pro)",
 
   copyEdit: "Copy to edit",
   copyEditTitle: "Want to change the questions?",
@@ -230,6 +243,16 @@ const en: LibraryText = {
 
   printMetaTitle: (title: string) => `Worksheet: ${title}`,
   printMissing: "Worksheet not found",
+
+  worksheetLockTitle: "Worksheets are for Teacher Pro",
+  worksheetLockText: "Printing and saving the worksheet and answer key as a PDF comes with Teacher Pro, Founder or the free 7-day Teacher Pro trial.",
+  worksheetLockPlay: "Playing this game on the board stays free.",
+  worksheetUnknown: "We couldn't check your account just now. Please try again.",
+  worksheetSeePlan: "See Teacher Pro",
+  worksheetSignIn: "Log in",
+  worksheetRetry: "Try again",
+  worksheetBack: "Back to the game",
+  worksheetPanelLabel: "Worksheets are for Teacher Pro",
 
   langNav: "Language",
 };
