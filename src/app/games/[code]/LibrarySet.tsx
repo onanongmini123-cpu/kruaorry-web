@@ -140,6 +140,7 @@ export async function LibrarySetPage({ code, lang }: { code: string; lang: LiveL
             save={offer.save}
             live={{ href: `/app/live?live=${set.code}` }}
             lang={lang}
+            spareSource={{ code: set.code, title: set.title, subject: set.subject, grade: set.grade }}
           />
         </section>
 
