@@ -13,8 +13,8 @@ import { PGlite } from "@electric-sql/pglite";
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const migration = read("supabase/migrations/20261206090000_085_membership_reminder_retry.sql");
 const rollback = read("supabase/rollbacks/20261206090000_085_membership_reminder_retry.rollback.sql");
-const verification = read("supabase/verification/085-verify.sql");
-const verifyConfig = read("supabase/verification/085-verify-config.sql");
+const migrationVerification = read("supabase/verification/085-verify.sql");
+const configVerification = read("supabase/verification/085-verify-config.sql");
 
 export const SETUP = `
   create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
@@ -67,34 +67,42 @@ async function check(name, run) {
 const S = (n) => `00000000-0000-0000-0000-00000000000${n}`;
 const db = new PGlite();
 await db.exec(SETUP);
-const verify = async () => Object.fromEntries((await db.query(verification)).rows.map((r) => [r.check_name, r]));
+const verifyMigration = async () => (await db.query(migrationVerification)).rows;
+const verifyConfig = async () => (await db.query(configVerification)).rows[0];
+const assertMigrationReady = async () => {
+  const rows = await verifyMigration();
+  assert.equal(rows.length, 6, "085-verify.sql must return six migration checks");
+  for (const row of rows) assert.equal(row.ok, true, row.check_name);
+};
 const runJob = async (name) => {
   const { command } = (await db.query("select command from cron.job where jobname = $1", [name])).rows[0];
   await db.exec(command);
 };
 const calls = async () => (await db.query("select url from net.calls order by id")).rows.map((r) => r.url);
 
-await check("verification says not applied before 085", async () => {
-  const v = await verify();
-  assert.equal(v["reminder columns added (10)"].ok, false);
-  assert.equal(v["four RPCs exist"].ok, false);
-  assert.equal(v["old daily reminder job removed"].ok, false);
+await check("migration verification before 085: five checks fail, lease check passes", async () => {
+  const rows = await verifyMigration();
+  assert.equal(rows.length, 6);
+  for (const row of rows.slice(0, 5)) assert.equal(row.ok, false, row.check_name);
+  assert.equal(rows[5].check_name, "no row holds a lease longer than 1 hour (stuck run)");
+  assert.equal(rows[5].ok, true);
+});
+
+await check("config verification is unavailable before 085", async () => {
+  await assert.rejects(db.query(configVerification), /does not exist/);
 });
 
 await db.exec(migration);
-const configCheck = async () => (await db.query(verifyConfig)).rows[0];
 
-await check("config verification: staging shape = not set", async () => {
-  assert.deepEqual({ ok: (await configCheck()).ok, detail: (await configCheck()).detail }, { ok: true, detail: "not set" });
-});
-
-await check("verification all ok after 085", async () => {
-  for (const row of Object.values(await verify())) assert.equal(row.ok, true, row.check_name);
+await check("migration verification after 085: 6/6 pass", assertMigrationReady);
+await check("config verification after 085: 1/1 passes with URL not set", async () => {
+  const row = await verifyConfig();
+  assert.deepEqual({ ok: row.ok, detail: row.detail }, { ok: true, detail: "not set" });
 });
 
 await check("085 is safe to re-run", async () => {
   await db.exec(migration);
-  for (const row of Object.values(await verify())) assert.equal(row.ok, true, row.check_name);
+  await assertMigrationReady();
   assert.equal((await db.query("select count(*)::int n from cron.job")).rows[0].n, 2);
 });
 
@@ -114,7 +122,8 @@ await check("cron ignores a malformed functions_base_url", async () => {
   await db.exec("insert into public.app_runtime_config (key, value) values ('functions_base_url', 'https://evil.example/functions/v1')");
   await runJob("membership-reminders-hourly");
   assert.deepEqual(await calls(), []);
-  assert.equal((await configCheck()).ok, false);
+  assert.equal((await verifyConfig()).ok, false);
+  await assertMigrationReady();
   await db.exec("delete from public.app_runtime_config");
 });
 
@@ -126,8 +135,10 @@ await check("cron calls only the URL configured on its own database", async () =
     "https://stagingref123.supabase.co/functions/v1/membership-reminders",
     "https://stagingref123.supabase.co/functions/v1/owner-daily-summary",
   ]);
-  assert.equal((await configCheck()).ok, true);
-  assert.equal((await configCheck()).detail, "https://stagingref123.supabase.co/functions/v1");
+  const config = await verifyConfig();
+  assert.equal(config.ok, true);
+  assert.equal(config.detail, "https://stagingref123.supabase.co/functions/v1");
+  await assertMigrationReady();
 });
 
 const claim = async (key, max = 4, lease = 300) =>
@@ -300,9 +311,11 @@ await check("rollback restores the 081/084 cron jobs and 081 table shape, keeps 
   assert.equal(cols, "subscription_id,threshold_days,period_end,sent_at,via_line,via_email");
   const jobs = (await db.query("select jobname, schedule from cron.job order by jobname")).rows.map((j) => `${j.jobname} ${j.schedule}`);
   assert.deepEqual(jobs, ["membership-reminders-daily 0 2 * * *", "owner-daily-summary 0 14 * * *"]);
-  const v = await verify();
-  assert.equal(v["four RPCs exist"].ok, false);
-  await assert.rejects(db.query(verifyConfig), /does not exist/);
+  const verificationRows = await verifyMigration();
+  assert.equal(verificationRows.length, 6);
+  for (const row of verificationRows.slice(0, 5)) assert.equal(row.ok, false, row.check_name);
+  assert.equal(verificationRows[5].ok, true);
+  await assert.rejects(db.query(configVerification), /does not exist/);
 });
 
 await db.close();
