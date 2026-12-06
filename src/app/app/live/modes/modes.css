@@ -168,6 +168,7 @@
 .kru-live-mode__tag { justify-self: start; padding: var(--sp-1) var(--sp-4); border-radius: var(--r-pill); background: var(--purple-50); color: var(--purple-800); font-size: var(--fs-13); font-weight: var(--fw-semibold); }
 .kru-live-mode[data-phones="true"] .kru-live-mode__tag { background: var(--pink-50); color: var(--pink-700); }
 .kru-live-mode[data-tool="true"] .kru-live-mode__tag { background: var(--green-50); color: var(--green-700); }
+.kru-live-mode__new { display: inline-block; margin-left: var(--sp-2); padding: 2px 10px; border-radius: var(--r-pill); background: #ffd25a; color: #3b2a00; font-size: var(--fs-13); font-weight: var(--fw-bold); vertical-align: middle; }
 .kru-live-tools { display: grid; gap: var(--sp-3); margin-top: var(--sp-6); }
 .kru-live-tools h2 { margin: 0; font-size: var(--fs-20); }
 .kru-live-tools .kru-live-hint { margin: 0 0 var(--sp-2); }
