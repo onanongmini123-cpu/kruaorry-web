@@ -1,12 +1,9 @@
-import { LINE_OA_URL, MESSENGER_URL } from "@/lib/config";
 import { SITE_NAME, absoluteUrl } from "@/lib/site";
-
-/** Facebook page of the same account the Messenger link opens. */
-const FACEBOOK_PAGE_URL = `https://www.facebook.com/${MESSENGER_URL.split("/").pop()}`;
+import { SOCIAL_LINKS } from "@/lib/socialLinks";
 
 /**
  * Brand facts for Google on the home page (SEO review 6 Dec 2026): the site's name and the names
- * people search for it by, its logo, and its official LINE/Facebook. Only facts the site already shows.
+ * people search for it by, its logo, and its official social accounts. Only facts the site already shows.
  */
 export function siteJsonLd(): Record<string, unknown> {
   const url = absoluteUrl("/");
@@ -21,7 +18,8 @@ export function siteJsonLd(): Record<string, unknown> {
         alternateName,
         url,
         logo: absoluteUrl("/mascot.png"),
-        sameAs: [FACEBOOK_PAGE_URL, LINE_OA_URL],
+        // The official accounts the footer links to (Facebook, YouTube, TikTok, LINE OA).
+        sameAs: SOCIAL_LINKS.map((link) => link.url),
       },
       {
         "@type": "WebSite",

@@ -13,9 +13,14 @@ describe("home page brand structured data", () => {
       expect(node.url).toBe("https://kruaorry.com/");
     }
   });
-  it("links the official LINE and Facebook and an absolute logo", () => {
+  it("links the four official accounts (the footer's links) and an absolute logo", () => {
     expect(org.logo).toBe("https://kruaorry.com/mascot.png");
-    expect(org.sameAs).toEqual(["https://www.facebook.com/100354812953502", "https://lin.ee/wDZy0GhC"]);
+    expect(org.sameAs).toEqual([
+      "https://www.facebook.com/profile.php?id=100089318252854",
+      "https://www.youtube.com/@kruaorry",
+      "https://www.tiktok.com/@kruornly0312",
+      "https://line.me/R/ti/p/@202btsbl",
+    ]);
     expect(site.publisher).toEqual({ "@id": org["@id"] });
   });
 });
