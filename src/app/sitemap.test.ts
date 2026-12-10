@@ -26,6 +26,7 @@ const STATIC_PAGES = [
   "https://kruaorry.com/en/resources",
   "https://kruaorry.com/games",
   "https://kruaorry.com/en/games",
+  "https://kruaorry.com/membership",
   "https://kruaorry.com/teach/word-types-p3",
   "https://kruaorry.com/terms",
   "https://kruaorry.com/en/terms",
