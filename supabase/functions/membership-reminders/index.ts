@@ -106,6 +106,17 @@ function makeDeps(known: Map<string, KnownRow>): ReminderDeps {
           .eq("request_id", sub.approved_from_request_id).maybeSingle();
         lineUserId = r.data?.line_user_id ?? null;
       }
+      // 087: LINE ที่ผูกกับบัญชีโดยตรง (คนทดลองใช้ส่งรหัส KL-) · ก่อน 087 ตารางไม่มี = ข้ามไปเงียบๆ
+      if (!lineUserId) {
+        const u = await supabase.from("line_user_links").select("line_user_id")
+          .eq("user_id", sub.user_id).is("unlinked_at", null).maybeSingle();
+        lineUserId = u.error ? null : u.data?.line_user_id ?? null;
+      }
+      // 087: ลูกค้าพิมพ์ "ยกเลิกแจ้งเตือน" หรือบล็อก OA → ไม่ส่งทาง LINE (อีเมลยังส่งตามเดิม)
+      if (lineUserId) {
+        const o = await supabase.from("line_optouts").select("line_user_id").eq("line_user_id", lineUserId).maybeSingle();
+        if (!o.error && o.data) lineUserId = null;
+      }
       return {
         name: profile?.full_name ?? null,
         email: profile?.email ?? null,
