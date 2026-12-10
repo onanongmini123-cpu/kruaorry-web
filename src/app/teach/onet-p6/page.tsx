@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight, CalendarDays, Download, ExternalLink, MonitorPlay, Printer, Smartphone } from "lucide-react";
 import { PublicTopBar } from "@/components/PublicTopBar";
 import { loadTeacherProPricing, teacherProPriceText } from "@/lib/membershipIntro";
-import { ONET_P6, ONET_P6_MORE_RESOURCES, ONET_P6_PATH, ONET_P6_PLAN_SLUG, daysUntilOnetExam, groupOnetSets, onetP6Faq } from "@/lib/onetP6";
+import { ONET_P6, ONET_P6_MORE_RESOURCES, ONET_P6_PATH, ONET_P6_PLAN_SLUG, daysUntilOnetExam, groupOnetSets, onetP6Copy, onetP6Faq } from "@/lib/onetP6";
 import { breadcrumbListJsonLd, faqJsonLd, jsonLdScript } from "@/lib/resourceSeo";
 import { absoluteUrl, DEFAULT_SHARE_IMAGE } from "@/lib/site";
 import { loadOnetP6Sets } from "./data";
@@ -19,8 +19,8 @@ import "./onet.css";
  */
 export const revalidate = 3600;
 
-const TITLE = "ติว O-NET ป.6 ฟรี เกมติว 4 วิชา + ตารางติว 30 วัน | KruAorry";
-const DESCRIPTION = "ติว O-NET ป.6 ปีการศึกษา 2569 (สอบ 30 ม.ค. 2570) เกมติวฟรีคณิต ไทย วิทย์ อังกฤษ เล่นบนจอหรือมือถือนักเรียน พร้อมตารางติว 30 วันก่อนสอบแบบพิมพ์ได้";
+const PLAN_AVAILABLE = ONET_P6_PLAN_SLUG.trim().length > 0;
+const { title: TITLE, description: DESCRIPTION, h1: H1 } = onetP6Copy(PLAN_AVAILABLE);
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -35,7 +35,7 @@ export default async function OnetP6Page() {
   const groups = sets ? groupOnetSets(sets) : null;
   const total = groups?.reduce((sum, group) => sum + group.topics.length, 0) ?? 0;
   const daysLeft = daysUntilOnetExam(new Date());
-  const planAvailable = ONET_P6_PLAN_SLUG.trim().length > 0;
+  const planAvailable = PLAN_AVAILABLE;
   const price = teacherProPriceText(pricing);
   const faq = onetP6Faq(planAvailable);
 
@@ -71,7 +71,7 @@ export default async function OnetP6Page() {
 
         <header className="kru-teach__hero">
           <p className="kru-teach__eyebrow">ปีการศึกษา {ONET_P6.academicYear} · สอบ {ONET_P6.examDateLabel}</p>
-          <h1>ติว O-NET ป.6 — เกมติวฟรี 4 วิชา + ตารางติว 30 วันก่อนสอบ</h1>
+          <h1>{H1}</h1>
           <p className="kru-teach__lead">
             รวมเกมติว O-NET ป.6 ครบ 4 วิชา คณิต ไทย วิทย์ อังกฤษ แยกเป็นหัวข้อสั้น ๆ ชุดละ 10 ข้อ
             ครูเปิดเล่นบนจอหน้าห้องได้ทันทีโดยไม่ต้องสมัคร หรือให้นักเรียนตอบจากมือถือก็ได้

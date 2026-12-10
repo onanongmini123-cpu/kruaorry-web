@@ -31,6 +31,24 @@ export const ONET_P6 = {
  */
 export const ONET_P6_PLAN_SLUG = "";
 
+/**
+ * Title, description and H1. While the 30-day plan is not uploaded (ONET_P6_PLAN_SLUG empty) they
+ * leave the plan out (ครูอรรี่ 10 ธ.ค. 2569: ปรับชั่วคราว); with a slug they are the wording asked for.
+ */
+export function onetP6Copy(planAvailable: boolean): { title: string; description: string; h1: string } {
+  return planAvailable
+    ? {
+        title: "ติว O-NET ป.6 ฟรี เกมติว 4 วิชา + ตารางติว 30 วัน | KruAorry",
+        description: "ติว O-NET ป.6 ปีการศึกษา 2569 (สอบ 30 ม.ค. 2570) เกมติวฟรีคณิต ไทย วิทย์ อังกฤษ เล่นบนจอหรือมือถือนักเรียน พร้อมตารางติว 30 วันก่อนสอบแบบพิมพ์ได้",
+        h1: "ติว O-NET ป.6 — เกมติวฟรี 4 วิชา + ตารางติว 30 วันก่อนสอบ",
+      }
+    : {
+        title: "ติว O-NET ป.6 ฟรี เกมติว 4 วิชา + วันสอบ 2570 | KruAorry",
+        description: "ติว O-NET ป.6 ปีการศึกษา 2569 (สอบ 30 ม.ค. 2570) เกมติวฟรีคณิต ไทย วิทย์ อังกฤษ เล่นบนจอหรือมือถือนักเรียน พร้อมตารางเวลาสอบและวันประกาศผล",
+        h1: "ติว O-NET ป.6 — เกมติวฟรี 4 วิชา + วันสอบ O-NET ป.6",
+      };
+}
+
 /** Resource pages (not games) the "อยากได้มากกว่านี้" cards point to, and that link back here. */
 export const ONET_P6_MORE_RESOURCES = [
   { slug: "onet-tiw-r7k2", title: "เกมติว O-NET 1,000 ข้อ", note: "คลังข้อสอบ ป.6 ม.3 ม.6 วิชาละ 1,000 ข้อ 7 เกม" },

@@ -14,7 +14,7 @@ vi.mock("@/components/PublicTopBar", () => ({ PublicTopBar: () => null }));
 
 import { loadOnetP6Sets } from "./data";
 import OnetP6Page, { metadata } from "./page";
-import { ONET_P6, ONET_P6_PLAN_SLUG, daysUntilOnetExam, groupOnetSets, isOnetP6Set, onetP6Faq, onetTopicName } from "@/lib/onetP6";
+import { ONET_P6, ONET_P6_PLAN_SLUG, daysUntilOnetExam, groupOnetSets, isOnetP6Set, onetP6Copy, onetP6Faq, onetTopicName } from "@/lib/onetP6";
 
 const root = join(__dirname, "..", "..", "..", "..");
 const read = (path: string) => readFileSync(join(root, path), "utf8");
@@ -80,16 +80,27 @@ describe("O-NET ป.6 helpers", () => {
 });
 
 describe("/teach/onet-p6 page", () => {
-  it("has the asked title, description and canonical", () => {
-    expect(metadata.title).toEqual({ absolute: "ติว O-NET ป.6 ฟรี เกมติว 4 วิชา + ตารางติว 30 วัน | KruAorry" });
-    expect(metadata.description).toBe("ติว O-NET ป.6 ปีการศึกษา 2569 (สอบ 30 ม.ค. 2570) เกมติวฟรีคณิต ไทย วิทย์ อังกฤษ เล่นบนจอหรือมือถือนักเรียน พร้อมตารางติว 30 วันก่อนสอบแบบพิมพ์ได้");
+  it("leaves the 30-day plan out of title, description and H1 until the plan is uploaded", () => {
+    expect(ONET_P6_PLAN_SLUG).toBe("");
+    expect(metadata.title).toEqual({ absolute: "ติว O-NET ป.6 ฟรี เกมติว 4 วิชา + วันสอบ 2570 | KruAorry" });
+    expect(metadata.description).toBe("ติว O-NET ป.6 ปีการศึกษา 2569 (สอบ 30 ม.ค. 2570) เกมติวฟรีคณิต ไทย วิทย์ อังกฤษ เล่นบนจอหรือมือถือนักเรียน พร้อมตารางเวลาสอบและวันประกาศผล");
     expect(metadata.alternates?.canonical).toBe("/teach/onet-p6");
+    for (const text of [JSON.stringify(metadata.title), metadata.description, onetP6Copy(false).h1]) expect(text).not.toContain("ตารางติว 30 วัน");
+  });
+
+  it("switches to the wording asked for once the plan slug is set", () => {
+    expect(onetP6Copy(true)).toEqual({
+      title: "ติว O-NET ป.6 ฟรี เกมติว 4 วิชา + ตารางติว 30 วัน | KruAorry",
+      description: "ติว O-NET ป.6 ปีการศึกษา 2569 (สอบ 30 ม.ค. 2570) เกมติวฟรีคณิต ไทย วิทย์ อังกฤษ เล่นบนจอหรือมือถือนักเรียน พร้อมตารางติว 30 วันก่อนสอบแบบพิมพ์ได้",
+      h1: "ติว O-NET ป.6 — เกมติวฟรี 4 วิชา + ตารางติว 30 วันก่อนสอบ",
+    });
   });
 
   it("draws one H1, the game list, valid JSON-LD and no Pro game links on the server", async () => {
     vi.mocked(loadOnetP6Sets).mockResolvedValue(SETS.filter(isOnetP6Set));
     const html = renderToStaticMarkup(await OnetP6Page());
     expect(html.match(/<h1/g)).toHaveLength(1);
+    expect(html).toContain("<h1>ติว O-NET ป.6 — เกมติวฟรี 4 วิชา + วันสอบ O-NET ป.6</h1>");
     for (const code of ["d5dfc28ada0d", "0455b8289141", "0fbf252d5435", "57e6fe7ec894", "4eda6f3ed8e4"]) expect(html).toContain(`href="/games/${code}"`);
     expect(html).toContain("การอ่านกราฟเส้น");
     expect(html).not.toContain("ติว O-NET ป.6 คณิต:");
