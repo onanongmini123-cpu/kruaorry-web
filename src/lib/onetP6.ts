@@ -21,15 +21,16 @@ export const ONET_P6 = {
   seatAnnouncementLabel: "8 ม.ค. 2570",
   resultsLabel: "11 มี.ค. 2570",
   sourceUrl: "https://www.niets.or.th",
-  /** The 30-day study plan starts this many days before the exam (31 ธ.ค. → 29 ม.ค.). */
-  planStartLabel: "31 ธ.ค.",
 } as const;
 
 /**
- * The printable 30-day study plan, uploaded by ครูอรรี่ as a free-member resource. Empty = not
- * uploaded yet: the page hides that section (and its FAQ) until the slug is filled in.
+ * The printable 30-day study plan, uploaded by ครูอรรี่ as a resource for signed-in members (free
+ * account). Empty = not uploaded: the page hides that section (and its FAQ) and uses the temporary copy.
  */
-export const ONET_P6_PLAN_SLUG = "";
+export const ONET_P6_PLAN_SLUG = "onet-p6-30-day-plan";
+
+/** What the plan file holds, shown in the plan section and its FAQ answer. */
+export const ONET_P6_PLAN_SUMMARY = "แยกรายวิชา วิชาละ 1 หน้า ทุกช่องมีรหัสเกมติว + ตารางจดคะแนนห้อง";
 
 /**
  * Title, description and H1. While the 30-day plan is not uploaded (ONET_P6_PLAN_SLUG empty) they
@@ -127,7 +128,7 @@ export function onetP6Faq(planAvailable: boolean): FaqEntry[] {
   if (planAvailable) {
     faq.push({
       question: "ตารางติว 30 วันโหลดยังไง",
-      answer: `กดปุ่มดาวน์โหลดในหัวข้อตารางติว 30 วันก่อนสอบ แล้วสมัครบัญชีฟรี (หรือเข้าสู่ระบบ) ก็ดาวน์โหลดไปพิมพ์ได้ ตารางเริ่ม ${ONET_P6.planStartLabel} วันละ 1 หัวข้อ วนครบ 4 วิชา`,
+      answer: `กดปุ่มดาวน์โหลดในหัวข้อตารางติว 30 วันก่อนสอบ แล้วสมัครบัญชีฟรี (หรือเข้าสู่ระบบ) ก็ดาวน์โหลดไปพิมพ์ได้ ${ONET_P6_PLAN_SUMMARY}`,
     });
   }
   return faq;
