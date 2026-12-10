@@ -64,13 +64,28 @@ export interface RankingRow<T> {
 export function buildRankingRows<T extends { id: string }>(rankings: HomepageRankings | null, catalogue: readonly T[], lang: "th" | "en" = "th"): RankingRow<T>[] {
   if (!rankings) return [];
   const byId = new Map(catalogue.map((item) => [item.id.toLowerCase(), item]));
-  const pick = (list: string[]) => list.map((id) => byId.get(id)).filter((item): item is T => item !== undefined).slice(0, RANKING_ROW_LIMIT);
-  const rows: RankingRow<T>[] = [
-    { key: "newest", title: lang === "en" ? SITE_EN.rankings.newest : "🆕 ใหม่ล่าสุด", items: pick(rankings.newest) },
-    { key: "popular", title: lang === "en" ? SITE_EN.rankings.popular : "🔥 ยอดนิยม", items: pick(rankings.popular) },
+  // A card appears in one row only (ครูเลือก 10 ธ.ค. 2569: การ์ดไม่ซ้ำกันในแถวด้านล่างของหน้าแรก).
+  // Rows are filled in page order; a later row skips what an earlier, shown row already has and
+  // takes the next ids from its own list instead. A row too short to show frees its cards again.
+  const shown = new Set<string>();
+  const pick = (list: string[]) => list
+    .map((id) => byId.get(id))
+    .filter((item): item is T => item !== undefined && !shown.has(item.id.toLowerCase()))
+    .filter((item, index, all) => all.findIndex((other) => other.id === item.id) === index)
+    .slice(0, RANKING_ROW_LIMIT);
+  const candidates: { key: RankingRow<T>["key"]; title: string; ids: string[] }[] = [
+    { key: "newest", title: lang === "en" ? SITE_EN.rankings.newest : "🆕 ใหม่ล่าสุด", ids: rankings.newest },
+    { key: "popular", title: lang === "en" ? SITE_EN.rankings.popular : "🔥 ยอดนิยม", ids: rankings.popular },
     // The "❤️ ครูกดหัวใจมากที่สุด" row was removed at the site owner's request because it
     // duplicated "🔥 ยอดนิยม" (26 พ.ย. 2569). The hearts data stays: heartCounts still
     // drives the heart chip on each card.
   ];
-  return rows.filter((row) => row.items.length >= RANKING_MIN_ITEMS);
+  const rows: RankingRow<T>[] = [];
+  for (const { key, title, ids } of candidates) {
+    const items = pick(ids);
+    if (items.length < RANKING_MIN_ITEMS) continue;
+    rows.push({ key, title, items });
+    for (const item of items) shown.add(item.id.toLowerCase());
+  }
+  return rows;
 }

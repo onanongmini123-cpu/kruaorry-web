@@ -149,10 +149,17 @@ export function LandingExperience({ initial, lang = "th" }: { initial: LandingDa
     [resources, isMember, baseline, en],
   );
   const cardHref = en ? resourceHrefEn : resourceHref;
-  const freeSamples = useMemo(
-    () => pickFreeSamples(discoverableResources),
-    [discoverableResources],
+  const rankingRows = useMemo(
+    () => buildRankingRows(initial.rankings, discoverableResources, lang),
+    [initial.rankings, discoverableResources, lang],
   );
+  // "สื่อฟรี" skips cards already shown in the rows above (each card once, ครูเลือก 10 ธ.ค. 2569).
+  // If every free resource is already above, the row keeps them rather than saying there are none.
+  const freeSamples = useMemo(() => {
+    const shown = new Set(rankingRows.flatMap((row) => row.items.map((item) => item.id.toLowerCase())));
+    const fresh = pickFreeSamples(discoverableResources, undefined, shown);
+    return fresh.length > 0 ? fresh : pickFreeSamples(discoverableResources);
+  }, [discoverableResources, rankingRows]);
   const discoveryMatches = useMemo(
     () => filterDiscoveredResources(discoverableResources, { query: discoveryQuery }).slice(0, 4),
     [discoveryQuery, discoverableResources],
@@ -460,7 +467,7 @@ export function LandingExperience({ initial, lang = "th" }: { initial: LandingDa
         )}
 
         <HomepageRankings
-          rows={buildRankingRows(initial.rankings, discoverableResources, lang)}
+          rows={rankingRows}
           heartCounts={initial.rankings?.heartCounts ?? {}}
           lang={lang}
         />

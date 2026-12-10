@@ -71,6 +71,17 @@ describe("free media row", () => {
     expect(picked.map((r) => r.id)).toEqual(["new", "mid", "old", "none"]);
     expect(pickFreeSamples(Array.from({ length: 30 }, (_, i) => item(`r${i}`, `2026-01-${String((i % 28) + 1).padStart(2, "0")}`)))).toHaveLength(12);
   });
+  it("skips resources already shown in a row above and fills the row from the next ones", () => {
+    const picked = pickFreeSamples([item("a", "2026-12-03"), item("b", "2026-12-02"), item("c", "2026-12-01"), item("d", "2026-11-30")], 2, new Set(["a", "c"]));
+    expect(picked.map((r) => r.id)).toEqual(["b", "d"]);
+  });
+
+  it("the home page feeds the rows' cards to the free row so each card appears once", () => {
+    const source = readFileSync(new URL("./LandingExperience.tsx", import.meta.url), "utf8");
+    expect(source).toContain("pickFreeSamples(discoverableResources, undefined, shown)");
+    expect(source).toContain("rows={rankingRows}");
+  });
+
   it("shows the heading 'สื่อฟรี ใช้ได้ทันที' and one card per item", () => {
     const html = render(4);
     expect(html).toContain("สื่อฟรี ใช้ได้ทันที");

@@ -52,6 +52,26 @@ describe("homepage rankings data", () => {
     expect(buildRankingRows(null, catalogue)).toEqual([]);
   });
 
+  it("shows a card in one row only: popular skips what newest shows and fills from its own next ids", () => {
+    const rows = buildRankingRows({
+      hearts: [], popularBasis: "all_time", heartCounts: {},
+      newest: [uuid(1), uuid(2), uuid(3)],
+      popular: [uuid(2), uuid(4), uuid(1), uuid(5), uuid(6)],
+    }, catalogue);
+    expect(rows.map((row) => row.key)).toEqual(["newest", "popular"]);
+    expect(rows[1].items.map((item) => item.id)).toEqual([uuid(4), uuid(5), uuid(6)]);
+  });
+
+  it("a row too short to show does not take cards away from the next row", () => {
+    const rows = buildRankingRows({
+      hearts: [], popularBasis: "all_time", heartCounts: {},
+      newest: [uuid(1), uuid(2)],
+      popular: [uuid(1), uuid(2), uuid(3)],
+    }, catalogue);
+    expect(rows.map((row) => row.key)).toEqual(["popular"]);
+    expect(rows[0].items.map((item) => item.id)).toEqual([uuid(1), uuid(2), uuid(3)]);
+  });
+
   it("never lists an item that is not in the (published-only) catalogue, so a draft id is dropped", () => {
     const rows = buildRankingRows({ hearts: [], popular: [uuid(100), uuid(101), uuid(102)], popularBasis: "all_time", newest: [], heartCounts: {} }, catalogue);
     expect(rows).toEqual([]);
