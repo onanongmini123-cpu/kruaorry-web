@@ -1767,6 +1767,9 @@ export default function AdminConsolePage() {
         return;
       }
       // The database confirmed the payment and activated or renewed the plan.
+      // The cached home page (/ and /en) and /membership show the Founder seats left: drop
+      // them now so a full Founder round is never shown as open (best effort, never throws).
+      void refreshPublicPages();
       trackEvent("pro_activated", {
         plan_id: paymentTarget.kind === "application" ? paymentTarget.request.plan_id : paymentTarget.subscription.plan_id,
         stage: paymentTarget.kind === "application" ? "activation" : "renewal",
@@ -1987,6 +1990,8 @@ export default function AdminConsolePage() {
         window.alert(friendlyErrorMessage(error, "อัปเดตแพ็กไม่สำเร็จ กรุณาลองอีกครั้ง"));
         return;
       }
+      // A plan set by hand can take or free a Founder seat: refresh the cached public pages.
+      void refreshPublicPages();
       await reloadAdminData();
     } catch (error) {
       window.alert(friendlyErrorMessage(error, "อัปเดตแพ็กไม่สำเร็จ กรุณาลองอีกครั้ง"));

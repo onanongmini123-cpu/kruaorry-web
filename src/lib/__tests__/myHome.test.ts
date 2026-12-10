@@ -168,7 +168,7 @@ describe("MyHome view", () => {
 describe("wiring on the homepage (cached page stays the same for everyone)", () => {
   it("the page itself stays static/revalidated, and the member data is fetched in the browser", () => {
     const page = read("src/app/page.tsx");
-    expect(page).toContain("export const revalidate = 300");
+    expect(page).toContain("export const revalidate = 3600");
     expect(page).not.toMatch(/export const dynamic|cookies\(|headers\(/);
     const hook = read("src/app/landing/useViewerSummary.ts");
     expect(hook.startsWith('"use client"')).toBe(true);

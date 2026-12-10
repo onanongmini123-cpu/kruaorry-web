@@ -43,7 +43,8 @@ export const EMPTY_LANDING_DATA: LandingData = {
   rankings: null,
 };
 
-export const LANDING_REVALIDATE_SECONDS = 300;
+/** One hour; staff saves clear it at once through /api/admin/refresh-public (tag "landing"). */
+export const LANDING_REVALIDATE_SECONDS = 3600;
 
 /**
  * The landing page reads the same cached public catalogue as /resources, so it

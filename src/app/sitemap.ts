@@ -11,7 +11,7 @@ import { loadLibrarySitemap } from "./games/data";
 // refresh this file on the host: the cached copy stayed in place for hours
 // (age 5579 s, x-vercel-cache: HIT) after the catalogue changed, so new and
 // renamed resources never reached search engines without a redeploy. Freshness
-// now comes from the shared catalogue cache (5 minutes, see resources/data.ts),
+// now comes from the shared catalogue cache (1 hour, see resources/data.ts),
 // which does refresh, and a transient database error is never kept around.
 export const dynamic = "force-dynamic";
 

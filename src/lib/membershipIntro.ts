@@ -76,10 +76,10 @@ const cachedTeacherProPricing = unstable_cache(
     return pricing;
   },
   ["teacher-pro-pricing-v1"],
-  { revalidate: 300 },
+  { revalidate: 3600, tags: ["plans"] },
 );
 
-/** Shared for five minutes like the rest of the public catalogue; null when it cannot be read. */
+/** Shared for an hour (cleared at once by /api/admin/refresh-public); null when it cannot be read. */
 export async function loadTeacherProPricing(): Promise<TeacherProPricing | null> {
   try {
     return await cachedTeacherProPricing();

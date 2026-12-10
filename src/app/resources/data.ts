@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
@@ -10,6 +11,7 @@ import { EMPTY_ENTITLEMENTS, type EntitlementSnapshot } from "@/lib/entitlement"
 import { PUBLIC_RESOURCE_SELECT, PUBLIC_RESOURCE_SELECT_WITH_SLUG, PUBLIC_RESOURCE_SELECT_WITH_VIDEO, resourceHref, toPublicResource, type PublicResource, type PublicResourceViewer } from "./catalog";
 import { collectResourcePages } from "./pagination";
 import { groupPreviewRows } from "@/lib/resourcePreviews";
+import { worksheetAccessFor, type WorksheetAccess } from "@/lib/libraryWorksheetAccess";
 
 type LoadResult = { status: "ready"; resources: PublicResource[] } | { status: "unavailable"; resources: [] };
 
@@ -45,7 +47,8 @@ function toEntitlements(value: unknown): EntitlementSnapshot {
   };
 }
 
-const CATALOG_REVALIDATE_SECONDS = 300;
+/** One hour; an admin save clears it at once through /api/admin/refresh-public (tag "catalog"). */
+const CATALOG_REVALIDATE_SECONDS = 3600;
 
 /**
  * Watermarked previews of published Pro resources (migration 059). The view only
@@ -205,16 +208,26 @@ export async function loadRelatedResources(resource: PublicResource, limit = 6):
   }
 }
 
-export async function loadPublicResourceViewer(): Promise<PublicResourceViewer> {
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return GUEST_VIEWER;
+/**
+ * The visitor's session, read once per page render (React cache): the member state the resource
+ * and game pages show, and whether the visitor may open a library worksheet. /games/<code> needs
+ * both; before, each was read on its own, so the sign-in, profile and plan were asked twice.
+ */
+export type ViewerSession = { viewer: PublicResourceViewer; worksheet: WorksheetAccess };
+
+const readViewerSession = cache(async (): Promise<ViewerSession> => {
+  const guest: ViewerSession = { viewer: GUEST_VIEWER, worksheet: "guest" };
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return guest;
   try {
     const client = await createClient();
     const auth = await withTimeout(client.auth.getUser(), "public resource viewer auth");
-    const user = auth.ok && !auth.value.error ? auth.value.data.user : null;
+    // A sign-in check that timed out is not "no one is signed in" for the worksheet: try again.
+    if (!auth.ok) return { viewer: GUEST_VIEWER, worksheet: "unknown" };
+    const user = auth.value.error ? null : auth.value.data.user;
     // Supabase anonymous sign-ins have a user id, but are still guests for
     // review/report and member entitlement purposes. Never query a profile or
     // capabilities for that temporary identity.
-    if (!isPermanentAuthUser(user)) return GUEST_VIEWER;
+    if (!isPermanentAuthUser(user)) return guest;
 
     const [profileResult, entitlementResult, pendingResult] = await Promise.all([
       withTimeout(
@@ -230,19 +243,32 @@ export async function loadPublicResourceViewer(): Promise<PublicResourceViewer> 
 
     const roleValue = profileResult.ok && !profileResult.value.error ? profileResult.value.data?.role : null;
     const role = roleValue === "member" || roleValue === "admin" || roleValue === "owner" ? roleValue : null;
-    const entitlements = entitlementResult.ok && !entitlementResult.value.error
-      ? toEntitlements(entitlementResult.value.data)
-      : EMPTY_ENTITLEMENTS;
+    const entitlementsRead = entitlementResult.ok && !entitlementResult.value.error;
+    const entitlements = entitlementsRead ? toEntitlements(entitlementResult.value.data) : EMPTY_ENTITLEMENTS;
     const pendingPlanIds = pendingResult.ok && !pendingResult.value.error && Array.isArray(pendingResult.value.data)
       ? [...new Set(pendingResult.value.data
           .map((row) => row && typeof row === "object" ? (row as { plan_id?: unknown }).plan_id : null)
           .filter((planId): planId is string => typeof planId === "string" && planId.length > 0))]
       : [];
 
-    return { authenticated: true, role, entitlements, pendingPlanIds };
+    // Worksheets (libraryWorksheetAccess.ts): staff always; otherwise only a plan that was read.
+    const worksheet: WorksheetAccess = role === "admin" || role === "owner"
+      ? "allowed"
+      : entitlementsRead ? worksheetAccessFor({ authenticated: true, role, planId: entitlements.planId }) : "unknown";
+
+    return { viewer: { authenticated: true, role, entitlements, pendingPlanIds }, worksheet };
   } catch {
     // Fail closed: a temporary session lookup failure must never turn into
     // premium access or reveal a protected destination.
-    return GUEST_VIEWER;
+    return { viewer: GUEST_VIEWER, worksheet: "unknown" };
   }
+});
+
+export async function loadPublicResourceViewer(): Promise<PublicResourceViewer> {
+  return (await readViewerSession()).viewer;
+}
+
+/** May this visitor open a library worksheet? Shares the one session read above. */
+export async function loadViewerWorksheetAccess(): Promise<WorksheetAccess> {
+  return (await readViewerSession()).worksheet;
 }
