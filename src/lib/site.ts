@@ -11,4 +11,10 @@ export function absoluteUrl(path: string): string {
 }
 
 /** Share-preview image for pages that have no picture of their own. */
-export const DEFAULT_SHARE_IMAGE = { url: "/mascot.png", width: 960, height: 960, alt: SITE_NAME } as const;
+/** Share card (Open Graph / X) for every page without its own picture: 1200×630, the size Facebook, LINE and X show large. */
+export const DEFAULT_SHARE_IMAGE = {
+  url: "/og-image.png",
+  width: 1200,
+  height: 630,
+  alt: "KruAorry เกมติวและสื่อการสอนพร้อมใช้ สำหรับครูไทย",
+} as const;

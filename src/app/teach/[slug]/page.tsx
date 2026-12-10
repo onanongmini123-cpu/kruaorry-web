@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     keywords: set.keywords,
     alternates: { canonical: path },
     openGraph: { type: "article", locale: "th_TH", title, description: set.summary, url: path, images: [DEFAULT_SHARE_IMAGE] },
-    twitter: { card: "summary", title, description: set.summary },
+    twitter: { card: "summary_large_image", title, description: set.summary },
   };
 }
 
