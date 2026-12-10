@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     // Not open yet, or no English text yet (the English page would only repeat the Thai one): not worth a search result.
     robots: resource.accessMode === "locked" || resource.inThai ? { index: false, follow: true } : undefined,
     openGraph: { type: "website", locale: "en_US", title, description, url: path, images },
-    twitter: { card: resource.coverImageUrl ? "summary_large_image" : "summary", title, description, images: images.map((image) => image.url) },
+    twitter: { card: "summary_large_image", title, description, images: images.map((image) => image.url) },
   };
 }
 

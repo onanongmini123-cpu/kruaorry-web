@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     // A resource that is not open yet is not worth a search result.
     robots: resource.accessMode === "locked" ? { index: false, follow: true } : undefined,
     openGraph: { type: "website", locale: "th_TH", title, description, url: canonicalPath, images },
-    twitter: { card: resource.coverImageUrl ? "summary_large_image" : "summary", title, description, images: images.map((image) => image.url) },
+    twitter: { card: "summary_large_image", title, description, images: images.map((image) => image.url) },
   };
 }
 

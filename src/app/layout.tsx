@@ -77,7 +77,7 @@ export const metadata: Metadata = {
     images: [DEFAULT_SHARE_IMAGE],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title,
     description,
     images: [DEFAULT_SHARE_IMAGE.url],

@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   title: { default: title, template: "%s | KruAorry" },
   description,
   openGraph: { title, description, type: "website", locale: "en_US", siteName: "KruAorry", images: [DEFAULT_SHARE_IMAGE] },
-  twitter: { card: "summary", title, description, images: [DEFAULT_SHARE_IMAGE.url] },
+  twitter: { card: "summary_large_image", title, description, images: [DEFAULT_SHARE_IMAGE.url] },
 };
 
 export default function EnglishLayout({ children }: { children: ReactNode }) {
