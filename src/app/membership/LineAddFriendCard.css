@@ -1,0 +1,13 @@
+/* Add-friend card (simple option, 10 Dec 2026) */
+.kru-line-add { display: flex; align-items: center; gap: var(--sp-3); background: #fff; border: 1px solid #d1f5e0; border-radius: 18px; padding: var(--sp-3) var(--sp-4); box-shadow: 0 4px 14px rgba(6, 199, 85, 0.08); }
+.kru-line-add__logo { width: 44px; height: 44px; border-radius: 12px; background: #06c755; color: #fff; font-weight: 800; font-size: 13px; display: grid; place-items: center; flex: none; }
+.kru-line-add__copy { flex: 1; min-width: 0; }
+.kru-line-add__copy strong { display: block; font-size: var(--fs-16); line-height: 1.3; }
+.kru-line-add__copy small { display: block; color: #555; font-size: var(--fs-14); margin-top: 2px; }
+.kru-line-add__btn { background: #06c755; color: #fff; border-radius: 12px; padding: 10px 18px; font-weight: 700; white-space: nowrap; text-decoration: none; text-align: center; }
+.kru-line-add__btn:hover { background: #05b34c; }
+.kru-line-add__btn:focus-visible { outline: 3px solid #047a35; outline-offset: 2px; }
+@media (max-width: 600px) {
+  .kru-line-add { flex-wrap: wrap; }
+  .kru-line-add__btn { width: 100%; }
+}
