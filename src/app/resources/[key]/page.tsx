@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { resolvePublicResource } from "../data";
 import { resourceSeoDescription, resourceSeoTitle } from "@/lib/resourceSeo";
+import { resourceSeoOverride } from "@/lib/resourceSeoOverrides";
 import { DEFAULT_SHARE_IMAGE } from "@/lib/site";
 import { ResourceDetail } from "../ResourceDetail";
 
@@ -12,8 +13,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (lookup.status !== "found") return { title: "ไม่พบสื่อ", robots: { index: false, follow: false } };
 
   const { resource, canonicalPath } = lookup;
-  const title = resourceSeoTitle(resource);
-  const description = resourceSeoDescription(resource);
+  // A few pages have hand-written search wording (resourceSeoOverrides.ts); the rest use the generated one.
+  const override = resourceSeoOverride(resource.id);
+  const title = override?.title ?? resourceSeoTitle(resource);
+  const description = override?.description ?? resourceSeoDescription(resource);
   const images = resource.coverImageUrl ? [{ url: resource.coverImageUrl, alt: `ภาพปก ${resource.title}` }] : [DEFAULT_SHARE_IMAGE];
   return {
     title,

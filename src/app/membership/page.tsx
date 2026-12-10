@@ -96,6 +96,7 @@ import { planDisplayName } from "@/lib/planDisplay";
 import { FREE_SIGNUP_HREF } from "@/lib/authReturnPath";
 import { isPermanentAuthUser } from "@/lib/authIdentity";
 import { MembershipIntro, useMembershipIntro } from "./MembershipIntro";
+import { SocialLinks } from "@/components/SocialLinks";
 
 const isSupabaseConfigured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 
@@ -1126,6 +1127,7 @@ function MembershipContent() {
       <footer>
         <span>{t.footer}</span>
         <span><Link href={inLang("/terms")}>{t.terms}</Link> · <Link href={inLang("/privacy")}>{t.privacy}</Link></span>
+        <SocialLinks lang={lang} />
       </footer>
 
       <style jsx>{`

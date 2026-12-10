@@ -27,7 +27,7 @@ export function YouTubeClickToPlay({ videoId, title, lang = "th" }: { videoId: s
       ) : (
         <button type="button" className="kru-yt__play" onClick={() => setPlaying(true)} aria-label={lang === "en" ? SITE_EN.media.playVideo(title) : `เล่นวิดีโอ ${title}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={youtubeThumbnailUrl(videoId)} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" />
+          <img src={youtubeThumbnailUrl(videoId)} alt={lang === "en" ? `Video thumbnail: ${title}` : `ภาพตัวอย่างวิดีโอ ${title}`} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
           <span className="kru-yt__icon" aria-hidden="true"><Play size={28} fill="currentColor" /></span>
         </button>
       )}

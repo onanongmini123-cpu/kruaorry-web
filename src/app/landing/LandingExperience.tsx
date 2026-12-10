@@ -29,6 +29,7 @@ import {
 } from "@/lib/membershipSchemaReadiness";
 import { FeaturedResourceCarousel } from "@/app/landing/FeaturedResourceCarousel";
 import { FreeSamplesRow, pickFreeSamples } from "@/app/landing/FreeSamplesRow";
+import { SocialLinks } from "@/components/SocialLinks";
 import { PromoBanners } from "@/app/landing/PromoBanners";
 import { MyHome, MyHomeSkeleton } from "@/app/landing/MyHome";
 import { useViewerSummary } from "@/app/landing/useViewerSummary";
@@ -559,6 +560,7 @@ export function LandingExperience({ initial, lang = "th" }: { initial: LandingDa
             {en ? EN.privacy : "นโยบายความเป็นส่วนตัว"}
           </Link>
         </div>
+        <SocialLinks lang={lang} />
       </footer>
 
       <style jsx>{`
