@@ -62,6 +62,17 @@ describe("homepage rankings data", () => {
     expect(rows[1].items.map((item) => item.id)).toEqual([uuid(4), uuid(5), uuid(6)]);
   });
 
+  it("keeps a row with its repeats when skipping them would leave fewer than three cards", () => {
+    const rows = buildRankingRows({
+      hearts: [], popularBasis: "all_time", heartCounts: {},
+      newest: [uuid(1), uuid(2), uuid(3)],
+      popular: [uuid(1), uuid(2), uuid(3), uuid(4)],
+    }, catalogue);
+    // Without repeats popular would have only uuid(4): it is shown as its own full list instead of hidden.
+    expect(rows.map((row) => row.key)).toEqual(["newest", "popular"]);
+    expect(rows[1].items.map((item) => item.id)).toEqual([uuid(1), uuid(2), uuid(3), uuid(4)]);
+  });
+
   it("a row too short to show does not take cards away from the next row", () => {
     const rows = buildRankingRows({
       hearts: [], popularBasis: "all_time", heartCounts: {},

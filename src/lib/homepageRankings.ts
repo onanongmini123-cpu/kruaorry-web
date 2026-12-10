@@ -66,11 +66,12 @@ export function buildRankingRows<T extends { id: string }>(rankings: HomepageRan
   const byId = new Map(catalogue.map((item) => [item.id.toLowerCase(), item]));
   // A card appears in one row only (ครูเลือก 10 ธ.ค. 2569: การ์ดไม่ซ้ำกันในแถวด้านล่างของหน้าแรก).
   // Rows are filled in page order; a later row skips what an earlier, shown row already has and
-  // takes the next ids from its own list instead. A row too short to show frees its cards again.
+  // takes the next ids from its own list instead. If that leaves a row too short to show, the row
+  // keeps its own list with the repeats rather than disappearing (same rule as the free row).
   const shown = new Set<string>();
-  const pick = (list: string[]) => list
+  const pick = (list: string[], skipShown = true) => list
     .map((id) => byId.get(id))
-    .filter((item): item is T => item !== undefined && !shown.has(item.id.toLowerCase()))
+    .filter((item): item is T => item !== undefined && !(skipShown && shown.has(item.id.toLowerCase())))
     .filter((item, index, all) => all.findIndex((other) => other.id === item.id) === index)
     .slice(0, RANKING_ROW_LIMIT);
   const candidates: { key: RankingRow<T>["key"]; title: string; ids: string[] }[] = [
@@ -82,7 +83,8 @@ export function buildRankingRows<T extends { id: string }>(rankings: HomepageRan
   ];
   const rows: RankingRow<T>[] = [];
   for (const { key, title, ids } of candidates) {
-    const items = pick(ids);
+    const fresh = pick(ids);
+    const items = fresh.length >= RANKING_MIN_ITEMS ? fresh : pick(ids, false);
     if (items.length < RANKING_MIN_ITEMS) continue;
     rows.push({ key, title, items });
     for (const item of items) shown.add(item.id.toLowerCase());
