@@ -13,8 +13,14 @@ export const FREE_ROW_VISIBLE = 4;
 export const FREE_ROW_LIMIT = 12;
 
 /** Free resources, newest first (resources without a date keep the catalogue's own order after the dated ones). */
-export function pickFreeSamples<T extends { accessMode: string; publishedAt?: string | null }>(resources: readonly T[], limit = FREE_ROW_LIMIT): T[] {
+export function pickFreeSamples<T extends { id?: string; accessMode: string; publishedAt?: string | null }>(
+  resources: readonly T[],
+  limit = FREE_ROW_LIMIT,
+  /** Ids already shown in a row above (homepage rankings): skipped so a card appears once. */
+  exclude: ReadonlySet<string> = new Set(),
+): T[] {
   return resources
+    .filter((resource) => !resource.id || !exclude.has(resource.id.toLowerCase()))
     .map((resource, index) => ({ resource, index, time: resource.publishedAt ? Date.parse(resource.publishedAt) : Number.NaN }))
     .filter(({ resource }) => resource.accessMode === "public")
     .sort((a, b) => {

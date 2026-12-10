@@ -93,7 +93,7 @@ export function MyHome({ summary, resources, baseline }: { summary: ViewerSummar
   return (
     <section className="kru-my" aria-label="ส่วนของฉัน">
       <div className="kru-my__welcome">
-        <Mascot size={52} />
+        <Mascot size={52} alt="ครูอรรี่ทักทายสมาชิก" />
         <div className="kru-my__welcome-text">
           <h2>{greetingText(summary.fullName)}</h2>
           {summary.label && (

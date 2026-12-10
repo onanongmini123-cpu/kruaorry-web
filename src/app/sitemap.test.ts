@@ -21,7 +21,9 @@ function resource(id: string, slug: string | null, accessMode: PublicResource["a
 
 const STATIC_PAGES = [
   "https://kruaorry.com/",
+  "https://kruaorry.com/en",
   "https://kruaorry.com/resources",
+  "https://kruaorry.com/en/resources",
   "https://kruaorry.com/games",
   "https://kruaorry.com/en/games",
   "https://kruaorry.com/teach/word-types-p3",
@@ -63,9 +65,38 @@ describe("sitemap", () => {
   it("pairs the Thai and English library pages for search engines", async () => {
     vi.mocked(loadPublicResources).mockResolvedValue({ status: "unavailable", resources: [] });
     const entries = await sitemap();
-    const languages = { th: "https://kruaorry.com/games", en: "https://kruaorry.com/en/games" };
+    const languages = { th: "https://kruaorry.com/games", en: "https://kruaorry.com/en/games", "x-default": "https://kruaorry.com/games" };
     expect(entries.find((entry) => entry.url === "https://kruaorry.com/games")?.alternates).toEqual({ languages });
     expect(entries.find((entry) => entry.url === "https://kruaorry.com/en/games")?.alternates).toEqual({ languages });
+  });
+
+  it("pairs the home page and the library with their English twins (th, en, x-default)", async () => {
+    vi.mocked(loadPublicResources).mockResolvedValue({ status: "ready", resources: [] });
+    const entries = await sitemap();
+    for (const [th, en] of [["https://kruaorry.com/", "https://kruaorry.com/en"], ["https://kruaorry.com/resources", "https://kruaorry.com/en/resources"]]) {
+      const languages = { th, en, "x-default": th };
+      expect(entries.find((entry) => entry.url === th)?.alternates).toEqual({ languages });
+      expect(entries.find((entry) => entry.url === en)?.alternates).toEqual({ languages });
+    }
+  });
+
+  it("dates a resource by its publish date and never writes an invalid date", async () => {
+    vi.mocked(loadPublicResources).mockResolvedValue({
+      status: "ready",
+      resources: [
+        { ...resource("a", "dated"), publishedAt: "2026-12-01T03:04:05+07:00" },
+        { ...resource("b", "bad-date"), publishedAt: "not a date" },
+        resource("c", "undated"),
+      ],
+    });
+    const entries = await sitemap();
+    const find = (slug: string) => entries.find((entry) => entry.url === `https://kruaorry.com/resources/${slug}`);
+    expect(find("dated")?.lastModified).toBe("2026-11-30T20:04:05.000Z");
+    expect(find("bad-date")?.lastModified).toBeUndefined();
+    expect(find("undated")?.lastModified).toBeUndefined();
+    // English copies of resources are noindex (Thai text), so they are neither listed nor paired.
+    expect(find("dated")?.alternates).toBeUndefined();
+    expect(entries.some((entry) => entry.url.startsWith("https://kruaorry.com/en/resources/"))).toBe(false);
   });
 
   it("is built on every request instead of being served from a route cache", () => {
@@ -78,7 +109,7 @@ describe("sitemap", () => {
     vi.mocked(loadPublicResources).mockResolvedValue({ status: "ready", resources: [] });
     const entries = await sitemap();
     for (const path of ["/terms", "/privacy"]) {
-      const languages = { th: `https://kruaorry.com${path}`, en: `https://kruaorry.com/en${path}` };
+      const languages = { th: `https://kruaorry.com${path}`, en: `https://kruaorry.com/en${path}`, "x-default": `https://kruaorry.com${path}` };
       expect(entries.find((entry) => entry.url === languages.th)?.alternates).toEqual({ languages });
       expect(entries.find((entry) => entry.url === languages.en)?.alternates).toEqual({ languages });
     }

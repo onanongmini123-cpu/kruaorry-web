@@ -14,6 +14,23 @@ import { loadLibrarySitemap } from "./games/data";
 // which does refresh, and a transient database error is never kept around.
 export const dynamic = "force-dynamic";
 
+type Entry = MetadataRoute.Sitemap[number];
+
+/** A Thai page and its English twin, each pointing at both (th, en, x-default = Thai) like the pages' own hreflang tags. */
+function pair(thPath: string, enPath: string, base: Pick<Entry, "changeFrequency" | "priority">, enPriority: number): MetadataRoute.Sitemap {
+  const alternates = { languages: { th: absoluteUrl(thPath), en: absoluteUrl(enPath), "x-default": absoluteUrl(thPath) } };
+  return [
+    { url: absoluteUrl(thPath), ...base, alternates },
+    { url: absoluteUrl(enPath), ...base, priority: enPriority, alternates },
+  ];
+}
+
+/** A valid ISO date, or undefined (never an invalid lastmod). */
+function lastModified(value: string | null | undefined): string | undefined {
+  if (!value || !Number.isFinite(Date.parse(value))) return undefined;
+  return new Date(value).toISOString();
+}
+
 /**
  * Public, indexable pages only: the landing page, the library, ready-to-teach sets, legal pages,
  * every resource that is open (or open to members) and every published "เกมจากเพื่อนครู" set
@@ -22,18 +39,11 @@ export const dynamic = "force-dynamic";
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: MetadataRoute.Sitemap = [
-    { url: absoluteUrl("/"), changeFrequency: "weekly", priority: 1 },
-    { url: absoluteUrl("/resources"), changeFrequency: "daily", priority: 0.9 },
-    { url: absoluteUrl("/games"), changeFrequency: "daily", priority: 0.8, alternates: { languages: { th: absoluteUrl("/games"), en: absoluteUrl("/en/games") } } },
-    { url: absoluteUrl("/en/games"), changeFrequency: "daily", priority: 0.7, alternates: { languages: { th: absoluteUrl("/games"), en: absoluteUrl("/en/games") } } },
+    ...pair("/", "/en", { changeFrequency: "weekly", priority: 1 }, 0.8),
+    ...pair("/resources", "/en/resources", { changeFrequency: "daily", priority: 0.9 }, 0.7),
+    ...pair("/games", "/en/games", { changeFrequency: "daily", priority: 0.8 }, 0.7),
     ...TEACHING_SETS.map((set) => ({ url: absoluteUrl(teachingSetPath(set)), changeFrequency: "monthly" as const, priority: 0.8 })),
-    ...(["/terms", "/privacy"] as const).flatMap((path) => {
-      const alternates = { languages: { th: absoluteUrl(path), en: absoluteUrl(`/en${path}`) } };
-      return [
-        { url: absoluteUrl(path), changeFrequency: "yearly" as const, priority: 0.2, alternates },
-        { url: absoluteUrl(`/en${path}`), changeFrequency: "yearly" as const, priority: 0.1, alternates },
-      ];
-    }),
+    ...(["/terms", "/privacy"] as const).flatMap((path) => pair(path, `/en${path}`, { changeFrequency: "yearly", priority: 0.2 }, 0.1)),
   ];
 
   const [catalog, library] = await Promise.all([loadPublicResources(), loadLibrarySitemap()]);
@@ -45,8 +55,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .filter((resource) => resource.accessMode !== "locked")
     .map((resource) => ({
       url: absoluteUrl(resourceHref(resource)),
+      // resources has no updated_at column; the publish date is the newest date the catalogue knows.
+      ...(lastModified(resource.publishedAt) ? { lastModified: lastModified(resource.publishedAt) } : {}),
       changeFrequency: "weekly" as const,
       priority: 0.7,
     }));
+  // A resource's English copy (/en/resources/...) is noindex while its text is Thai only, so it is
+  // neither listed here nor paired by hreflang (an alternate must be indexable).
   return [...pages, ...resourcePages, ...setPages];
 }

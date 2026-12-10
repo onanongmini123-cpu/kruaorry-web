@@ -6,7 +6,7 @@ import { h2Style, LegalPage } from "../LegalPage";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description: "KruAorry privacy policy: the data we keep, payments, the providers we use and your rights.",
-  alternates: { canonical: "/en/privacy", languages: { th: "/privacy", en: "/en/privacy" } },
+  alternates: { canonical: "/en/privacy", languages: { th: "/privacy", en: "/en/privacy", "x-default": "/privacy" } },
 };
 
 const line = <a href={LINE_OA_URL} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">LINE Official Account</a>;
