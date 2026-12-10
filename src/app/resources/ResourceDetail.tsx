@@ -26,6 +26,7 @@ import { HowToPlayVideo } from "./[key]/HowToPlayVideo";
 import { TrialPreview } from "./[key]/TrialPreview";
 import "./[key]/detail.css";
 import { SITE_EN } from "@/lib/siteText";
+import { ONET_P6_MORE_RESOURCES, ONET_P6_PATH } from "@/lib/onetP6";
 
 const TH = {
   library: "คลังสื่อ",
@@ -234,6 +235,14 @@ export async function ResourceDetail({ resourceKey: key, lang }: { resourceKey: 
             <ArrowRight size={18} aria-hidden="true" />
           </Link>
         ))}
+
+        {!en && ONET_P6_MORE_RESOURCES.some((resource) => resource.slug === item.slug) && (
+          <Link href={ONET_P6_PATH} className="kru-card kru-detail__teachset">
+            <span className="kru-detail__teachset-kicker">ติว O-NET ป.6</span>
+            <span className="kru-detail__teachset-title">เกมติวฟรี 4 วิชา แยกหัวข้อ · วันสอบ O-NET ป.6 · เล่นบนจอได้ไม่ต้องสมัคร</span>
+            <ArrowRight size={18} aria-hidden="true" />
+          </Link>
+        )}
 
         <HowToPlayVideo videoId={item.youtubeVideoId} resourceTitle={item.title} lang={lang} />
 

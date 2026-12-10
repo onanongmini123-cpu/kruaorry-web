@@ -14,6 +14,7 @@ import type { LiveLang } from "@/lib/liveQuizText";
 import { loadLibraryList } from "./data";
 import { LibraryCardView } from "./LibraryCardView";
 import { LIBRARY_PAGE_SIZE, isBrowsing, libraryHref, readLibraryParams, type LibraryParams } from "./libraryParams";
+import { ONET_P6_PATH } from "@/lib/onetP6";
 import "./games.css";
 
 /*
@@ -238,6 +239,9 @@ export function LibraryHome({ raw, lang }: { raw: Raw; lang: LiveLang }) {
         <Hero {...shared} />
         <SubjectTiles {...shared} />
         <GradeChips {...shared} />
+        {lang === "th" && params.grade === "p6" && (
+          <p className="kru-fg-onet"><Link href={ONET_P6_PATH}>📝 ติว O-NET ป.6: รวมเกมติว 4 วิชา + วันสอบ</Link></p>
+        )}
         {browsing ? <Results {...shared} /> : <Home {...shared} />}
       </main>
     </div>

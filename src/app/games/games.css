@@ -179,3 +179,8 @@
 .kru-fg-lockpage__set { margin: 0; font-weight: 700; color: var(--text-strong); overflow-wrap: anywhere; }
 .kru-fg-lockpage .kru-fg-lock { width: 100%; margin-top: 0; }
 .kru-fg-actions-note { grid-column: 1 / -1; }
+
+/* Link to the ติว O-NET ป.6 page: under the ป.6 filter, and on each O-NET ป.6 set (10 ธ.ค. 2569). */
+.kru-fg-onet { margin: 0; }
+.kru-fg-onet a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 var(--sp-4); border-radius: var(--r-pill); background: #fff3c4; color: #5c4600; font-weight: 700; text-decoration: none; }
+.kru-fg-onet-back { min-height: 44px; margin-left: var(--sp-4); }

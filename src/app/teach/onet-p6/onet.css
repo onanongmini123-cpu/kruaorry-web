@@ -1,0 +1,42 @@
+/* ติว O-NET ป.6: the teaching-set page's look (teach.css) plus a few parts of its own. */
+
+.kru-onet__crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); font-size: var(--fs-14); color: var(--text-muted); }
+.kru-onet__crumbs a { min-height: var(--tap-min, 44px); display: inline-flex; align-items: center; color: var(--text-link); }
+
+.kru-onet__countdown { margin: 0; justify-self: start; display: inline-flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-4); border-radius: var(--r-pill); background: var(--purple-50); color: var(--purple-900); font-size: var(--fs-18); position: relative; z-index: 1; }
+.kru-onet__countdown strong { font-size: var(--fs-24); color: var(--purple-700); }
+
+.kru-onet__table-wrap { overflow-x: auto; }
+.kru-onet__table { width: 100%; max-width: 520px; border-collapse: collapse; font-size: var(--fs-16); }
+.kru-onet__table caption { text-align: left; font-weight: var(--fw-semibold); padding-bottom: var(--sp-3); color: var(--purple-900); }
+.kru-onet__table th, .kru-onet__table td { padding: var(--sp-3) var(--sp-4); border: 1.5px solid #e6dcc8; text-align: left; }
+.kru-onet__table th { background: #fff3c4; color: #5c4600; }
+.kru-onet__table td:first-child { white-space: nowrap; }
+.kru-teach__note a { display: inline-flex; align-items: center; gap: 4px; }
+
+.kru-onet__subjects { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--sp-5); align-items: start; }
+.kru-onet__subject { padding: var(--sp-5); }
+.kru-onet__subject h3 { margin: 0 0 var(--sp-3); font-size: var(--fs-20); color: var(--purple-900); display: flex; align-items: baseline; gap: var(--sp-2); }
+.kru-onet__subject h3 span { font-size: var(--fs-14); font-weight: var(--fw-medium); color: var(--text-muted); }
+.kru-onet__subject ul { list-style: none; margin: 0; padding: 0; display: grid; }
+.kru-onet__subject li { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); border-top: 1px solid #f1eadc; }
+.kru-onet__subject li:first-child { border-top: 0; }
+.kru-onet__subject li a { flex: 1; min-width: 0; min-height: var(--tap-min, 44px); display: flex; align-items: center; padding: var(--sp-2) 0; color: var(--text-link); line-height: 1.45; overflow-wrap: anywhere; }
+.kru-onet__count { flex: 0 0 auto; font-size: var(--fs-13); color: var(--text-muted); white-space: nowrap; }
+
+.kru-onet__modes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-4); }
+.kru-onet__modes li { display: grid; grid-template-columns: 28px 1fr; gap: var(--sp-3); align-items: start; }
+.kru-onet__modes svg { color: var(--purple-600); margin-top: 2px; }
+.kru-onet__modes p { margin: var(--sp-1) 0 0; color: var(--text-body); line-height: 1.6; }
+.kru-onet__text { margin: 0 0 var(--sp-4); color: var(--text-body); line-height: 1.65; }
+
+.kru-onet__more { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: var(--sp-4); }
+.kru-onet__more-card { display: grid; gap: var(--sp-2); padding: var(--sp-5); text-decoration: none; color: inherit; }
+.kru-onet__more-card strong { color: var(--purple-900); font-size: var(--fs-18); }
+.kru-onet__more-card span { color: var(--text-muted); }
+.kru-onet__more-go { display: inline-flex; align-items: center; gap: 4px; color: var(--text-link) !important; font-weight: var(--fw-semibold); }
+
+.kru-onet__faq { display: grid; gap: var(--sp-2); }
+.kru-onet__faq details { border: 1px solid #efe6d6; border-radius: 12px; padding: 0 var(--sp-4); background: #fff; }
+.kru-onet__faq summary { min-height: var(--tap-min, 44px); display: flex; align-items: center; cursor: pointer; font-weight: var(--fw-semibold); color: var(--purple-900); }
+.kru-onet__faq p { margin: 0 0 var(--sp-4); color: var(--text-body); line-height: 1.65; }
