@@ -75,32 +75,34 @@ describe("O-NET ป.6 helpers", () => {
     expect(withPlan[1].answer).toContain("11 มี.ค. 2570");
     expect(withPlan[2].answer).toContain("ฟรี ไม่ต้องสมัคร");
     expect(withPlan[2].answer).toContain("Teacher Pro");
+    expect(withPlan[4].answer).toContain("แยกรายวิชา วิชาละ 1 หน้า ทุกช่องมีรหัสเกมติว + ตารางจดคะแนนห้อง");
     expect(onetP6Faq(false)).toHaveLength(4);
   });
 });
 
 describe("/teach/onet-p6 page", () => {
-  it("leaves the 30-day plan out of title, description and H1 until the plan is uploaded", () => {
-    expect(ONET_P6_PLAN_SLUG).toBe("");
-    expect(metadata.title).toEqual({ absolute: "ติว O-NET ป.6 ฟรี เกมติว 4 วิชา + วันสอบ 2570 | KruAorry" });
-    expect(metadata.description).toBe("ติว O-NET ป.6 ปีการศึกษา 2569 (สอบ 30 ม.ค. 2570) เกมติวฟรีคณิต ไทย วิทย์ อังกฤษ เล่นบนจอหรือมือถือนักเรียน พร้อมตารางเวลาสอบและวันประกาศผล");
+  it("uses the wording asked for now that the plan slug is set", () => {
+    expect(ONET_P6_PLAN_SLUG).toBe("onet-p6-30-day-plan");
+    expect(metadata.title).toEqual({ absolute: "ติว O-NET ป.6 ฟรี เกมติว 4 วิชา + ตารางติว 30 วัน | KruAorry" });
+    expect(metadata.description).toBe("ติว O-NET ป.6 ปีการศึกษา 2569 (สอบ 30 ม.ค. 2570) เกมติวฟรีคณิต ไทย วิทย์ อังกฤษ เล่นบนจอหรือมือถือนักเรียน พร้อมตารางติว 30 วันก่อนสอบแบบพิมพ์ได้");
     expect(metadata.alternates?.canonical).toBe("/teach/onet-p6");
-    for (const text of [JSON.stringify(metadata.title), metadata.description, onetP6Copy(false).h1]) expect(text).not.toContain("ตารางติว 30 วัน");
+    expect(onetP6Copy(true).h1).toBe("ติว O-NET ป.6 — เกมติวฟรี 4 วิชา + ตารางติว 30 วันก่อนสอบ");
   });
 
-  it("switches to the wording asked for once the plan slug is set", () => {
-    expect(onetP6Copy(true)).toEqual({
-      title: "ติว O-NET ป.6 ฟรี เกมติว 4 วิชา + ตารางติว 30 วัน | KruAorry",
-      description: "ติว O-NET ป.6 ปีการศึกษา 2569 (สอบ 30 ม.ค. 2570) เกมติวฟรีคณิต ไทย วิทย์ อังกฤษ เล่นบนจอหรือมือถือนักเรียน พร้อมตารางติว 30 วันก่อนสอบแบบพิมพ์ได้",
-      h1: "ติว O-NET ป.6 — เกมติวฟรี 4 วิชา + ตารางติว 30 วันก่อนสอบ",
+  it("keeps the temporary wording (no 30-day plan) for when the slug is empty", () => {
+    expect(onetP6Copy(false)).toEqual({
+      title: "ติว O-NET ป.6 ฟรี เกมติว 4 วิชา + วันสอบ 2570 | KruAorry",
+      description: "ติว O-NET ป.6 ปีการศึกษา 2569 (สอบ 30 ม.ค. 2570) เกมติวฟรีคณิต ไทย วิทย์ อังกฤษ เล่นบนจอหรือมือถือนักเรียน พร้อมตารางเวลาสอบและวันประกาศผล",
+      h1: "ติว O-NET ป.6 — เกมติวฟรี 4 วิชา + วันสอบ O-NET ป.6",
     });
+    for (const text of Object.values(onetP6Copy(false))) expect(text).not.toContain("ตารางติว 30 วัน");
   });
 
   it("draws one H1, the game list, valid JSON-LD and no Pro game links on the server", async () => {
     vi.mocked(loadOnetP6Sets).mockResolvedValue(SETS.filter(isOnetP6Set));
     const html = renderToStaticMarkup(await OnetP6Page());
     expect(html.match(/<h1/g)).toHaveLength(1);
-    expect(html).toContain("<h1>ติว O-NET ป.6 — เกมติวฟรี 4 วิชา + วันสอบ O-NET ป.6</h1>");
+    expect(html).toContain("<h1>ติว O-NET ป.6 — เกมติวฟรี 4 วิชา + ตารางติว 30 วันก่อนสอบ</h1>");
     for (const code of ["d5dfc28ada0d", "0455b8289141", "0fbf252d5435", "57e6fe7ec894", "4eda6f3ed8e4"]) expect(html).toContain(`href="/games/${code}"`);
     expect(html).toContain("การอ่านกราฟเส้น");
     expect(html).not.toContain("ติว O-NET ป.6 คณิต:");
@@ -115,12 +117,14 @@ describe("/teach/onet-p6 page", () => {
     expect(html).toContain("ไม่ตัดเงินอัตโนมัติ");
   });
 
-  it("hides the 30-day plan section while its slug is empty", async () => {
+  it("shows the 30-day plan section with the file's contents and a link to its resource page", async () => {
     vi.mocked(loadOnetP6Sets).mockResolvedValue([]);
     const html = renderToStaticMarkup(await OnetP6Page());
-    expect(ONET_P6_PLAN_SLUG).toBe("");
-    expect(html).not.toContain("ดาวน์โหลดฟรี (สมัครบัญชีฟรี)");
-    expect(html).not.toContain("ตารางติว 30 วันโหลดยังไง");
+    expect(html).toContain('id="plan"');
+    expect(html).toContain("แยกรายวิชา วิชาละ 1 หน้า ทุกช่องมีรหัสเกมติว + ตารางจดคะแนนห้อง");
+    expect(html).toContain('href="/resources/onet-p6-30-day-plan"');
+    expect(html).toContain("ตารางติว 30 วันโหลดยังไง");
+    expect(html).not.toContain("วันละ 1 หัวข้อ");
   });
 
   it("says so instead of showing an empty list when the library cannot be read", async () => {

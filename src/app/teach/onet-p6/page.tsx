@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight, CalendarDays, Download, ExternalLink, MonitorPlay, Printer, Smartphone } from "lucide-react";
 import { PublicTopBar } from "@/components/PublicTopBar";
 import { loadTeacherProPricing, teacherProPriceText } from "@/lib/membershipIntro";
-import { ONET_P6, ONET_P6_MORE_RESOURCES, ONET_P6_PATH, ONET_P6_PLAN_SLUG, daysUntilOnetExam, groupOnetSets, onetP6Copy, onetP6Faq } from "@/lib/onetP6";
+import { ONET_P6, ONET_P6_MORE_RESOURCES, ONET_P6_PATH, ONET_P6_PLAN_SLUG, ONET_P6_PLAN_SUMMARY, daysUntilOnetExam, groupOnetSets, onetP6Copy, onetP6Faq } from "@/lib/onetP6";
 import { breadcrumbListJsonLd, faqJsonLd, jsonLdScript } from "@/lib/resourceSeo";
 import { absoluteUrl, DEFAULT_SHARE_IMAGE } from "@/lib/site";
 import { loadOnetP6Sets } from "./data";
@@ -156,7 +156,7 @@ export default async function OnetP6Page() {
         {planAvailable && (
           <section className="kru-teach__section kru-card kru-teach__card" id="plan" aria-labelledby="onet-plan-title">
             <h2 id="onet-plan-title">ตารางติว 30 วันก่อนสอบ (พิมพ์ได้)</h2>
-            <p className="kru-onet__text">เริ่ม {ONET_P6.planStartLabel} วันละ 1 หัวข้อ วนครบ 4 วิชาจนถึงวันก่อนสอบ มีช่องกราฟคะแนนของห้องไว้ดูพัฒนาการ</p>
+            <p className="kru-onet__text">{ONET_P6_PLAN_SUMMARY}</p>
             <p><Link href={`/resources/${ONET_P6_PLAN_SLUG}`} className="kru-btn kru-btn--primary"><Download size={18} aria-hidden="true" />ดาวน์โหลดฟรี (สมัครบัญชีฟรี)</Link></p>
           </section>
         )}
