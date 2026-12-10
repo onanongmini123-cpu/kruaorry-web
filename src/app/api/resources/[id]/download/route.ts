@@ -7,6 +7,7 @@ import { downloadLoginHref } from "@/lib/downloadReturnPath";
 import { parseResourceTarget } from "@/lib/resourceTarget";
 import { isPermanentAuthUser } from "@/lib/authIdentity";
 import { htmlErrorPage } from "@/lib/htmlErrorPage";
+import { scheduleResourceUse } from "@/lib/resourceUse";
 
 export const dynamic = "force-dynamic";
 
@@ -86,5 +87,6 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     return errorPage(500, "สร้างลิงก์ดาวน์โหลดไม่สำเร็จ กรุณาลองใหม่อีกครั้ง");
   }
 
+  scheduleResourceUse(id);
   return NextResponse.redirect(url, { status: 302, headers: RESPONSE_HEADERS });
 }
