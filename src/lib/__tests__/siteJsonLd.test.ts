@@ -18,7 +18,7 @@ describe("home page brand structured data", () => {
     expect(org.sameAs).toEqual([
       "https://www.facebook.com/profile.php?id=100089318252854",
       "https://www.youtube.com/@kruaorry",
-      "https://www.tiktok.com/@kruornly0312",
+      "https://www.tiktok.com/@kruaorry",
       "https://line.me/R/ti/p/@202btsbl",
     ]);
     expect(site.publisher).toEqual({ "@id": org["@id"] });

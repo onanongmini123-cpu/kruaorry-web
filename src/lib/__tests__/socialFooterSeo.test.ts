@@ -20,7 +20,7 @@ const width = (text: string) => Array.from(text).filter((c) => !/\p{Mn}/u.test(c
 const OFFICIAL = [
   "https://www.facebook.com/profile.php?id=100089318252854",
   "https://www.youtube.com/@kruaorry",
-  "https://www.tiktok.com/@kruornly0312",
+  "https://www.tiktok.com/@kruaorry",
   "https://line.me/R/ti/p/@202btsbl",
 ];
 

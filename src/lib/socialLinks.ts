@@ -15,6 +15,6 @@ export interface SocialLink {
 export const SOCIAL_LINKS: readonly SocialLink[] = [
   { network: "facebook", name: "Facebook", url: "https://www.facebook.com/profile.php?id=100089318252854", label: { th: "Facebook ครูอรรี่", en: "KruAorry on Facebook" } },
   { network: "youtube", name: "YouTube", url: "https://www.youtube.com/@kruaorry", label: { th: "YouTube ครูอรรี่", en: "KruAorry on YouTube" } },
-  { network: "tiktok", name: "TikTok", url: "https://www.tiktok.com/@kruornly0312", label: { th: "TikTok ครูอรรี่", en: "KruAorry on TikTok" } },
+  { network: "tiktok", name: "TikTok", url: "https://www.tiktok.com/@kruaorry", label: { th: "TikTok ครูอรรี่", en: "KruAorry on TikTok" } },
   { network: "line", name: "LINE", url: "https://line.me/R/ti/p/@202btsbl", label: { th: "LINE OA ครูอรรี่", en: "KruAorry on LINE" } },
 ];
