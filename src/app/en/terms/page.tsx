@@ -7,7 +7,7 @@ import { h2Style, LegalPage } from "../LegalPage";
 export const metadata: Metadata = {
   title: "Terms of Use",
   description: "KruAorry terms of use: the service, your account, payments and plan upgrades, content and intellectual property.",
-  alternates: { canonical: "/en/terms", languages: { th: "/terms", en: "/en/terms" } },
+  alternates: { canonical: "/en/terms", languages: { th: "/terms", en: "/en/terms", "x-default": "/terms" } },
 };
 
 const line = <a href={LINE_OA_URL} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">LINE Official Account</a>;

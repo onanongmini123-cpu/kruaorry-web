@@ -345,7 +345,7 @@ export function LandingExperience({ initial, lang = "th" }: { initial: LandingDa
           <div className="kru-discovery-hero__grid">
             <div className="kru-discovery-hero__content">
               <div className="kru-discovery-hero__eyebrow">
-                <Mascot size={56} lang={lang} />
+                <Mascot size={56} lang={lang} alt={en ? "Kru Aorry, the KruAorry teacher-helper mascot" : "ครูอรรี่ มาสคอตผู้ช่วยครูของ KruAorry"} />
                 <h1>{en ? EN.heading : "วันนี้มีอะไรให้ครูอรรี่ช่วยคะ?"}</h1>
               </div>
               <p className="kru-discovery-hero__tagline">{en ? EN.tagline : "KruAorry.com ผู้ช่วยครูและผู้ปกครองในยุคดิจิทัล"}</p>

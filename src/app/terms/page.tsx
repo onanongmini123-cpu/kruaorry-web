@@ -6,7 +6,7 @@ import { LINE_OA_URL } from "@/lib/config";
 export const metadata: Metadata = {
   title: "เงื่อนไขการใช้งาน",
   description: "เงื่อนไขการใช้งาน KruAorry: บริการ บัญชีผู้ใช้ การชำระเงินและการอัปเกรดแพ็กเกจ เนื้อหาและทรัพย์สินทางปัญญา",
-  alternates: { canonical: "/terms", languages: { th: "/terms", en: "/en/terms" } },
+  alternates: { canonical: "/terms", languages: { th: "/terms", en: "/en/terms", "x-default": "/terms" } },
 };
 
 export default function TermsPage() {

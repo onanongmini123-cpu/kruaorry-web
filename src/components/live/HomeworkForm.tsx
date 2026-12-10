@@ -163,7 +163,7 @@ export function HomeworkShare({ code, title, lang, compact = false }: { code: st
       </div>
       <div className="kru-hwf__more">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {qr && <img src={qr} alt="QR" width={132} height={132} className="kru-hwf__qr" />}
+        {qr && <img src={qr} alt={`QR ${t.homeworkCode} ${spaced}`} width={132} height={132} className="kru-hwf__qr" />}
         <div className="kru-hwf__code">
           <span>{t.homeworkCode}</span>
           <b>{spaced}</b>
