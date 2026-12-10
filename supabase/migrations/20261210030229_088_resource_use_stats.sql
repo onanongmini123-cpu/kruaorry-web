@@ -9,7 +9,7 @@
 -- เปลี่ยน
 --   prune_site_visits: เก็บ 400 วัน (เดิม 90) เพื่อดูปฏิทินย้อนหลัง 13 เดือน (ครูตกลง 10 ธ.ค.)
 --   owner_site_visit_summary: p_days สูงสุด 400 (เดิม 90) · ผลลัพธ์เดิมไม่เปลี่ยนรูปแบบ
--- rollback: supabase/rollbacks/20261210100000_088_resource_use_stats.rollback.sql
+-- rollback: supabase/rollbacks/20261210030229_088_resource_use_stats.rollback.sql
 set local lock_timeout = '5s';
 
 create table if not exists public.resource_use_daily (
