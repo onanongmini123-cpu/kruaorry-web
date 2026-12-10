@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight, Shuffle } from "lucide-react";
 import type { LiveQuizSet } from "@/lib/liveQuiz";
 import { playSfx } from "@/lib/liveQuizSound";
 import { liveTheme, type LiveThemeId } from "@/lib/liveQuizThemes";
-import { cardPairs, shuffle } from "@/lib/liveQuizModes";
+import { cardPairs, shuffle, textSize } from "@/lib/liveQuizModes";
 import { liveText, type LiveLang } from "@/lib/liveQuizText";
 import { SpeakButton } from "@/components/live/SpeakButton";
 import { ModeFrame } from "./ModeFrame";
@@ -68,6 +68,7 @@ export function CardsMode({
 
   return (
     <ModeFrame
+      fit
       title={set.title}
       modeName={`🃏 ${t.modeCards}`}
       lang={lang}
@@ -90,13 +91,13 @@ export function CardsMode({
                 <span className="kru-cards__label">{t.front}</span>
                 <span className="kru-cards__main">
                   <QuestionPicture question={card} className="kru-pic kru-cards__pic" imageClassName="kru-cards__photo" eager />
-                  <span className="kru-cards__text">{card.listen ? "🎧" : card.front}</span>
+                  <span className="kru-cards__text" data-size={card.listen ? "s" : textSize(card.front)}>{card.listen ? "🎧" : card.front}</span>
                 </span>
                 <span className="kru-cards__hint">{t.tapToFlip}</span>
               </span>
               <span className="kru-cards__face kru-cards__face--back">
                 <span className="kru-cards__label">{t.backSide}</span>
-                <span className="kru-cards__text">{card.back}</span>
+                <span className="kru-cards__text" data-size={textSize(card.back)}>{card.back}</span>
               </span>
             </span>
           </button>

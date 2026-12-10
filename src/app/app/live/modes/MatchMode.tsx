@@ -5,7 +5,7 @@ import { RotateCcw } from "lucide-react";
 import type { LiveQuizSet } from "@/lib/liveQuiz";
 import { playSfx } from "@/lib/liveQuizSound";
 import { answerVars, liveTheme, type LiveThemeId } from "@/lib/liveQuizThemes";
-import { isMatch, matchRounds, shuffle, type CardPair } from "@/lib/liveQuizModes";
+import { isMatch, matchRounds, shuffle, type CardPair, textSize } from "@/lib/liveQuizModes";
 import { liveText, type LiveLang } from "@/lib/liveQuizText";
 import { ModeFrame } from "./ModeFrame";
 import { QuestionPicture } from "@/components/live/QuizImage";
@@ -170,6 +170,7 @@ export function MatchMode({
                       type="button"
                       className="kru-match__tile kru-match__tile--question"
                       data-state={state}
+                      data-size={textSize(pair.front)}
                       style={answerVars(theme, index)}
                       onClick={() => tapLeft(pair.id)}
                       disabled={state === "solved"}
@@ -191,6 +192,7 @@ export function MatchMode({
                       type="button"
                       className="kru-match__tile kru-match__tile--answer"
                       data-state={state}
+                      data-size={textSize(tile.text)}
                       onClick={() => tapRight(tile.key)}
                       disabled={state === "solved"}
                       aria-pressed={state === "selected"}

@@ -145,9 +145,11 @@
   .kru-ladder__team { padding: var(--sp-2) var(--sp-3); border-radius: 14px; }
   .kru-ladder__teamhead { font-size: 14px; gap: var(--sp-2); }
   .kru-ladder__dot { width: 24px; height: 24px; font-size: 13px; }
-  .kru-ladder__life { width: 34px; height: 32px; font-size: 16px; border-radius: 10px; }
+  .kru-ladder__life { width: auto; flex: 1 1 0; min-width: 36px; height: 40px; font-size: 18px; border-radius: 10px; }
   .kru-ladder__q { padding: var(--sp-3) var(--sp-4); border-radius: 18px; }
   .kru-ladder__qtext, .kru-ladder__q[data-big="true"] .kru-ladder__qtext { font-size: clamp(19px, 5.4vw, 26px); }
+  .kru-ladder__qphoto { max-height: 22vh; }
+  .kru-ladder__qpic { font-size: 48px; }
   .kru-ladder__timer { min-width: 54px; height: 54px; border-width: 5px; font-size: 20px; }
   .kru-ladder__choices { grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
   .kru-ladder__choices li { min-height: 52px; font-size: 19px; border-radius: 16px; }
@@ -193,3 +195,6 @@
   .kru-ladder__stepdots [data-moved="true"] .kru-ladder__dot { animation: none; }
   .kru-ladder__bar span { transition: none; }
 }
+
+/* Setup on a phone: the start button stays in view while the rules scroll. */
+.kru-ladder__setup > .kru-mode-btn--primary { position: sticky; bottom: var(--sp-2); z-index: 1; box-shadow: 0 4px 0 var(--t-accent-edge, #4a3390), 0 8px 18px rgba(20, 14, 50, 0.18); }

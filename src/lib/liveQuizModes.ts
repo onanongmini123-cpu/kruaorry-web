@@ -103,3 +103,9 @@ export function sliceColor(slice: number, count: number, colours: number): numbe
   if (count > 1 && slice === count - 1 && index === 0) return Math.min(2, colours - 1);
   return index;
 }
+
+/** Size class for text shown on a card or tile: long passages get a smaller font so they fit a phone. */
+export function textSize(text: string): "s" | "m" | "l" {
+  const length = [...(text ?? "")].length;
+  return length > 140 ? "l" : length > 60 ? "m" : "s";
+}
