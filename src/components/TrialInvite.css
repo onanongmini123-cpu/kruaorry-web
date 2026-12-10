@@ -86,3 +86,27 @@
   .kru-trial-invite { align-items: stretch; flex-direction: column; gap: var(--sp-2); }
   .kru-trial-invite__action { width: 100%; }
 }
+
+/* Trial ending / ended bar (design 1, 10 Dec 2026): same panel, plus a close button. */
+.kru-trial-invite__actions { display: flex; align-items: center; gap: var(--sp-2); flex: 0 0 auto; }
+.kru-trial-invite__close {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #d6c8f7;
+  cursor: pointer;
+}
+.kru-trial-invite__close:hover,
+.kru-trial-invite__close:focus-visible { background: rgba(255, 255, 255, 0.14); color: #ffffff; }
+.kru-trial-invite__close:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
+@media (max-width: 600px) {
+  .kru-trial-invite--renew { position: relative; }
+  .kru-trial-invite--renew .kru-trial-invite__copy strong { padding-right: 36px; }
+  .kru-trial-invite__actions { width: 100%; }
+  .kru-trial-invite__actions .kru-trial-invite__action { flex: 1 1 auto; }
+  .kru-trial-invite__close { position: absolute; top: 6px; right: 6px; }
+}

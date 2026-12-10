@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { fetchMyTeacherTrialStatus, type TeacherTrialStatus } from "@/lib/data";
 import { initialPublicAuthState, observePublicAuthState, type PublicAuthState } from "@/lib/publicAuthState";
 import { trialInviteAudience, trialInviteHref } from "@/lib/trialInvite";
+import { TrialRenewBar } from "@/components/TrialRenewBar";
 import "./TrialInvite.css";
 
 const configured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
@@ -35,6 +36,9 @@ export function TrialInvite({ lang = "th", hideGuestAction = false }: { lang?: "
     });
     return () => { active = false; };
   }, [auth, authVersion, supabase]);
+
+  // A member who already used the trial: invite them to keep Teacher Pro instead (10 Dec 2026).
+  if (auth === "member" && status === "used") return <TrialRenewBar supabase={supabase} lang={lang} />;
 
   const audience = trialInviteAudience(auth, status);
   const href = trialInviteHref(audience, lang);
