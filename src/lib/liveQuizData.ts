@@ -41,16 +41,30 @@ const toSet = (row: SetRow): LiveQuizSet => ({
 /** Postgres "column does not exist": the share column (070) is not there yet. */
 const isMissingColumn = (error: { code?: string } | null) => error?.code === "42703" || error?.code === "PGRST204";
 
+/** Rows per request when listing sets; the site owner may have many hundreds (090: no cap for her). */
+const SET_PAGE = 200;
+
 export async function listLiveQuizSets(supabase: SupabaseClient): Promise<LiveQuizResult<LiveQuizSet[]>> {
-  const list = (columns: string) => supabase
+  const page = (columns: string, from: number) => supabase
     .from("live_quiz_sets")
     .select(columns)
     .order("updated_at", { ascending: false })
-    .limit(200);
-  let { data, error } = await list("id, title, questions, updated_at, share_code, subject, grade");
+    .order("id", { ascending: true })
+    .range(from, from + SET_PAGE - 1);
+  const all = async (columns: string) => {
+    const found: unknown[] = [];
+    for (let from = 0; ; from += SET_PAGE) {
+      const { data, error } = await page(columns, from);
+      if (error) return { data: null, error };
+      const batch = (data ?? []) as unknown[];
+      found.push(...batch);
+      if (batch.length < SET_PAGE) return { data: found, error: null };
+    }
+  };
+  let { data, error } = await all("id, title, questions, updated_at, share_code, subject, grade");
   // Before 071 / 070 the list still works, just without subject/grade or share links.
-  if (isMissingColumn(error)) ({ data, error } = await list("id, title, questions, updated_at, share_code"));
-  if (isMissingColumn(error)) ({ data, error } = await list("id, title, questions, updated_at"));
+  if (isMissingColumn(error)) ({ data, error } = await all("id, title, questions, updated_at, share_code"));
+  if (isMissingColumn(error)) ({ data, error } = await all("id, title, questions, updated_at"));
   if (error) return failure(error, "list sets");
   return { ok: true, value: ((data ?? []) as unknown as SetRow[]).map(toSet) };
 }
