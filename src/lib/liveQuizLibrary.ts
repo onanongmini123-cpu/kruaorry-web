@@ -447,11 +447,20 @@ export interface PublishedItem {
   publishedAt: string;
 }
 
+/** The function returns at most 500 rows per call; the library is read page by page. */
+const PUBLISHED_PAGE = 500;
+
 export async function libraryPublished(supabase: SupabaseClient): Promise<LibraryResult<PublishedItem[]>> {
-  const { data, error } = await supabase.rpc("live_quiz_library_published", { p_limit: 200, p_offset: 0 });
-  if (error) return failure(error, "published");
+  const data: Record<string, unknown>[] = [];
+  for (let offset = 0; ; offset += PUBLISHED_PAGE) {
+    const { data: batch, error } = await supabase.rpc("live_quiz_library_published", { p_limit: PUBLISHED_PAGE, p_offset: offset });
+    if (error) return failure(error, "published");
+    const rows = (Array.isArray(batch) ? batch : []) as Record<string, unknown>[];
+    data.push(...rows);
+    if (rows.length < PUBLISHED_PAGE || offset >= 20 * PUBLISHED_PAGE) break;
+  }
   const items: PublishedItem[] = [];
-  for (const row of (Array.isArray(data) ? data : []) as Record<string, unknown>[]) {
+  for (const row of data) {
     if (typeof row.set_id !== "string" || !isShareCode(row.code) || typeof row.title !== "string") continue;
     if (!isLibrarySubject(row.subject) || !isLibraryGrade(row.grade)) continue;
     items.push({
