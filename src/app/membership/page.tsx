@@ -37,6 +37,7 @@ import { isTestCleanupReason, membershipApplicationPlanLabel } from "@/lib/membe
 import { readSlipSent, writeSlipSent } from "@/lib/slipSentMark";
 import { resolveMembershipBodyMode } from "@/lib/membershipBodyMode";
 import { MembershipStepper } from "./PaymentFlow";
+import { LineAddFriendCard } from "./LineAddFriendCard";
 import { ApplicationHistory, ApprovedPanel, PendingSummary, PlanStep, RejectedPanel, SlipStep, TransferStep, WaitingStep, type PlanCardView } from "./WizardSteps";
 import { trackEvent } from "@/lib/analytics";
 import {
@@ -962,6 +963,9 @@ function MembershipContent() {
               )}
             </div>
           )}
+          {/* Members on (or just after) the free trial: invite them to add the LINE OA. */}
+          {userId && memberStatusLoaded && bodyMode !== "pending" && bodyMode !== "approved" && subscription?.source === "trial"
+            && subscription.status === "active" && <LineAddFriendCard lang={lang} />}
           {userId && memberStatusLoaded && bodyMode !== "approved" && (hasCurrentMembership || membershipNeedsRenewal) && (
             <section className="kru-membership-current" aria-live="polite">
               <div>
