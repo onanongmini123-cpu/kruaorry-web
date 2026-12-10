@@ -10,6 +10,7 @@ import {
   thaiToday, type OwnerFinanceReport, type OwnerVisitSummary,
 } from "@/lib/ownerFinance";
 import styles from "./OwnerFinancePanel.module.css";
+import { VisitorStats } from "./VisitorStats";
 
 type Tab = "today" | "month" | "money" | "goals";
 type Entry = { id: string; kind: "income" | "expense" | "refund"; amount_satang: number;
@@ -79,7 +80,7 @@ export function OwnerFinancePanel() {
     try {
     const [finance, visitor, entryRows, goalRows, dueRows, financeAuditRows, goalAuditRows] = await Promise.all([
       supabase.rpc("owner_finance_report"),
-      supabase.rpc("owner_site_visit_summary", { p_days: 30 }),
+      supabase.rpc("owner_site_visit_summary", { p_days: 400 }),
       supabase.from("owner_manual_finance_entries")
         .select("id,kind,amount_satang,occurred_on,category,channel,description,receipt_path,voided_at")
         .order("occurred_on", { ascending: false }).limit(50),
@@ -293,14 +294,10 @@ export function OwnerFinancePanel() {
           <Metric label="ถึงเป้าต่อเนื่อง (วันจบแล้ว)" value={`${report.streak_days} วัน`} />
         </div>
       </>}
-      <h3>ผู้เข้าชม 30 วัน</h3>
+      <h3>ผู้เข้าชม</h3>
       {visits ? <>
-        <p className={styles.muted}>7 วัน {visits.last_7_days} ครั้ง · 30 วัน {visits.last_30_days} ครั้ง · ล้างคุกกี้หรือใช้อุปกรณ์หลายเครื่องอาจนับซ้ำ</p>
-        <div className={styles.chart} aria-label="จำนวนผู้เข้าชมแต่ละวัน 30 วัน">
-          {visits.days.map((item) => <div key={item.date} className={styles.chartRow}>
-            <span>{item.date.slice(5)}</span><div className={styles.barTrack}><div className={styles.bar} style={{ width: `${Math.max(0, item.visitors / Math.max(1, ...visits.days.map((d) => d.visitors)) * 100)}%` }} /></div><strong>{item.visitors}</strong>
-          </div>)}
-        </div>
+        <p className={styles.muted}>ล้างคุกกี้หรือใช้อุปกรณ์หลายเครื่องอาจนับซ้ำ</p>
+        <VisitorStats visits={visits} supabase={supabase} />
       </> : <p className={styles.muted}>ยังไม่มีข้อมูลผู้เข้าชมที่แสดงได้</p>}
     </section>}
     {tab === "month" && <section role="tabpanel" id="owner-finance-panel-month" aria-labelledby="owner-finance-tab-month" className={styles.panel}>

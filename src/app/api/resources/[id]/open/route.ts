@@ -4,6 +4,7 @@ import { withTimeout } from "@/lib/asyncTimeout";
 import { isUsableResourceTarget } from "@/lib/resourceVisibility";
 import { parseResourceTarget } from "@/lib/resourceTarget";
 import { htmlErrorPage } from "@/lib/htmlErrorPage";
+import { scheduleResourceUse } from "@/lib/resourceUse";
 
 export const dynamic = "force-dynamic";
 
@@ -47,6 +48,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     if (target.cta_url!.startsWith("/") && url.origin !== new URL(request.url).origin) {
       return htmlErrorPage(404, HEADING, "สื่อนี้ยังไม่พร้อมใช้งานในขณะนี้", LIBRARY_ACTION);
     }
+    scheduleResourceUse(id);
     return NextResponse.redirect(url, { status: 302, headers: HEADERS });
   } catch {
     return htmlErrorPage(503, HEADING, "ไม่สามารถเปิดสื่อได้ในขณะนี้ กรุณาลองอีกครั้ง", { href: `/api/resources/${id}/open`, label: "ลองใหม่" });
