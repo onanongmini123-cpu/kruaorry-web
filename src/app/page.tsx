@@ -6,10 +6,11 @@ import { siteJsonLd } from "@/lib/siteJsonLd";
 import { DEFAULT_SHARE_IMAGE } from "@/lib/site";
 
 // Public, viewer-independent content: rendered on the server and revalidated
-// in the background. Account-specific parts (header buttons) hydrate on the
+// in the background (hourly, and at once when staff save something it shows:
+// /api/admin/refresh-public). Account-specific parts (header buttons) hydrate on the
 // client after the page is already usable.
 // Segment config must be a literal; keep in step with LANDING_REVALIDATE_SECONDS.
-export const revalidate = 300;
+export const revalidate = 3600;
 
 // Share card title (Facebook, LINE, X). The search title (<title>) stays the layout's.
 // openGraph/twitter replace the layout's objects whole, so the rest is repeated here.

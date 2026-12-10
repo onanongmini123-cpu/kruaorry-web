@@ -1,14 +1,15 @@
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { createAnonClient } from "@/lib/supabase/anon";
 import { createClient } from "@/lib/supabase/server";
 import { withTimeout } from "@/lib/asyncTimeout";
 import { getLibrarySet, libraryCovers, libraryPreviews, listLibrary, type LibraryCard, type LibraryPreview, type LibraryQuery, type LibrarySet } from "@/lib/liveQuizLibrary";
-import { isPermanentAuthUser } from "@/lib/authIdentity";
-import { worksheetAccessFor, type WorksheetAccess } from "@/lib/libraryWorksheetAccess";
+import { type WorksheetAccess } from "@/lib/libraryWorksheetAccess";
+import { loadViewerWorksheetAccess } from "@/app/resources/data";
 
 export type LibraryLoad<T> = { state: "ok"; value: T } | { state: "missing" } | { state: "failed" };
 
-export async function loadLibraryList(query: LibraryQuery): Promise<LibraryLoad<{ cards: LibraryCard[]; total: number }>> {
+async function readLibraryList(query: LibraryQuery): Promise<LibraryLoad<{ cards: LibraryCard[]; total: number }>> {
   const client = createAnonClient();
   if (!client) return { state: "failed" };
   const result = await withTimeout(listLibrary(client, query), "library list");
@@ -33,6 +34,31 @@ export async function loadLibraryList(query: LibraryQuery): Promise<LibraryLoad<
   };
 }
 
+class LibraryListUnavailable extends Error {}
+
+/**
+ * The /games lists are the same for every visitor, so each filter combination is read once an hour
+ * (play counts and new sets may lag by up to an hour). A failed read throws inside the cache so it
+ * is never kept, and the page tries again on the next visit.
+ */
+const readLibraryListCached = unstable_cache(
+  async (query: LibraryQuery) => {
+    const result = await readLibraryList(query);
+    if (result.state === "failed") throw new LibraryListUnavailable("library list unavailable");
+    return result;
+  },
+  ["library-list-v1"],
+  { revalidate: 3600, tags: ["library"] },
+);
+
+export async function loadLibraryList(query: LibraryQuery): Promise<LibraryLoad<{ cards: LibraryCard[]; total: number }>> {
+  try {
+    return await readLibraryListCached(query);
+  } catch {
+    return { state: "failed" };
+  }
+}
+
 /** One library set as the current visitor sees it (liked / can copy depend on who is signed in). */
 export const loadLibrarySet = cache(async (code: string): Promise<LibraryLoad<LibrarySet | null>> => {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return { state: "failed" };
@@ -47,31 +73,10 @@ export const loadLibrarySet = cache(async (code: string): Promise<LibraryLoad<Li
  * May this visitor open the worksheet of a set? Checked on the server for every worksheet page
  * (libraryWorksheetAccess.ts has the rule). A failed check never opens the worksheet: it is
  * "unknown" for a signed-in member (try again) and "guest" when no member could be read.
+ * It is the same session read as the page's member state (resources/data.ts), so /games/<code>
+ * asks for the sign-in, profile and plan once, not twice.
  */
-export const loadWorksheetAccess = cache(async (): Promise<WorksheetAccess> => {
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return "guest";
-  try {
-    const client = await createClient();
-    const auth = await withTimeout(client.auth.getUser(), "worksheet access auth");
-    if (!auth.ok) return "unknown";
-    const user = auth.value.error ? null : auth.value.data.user;
-    // A temporary (anonymous) sign-in is a guest here, as everywhere else.
-    if (!isPermanentAuthUser(user)) return "guest";
-    const [profile, entitlements] = await Promise.all([
-      withTimeout(Promise.resolve(client.from("profiles").select("role").eq("id", user.id).maybeSingle()), "worksheet access profile"),
-      withTimeout(Promise.resolve(client.rpc("get_my_entitlements")), "worksheet access plan"),
-    ]);
-    const roleValue = profile.ok && !profile.value.error ? profile.value.data?.role : null;
-    const role = roleValue === "member" || roleValue === "admin" || roleValue === "owner" ? roleValue : null;
-    if (role === "admin" || role === "owner") return "allowed";
-    if (!entitlements.ok || entitlements.value.error) return "unknown";
-    const rows = Array.isArray(entitlements.value.data) ? entitlements.value.data as { plan_id?: unknown }[] : [];
-    const planId = typeof rows[0]?.plan_id === "string" ? rows[0].plan_id : "free";
-    return worksheetAccessFor({ authenticated: true, role, planId });
-  } catch {
-    return "unknown";
-  }
-});
+export const loadWorksheetAccess = cache((): Promise<WorksheetAccess> => loadViewerWorksheetAccess());
 
 /**
  * Every published "เกมจากเพื่อนครู" set for the sitemap: its code and when it was published, and

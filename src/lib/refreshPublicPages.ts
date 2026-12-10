@@ -1,5 +1,5 @@
 // Asks the server to drop the cached public pages after an admin saved
-// something they show. Best effort: a failure only means the old 5 minute
+// something they show. Best effort: a failure only means the hourly
 // timers apply, so it never throws.
 export async function refreshPublicPages(): Promise<boolean> {
   try {

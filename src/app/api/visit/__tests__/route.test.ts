@@ -161,6 +161,8 @@ describe("wiring", () => {
     expect(beacon).toContain('"use client"');
     expect(beacon).toContain("useEffect");
     expect(beacon).toContain("localStorage");
+    // Blocked localStorage falls back to this tab: one request per tab, not one per page.
+    expect(beacon).toContain("sessionStorage");
     expect(beacon).toContain('response.headers.get("x-visit-accepted")');
     expect(beacon).toContain("Asia/Bangkok");
     expect(beacon).toContain("return null");

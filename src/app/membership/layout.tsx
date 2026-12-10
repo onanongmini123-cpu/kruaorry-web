@@ -6,8 +6,9 @@ import { MembershipIntroProvider } from "./MembershipIntro";
 // Open to search (ครูสั่ง 10 ธ.ค. 2569: เปิดให้ Google เก็บหน้าสมัครสมาชิก). A visitor who is not
 // signed in, as a search engine is, sees only general words: plans, prices and how to sign up;
 // everything about a member is drawn in the browser after sign-in. The English copy
-// (/en/membership) stays noindex. The price comes from the plans table, refreshed every 5 minutes.
-export const revalidate = 300;
+// (/en/membership) stays noindex. The price comes from the plans table, refreshed every hour,
+// and at once when staff save a membership change (/api/admin/refresh-public, tag "plans").
+export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
   const description = membershipDescription(await loadTeacherProPricing());
