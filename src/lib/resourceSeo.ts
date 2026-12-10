@@ -71,6 +71,15 @@ export function breadcrumbJsonLd(resourceTitle: string, canonicalPath: string): 
   };
 }
 
+/** A BreadcrumbList for any page: [{ name, path }] from the home page down to this page. */
+export function breadcrumbListJsonLd(items: readonly { name: string; path: string }[]): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({ "@type": "ListItem", position: index + 1, name: item.name, item: absoluteUrl(item.path) })),
+  };
+}
+
 /** JSON for a <script type="application/ld+json"> without any way to close the tag early. */
 export function jsonLdScript(data: Record<string, unknown>): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");

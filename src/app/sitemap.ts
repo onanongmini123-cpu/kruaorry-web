@@ -3,6 +3,7 @@ import { absoluteUrl } from "@/lib/site";
 import { resourceHref } from "@/lib/resourceUrl";
 import { loadPublicResources } from "./resources/data";
 import { TEACHING_SETS, teachingSetPath } from "@/lib/teachingSets";
+import { ONET_P6_PATH } from "@/lib/onetP6";
 import { librarySetPages } from "@/lib/librarySitemap";
 import { loadLibrarySitemap } from "./games/data";
 
@@ -45,6 +46,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...pair("/games", "/en/games", { changeFrequency: "daily", priority: 0.8 }, 0.7),
     { url: absoluteUrl("/membership"), changeFrequency: "weekly", priority: 0.8 },
     ...TEACHING_SETS.map((set) => ({ url: absoluteUrl(teachingSetPath(set)), changeFrequency: "monthly" as const, priority: 0.8 })),
+    { url: absoluteUrl(ONET_P6_PATH), changeFrequency: "weekly", priority: 0.8 },
     ...(["/terms", "/privacy"] as const).flatMap((path) => pair(path, `/en${path}`, { changeFrequency: "yearly", priority: 0.2 }, 0.1)),
   ];
 

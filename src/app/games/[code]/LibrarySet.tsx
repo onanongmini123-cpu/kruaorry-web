@@ -21,6 +21,8 @@ import { LibraryHomework } from "./LibraryHomework";
 import { SignupBanner } from "./SignupBanner";
 import "../../teach/[slug]/teach.css";
 import "../games.css";
+import { ONET_P6_PATH, isOnetP6Set } from "@/lib/onetP6";
+import { breadcrumbListJsonLd, jsonLdScript } from "@/lib/resourceSeo";
 import { QuestionPicture, QuizImage } from "@/components/live/QuizImage";
 import { SoundButton } from "@/components/live/SoundButton";
 
@@ -114,6 +116,17 @@ export async function LibrarySetPage({ code, lang }: { code: string; lang: LiveL
       <main className="kru-fg__main">
         <TrialInvite lang={lang} />
         <Link href={home} className="kru-fg-back"><ChevronLeft size={18} aria-hidden="true" /> {t.libraryName}</Link>
+        {lang === "th" && isOnetP6Set(set) && (
+          <>
+            {/* O-NET ป.6 sets belong to the ติว O-NET ป.6 page (หน้า SEO 10 ธ.ค. 2569). */}
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbListJsonLd([
+              { name: "KruAorry", path: "/" },
+              { name: "ติว O-NET ป.6", path: ONET_P6_PATH },
+              { name: set.title, path: libraryPath(set.code, "th") },
+            ])) }} />
+            <Link href={ONET_P6_PATH} className="kru-fg-back kru-fg-onet-back">← ดูเกมติว O-NET ป.6 ทั้งหมด</Link>
+          </>
+        )}
 
         <header className="kru-fg-set">
           <span className={`kru-fg-set__cover kru-fg-bg-${info.tone}`} aria-hidden="true">{set.cover}</span>
