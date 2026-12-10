@@ -4,7 +4,7 @@
 -- ผล: ฐานทดลอง/สำเนาที่ไม่มีแถว functions_base_url จะไม่ส่ง LINE ไปหาครูอีก
 -- ระบบจริงมีแถวนี้อยู่แล้ว (ตั้งตอนติดตั้ง 085) → แจ้งเตือนทำงานเหมือนเดิม
 -- เปลี่ยนแค่ฟังก์ชันเดียว ไม่แตะ trigger ไม่แตะข้อมูล
--- rollback: supabase/rollbacks/20261210110000_089_line_alert_url_from_config.rollback.sql (คืน URL แบบฝังของ 078)
+-- rollback: supabase/rollbacks/20261210062008_089_line_alert_url_from_config.rollback.sql (คืน URL แบบฝังของ 078)
 
 create or replace function public.line_owner_alert_notify()
 returns trigger

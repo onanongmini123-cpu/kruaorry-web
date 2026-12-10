@@ -4,8 +4,8 @@ import { PGlite } from "@electric-sql/pglite";
 
 // 089 in PGlite with small stand-ins for pg_net and the tables the triggers use. Local only.
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
-const m089 = read("supabase/migrations/20261210110000_089_line_alert_url_from_config.sql");
-const rb089 = read("supabase/rollbacks/20261210110000_089_line_alert_url_from_config.rollback.sql");
+const m089 = read("supabase/migrations/20261210062008_089_line_alert_url_from_config.sql");
+const rb089 = read("supabase/rollbacks/20261210062008_089_line_alert_url_from_config.rollback.sql");
 const db = new PGlite();
 await db.exec(`
   create role anon nologin; create role authenticated nologin;
