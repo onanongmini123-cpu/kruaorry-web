@@ -35,13 +35,15 @@ function lastModified(value: string | null | undefined): string | undefined {
  * Public, indexable pages only: the landing page, the library, ready-to-teach sets, legal pages,
  * every resource that is open (or open to members) and every published "เกมจากเพื่อนครู" set
  * (ครูเลือก 5 ธ.ค.: ใส่ทั้งไทยและอังกฤษ). Member and account pages
- * (/app, /admin, /login, /membership, downloads) are deliberately absent.
+ * (/app, /admin, /login, downloads) are deliberately absent. /membership is listed since 10 Dec 2026
+ * (ครูสั่ง: เปิดให้ Google เก็บหน้าสมัครสมาชิก); its English copy stays noindex and unlisted.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: MetadataRoute.Sitemap = [
     ...pair("/", "/en", { changeFrequency: "weekly", priority: 1 }, 0.8),
     ...pair("/resources", "/en/resources", { changeFrequency: "daily", priority: 0.9 }, 0.7),
     ...pair("/games", "/en/games", { changeFrequency: "daily", priority: 0.8 }, 0.7),
+    { url: absoluteUrl("/membership"), changeFrequency: "weekly", priority: 0.8 },
     ...TEACHING_SETS.map((set) => ({ url: absoluteUrl(teachingSetPath(set)), changeFrequency: "monthly" as const, priority: 0.8 })),
     ...(["/terms", "/privacy"] as const).flatMap((path) => pair(path, `/en${path}`, { changeFrequency: "yearly", priority: 0.2 }, 0.1)),
   ];

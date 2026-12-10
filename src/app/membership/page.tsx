@@ -95,14 +95,18 @@ import {
 import { planDisplayName } from "@/lib/planDisplay";
 import { FREE_SIGNUP_HREF } from "@/lib/authReturnPath";
 import { isPermanentAuthUser } from "@/lib/authIdentity";
+import { MembershipIntro, useMembershipIntro } from "./MembershipIntro";
 
 const isSupabaseConfigured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 
 type MembershipPlanId = "founder" | "teacher";
 
 export default function MembershipPage() {
+  // Thai /membership only (its layout provides it): the H1 and intro are in the server-rendered
+  // loading state, so they are in the page source, and the loaded page draws them again.
+  const intro = useMembershipIntro();
   return (
-    <Suspense fallback={<div className="kru-membership-page" aria-busy="true" />}>
+    <Suspense fallback={<div className="kru-membership-page" aria-busy="true">{intro && <MembershipIntro pricing={intro.pricing} />}</div>}>
       <MembershipContent />
     </Suspense>
   );
@@ -125,6 +129,7 @@ function MembershipContent() {
   const returnTo = returnTarget.destination;
   const returnResourceId = membershipReturnResourceId(requestedReturnTo);
   const hasAutoReturned = useRef(false);
+  const intro = useMembershipIntro();
   const supabase = useMemo(() => createClient(), []);
   const [userId, setUserId] = useState<string | null>(null);
   const [authLoaded, setAuthLoaded] = useState(!isSupabaseConfigured);
@@ -943,6 +948,8 @@ function MembershipContent() {
       </header>
 
       <main>
+        {/* The intro's words are Thai; the in-place English view leaves it out. */}
+        {intro && !en && <MembershipIntro pricing={intro.pricing} />}
         {showStepper && <MembershipStepper current={stepperCurrent} lang={lang} />}
         <section className="kru-card kru-membership-wizard" aria-busy={bodyMode === "pending" && !slipMarkReady}>
           {userId && memberStatusLoaded && !trialNudge && subscription?.source === "trial" && subscription.currentPeriodEnd && !isMembershipExpired(subscription) && (
