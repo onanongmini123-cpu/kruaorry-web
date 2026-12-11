@@ -162,6 +162,11 @@
 .wb-trash.is-hot { background: #e0312f; color: #fff; }
 .wb-pages { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); display: flex; gap: 4px; background: var(--wb-card); border: 1px solid var(--wb-bd); border-radius: 999px; padding: 3px 6px; z-index: 4; max-width: calc(100% - 16px); overflow-x: auto; }
 .wb-pages button { flex: none; border: 0; background: none; border-radius: 999px; padding: 2px 11px; font-size: 13px; font-weight: 700; min-height: 32px; min-width: 32px; white-space: nowrap; }
+.wb-pages .wb-pages__ex { color: var(--wb-pt); font-weight: 600; }
+.wb-welcome { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 5; display: flex; align-items: center; gap: 8px; width: max-content; max-width: calc(100% - 24px); padding: 6px 6px 6px 14px; border-radius: 12px; background: var(--wb-card); color: var(--wb-ink); border: 1px solid var(--wb-bd); box-shadow: 0 4px 14px #0000001f; font-size: 14px; }
+.wb-welcome button { flex: none; border: 0; background: none; border-radius: 8px; min-width: 32px; min-height: 32px; color: var(--wb-mut); }
+.wb-welcome button:hover { background: var(--wb-pl); color: var(--wb-ink); }
+.wb--focus .wb-welcome { display: none; }
 .wb-pages button.is-on { background: var(--wb-pl); color: var(--wb-pt); }
 
 .wb-side { width: 300px; flex: none; display: flex; flex-direction: column; gap: 10px; overflow: auto; }

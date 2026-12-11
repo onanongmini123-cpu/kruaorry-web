@@ -1,8 +1,13 @@
 import { newPage, type BoardState, type Page } from "./model";
 
+/** A member's very first board: one blank page (full screen 16:9 · Thai handwriting lines). */
+export function firstBoard(): BoardState {
+  return { v: 1, pages: [newPage("wide", "th4")], cur: 0 };
+}
+
 /**
- * A new member's first board: three sample pages like the prototype (มา/มี + a clock · a cycle and
- * a place-value chart · two questions with an answer cover and a shade).
+ * The sample pages that "✨ ดูตัวอย่าง" adds, like the prototype: มา/มี + a clock · a cycle and a
+ * place-value chart · two questions with an answer cover and a shade.
  */
 export function seedBoard(lang: "th" | "en" = "th"): BoardState {
   const first = newPage("wide", "th4");

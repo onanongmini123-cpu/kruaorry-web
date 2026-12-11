@@ -54,6 +54,11 @@ export interface WhiteboardText {
   pageN: (n: number) => string;
   addPage: string;
   deletePage: string;
+  examples: string;
+  examplesTitle: string;
+  examplesAdded: string;
+  welcome: string;
+  welcomeClose: string;
   // side cards
   boardCard: string;
   paperSize: string;
@@ -181,6 +186,11 @@ export const WHITEBOARD_TEXT: Record<"th" | "en", WhiteboardText> = {
     pageN: (n) => `หน้า ${n}`,
     addPage: "เพิ่มหน้า",
     deletePage: "ลบหน้านี้",
+    examples: "✨ ดูตัวอย่าง",
+    examplesTitle: "เพิ่มหน้าตัวอย่าง 3 หน้าต่อท้าย (งานเดิมไม่หาย)",
+    examplesAdded: "เพิ่มหน้าตัวอย่างแล้ว · งานเดิมยังอยู่หน้าก่อน ๆ",
+    welcome: "ลองเขียนได้เลย · พิมพ์ข้อความ ใส่รูป (Ctrl+V) หรือกด ✨ ดูตัวอย่าง",
+    welcomeClose: "ปิดข้อความต้อนรับ",
     boardCard: "📄 กระดาน (หน้านี้)",
     paperSize: "ขนาด",
     background: "พื้น",
@@ -307,6 +317,11 @@ export const WHITEBOARD_TEXT: Record<"th" | "en", WhiteboardText> = {
     pageN: (n) => `Page ${n}`,
     addPage: "Add a page",
     deletePage: "Delete this page",
+    examples: "✨ Examples",
+    examplesTitle: "Add 3 example pages at the end (your pages stay)",
+    examplesAdded: "Example pages added · your own pages are still before them",
+    welcome: "Start writing · type text, paste a picture (Ctrl+V) or tap ✨ Examples",
+    welcomeClose: "Close the welcome message",
     boardCard: "📄 Board (this page)",
     paperSize: "Size",
     background: "Background",

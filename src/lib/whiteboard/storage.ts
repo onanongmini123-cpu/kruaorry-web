@@ -35,6 +35,25 @@ export function saveBoard(userId: string, state: BoardState): boolean {
   }
 }
 
+/** The first-open welcome shows once per member on this browser. */
+export const WELCOME_KEY_PREFIX = "ka-wb-welcome:";
+
+export function welcomeSeen(userId: string): boolean {
+  try {
+    return window.localStorage.getItem(`${WELCOME_KEY_PREFIX}${userId}`) === "1";
+  } catch {
+    return true; // storage blocked: do not show it on every visit
+  }
+}
+
+export function markWelcomeSeen(userId: string): void {
+  try {
+    window.localStorage.setItem(`${WELCOME_KEY_PREFIX}${userId}`, "1");
+  } catch {
+    // Only a convenience.
+  }
+}
+
 export interface UiPrefs { foldBar: boolean; foldSide: boolean }
 
 export function loadUiPrefs(): UiPrefs {

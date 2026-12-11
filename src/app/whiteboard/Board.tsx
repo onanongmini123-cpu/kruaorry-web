@@ -7,9 +7,9 @@ import { trackEvent } from "@/lib/analytics";
 import { canvasBlob, exportFileName, printPageSize, renderPage } from "@/lib/whiteboard/export";
 import { WHITEBOARD_GATING, canAddPage, whiteboardLimits } from "@/lib/whiteboard/gating";
 import { LINES, PAPERS, PEN_COLORS, PEN_ORDER, PEN_SIZES, STAMP_SIZES, TEXT_SIZES, imageIds, isTextObj, type LineId, type PaperId, type PenColor, type StampKind } from "@/lib/whiteboard/model";
-import { seedBoard } from "@/lib/whiteboard/seed";
+import { firstBoard, seedBoard } from "@/lib/whiteboard/seed";
 import { COMBINING_MARK, STAMP_TABS } from "@/lib/whiteboard/stamps";
-import { isQuotaError, loadBoard, loadImage, loadUiPrefs, newImageId, pruneImages, saveBoard, saveImage, saveUiPrefs, shrinkImage } from "@/lib/whiteboard/storage";
+import { isQuotaError, loadBoard, loadImage, loadUiPrefs, markWelcomeSeen, newImageId, pruneImages, saveBoard, saveImage, saveUiPrefs, shrinkImage, welcomeSeen } from "@/lib/whiteboard/storage";
 import { TEMPLATE_TABS, templateSvg } from "@/lib/whiteboard/templates";
 import { WHITEBOARD_TEXT } from "@/lib/whiteboard/text";
 import { WhiteboardEngine, type PaperElements } from "./engine";
@@ -90,6 +90,7 @@ export default function Board({ lang, userId, isPro, demo }: { lang: "th" | "en"
   const [focus, setFocus] = useState(false);
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const [toast, setToast] = useState("");
+  const [welcome, setWelcome] = useState(false);
   const [timerRun, setTimerRun] = useState<{ seconds: number; n: number } | null>(null);
   const [timerEnd, setTimerEnd] = useState<number | null>(null);
   const [timerLeft, setTimerLeft] = useState<number | null>(null);
@@ -114,7 +115,9 @@ export default function Board({ lang, userId, isPro, demo }: { lang: "th" | "en"
       covers: coversRef.current!,
       trash: trashRef.current!,
     };
-    const state = loadBoard(userId) ?? seedBoard(lang);
+    // A member with a saved board gets it back exactly; a first visit starts on one blank page.
+    const saved = loadBoard(userId);
+    const state = saved ?? firstBoard();
     const urls = imageUrls.current;
     const loading = loadingImages.current;
     const engine = new WhiteboardEngine(els, state, {
@@ -150,6 +153,10 @@ export default function Board({ lang, userId, isPro, demo }: { lang: "th" | "en"
     void document.fonts?.load(`700 20px ${BOARD_FONT}`).then(() => engine.layout()).catch(() => undefined);
     void document.fonts?.load(`700 20px ${BOARD_FONT}`, "กา").then(() => engine.layout()).catch(() => undefined);
     void pruneImages(userId, imageIds(state));
+    if (!saved && !welcomeSeen(userId)) {
+      markWelcomeSeen(userId);
+      void Promise.resolve().then(() => setWelcome(true));
+    }
 
     const device = window.matchMedia("(max-width: 760px)").matches ? "mobile" : "desktop";
     trackEvent("wb_open", { lang, device });
@@ -429,6 +436,19 @@ export default function Board({ lang, userId, isPro, demo }: { lang: "th" | "en"
     e.addPage();
   };
 
+  const addExamples = () => {
+    const e = engineRef.current;
+    if (!e) return;
+    const pages = seedBoard(lang).pages;
+    if (limits.maxPages !== null && e.state.pages.length + pages.length > limits.maxPages) {
+      setDialog({ kind: "upgrade", reason: "pages" });
+      return;
+    }
+    setWelcome(false);
+    e.appendPages(pages);
+    showToast(t.examplesAdded);
+  };
+
   // On a phone the cards sit under the board: bring the board back into view after inserting.
   const showPaper = () => {
     if (window.matchMedia("(max-width: 760px)").matches) paperRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -566,6 +586,12 @@ export default function Board({ lang, userId, isPro, demo }: { lang: "th" | "en"
             <div className="wb-cov" ref={coversRef} />
           </div>
           <div className="wb-trash" ref={trashRef} aria-hidden="true">{t.trash}</div>
+          {welcome && (
+            <div className="wb-welcome" role="status">
+              <span>{t.welcome}</span>
+              <button type="button" aria-label={t.welcomeClose} title={t.welcomeClose} onClick={() => setWelcome(false)}>✕</button>
+            </div>
+          )}
           <nav className="wb-pages" aria-label={t.page}>
             {Array.from({ length: pageCount }, (_, i) => (
               <button key={i} type="button" className={i === cur ? "is-on" : ""} aria-current={i === cur ? "page" : undefined} aria-label={t.pageN(i + 1)} onClick={() => engineRef.current?.goTo(i)}>
@@ -573,6 +599,7 @@ export default function Board({ lang, userId, isPro, demo }: { lang: "th" | "en"
               </button>
             ))}
             <button type="button" aria-label={t.addPage} title={t.addPage} onClick={addPage}>＋</button>
+            <button type="button" className="wb-pages__ex" title={t.examplesTitle} onClick={addExamples}>{t.examples}</button>
             {pageCount > 1 && <button type="button" aria-label={t.deletePage} title={t.deletePage} onClick={() => setDialog({ kind: "deletePage" })}>✕</button>}
           </nav>
         </div>
