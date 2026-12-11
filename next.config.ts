@@ -19,6 +19,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   env: {
     NEXT_PUBLIC_APP_VERSION: buildVersion(),
+    // The whiteboard's test mode (/whiteboard?wbdemo=1 skips the sign-in check, data stays in the
+    // browser). "1" on Preview and local builds only; production is always "0".
+    NEXT_PUBLIC_WB_DEMO: process.env.VERCEL_ENV === "production" ? "0" : "1",
   },
   async headers() {
     return [

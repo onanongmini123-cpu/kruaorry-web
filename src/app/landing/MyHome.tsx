@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, FolderOpen, Gamepad2, Heart, LayoutDashboard, UserRound, Crown, Users, Zap } from "lucide-react";
+import { ArrowRight, FolderOpen, Gamepad2, Heart, LayoutDashboard, PenLine, UserRound, Crown, Users, Zap } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
 import { Mascot } from "@/components/Mascot";
 import { ResourceCard } from "@/components/ui";
@@ -21,6 +21,8 @@ const QUICK_ACTIONS = [
   { icon: Users, label: "เกมจากเพื่อนครู", href: "/games" },
   { icon: Heart, label: "รายการโปรด", href: "/app?view=favorites" },
   { icon: UserRound, label: "บัญชีของฉัน", href: "/app?view=account" },
+  // ไวท์บอร์ดครู (ใหม่ ธ.ค. 2569): a free tool for every member.
+  { icon: PenLine, label: "ไวท์บอร์ด", href: "/whiteboard", badge: "ใหม่ · ฟรี" },
 ] as const;
 
 function Row({ id, title, action, children }: { id: string; title: string; action?: ReactNode; children: ReactNode }) {
@@ -112,7 +114,8 @@ export function MyHome({ summary, resources, baseline }: { summary: ViewerSummar
 
       <nav className="kru-my__quick" aria-label="ทางลัดของฉัน">
         {QUICK_ACTIONS.map((action) => (
-          <Link key={action.label} href={action.href} className="kru-my__quick-item">
+          <Link key={action.label} href={action.href} className={"badge" in action ? "kru-my__quick-item kru-my__quick-item--new" : "kru-my__quick-item"}>
+            {"badge" in action && <span className="kru-my__quick-badge">{action.badge}</span>}
             <span className="kru-my__quick-icon"><action.icon size={22} aria-hidden="true" /></span>
             <span>{action.label}</span>
           </Link>
@@ -161,6 +164,8 @@ function MyHomeStyles() {
       .kru-my__quick { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-3); }
       .kru-my__quick-item { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 84px; padding: var(--sp-3) var(--sp-2); border: 1px solid var(--border-subtle); border-radius: var(--r-lg); background: var(--white); color: var(--text-strong); font-size: var(--fs-13); font-weight: var(--fw-semibold); text-align: center; text-decoration: none; transition: transform var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard); }
       .kru-my__quick-item:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); color: var(--text-strong); text-decoration: none; }
+      .kru-my__quick-item--new { position: relative; border: 2px solid var(--purple-500, #7c5cf0); background: linear-gradient(160deg, var(--white), var(--purple-50)); }
+      .kru-my__quick-badge { position: absolute; top: -9px; right: 8px; padding: 1px 8px; border-radius: var(--r-pill); background: #0b7a55; color: #fff; font-size: 11px; font-weight: var(--fw-semibold); line-height: 1.5; white-space: nowrap; }
       .kru-my__quick-icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--r-pill); background: var(--purple-50); color: var(--purple-700); }
       .kru-my__sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
       .kru-my__row { min-width: 0; }
