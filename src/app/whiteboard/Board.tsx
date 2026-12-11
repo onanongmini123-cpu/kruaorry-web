@@ -59,6 +59,7 @@ export default function Board({ lang, userId, isPro, demo }: { lang: "th" | "en"
   const coversRef = useRef<HTMLDivElement>(null);
   const trashRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
   const paperCardRef = useRef<HTMLDivElement>(null);
   const insertCardRef = useRef<HTMLDivElement>(null);
   const timerCardRef = useRef<HTMLDivElement>(null);
@@ -185,6 +186,36 @@ export default function Board({ lang, userId, isPro, demo }: { lang: "th" | "en"
     const frame = requestAnimationFrame(() => engineRef.current?.layout());
     return () => cancelAnimationFrame(frame);
   }, [foldBar, foldSide, focus]);
+
+  /* ---------- top bar: one row on computers ---------- */
+  // Hide the group names first, then the button words, only as far as needed for the buttons
+  // (⌃ and ⇥ included) to fit on one row. Measured, so it works for both languages and any label.
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!bar) return;
+    const wide = window.matchMedia("(min-width: 761px)");
+    // The title may shrink, so "fits" also means the title is not cut short.
+    const fits = () => {
+      const title = bar.firstElementChild as HTMLElement | null;
+      return bar.scrollWidth <= bar.clientWidth && (!title || title.scrollWidth <= title.clientWidth + 1);
+    };
+    const fit = () => {
+      bar.classList.remove("wb-bar--compact", "wb-bar--tight");
+      if (!wide.matches || fits()) return;
+      bar.classList.add("wb-bar--compact");
+      if (fits()) return;
+      bar.classList.add("wb-bar--tight");
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(bar);
+    wide.addEventListener("change", fit);
+    void document.fonts?.ready.then(fit);
+    return () => {
+      observer.disconnect();
+      wide.removeEventListener("change", fit);
+    };
+  }, [view.paper, view.bg, foldBar, focus]);
 
   /* ---------- timer ---------- */
   useEffect(() => {
@@ -465,7 +496,7 @@ export default function Board({ lang, userId, isPro, demo }: { lang: "th" | "en"
         <button type="button" className="wb-ib" onClick={() => setFullscreen(false)} title={t.exitFullscreen} aria-label={t.exitFullscreen}>✕</button>
       </div>
 
-      <div className="wb-bar">
+      <div className="wb-bar" ref={barRef}>
         <h1 className="wb-bar__title">🧑‍🏫 {t.title}</h1>
         <div className="wb-acts">
           <div className="wb-grp wb-grp--g1">

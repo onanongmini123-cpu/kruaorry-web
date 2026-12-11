@@ -29,6 +29,7 @@
     "test:promo-banners-sql": "node scripts/test-promo-banners-sql.mjs",
     "test:homepage-videos-four-sql": "node scripts/test-homepage-videos-four-sql.mjs",
     "test:site-visits-sql": "node scripts/test-site-visits-sql.mjs",
+    "test:whiteboard-e2e": "node scripts/test-whiteboard-e2e.mjs",
     "test:featured-resources-sql": "node scripts/test-set-featured-resources-where-sql.mjs",
     "test:owner-finance-sql": "node scripts/test-owner-finance-sql.mjs",
     "test:owner-goals-sql": "node scripts/test-owner-goals-sql.mjs",

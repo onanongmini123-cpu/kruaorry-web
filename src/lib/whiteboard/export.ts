@@ -36,52 +36,67 @@ export function pieceFont(piece: Pick<Piece, "ch" | "k">, fs: number, boardFont:
   return `700 ${fs}px ${LATIN.test(piece.ch) ? LATIN_FONT : boardFont}`;
 }
 
+/** Where the baseline sits in a line box of height `lineHeight` (as CSS places it). */
+export function baselineIn(g: Pick<CanvasRenderingContext2D, "measureText">, lineHeight: number, fs: number): number {
+  const m = g.measureText("กHg");
+  const ascent = m.fontBoundingBoxAscent || fs * 0.95;
+  const descent = m.fontBoundingBoxDescent || fs * 0.3;
+  return (lineHeight - (ascent + descent)) / 2 + ascent;
+}
+
 /**
- * A Thai vowel or tone mark on its own, drawn so it lands on a consonant placed at the same spot:
- * draw "อ" + the mark, then cut the "อ" away (destination-out, with a 2 px outline so no edge stays).
+ * How a lone vowel or tone mark is laid out so it lands on a consonant placed at the same spot.
+ * The consonant is a line of text (line-height 1) whose box starts at the piece's x, y; the mark is
+ * drawn as "อ" + mark with the SAME baseline, then the "อ" is cut away. The canvas reaches past
+ * that box as far as the mark's own ink goes (above for ี ั ่ …, below for ุ ู), plus a margin, so
+ * nothing is ever clipped. All numbers are in CSS pixels; `left`/`top` are offsets from the
+ * piece's x, y.
  */
-export function drawMark(g: CanvasRenderingContext2D, ch: string, color: string, fs: number, font: string, left: number, top: number): void {
-  const pad = 2;
+export interface MarkLayout { left: number; top: number; w: number; h: number; textX: number; baseline: number }
+
+export function markLayout(g: Pick<CanvasRenderingContext2D, "measureText" | "font">, ch: string, fs: number): MarkLayout {
+  const text = `อ${ch}`;
+  const m = g.measureText(text);
+  const margin = Math.max(3, Math.ceil(fs * 0.06));
+  const baseline = baselineIn(g, fs, fs);
+  const inkLeft = Math.max(0, m.actualBoundingBoxLeft || 0);
+  const inkRight = Math.max(m.width, m.actualBoundingBoxRight || m.width);
+  const inkUp = m.actualBoundingBoxAscent || fs;
+  const inkDown = m.actualBoundingBoxDescent || fs * 0.3;
+  const padL = Math.ceil(inkLeft) + margin;
+  const top = Math.floor(Math.min(0, baseline - inkUp - margin));
+  const bottom = Math.ceil(Math.max(fs, baseline + inkDown + margin));
+  return { left: -padL, top, w: Math.ceil(padL + inkRight + margin), h: bottom - top, textX: padL, baseline: baseline - top };
+}
+
+/**
+ * Draws a lone Thai vowel or tone mark for a piece whose box starts at (x, y): "อ" + the mark,
+ * then the "อ" is cut away (destination-out, with a 2 px outline so no edge stays).
+ */
+export function drawMark(g: CanvasRenderingContext2D, ch: string, color: string, fs: number, font: string, x: number, y: number): void {
   const probe = document.createElement("canvas").getContext("2d");
   if (!probe) return;
   probe.font = font;
-  const w = Math.ceil(probe.measureText(`อ${ch}`).width) + pad * 2;
-  const h = Math.ceil(fs * 1.25);
+  const box = markLayout(probe, ch, fs);
   const scale = Math.max(1, g.getTransform().a);
   const layer = document.createElement("canvas");
-  layer.width = Math.ceil(w * scale);
-  layer.height = Math.ceil(h * scale);
+  layer.width = Math.ceil(box.w * scale);
+  layer.height = Math.ceil(box.h * scale);
   const l = layer.getContext("2d");
   if (!l) return;
   l.scale(scale, scale);
   l.font = font;
   l.fillStyle = color;
   l.textBaseline = "alphabetic";
-  const baseline = fs * 0.98;
-  l.fillText(`อ${ch}`, pad, baseline);
+  l.fillText(`อ${ch}`, box.textX, box.baseline);
   l.globalCompositeOperation = "destination-out";
   l.strokeStyle = "#000";
   l.lineWidth = 2;
-  l.fillText("อ", pad, baseline);
-  l.strokeText("อ", pad, baseline);
-  g.drawImage(layer, left, top, w, h);
+  l.fillText("อ", box.textX, box.baseline);
+  l.strokeText("อ", box.textX, box.baseline);
+  g.drawImage(layer, x + box.left, y + box.top, box.w, box.h);
 }
 
-/** Size of a mark's own canvas (the board shows it as an element of this size). */
-export function markBox(ch: string, fs: number, font: string): { w: number; h: number } {
-  const probe = document.createElement("canvas").getContext("2d");
-  if (!probe) return { w: fs, h: fs * 1.25 };
-  probe.font = font;
-  return { w: Math.ceil(probe.measureText(`อ${ch}`).width) + 4, h: Math.ceil(fs * 1.25) };
-}
-
-/** Where the baseline sits in a line box of height `lineHeight` (as CSS places it). */
-function baselineIn(g: CanvasRenderingContext2D, lineHeight: number, fs: number): number {
-  const m = g.measureText("กHg");
-  const ascent = m.fontBoundingBoxAscent || fs * 0.95;
-  const descent = m.fontBoundingBoxDescent || fs * 0.3;
-  return (lineHeight - (ascent + descent)) / 2 + ascent;
-}
 
 type SegmenterCtor = new (lang: string, opts: { granularity: "word" | "grapheme" }) => { segment(t: string): Iterable<{ segment: string }> };
 const IntlSegmenter = (Intl as unknown as { Segmenter?: SegmenterCtor }).Segmenter;

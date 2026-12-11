@@ -1,4 +1,4 @@
-import { drawMark, markBox, pieceFont, strokePath } from "@/lib/whiteboard/export";
+import { drawMark, markLayout, pieceFont, strokePath } from "@/lib/whiteboard/export";
 import {
   PEN_COLORS,
   fitObjsToPaper,
@@ -240,7 +240,16 @@ export class WhiteboardEngine {
     el.setAttribute("aria-hidden", "true");
     const font = pieceFont(piece, fs, this.opts.font);
     if (piece.k !== "e" && COMBINING_MARK.test(piece.ch)) {
-      const box = markBox(piece.ch, fs, font);
+      const probe = document.createElement("canvas").getContext("2d");
+      if (!probe) return el;
+      probe.font = font;
+      const box = markLayout(probe, piece.ch, fs);
+      // The canvas reaches past the letter's box (above for ี ่ …, below for ุ ู); the piece's
+      // own x, y stay where a consonant at the same spot starts, so the mark lands on it.
+      el.dataset.ox = String(box.left);
+      el.dataset.oy = String(box.top);
+      el.style.left = `${piece.x * this.W + box.left}px`;
+      el.style.top = `${piece.y * this.H + box.top}px`;
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       const cv = document.createElement("canvas");
       cv.width = Math.ceil(box.w * dpr);
@@ -250,13 +259,16 @@ export class WhiteboardEngine {
       const g = cv.getContext("2d");
       if (g) {
         g.scale(dpr, dpr);
-        drawMark(g, piece.ch, PEN_COLORS[piece.k], fs, font, 0, 0);
+        drawMark(g, piece.ch, PEN_COLORS[piece.k], fs, font, -box.left, -box.top);
       }
       el.appendChild(cv);
       return el;
     }
     el.textContent = piece.ch;
     el.style.font = font;
+    // The font shorthand resets line-height to "normal"; keep it at 1 so a letter's baseline is the
+    // one drawMark and the PNG export use, and a vowel at the same x, y sits on its consonant.
+    el.style.lineHeight = "1";
     if (piece.k !== "e") el.style.color = PEN_COLORS[piece.k];
     return el;
   }
@@ -402,8 +414,8 @@ export class WhiteboardEngine {
       piece.x = x - drag.dx;
       piece.y = y - drag.dy;
       drag.moved = true;
-      drag.el.style.left = `${piece.x * this.W}px`;
-      drag.el.style.top = `${piece.y * this.H}px`;
+      drag.el.style.left = `${piece.x * this.W + Number(drag.el.dataset.ox ?? 0)}px`;
+      drag.el.style.top = `${piece.y * this.H + Number(drag.el.dataset.oy ?? 0)}px`;
       const t = trash.getBoundingClientRect();
       trash.classList.toggle("is-hot", e.clientY > t.top - 12 && e.clientX > t.left - 20 && e.clientX < t.right + 20);
     });
