@@ -76,6 +76,7 @@ const PAIRED = [
   /^\/privacy$/,
   /^\/membership$/,
   /^\/app$/,
+  /^\/whiteboard$/,
 ];
 
 function thaiPathOf(pathname: string): string {

@@ -47,6 +47,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl("/membership"), changeFrequency: "weekly", priority: 0.8 },
     ...TEACHING_SETS.map((set) => ({ url: absoluteUrl(teachingSetPath(set)), changeFrequency: "monthly" as const, priority: 0.8 })),
     { url: absoluteUrl(ONET_P6_PATH), changeFrequency: "weekly", priority: 0.8 },
+    // ไวท์บอร์ดครู: the guest page (what it is, sign up free) in Thai and English; the board itself is for members.
+    ...pair("/whiteboard", "/en/whiteboard", { changeFrequency: "monthly", priority: 0.7 }, 0.6),
     ...(["/terms", "/privacy"] as const).flatMap((path) => pair(path, `/en${path}`, { changeFrequency: "yearly", priority: 0.2 }, 0.1)),
   ];
 

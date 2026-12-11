@@ -4,6 +4,7 @@ import {
   ENGLISH_MEMBER_HOME,
   englishAuthDestination,
   FREE_SIGNUP_HREF,
+  loginLanguageHref,
   MEMBER_HOME,
   safeAuthNext,
   safeUpgradeReturnPath,
@@ -217,5 +218,26 @@ describe("English sign-in page destinations (/en/login)", () => {
     expect(safeAuthNext("/en/membership#x")).toBe(MEMBER_HOME);
     // Sign-up still never carries anything but the Thai membership page.
     expect(authCompletionDestination("signup", "/en/app")).toBe(SIGNUP_DESTINATION);
+  });
+});
+
+describe("the whiteboard (/whiteboard) as a destination", () => {
+  it("brings sign-in and sign-up back to the board, in both languages", () => {
+    expect(safeAuthNext("/whiteboard")).toBe("/whiteboard");
+    expect(safeAuthNext("/en/whiteboard")).toBe("/en/whiteboard");
+    expect(authCompletionDestination("signup", "/whiteboard")).toBe("/whiteboard");
+    expect(englishAuthDestination("signup", "/en/whiteboard")).toBe("/en/whiteboard");
+    expect(englishAuthDestination("signin", "/en/whiteboard")).toBe("/en/whiteboard");
+  });
+
+  it("accepts no parameters or longer paths", () => {
+    expect(safeAuthNext("/whiteboard?x=1")).toBe(MEMBER_HOME);
+    expect(safeAuthNext("/whiteboard/anything")).toBe(MEMBER_HOME);
+    expect(authCompletionDestination("signup", "/whiteboard?wbdemo=1")).toBe(SIGNUP_DESTINATION);
+  });
+
+  it("keeps the board when the sign-in page changes language", () => {
+    expect(loginLanguageHref("en", "signup", "/whiteboard")).toBe("/en/login?mode=signup&next=%2Fen%2Fwhiteboard");
+    expect(loginLanguageHref("th", "signin", "/en/whiteboard")).toBe("/login?next=%2Fwhiteboard");
   });
 });

@@ -118,6 +118,17 @@ export function safeMembershipReturn(raw: string | null | undefined): string | n
   return url.pathname + url.search;
 }
 
+/**
+ * The teachers' whiteboard (/whiteboard or its English copy /en/whiteboard), with no parameters.
+ * Its guest page sends both "สมัครฟรี" and "เข้าสู่ระบบ" here, so a new account opens the board.
+ */
+export function safeWhiteboardReturn(raw: string | null | undefined): string | null {
+  const url = internalUrl(raw);
+  return url && (url.pathname === "/whiteboard" || url.pathname === "/en/whiteboard") && hasOnlyParams(url.searchParams, [])
+    ? url.pathname
+    : null;
+}
+
 /** Where the choice of plan is remembered between the sign-up form and the confirmed account. */
 export const MEMBERSHIP_NEXT_METADATA_KEY = "membership_next";
 
@@ -137,6 +148,9 @@ export function safeAuthNext(raw: string | null | undefined): string {
 
   const libraryPath = safeLibrarySetPath(url);
   if (libraryPath) return libraryPath;
+
+  const whiteboardPath = safeWhiteboardReturn(raw);
+  if (whiteboardPath) return whiteboardPath;
 
   // The English member pages (เว็บ 2 ภาษา): "My account" and the membership page, without parameters.
   if ((url.pathname === "/en/app" || url.pathname === "/en/membership") && hasOnlyParams(url.searchParams, [])) {
@@ -175,7 +189,10 @@ export function authCompletionDestination(
   mode: AuthEntryMode,
   rawNext: string | null | undefined,
 ): string {
-  return mode === "signup" ? safeMembershipReturn(rawNext) ?? SIGNUP_DESTINATION : safeAuthNext(rawNext);
+  // The whiteboard is the other exception: a free tool for members, nothing to pay for.
+  return mode === "signup"
+    ? safeMembershipReturn(rawNext) ?? safeWhiteboardReturn(rawNext) ?? SIGNUP_DESTINATION
+    : safeAuthNext(rawNext);
 }
 
 /**
@@ -187,7 +204,7 @@ export const ENGLISH_MEMBER_HOME = "/en/app";
 
 export function englishAuthDestination(mode: AuthEntryMode, rawNext: string | null | undefined): string {
   // Sign-up from the membership wizard comes back to it, the same as on the Thai page.
-  if (mode === "signup") return safeMembershipReturn(rawNext) ?? ENGLISH_MEMBER_HOME;
+  if (mode === "signup") return safeMembershipReturn(rawNext) ?? safeWhiteboardReturn(rawNext) ?? ENGLISH_MEMBER_HOME;
   const next = safeAuthNext(rawNext);
   return next === MEMBER_HOME ? ENGLISH_MEMBER_HOME : next;
 }
@@ -226,11 +243,13 @@ function nextInLanguage(next: string, lang: "th" | "en"): string {
   if (lang === "en") {
     if (path === "/app" && !url.search) return "/en/app";
     if (path === "/membership") return "/en/membership";
+    if (path === "/whiteboard") return "/en/whiteboard";
     if (/^\/(resources|download|games)\//.test(path)) return `/en${path}${url.search}`;
     return next;
   }
   if (path === "/en/app") return "/app";
   if (path === "/en/membership") return "/membership";
+  if (path === "/en/whiteboard") return "/whiteboard";
   if (/^\/en\/(resources|download|games)\//.test(path)) return `${path.slice(3)}${url.search}`;
   return next;
 }

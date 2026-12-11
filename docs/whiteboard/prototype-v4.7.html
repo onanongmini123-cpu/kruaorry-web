@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ไวท์บอร์ดครู – ต้นแบบ KruAorry</title>
+<meta name="claude:search" content="ต้นแบบไวท์บอร์ดออนไลน์สำหรับครู ใช้เขียนสอนหน้าห้องได้ทั้งภาษาไทย อังกฤษ คณิตศาสตร์ และวิทยาศาสตร์ มีปากกาแยกสี ตัวอักษรสำเร็จรูปลากวาง เลือกขนาดกระดาษและพื้นกระดาน เช่น เส้นหัดเขียน 4 เส้น ตารางหลักเลข กราฟ วัฏจักร มีหลายหน้า จับเวลา หน้าตาแบบเว็บสีม่วงขาว คล้ายกระดานไวท์บอร์ดดิจิทัล">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Sarabun:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: เครื่องมือใช้งานจริงของครู สงบ ชัด อ่านไกลจากหลังห้อง
+   IDEA: กระดานไวท์บอร์ดหน้าห้อง + กระดาษแผ่นจริงที่วางบนโต๊ะ
+   PICTURE: ตัวกระดานคือภาพหลัก กินพื้นที่มากที่สุด
+   COLOUR/TYPE: ม่วง KruAorry #7c5cf0 บนขาว · Noto Sans Thai, ตัวเขียนบนกระดาน Sarabun
+   LAYOUT: แถบบน · เครื่องมือซ้าย · กระดานกลาง · แผงขวา; มือถือ เครื่องมือลงล่าง */
+:root{color-scheme:light dark;--bg:light-dark(#f7f6fb,#15121f);--card:light-dark(#fff,#1f1b2d);--ink:light-dark(#1f1b2e,#ece9f7);--mut:light-dark(#6b6385,#a9a2c2);--bd:light-dark(#e6e2f0,#332d47);--p:#7c5cf0;--pl:light-dark(#efeafe,#2c2546);--desk:light-dark(#e9e6f1,#0f0d17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans Thai",Tahoma,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.demo{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;padding:6px 10px;background:#1f1b2e;color:#fff;font-size:13px}
+.demo b{font-weight:600;opacity:.8}.demo a{color:#fff;text-decoration:none;padding:4px 12px;border-radius:999px;border:1px solid #ffffff44}.demo a.on{background:var(--p);border-color:var(--p)}
+.hd{height:58px;background:var(--card);border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:10px;padding:0 max(2vw,14px)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;flex:1;color:inherit;text-decoration:none}
+.av{width:32px;height:32px;border-radius:50%;background:linear-gradient(140deg,#f9d5e5,#d9ccff);display:grid;place-items:center;font-weight:800;color:#7c5cf0;font-size:14px}
+.pill{border:1px solid var(--bd);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;background:var(--card)}
+.pb{background:var(--p);color:#fff;border:0;border-radius:999px;padding:8px 16px;font-weight:600;font-size:14px}
+</style>
+<div class="demo"><b>ต้นแบบ (ยังไม่ใช่เว็บจริง) ·</b><a href="#home" id="nHome">หน้าแรก</a><a href="#board" id="nBoard">ไวท์บอร์ด</a><a href="#guest" id="nGuest">ยังไม่ล็อกอิน</a></div>
+<header class="hd"><a class="logo" href="#home"><span class="av">KA</span>KruAorry</a><span class="pill">🌐 English</span><button class="pb" id="memberBtn">ไปพื้นที่สมาชิก</button></header>
+
+<!-- ===== หน้าแรก ===== -->
+<style>
+.home{max-width:1170px;margin:0 auto;padding:0 max(3vw,14px) 40px}
+.hero{text-align:center;padding:28px 0 18px}
+.hero h1{margin:0;font-size:clamp(26px,4vw,42px);line-height:1.15;font-weight:700;text-wrap:balance}
+.hero p{margin:6px 0 14px;font-size:13px;color:var(--mut)}
+.search{display:flex;gap:8px;max-width:760px;margin:0 auto}.search span{flex:1;background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:12px 18px;text-align:left;color:var(--mut);font-size:14px}
+.hi{background:var(--card);border:1px solid #d9d2f5;border-radius:16px;padding:14px 18px;display:flex;align-items:center;gap:12px;margin:10px 0 12px}.hi b{font-size:19px;font-weight:600;flex:1}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px 8px;text-align:center;font-size:13px;font-weight:600;position:relative;text-decoration:none;color:inherit}
+.tile i{display:block;font-style:normal;font-size:20px;margin-bottom:4px}
+.tile.new{border:2px solid var(--p);background:linear-gradient(160deg,var(--card),var(--pl));box-shadow:0 6px 18px #7c5cf030}
+.tile.new .tag{position:absolute;top:-9px;right:10px;background:#12b886;color:#fff;font-size:11px;padding:1px 8px;border-radius:999px}
+.tile small{display:block;font-weight:500;color:var(--mut);font-size:11px}
+.recent{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:8px}.recent div{height:120px;border-radius:14px;background:var(--card);border:1px solid var(--bd)}
+@media(max-width:700px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.recent{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<main id="vHome" class="home">
+ <div class="hero"><h1>วันนี้มีอะไรให้ครูอรรี่ช่วยคะ?</h1><p>KruAorry.com ผู้ช่วยครูและผู้ปกครองในยุคดิจิทัล</p><div class="search"><span>🔍 พิมพ์วิชา ระดับชั้น หรือเรื่องที่ต้องการ</span><button class="pb">ค้นหา</button></div></div>
+ <div class="hi"><span class="av" style="width:44px;height:44px">KA</span><b>สวัสดีค่ะ คุณครู 👋</b><span class="pill">⚙️ หลังบ้าน</span></div>
+ <div class="tiles">
+  <a class="tile" href="#home"><i>🗂️</i>คลังสื่อทั้งหมด</a><a class="tile" href="#home"><i>🎮</i>เกม</a><a class="tile" href="#home"><i>⚡</i>สร้างเกมเอง</a><a class="tile" href="#home"><i>👥</i>เกมจากเพื่อนครู</a><a class="tile" href="#home"><i>♡</i>รายการโปรด</a><a class="tile" href="#home"><i>👤</i>บัญชีของฉัน</a>
+  <a class="tile new" href="#board"><span class="tag">ใหม่ · ฟรี</span><i>🧑‍🏫</i>ไวท์บอร์ด<small>ไทย · English · คณิต · วิทย์</small></a>
+ </div>
+ <h3 style="margin:18px 0 6px;font-size:16px">🕘 ใช้ล่าสุด</h3><div class="recent"><div></div><div></div><div></div><div></div></div>
+ <p style="font-size:12px;color:var(--mut)">ส่วนอื่นของหน้าแรกเหมือนเดิม — ต้นแบบนี้เพิ่มเฉพาะปุ่ม "ไวท์บอร์ด" ในแถวเมนู</p>
+</main>
+
+<!-- ===== ยังไม่ล็อกอิน ===== -->
+<style>
+.guest{max-width:1060px;margin:0 auto;padding:clamp(24px,5vw,56px) max(4vw,16px);display:grid;grid-template-columns:1.05fr 1fr;gap:32px;align-items:center}
+.guest h1{font-size:clamp(28px,4vw,40px);line-height:1.12;margin:12px 0 10px;text-wrap:balance}
+.guest ul{padding-left:20px;line-height:1.9;color:var(--mut);margin:0 0 16px}
+.badge{display:inline-block;background:var(--pl);color:var(--p);border-radius:999px;padding:5px 14px;font-size:13px;font-weight:700}
+.gshot{border-radius:16px;border:1px solid var(--bd);background:#fff;aspect-ratio:16/10;overflow:hidden;box-shadow:0 14px 34px #3c287822}
+@media(max-width:760px){.guest{grid-template-columns:1fr}}
+</style>
+<main id="vGuest" class="guest hide">
+ <div><span class="badge">🧑‍🏫 เครื่องมือครู · ฟรีสำหรับสมาชิก</span><h1>ไวท์บอร์ดออนไลน์สำหรับสอนหน้าห้อง</h1>
+  <ul><li>เขียนได้ทั้งไทย อังกฤษ คณิตศาสตร์ และวิทยาศาสตร์</li><li>ปากกาแยกสี พยัญชนะ สระ วรรณยุกต์</li><li>กระดานมีเส้น/ไม่มีเส้น ขนาด A3 A4 แนวตั้งแนวนอน · แทรกตารางหลักเลข วัฏจักร กราฟ ฯลฯ ได้ เลือกขนาด A4 หรือเต็มจอ</li><li>หลายหน้า จับเวลา บันทึกรูป และพิมพ์ได้</li></ul>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="pb" style="padding:12px 28px;font-size:16px" data-go="board">สมัครฟรี</button><button class="pill" style="padding:12px 24px;font-size:16px" data-go="board">เข้าสู่ระบบ</button></div>
+  <p style="font-size:12px;color:var(--mut)">ใช้บัญชีฟรีได้เลย ไม่มีค่าใช้จ่าย · ล็อกอินแล้วกลับมาที่หน้านี้อัตโนมัติ</p></div>
+ <div class="gshot" id="gshot"></div>
+</main>
+
+<!-- ===== ไวท์บอร์ด ===== -->
+<style>
+.wb{display:flex;flex-direction:column;gap:10px;padding:10px max(1.4vw,10px);height:calc(100vh - 58px - 34px);min-height:560px}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bar h2{margin:0;font-size:19px;flex:1 0 auto;white-space:nowrap}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:none;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:600;color:var(--mut);min-height:32px}
+.seg button.on{background:var(--p);color:#fff}
+.ib{background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:600;min-height:36px;white-space:nowrap}
+.ib.hl{border:2px solid var(--p);color:var(--p)}
+.main{flex:1;display:flex;gap:10px;min-height:0}
+.tools{width:72px;background:var(--card);border:1px solid var(--bd);border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 0;overflow:auto}
+.tools small{font-size:10px;color:var(--mut);font-weight:700}
+.pen{width:38px;height:38px;flex:none;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px #bbb}.pen.on{box-shadow:0 0 0 3px var(--p)}
+.tb{width:46px;height:40px;flex:none;border-radius:10px;border:1px solid var(--bd);background:var(--card);display:grid;place-items:center;font-size:17px}
+.tb.on{background:var(--pl);border-color:var(--p)}.tb i{display:block;border-radius:50%;background:currentColor}
+.desk{flex:1;background:var(--desk);border-radius:16px;position:relative;overflow:auto;display:flex;align-items:center;justify-content:center;padding:14px}
+.desk.long{align-items:flex-start}
+.paper{position:relative;background:#fff;box-shadow:0 6px 24px #28145a2e;border-radius:4px;flex:none;touch-action:none}
+.paper svg.bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.paper canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.pcs{position:absolute;inset:0;pointer-events:none}
+.pc{position:absolute;pointer-events:auto;cursor:grab;touch-action:none;line-height:1;font-family:Sarabun,Tahoma,sans-serif;user-select:none}
+.pc canvas{position:static;display:block;cursor:grab}
+.pc.drag{cursor:grabbing;filter:drop-shadow(0 6px 6px #0004)}
+.pc.faint{opacity:.28}
+.trash{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#ffe3e1;color:#b42318;border:2px dashed #e0312f;border-radius:12px;padding:8px 18px;font-weight:700;display:none;z-index:5}
+.trash.show{display:block}.trash.hot{background:#e0312f;color:#fff}
+.pages{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:4px;background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:4px 6px;z-index:4}
+.pages button{border:0;background:none;border-radius:999px;padding:3px 11px;font-size:12px;font-weight:700;min-height:28px}
+.pages button.on{background:var(--pl);color:var(--p)}
+.side{width:300px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:10px 12px}
+.card h4{margin:0 0 8px;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chips button{border:1px solid var(--bd);background:var(--card);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;min-height:30px}
+.chips button.on{background:var(--p);color:#fff;border-color:var(--p)}
+.th{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.th button{border:1px solid var(--bd);border-radius:10px;padding:4px;background:var(--card);font-size:10.5px;font-weight:600;line-height:1.25}
+.th button.on{border:2px solid var(--p);color:var(--p)}.th svg{width:100%;aspect-ratio:16/9;display:block;background:#fff;border-radius:6px;margin-bottom:2px}
+.st{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;max-height:200px;overflow:auto}
+.st button{border:1px solid var(--bd);border-radius:8px;background:light-dark(#faf9ff,#2a2440);font-family:Sarabun,Tahoma,sans-serif;font-size:20px;font-weight:700;min-height:38px;padding:0}
+.st button.u{font-family:"Noto Sans Thai",sans-serif;font-size:12px}
+.note{font-size:11px;color:var(--mut);margin-top:6px}
+.timer{font-size:30px;font-weight:800;text-align:center;color:var(--p);font-variant-numeric:tabular-nums}.timer.end{color:#e0312f}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f1b2e;color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+.dlg{position:fixed;inset:0;background:#1f1b2e66;display:none;align-items:center;justify-content:center;z-index:40;padding:16px}.dlg.on{display:flex}
+.dlg>div{background:var(--card);border-radius:18px;padding:18px 20px;max-width:420px;width:100%;text-align:center}
+.dlg .row{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.mob{display:none}
+@media(max-width:900px){.side{width:250px}}
+@media(max-width:760px){
+ .wb{height:auto;min-height:0}.main{flex-direction:column}
+ .tools{width:auto;flex-direction:row;flex-wrap:wrap;justify-content:center;order:2;padding:8px}.tools small{display:none}
+ .desk{flex:none;height:auto;min-height:200px;padding:8px 8px 46px}.side{width:auto;order:3}.bar .wide{display:none}.mob{display:inline-flex}
+}
+</style>
+<main id="vBoard" class="wb hide">
+ <div class="fbar" id="fbar"><button class="ib" data-act="txt" title="ข้อความ">🔤</button><button class="ib" data-act="img" title="รูป">🖼️</button><button class="ib" data-act="cover" title="ปิดคำตอบ">🙈</button><button class="ib" data-act="shade" title="ม่าน">🎭</button><span class="ib ftm" id="ftm">⏱️ --:--</span><button class="ib" data-act="unfull">✕ ออกจากเต็มจอ</button></div>
+ <div class="bar"><h2>🧑‍🏫 ไวท์บอร์ด</h2>
+  <div class="acts" id="acts">
+   <div class="grp g1"><span class="gl">กระดาน</span><button class="tbtn acc" id="paperBtn" title="ขนาดและเส้นพื้น"><i>📄</i><span id="paperLbl"></span> ▾</button></div>
+   <div class="grp g2"><span class="gl">ใส่ลงกระดาน</span><button class="tbtn" data-act="txt" title="พิมพ์ข้อความ"><i>🔤</i><em>ข้อความ</em></button><button class="tbtn" data-act="img" title="ใส่รูป (หรือกด Ctrl+V)"><i>🖼️</i><em>รูป</em></button><button class="tbtn" id="insBtn" title="ตารางหลักเลข วัฏจักร กราฟ ฯลฯ"><i>🧩</i><em>เทมเพลต</em></button></div>
+   <div class="grp g3"><span class="gl">สอนสด</span><button class="tbtn" data-act="cover" title="แผ่นปิดคำตอบ แตะเพื่อเปิด"><i>🙈</i><em>ปิดคำตอบ</em></button><button class="tbtn" data-act="shade" title="ม่าน เลื่อนเปิดทีละส่วน"><i>🎭</i><em>ม่าน</em></button><button class="tbtn" data-act="timer" title="จับเวลา"><i>⏱️</i><em>จับเวลา</em></button></div>
+   <div class="grp g4"><button class="tbtn ic" data-act="png" title="บันทึกหน้านี้เป็นรูป" aria-label="บันทึกรูป"><i>⬇️</i></button><button class="tbtn ic" data-act="print" title="พิมพ์หน้านี้" aria-label="พิมพ์"><i>🖨️</i></button></div>
+   <input type="file" id="imgIn" accept="image/*" class="hide">
+  </div>
+  <button class="tbtn pri" data-act="full" title="กระดานเต็มจอ"><i>⛶</i>เต็มจอ</button>
+  <button class="tbtn ghost" id="foldBar" data-act="foldbar" title="ซ่อน/แสดงปุ่มด้านบน"></button><button class="tbtn ghost" id="foldSide" data-act="foldside" title="ซ่อน/แสดงแผงด้านขวา"></button>
+ </div>
+ <div class="main">
+  <div class="tools" id="tools"></div>
+  <div class="desk" id="desk"><div class="paper" id="paper"><svg class="bg" id="bgSvg"></svg><div class="objs" id="objs"></div><canvas id="ink"></canvas><div class="grips" id="grips"></div><div class="pcs" id="pcs"></div><div class="cov" id="cov"></div></div><div class="trash" id="trash">ลากมาที่นี่เพื่อลบ 🗑️</div><div class="pages" id="pages"></div></div>
+  <div class="side">
+   <div class="card" id="cPaper"><h4>📄 กระดาน (หน้านี้)</h4>
+    <div class="lbl">ขนาด</div><div class="chips" id="paperChips"></div>
+    <div class="lbl">พื้น</div><div class="chips" id="lineChips"></div>
+    <div class="note">แต่ละหน้าตั้งต่างกันได้ · พิมพ์/บันทึกรูปได้ขนาดตรงตามที่เลือก</div></div>
+   <div class="card" id="cIns"><h4>➕ แทรกลงกระดาน</h4><div class="chips" id="insTabs" style="margin-bottom:8px"></div><div class="th" id="insList"></div>
+    <div class="note">แตะเพื่อแทรก · ลาก ✥ เพื่อย้าย · ลาก ◢ เพื่อย่อ/ขยาย · ✕ เพื่อลบ · แทรกได้หลายอันในหน้าเดียว</div></div>
+   <div class="card"><h4>🔤 ตัวอักษรและสัญลักษณ์ (แตะแล้วลากไปวาง)</h4><div class="chips" id="stTabs" style="margin-bottom:8px"></div><div class="st" id="stamps"></div>
+    <div class="chips" style="margin-top:8px"><span class="lbl" style="margin:0;align-self:center">ขนาด</span><button data-psz="0.07">เล็ก</button><button data-psz="0.1">กลาง</button><button data-psz="0.15">ใหญ่</button><button id="faintBtn">ตัวจาง (ให้เขียนตาม)</button></div>
+    <div class="note" id="stNote"></div></div>
+   <div class="card"><h4>⏱️ จับเวลา</h4><div class="timer" id="timer">--:--</div><div class="chips" style="justify-content:center;margin-top:6px" id="tChips"></div></div>
+  </div>
+ </div>
+</main>
+<style>
+.lbl{font-size:11px;font-weight:700;color:var(--mut);margin:6px 0 4px}
+.objs{position:absolute;inset:0;pointer-events:none}.obj{position:absolute;background:#fff;border-radius:6px;box-shadow:0 0 0 1px #ece8f6}.obj svg{width:100%;height:100%;display:block;overflow:visible}
+.grips{position:absolute;inset:0;pointer-events:none}
+.gr{position:absolute;pointer-events:auto;touch-action:none;display:grid;place-items:center;font-size:13px;font-weight:800;border-radius:8px;background:#7c5cf0;color:#fff;width:26px;height:26px;opacity:.35;transition:opacity .15s;box-shadow:0 2px 6px #0003}
+.gr:hover,.gr.on{opacity:1}.gr.mv{cursor:move}.gr.rs{cursor:nwse-resize;border-radius:6px 0 8px 0}.gr.dx{background:#e0312f;cursor:pointer}
+.ob-out{position:absolute;border:2px dashed #7c5cf088;border-radius:6px;pointer-events:none;display:none}.ob-out.on{display:block}
+body.printing .gr,body.printing .ob-out{display:none}
+.obj.txt{background:transparent;box-shadow:none;padding:2px 4px}.obj.txt div{font-family:Sarabun,Tahoma,sans-serif;font-weight:700;line-height:1.35;white-space:pre-wrap;word-break:break-word}
+.obj.img{background:transparent;box-shadow:none}.obj.img img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;border-radius:4px}
+.gr.ed{background:#12b886;cursor:pointer}
+.cov{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.cv{position:absolute;pointer-events:auto;touch-action:none;border-radius:10px;background:repeating-linear-gradient(45deg,#7c5cf0 0 12px,#8f73f5 12px 24px);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px #3c287840;user-select:none}
+.cv.open{background:transparent;border:2px dashed #7c5cf088;box-shadow:none}
+.cg{position:absolute;font-style:normal;width:24px;height:24px;border-radius:7px;background:#1f1b2e;color:#fff;display:grid;place-items:center;font-size:12px;opacity:.35;touch-action:none}
+.cv:hover .cg,.shade:hover .cg,.cg:active{opacity:1}
+.cg.mv{left:2px;top:2px;cursor:move}.cg.rs{right:2px;bottom:2px;cursor:nwse-resize}.cg.dx{right:2px;top:2px;background:#e0312f;cursor:pointer}
+.shade{position:absolute;left:0;right:0;bottom:0;pointer-events:auto;touch-action:none;background:repeating-linear-gradient(0deg,#2b2348 0 14px,#322952 14px 28px)}
+.sh{position:absolute;top:6px;left:50%;transform:translateX(-50%);background:#7c5cf0;color:#fff;border-radius:999px;padding:5px 16px;font-size:13px;cursor:ns-resize;white-space:nowrap;box-shadow:0 3px 10px #0004;touch-action:none;user-select:none}
+body.printing .cov{display:none}
+.fbar{display:none}
+body.focus .demo,body.focus .hd,body.focus .wb>.bar,body.focus .side{display:none!important}
+body.focus .wb{position:fixed;inset:0;height:100vh;min-height:0;padding:8px;z-index:30;background:var(--desk)}
+body.focus .desk{padding:6px 6px 40px;border-radius:12px}
+body.focus .fbar{display:flex;gap:6px;position:fixed;top:12px;right:14px;z-index:35;opacity:.5;transition:opacity .2s}
+body.focus .fbar:hover,body.focus .fbar:focus-within{opacity:1}
+.ftm{font-variant-numeric:tabular-nums;color:var(--p);cursor:default}
+@media(max-width:760px){body.focus .wb{overflow:auto}body.focus .fbar{top:auto;bottom:8px;right:8px}}
+.gr{opacity:0;pointer-events:none}.gr.vis,.gr.on{opacity:1;pointer-events:auto}
+.ob-out.vis{display:block;border-color:#7c5cf066}
+.cv .cg,.shade .cg.dx{opacity:0;pointer-events:none;transition:opacity .15s}.cv:hover .cg,.cv.sel .cg,.shade:hover .cg.dx{opacity:1;pointer-events:auto}
+.acts{display:contents}
+.bar{gap:8px}
+.grp{display:inline-flex;align-items:center;gap:2px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:3px;box-shadow:0 1px 2px #28145a0d}
+.gl{font-size:10.5px;font-weight:700;color:var(--mut);padding:0 4px 0 8px;white-space:nowrap;letter-spacing:.2px}
+.tbtn{display:inline-flex;align-items:center;gap:6px;border:0;background:none;border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600;min-height:36px;white-space:nowrap;color:var(--ink);transition:background .15s,color .15s}
+.tbtn i,.tbtn em{font-style:normal}.tbtn i{font-size:16px;line-height:1}
+.tbtn:hover{background:var(--pl);color:var(--p)}
+.tbtn.acc{color:var(--p)}
+.tbtn.ic{padding:6px 9px}
+.tbtn.pri{background:var(--p);color:#fff;border-radius:12px;padding:7px 16px;box-shadow:0 4px 12px #7c5cf044}.tbtn.pri:hover{background:#6a48e8;color:#fff}
+.tbtn.ghost{color:var(--mut);font-size:12px;font-weight:600;border:1px dashed var(--bd);border-radius:10px;padding:5px 10px;min-height:32px}
+.grp.g1{--g:#7c5cf0;--gs:light-dark(#f3efff,#251f3d)}.grp.g2{--g:light-dark(#1971c2,#5aa9f0);--gs:light-dark(#e8f3ff,#162638)}.grp.g3{--g:light-dark(#d9480f,#ff9255);--gs:light-dark(#fff2e8,#35211a)}.grp.g4{--g:light-dark(#087f5b,#38d9a9);--gs:light-dark(#e6fcf5,#142d27)}
+.grp[class*=" g"]{background:var(--gs);border-color:color-mix(in srgb,var(--g) 30%,transparent)}
+.grp[class*=" g"] .gl{color:var(--g)}
+.grp[class*=" g"] .tbtn{color:var(--g)}
+.grp[class*=" g"] .tbtn i{width:26px;height:26px;display:grid;place-items:center;border-radius:8px;background:light-dark(#fff,#ffffff14);box-shadow:0 1px 2px #0000001a;font-size:15px}
+.grp[class*=" g"] .tbtn:hover{background:var(--g);color:#fff}
+.grp[class*=" g"] .tbtn:hover i{background:#ffffff33;box-shadow:none}
+@media(max-width:1280px){.gl{display:none}}
+@media(max-width:1040px){.grp .tbtn em{display:none}.grp .tbtn{padding:6px 9px}}
+body.focus .fbar{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:3px;gap:2px}
+.fbar .ib{border:0;background:none;border-radius:10px}.fbar .ib:hover{background:var(--pl)}body.fb .acts{display:none}body.fs .side{display:none}
+.ib.fold{background:var(--pl);border-color:transparent;color:var(--p)}
+</style>
+<div class="dlg" id="dlg"><div id="dlgBox"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const COL={c:'#1f5fd6',v:'#e0312f',t:'#14a050',k:'#1d1d1d'};
+const PAPERS=[['wide','เต็มจอ 16:9',16/9],['a4p','A4 แนวตั้ง',210/297],['a4l','A4 แนวนอน',297/210],['a3p','A3 แนวตั้ง',297/420],['a3l','A3 แนวนอน',420/297]];
+const LINES=[['blank','ไม่มีเส้น'],['th4','เส้นหัดเขียนไทย'],['en4','เส้นหัดเขียน English'],['grid','ตาราง'],['dot','จุด']];
+const INS=[['คณิต',[['place','ตารางหลักเลข',1.6],['nl','เส้นจำนวน',2.6],['xy','แกน X–Y',1.3],['h100','ตาราง 1–100',1],['bar','บาร์โมเดล',1.8],['frac','เศษส่วน',1.4],['clock','หน้าปัดนาฬิกา',1],['div','ตั้งหารยาว',1.4],['mul','ตารางสูตรคูณ',1.2],['box','กล่องคำตอบ',1.4],['graph','กระดาษกราฟ',1.4]]],
+ ['วิทย์',[['cycle','วัฏจักร',1.4],['table','บันทึกผลการทดลอง',1.6],['bars','กราฟแท่ง',1.5],['line','กราฟเส้น',1.5],['steps','ขั้นตอนวิธีการทางวิทย์',2.2],['venn','แผนภาพเวนน์',1.6],['chain','ห่วงโซ่อาหาร',2.4],['tree','จำแนกประเภท',1.5],['label','วาดภาพ + บอกส่วนประกอบ',1.3],['kwl','KWL',1.6],['obs','สังเกต–บันทึก',1.3],['cmp','เปรียบเทียบ 2 สิ่ง',1.6]]],
+ ['ภาษา',[['wbox','กล่องคำศัพท์',2],['th4b','แถบเส้นหัดเขียนไทย',4],['en4b','แถบเส้นหัดเขียน English',4],['kwl','KWL',1.6],['venn','แผนภาพเวนน์',1.6],['cmp','เปรียบเทียบ 2 สิ่ง',1.6]]]];
+const THC='กขฃคฅฆงจฉชซฌญฎฏฐฑฒณดตถทธนบปผฝพฟภมยรลวศษสหฬอฮ'.split('');
+const THV=['ะ','า','ิ','ี','ึ','ื','ุ','ู','เ','แ','โ','ไ','ใ','ั','ำ','็','ฤ','ฦ'];
+const THT=['่','้','๊','๋','์'];
+const MARK=/[ัิ-ฺ็-๎]/;
+const SYM='+−×÷=<>%.()'.split('');
+const STAMPS=[['พยัญชนะ',THC.map(c=>[c,'c'])],['สระ',THV.map(c=>[c,'v'])],['วรรณยุกต์',THT.map(c=>[c,'t'])],
+ ['abc','abcdefghijklmnopqrstuvwxyz'.split('').map(c=>[c,'aeiou'.includes(c)?'v':'c'])],['ABC','ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c=>[c,'AEIOU'.includes(c)?'v':'c'])],
+ ['123',[...'0123456789'].map(c=>[c,'c']).concat(SYM.map(c=>[c,'v']))],['๑๒๓',[...'๐๑๒๓๔๕๖๗๘๙'].map(c=>[c,'c']).concat(SYM.map(c=>[c,'v']))],
+ ['ภาพวิทย์',['🌱','🌳','🌸','🐛','🦋','🐸','🐟','🐦','🐔','🥚','☀️','💧','☁️','🌧️','🔥','🧲','💡','🔋','🌍','🌙','⭐','🪨','🧊','🌡️'].map(c=>[c,'e'])],
+ ['หน่วย/ลูกศร',['→','←','⇄','↑','↓','°C','cm','m','g','kg','mL','L','วินาที','นาที'].map(c=>[c,'c'])]];
+const ST={pen:'c',size:6,tool:'pen',tab:0,itab:0,psz:0.1,faint:false,pages:[],cur:0,redo:[]};
+const newPage=()=>({paper:'wide',bg:'th4',strokes:[],pieces:[],objs:[],undo:[],covers:[],shade:null});
+const LS='ka-wb-proto-v4b';
+try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s&&s.pages&&s.pages.length){ST.pages=s.pages;ST.pages.forEach(p=>{p.objs=p.objs||[];p.covers=p.covers||[];if(p.shade===undefined)p.shade=null});ST.cur=Math.min(s.cur||0,s.pages.length-1);}}catch(e){}
+if(!ST.pages.length){ST.pages=[newPage()];seed();}
+const P=()=>ST.pages[ST.cur];
+function save(){try{localStorage.setItem(LS,JSON.stringify({pages:ST.pages,cur:ST.cur}))}catch(e){toast('ที่เก็บในเครื่องเต็ม (รูปใหญ่เกินไป) · เว็บจริงจะเก็บรูปบนระบบแทน')}}
+function seed(){const p=ST.pages[0];p.pieces=[{ch:'ม',k:'c',x:.06,y:.11,s:.11},{ch:'า',k:'v',x:.14,y:.11,s:.11},{ch:'ม',k:'c',x:.3,y:.11,s:.11},{ch:'ี',k:'v',x:.3,y:.11,s:.11},{ch:'ม',k:'c',x:.06,y:.52,s:.11,f:1},{ch:'า',k:'v',x:.14,y:.52,s:.11,f:1}];
+ p.objs=[{t:'clock',x:.66,y:.42,w:.24,h:.24}];
+ const q=newPage();q.paper='a4p';q.bg='blank';q.objs=[{t:'cycle',x:.05,y:.03,w:.9,h:.62},{t:'place',x:.05,y:.53,w:.9,h:.58}];ST.pages.push(q);
+ const r=newPage();r.paper='a4l';r.bg='blank';r.objs=[{t:'_txt',x:.05,y:.06,w:.7,h:.1,txt:'ข้อ 1)  25 + 17 = ?',fs:.06,c:'k'},{t:'_txt',x:.08,y:.27,w:.4,h:.1,txt:'ตอบ  42',fs:.06,c:'v'},{t:'_txt',x:.05,y:.5,w:.9,h:.1,txt:'ข้อ 2)  พืชใช้อะไรในการสร้างอาหาร?',fs:.05,c:'k'},{t:'_txt',x:.08,y:.7,w:.88,h:.1,txt:'แสงแดด น้ำ และแก๊สคาร์บอนไดออกไซด์',fs:.05,c:'t'}];r.covers=[{x:.06,y:.24,w:.38,h:.19}];r.shade=.64;ST.pages.push(r);}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400);}
+function dlg(html){$('dlgBox').innerHTML=html;$('dlg').classList.add('on');}
+$('dlg').addEventListener('click',e=>{if(e.target.id==='dlg'||e.target.closest('[data-x]'))$('dlg').classList.remove('on');});
+function bg(k,W,H){const P='#7c5cf0',G='#b9a8f5',L=(a,b,c,d,s,w,da)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${s}" stroke-width="${w||1}"${da?` stroke-dasharray="${da}"`:''}/>`,u=W/100;let o='';
+ const four=(top,g,mid,base)=>{for(let y=top;y+g*3<H-u*2;y+=g*4.6){o+=L(u*3,y,W-u*3,y,'#8cc7c7',u*.25)+L(u*3,y+g,W-u*3,y+g,mid,u*.25,`${u*1.2} ${u}`)+L(u*3,y+g*2,W-u*3,y+g*2,base,u*.3)+L(u*3,y+g*3,W-u*3,y+g*3,'#8cc7c7',u*.25);}};
+ const grid=(c,col)=>{for(let x=0;x<=W;x+=c)o+=L(x,0,x,H,col,u*.12);for(let y=0;y<=H;y+=c)o+=L(0,y,W,y,col,u*.12);};
+ const title=t=>`<text x="${u*3}" y="${u*5.5}" font-size="${u*2.6}" font-weight="700" fill="${P}" font-family="Noto Sans Thai">${t}</text>`;
+ const box=(x,y,w,h,s,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${u}" fill="${f||'#faf9ff'}" stroke="${s||G}" stroke-width="${u*.3}"/>`;
+ const tx=(x,y,t,s,c,a)=>`<text x="${x}" y="${y}" font-size="${s}" fill="${c||P}" font-weight="700" text-anchor="${a||'middle'}" font-family="Noto Sans Thai">${t}</text>`;
+ switch(k){
+ case 'th4':four(u*5,u*4.2,'#f4a6c4','#8cc7c7');break;
+ case 'en4':four(u*5,u*4,'#9db7ff','#e0312f');break;
+ case 'grid':grid(u*4,'#e3e7f2');break;
+ case 'blank':break;
+ case 'th4b':four(u*2,H/3.6,'#f4a6c4','#8cc7c7');break;
+ case 'en4b':four(u*2,H/3.6,'#9db7ff','#e0312f');break;
+ case 'wbox':o+=box(0,0,W,H,P,'#fff')+`<rect x="0" y="0" width="${W}" height="${H*.22}" rx="${u}" fill="#efeafe"/>`+tx(W/2,H*.15,'คำศัพท์ / Vocabulary',H*.09)+L(W*.5,H*.22,W*.5,H,G,u*.3);for(let i=1;i<4;i++)o+=L(0,H*.22+H*.78*i/4,W,H*.22+H*.78*i/4,G,u*.2);break;
+ case 'graph':grid(u*2,'#e3e8f4');for(let x=0;x<=W;x+=u*10)o+=L(x,0,x,H,'#c5cfe6',u*.2);for(let y=0;y<=H;y+=u*10)o+=L(0,y,W,y,'#c5cfe6',u*.2);break;
+ case 'place':{grid(u*4,'#eceff6');const h=['แสน','หมื่น','พัน','ร้อย','สิบ','หน่วย'],cw=u*9,x0=(W-cw*6)/2;o+=`<rect x="${x0}" y="${u*3}" width="${cw*6}" height="${u*5}" fill="#efeafe"/>`;h.forEach((t,i)=>{o+=tx(x0+cw*i+cw/2,u*6.6,t,u*2.2)+L(x0+cw*i,u*3,x0+cw*i,H-u*3,G,u*.3)});o+=L(x0+cw*6,u*3,x0+cw*6,H-u*3,G,u*.3);break;}
+ case 'dot':for(let x=u*3;x<W;x+=u*3)for(let y=u*3;y<H;y+=u*3)o+=`<circle cx="${x}" cy="${y}" r="${u*.22}" fill="#9aa4c4"/>`;break;
+ case 'nl':for(const yy of [H*.35,H*.72]){const x0=W*.06,x1=W*.94;o+=L(x0,yy,x1,yy,'#1d1d1d',u*.35);for(let i=0;i<=20;i++){const x=x0+(x1-x0)*i/20;o+=L(x,yy-u*(i%5?1:1.8),x,yy+u*(i%5?1:1.8),'#1d1d1d',u*.25)+(yy<H/2?tx(x,yy+u*4.5,i,u*1.8,'#1d1d1d'):'')}}break;
+ case 'xy':grid(u*3,'#e3e8f4');o+=L(W/2,0,W/2,H,'#1d1d1d',u*.35)+L(0,H/2,W,H/2,'#1d1d1d',u*.35)+tx(W-u*2,H/2-u,'X',u*2.4,'#1d1d1d')+tx(W/2+u*2,u*3,'Y',u*2.4,'#1d1d1d');break;
+ case 'h100':{const s=Math.min(W*.9,H*.9)/10,x0=(W-s*10)/2,y0=(H-s*10)/2;for(let i=0;i<=10;i++){o+=L(x0+i*s,y0,x0+i*s,y0+s*10,'#c9d3ea',u*.2)+L(x0,y0+i*s,x0+s*10,y0+i*s,'#c9d3ea',u*.2)}for(let i=0;i<100;i++)o+=tx(x0+(i%10)*s+s/2,y0+Math.floor(i/10)*s+s*.65,i+1,s*.38,'#8a83a6');break;}
+ case 'bar':o+=title('โจทย์: ____________________________')+box(W*.08,H*.28,W*.84,H*.16,P,'#fff')+L(W*.5,H*.28,W*.5,H*.44,P,u*.3)+box(W*.08,H*.56,W*.5,H*.16,P,'#fff')+tx(W*.5,H*.86,'?  =  ______',u*3,'#e0312f');break;
+ case 'frac':{o+=box(W*.06,H*.12,W*.88,H*.16,'#e0312f','#fff');for(let i=1;i<4;i++)o+=L(W*.06+W*.88*i/4,H*.12,W*.06+W*.88*i/4,H*.28,'#e0312f',u*.3);const r=Math.min(W,H)*.2;[[W*.28,H*.64,3],[W*.72,H*.64,8]].forEach(([cx,cy,n])=>{o+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="#e0312f" stroke-width="${u*.3}"/>`;for(let i=0;i<n;i++){const a=i*2*Math.PI/n-Math.PI/2;o+=L(cx,cy,cx+Math.cos(a)*r,cy+Math.sin(a)*r,'#e0312f',u*.25)}});break;}
+ case 'clock':{const r=Math.min(W,H)*.4,cx=W/2,cy=H/2;o+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="#1d1d1d" stroke-width="${u*.5}"/>`;for(let i=0;i<60;i++){const a=i*Math.PI/30,q=i%5?.95:.88;o+=L(cx+Math.cos(a)*r*q,cy+Math.sin(a)*r*q,cx+Math.cos(a)*r,cy+Math.sin(a)*r,'#1d1d1d',u*(i%5?.15:.4))}for(let i=1;i<=12;i++){const a=i*Math.PI/6-Math.PI/2;o+=tx(cx+Math.cos(a)*r*.75,cy+Math.sin(a)*r*.75+r*.06,i,r*.15,'#1d1d1d')}o+=`<circle cx="${cx}" cy="${cy}" r="${u*.8}" fill="#1d1d1d"/>`;break;}
+ case 'div':grid(u*4,'#eceff6');o+=L(W*.35,H*.2,W*.35,H*.55,'#1d1d1d',u*.5)+`<path d="M${W*.35} ${H*.2} q ${u*2} ${u*2} 0 ${u*6}" fill="none" stroke="#1d1d1d" stroke-width="${u*.5}"/>`+L(W*.35,H*.2,W*.8,H*.2,'#1d1d1d',u*.5);break;
+ case 'mul':{const n=11,cw=W*.9/n,ch=H*.9/n,x0=W*.05,y0=H*.05;o+=`<rect x="${x0}" y="${y0}" width="${cw*n}" height="${ch}" fill="#efeafe"/><rect x="${x0}" y="${y0}" width="${cw}" height="${ch*n}" fill="#efeafe"/>`;for(let i=0;i<=n;i++)o+=L(x0+i*cw,y0,x0+i*cw,y0+ch*n,'#c9d3ea',u*.2)+L(x0,y0+i*ch,x0+cw*n,y0+i*ch,'#c9d3ea',u*.2);o+=tx(x0+cw/2,y0+ch*.7,'×',ch*.5);for(let i=1;i<n;i++)o+=tx(x0+cw*i+cw/2,y0+ch*.7,i,ch*.45)+tx(x0+cw/2,y0+ch*i+ch*.7,i,ch*.45);break;}
+ case 'box':for(let i=0;i<3;i++)for(let j=0;j<2;j++)o+=box(W*(.04+j*.48),H*(.05+i*.32),W*.44,H*.28,P,'#fff')+tx(W*(.04+j*.48)+u*2.5,H*(.05+i*.32)+u*3.5,i*2+j+1,u*2.2);break;
+ case 'cycle':{o+=title('วัฏจักร ______________________');const cx=W/2,cy=H*.55,R=Math.min(W*.3,H*.33),bw=W*.16,bh=H*.18;o+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#e6e2f0" stroke-width="${u*.4}" stroke-dasharray="${u} ${u}"/>`;[[0,-1],[1,0],[0,1],[-1,0]].forEach(([dx,dy],i)=>{o+=box(cx+dx*R-bw/2,cy+dy*R-bh/2,bw,bh)+tx(cx+dx*R,cy+dy*R+bh*.42,i+1,u*1.6,'#888')});o+=`<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="${P}"/></marker></defs>`;[[1,-1],[1,1],[-1,1],[-1,-1]].forEach(([a,b])=>{o+=`<path d="M${cx+a*R*.35} ${cy+b*R*.8} Q ${cx+a*R*.85} ${cy+b*R*.85} ${cx+a*R*.8} ${cy+b*R*.35}" fill="none" stroke="${P}" stroke-width="${u*.4}" marker-end="url(#ar)"/>`});break;}
+ case 'table':{o+=title('การทดลอง: ______________________');const c=4,r=7,x0=W*.04,y0=H*.14,cw=W*.92/c,rh=H*.8/r;o+=`<rect x="${x0}" y="${y0}" width="${cw*c}" height="${rh}" fill="#efeafe"/>`;for(let i=0;i<=c;i++)o+=L(x0+i*cw,y0,x0+i*cw,y0+rh*r,G,u*.25);for(let j=0;j<=r;j++)o+=L(x0,y0+j*rh,x0+cw*c,y0+j*rh,G,u*.25);['ครั้งที่','สิ่งที่เปลี่ยน','ผลที่สังเกตได้','หมายเหตุ'].forEach((t,i)=>o+=tx(x0+cw*i+cw/2,y0+rh*.62,t,u*1.8));break;}
+ case 'bars':case 'line':{o+=title(k==='bars'?'กราฟแท่ง: ________________':'กราฟเส้น: ________________');const x0=W*.1,y0=H*.85,x1=W*.94,y1=H*.14;for(let i=1;i<=6;i++)o+=L(x0,y0-(y0-y1)*i/6,x1,y0-(y0-y1)*i/6,'#eceff6',u*.2);o+=L(x0,y0,x1,y0,'#1d1d1d',u*.4)+L(x0,y0,x0,y1,'#1d1d1d',u*.4);break;}
+ case 'steps':{o+=title('ขั้นตอนวิธีการทางวิทยาศาสตร์');['สังเกต','ตั้งคำถาม','สมมติฐาน','ทดลอง','สรุปผล'].forEach((t,i)=>{const w=W*.165,x=W*.03+i*(w+W*.028);o+=box(x,H*.25,w,H*.6)+tx(x+w/2,H*.33,(i+1)+'. '+t,u*1.8);if(i<4)o+=tx(x+w+W*.014,H*.56,'→',u*3)});break;}
+ case 'venn':o+=title('เปรียบเทียบ: ______ กับ ______')+`<circle cx="${W*.38}" cy="${H*.56}" r="${H*.36}" fill="#e5dbff66" stroke="${P}" stroke-width="${u*.3}"/><circle cx="${W*.62}" cy="${H*.56}" r="${H*.36}" fill="#d3f9ec66" stroke="#12b886" stroke-width="${u*.3}"/>`+tx(W*.5,H*.95,'สิ่งที่เหมือนกัน (ตรงกลาง)',u*1.6,'#888');break;
+ case 'chain':o+=title('ห่วงโซ่อาหาร');for(let i=0;i<4;i++){const w=W*.18,x=W*.04+i*W*.245;o+=box(x,H*.35,w,H*.32)+tx(x+w/2,H*.63,['ผู้ผลิต','ผู้บริโภคลำดับ 1','ผู้บริโภคลำดับ 2','ผู้บริโภคลำดับ 3'][i],u*1.5,'#888');if(i<3)o+=tx(x+w+W*.033,H*.54,'→',u*4)}break;
+ case 'tree':{o+=title('จำแนกประเภท');const bw=W*.22,bh=H*.13;o+=box(W/2-bw/2,H*.13,bw,bh)+L(W/2,H*.26,W/2,H*.36,P,u*.3)+L(W*.27,H*.36,W*.73,H*.36,P,u*.3);[.27,.73].forEach(x=>{o+=L(W*x,H*.36,W*x,H*.43,P,u*.3)+box(W*x-bw/2,H*.43,bw,bh)+L(W*x,H*.56,W*x,H*.64,P,u*.3)+L(W*(x-.12),H*.64,W*(x+.12),H*.64,P,u*.3);[-.12,.12].forEach(d=>o+=L(W*(x+d),H*.64,W*(x+d),H*.7,P,u*.3)+box(W*(x+d)-bw*.42,H*.7,bw*.84,bh))});break;}
+ case 'label':o+=title('ส่วนประกอบของ ______________')+`<rect x="${W*.3}" y="${H*.14}" width="${W*.4}" height="${H*.78}" rx="${u*2}" fill="none" stroke="${G}" stroke-width="${u*.3}" stroke-dasharray="${u*1.5} ${u}"/>`;[.25,.45,.65,.85].forEach(y=>{o+=L(W*.08,H*y,W*.3,H*y,P,u*.25)+L(W*.7,H*y,W*.92,H*y,P,u*.25)});break;
+ case 'kwl':o+=title('เรื่อง: ______________________');['K รู้อะไรแล้ว','W อยากรู้อะไร','L ได้เรียนรู้อะไร'].forEach((t,i)=>{const w=W*.3,x=W*.035+i*W*.32;o+=box(x,H*.13,w,H*.82)+`<rect x="${x}" y="${H*.13}" width="${w}" height="${u*5}" rx="${u}" fill="#efeafe"/>`+tx(x+w/2,H*.13+u*3.4,t,u*2)});break;
+ case 'obs':o+=title('บันทึกการสังเกต: ______________');for(let i=0;i<5;i++){const y=H*.13+i*H*.17;o+=box(W*.04,y,W*.92,H*.15,G,'#fff')+`<text x="${W*.055}" y="${y+u*3}" font-size="${u*1.6}" fill="${P}" font-weight="700" font-family="Noto Sans Thai">วันที่ ____</text>`+`<rect x="${W*.75}" y="${y+u}" width="${W*.19}" height="${H*.15-u*2}" fill="none" stroke="${G}" stroke-dasharray="${u} ${u*.6}"/>`}break;
+ case 'cmp':o+=title('เปรียบเทียบ')+box(W*.04,H*.13,W*.44,H*.82,P,'#fff')+box(W*.52,H*.13,W*.44,H*.82,'#12b886','#fff')+L(W*.06,H*.22,W*.46,H*.22,G,u*.25)+L(W*.54,H*.22,W*.94,H*.22,'#9fe3cc',u*.25);break;
+ }
+ return o;}
+
+/* ---------- ตัวอักษรสำเร็จรูป ---------- */
+function pieceEl(p,W){const fs=Math.max(10,p.s*W);const d=document.createElement('div');d.className='pc'+(p.f?' faint':'');
+ if(p.k==='e'){d.textContent=p.ch;d.style.fontSize=fs+'px';return d;}
+ const col=COL[p.k]||'#1d1d1d';
+ if(MARK.test(p.ch)){const cv=document.createElement('canvas'),dpr=Math.min(2,devicePixelRatio||1),font=`700 ${fs}px Sarabun, Tahoma, sans-serif`;const g0=cv.getContext('2d');g0.font=font;const w=Math.ceil(g0.measureText('อ'+p.ch).width)+4,h=Math.ceil(fs*1.25);cv.width=w*dpr;cv.height=h*dpr;cv.style.width=w+'px';cv.style.height=h+'px';const g=cv.getContext('2d');g.scale(dpr,dpr);g.font=font;g.fillStyle=col;g.textBaseline='alphabetic';const by=fs*.98;g.fillText('อ'+p.ch,2,by);g.globalCompositeOperation='destination-out';g.strokeStyle='#000';g.lineWidth=2;g.fillText('อ',2,by);g.strokeText('อ',2,by);d.appendChild(cv);return d;}
+ d.textContent=p.ch;d.style.fontSize=fs+'px';d.style.color=col;d.style.fontWeight=700;if(ST.mode==='en'||/[a-zA-Z0-9]/.test(p.ch))d.style.fontFamily='Arial, sans-serif';return d;}
+
+
+/* ---------- วาด ---------- */
+let W=0,H=0;
+function layout(){const p=P(),desk=$('desk'),pap=$('paper'),ar=(PAPERS.find(x=>x[0]===p.paper)||PAPERS[0])[2];const dw=desk.clientWidth-28,dh=innerWidth<=760?innerHeight*.6:desk.clientHeight-28-34;
+ let w=dw,h=w/ar;if(h>dh){h=dh;w=h*ar;}W=Math.max(200,w);H=Math.max(120,h);pap.style.width=W+'px';pap.style.height=H+'px';
+ $('bgSvg').setAttribute('viewBox',`0 0 ${W} ${H}`);$('bgSvg').innerHTML=bg(p.bg,W,H);
+ const cv=$('ink'),dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;cv.getContext('2d').setTransform(dpr,0,0,dpr,0,0);redraw();}
+function line(g,s){if(!s.p.length)return;g.save();g.globalCompositeOperation=s.e?'destination-out':'source-over';g.strokeStyle=s.e?'#000':COL[s.c];g.lineWidth=(s.e?s.w*4:s.w)*W/1000;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(s.p[0][0]*W,s.p[0][1]*H);if(s.p.length===1)g.lineTo(s.p[0][0]*W+.1,s.p[0][1]*H);for(const [x,y] of s.p)g.lineTo(x*W,y*H);g.stroke();g.restore();}
+function objEl(b,w){const d=document.createElement('div');d.style.width=w+'px';
+ if(b.t==='_txt'){d.className='obj txt';const t=document.createElement('div');t.textContent=b.txt||'';t.style.fontSize=(b.fs||.05)*W+'px';t.style.color=COL[b.c]||'#1d1d1d';d.appendChild(t);return d}
+ if(b.t==='_img'){d.className='obj img';d.style.height=b.w/b.ar*W+'px';const im=new Image();im.src=b.src;im.draggable=false;im.alt='';d.appendChild(im);return d}
+ const h=b.h*W;d.className='obj';d.style.height=h+'px';d.innerHTML=`<svg viewBox="0 0 ${w} ${h}">${bg(b.t,w,h)}</svg>`;return d}
+function drawObjs(){const o=$('objs'),gp=$('grips');o.innerHTML='';gp.innerHTML='';P().objs.forEach((b,i)=>{const w=b.w*W;if(b.t==='_img')b.h=b.w/b.ar;const d=objEl(b,w);Object.assign(d.style,{left:b.x*W+'px',top:b.y*H+'px'});o.appendChild(d);if(b.t==='_txt')b.h=Math.max(.02,d.offsetHeight/W);const h=b.h*W;
+  gp.insertAdjacentHTML('beforeend',`<div class="ob-out" data-o="${i}" style="left:${b.x*W}px;top:${b.y*H}px;width:${w}px;height:${h}px"></div><div class="gr mv" data-o="${i}" data-g="mv" title="ลากเพื่อย้าย" style="left:${b.x*W-13}px;top:${b.y*H-13}px">✥</div><div class="gr rs" data-o="${i}" data-g="rs" title="ลากเพื่อย่อ/ขยาย" style="left:${b.x*W+w-24}px;top:${b.y*H+h-24}px">◢</div><div class="gr dx" data-o="${i}" data-g="dx" title="ลบ" style="left:${b.x*W+w-13}px;top:${b.y*H-13}px">✕</div>${b.t==='_txt'?`<div class="gr ed" data-o="${i}" data-g="ed" title="แก้ข้อความ" style="left:${b.x*W-13}px;top:${b.y*H+h-13}px">✎</div>`:''}`)});}
+function redraw(){drawObjs();applyGrips();drawCov();const g=$('ink').getContext('2d');g.clearRect(0,0,W,H);P().strokes.forEach(s=>line(g,s));const box=$('pcs');box.innerHTML='';P().pieces.forEach((p,i)=>{const d=pieceEl(p,W);d.style.left=p.x*W+'px';d.style.top=p.y*H+'px';d.dataset.i=i;box.appendChild(d)});}
+{const cv=$('ink');let cur=null;const pos=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+ cv.addEventListener('pointerdown',e=>{if(ST.sel>=0||HOV>=0||ST.csel>=0){ST.sel=-1;HOV=-1;ST.csel=-1;applyGrips();drawCov()}cv.setPointerCapture(e.pointerId);cur={c:ST.pen,w:ST.size,e:ST.tool==='erase',p:[pos(e)]};P().strokes.push(cur);P().undo.push('s');ST.redo=[];line(cv.getContext('2d'),cur)});
+ cv.addEventListener('pointermove',e=>{if(!cur)return;cur.p.push(pos(e));line(cv.getContext('2d'),{...cur,p:cur.p.slice(-2)})});
+ const end=()=>{if(cur){const p0=cur.p[0],pl=cur.p[cur.p.length-1],tap=!cur.e&&cur.p.length<6&&Math.hypot(pl[0]-p0[0],pl[1]-p0[1])<.006,h=tap?hitObj(p0[0],p0[1],0):-1;if(h>=0){P().strokes.pop();P().undo.pop();ST.sel=h;cur=null;save();redraw();return}cur.p=cur.p.map(([x,y])=>[+x.toFixed(4),+y.toFixed(4)]);save()}cur=null};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+ const box=$('pcs');let drag=null;
+ box.addEventListener('pointerdown',e=>{const el=e.target.closest('.pc');if(!el)return;e.preventDefault();const i=+el.dataset.i,p=P().pieces[i],[x,y]=pos(e);drag={i,el,dx:x-p.x,dy:y-p.y};el.setPointerCapture(e.pointerId);el.classList.add('drag');$('trash').classList.add('show')});
+ box.addEventListener('pointermove',e=>{if(!drag)return;const [x,y]=pos(e),p=P().pieces[drag.i];p.x=x-drag.dx;p.y=y-drag.dy;drag.el.style.left=p.x*W+'px';drag.el.style.top=p.y*H+'px';const t=$('trash').getBoundingClientRect();$('trash').classList.toggle('hot',e.clientY>t.top-12&&e.clientX>t.left-20&&e.clientX<t.right+20)});
+ const up=()=>{if(!drag)return;const hot=$('trash').classList.contains('hot');$('trash').classList.remove('show','hot');if(hot){P().pieces.splice(drag.i,1);toast('ลบแล้ว')}drag=null;save();redraw()};box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
+ const gp=$('grips');let og=null;
+ gp.addEventListener('pointerdown',e=>{const g=e.target.closest('.gr');if(!g)return;e.preventDefault();const i=+g.dataset.o,b=P().objs[i];
+  if(g.dataset.g==='dx'){ST.sel=-1;HOV=-1;P().objs.splice(i,1);save();redraw();toast('ลบสิ่งที่แทรกแล้ว');return}
+  if(g.dataset.g==='ed'){editText(i);return}
+  const [x,y]=pos(e);og={i,k:g.dataset.g,sx:x,sy:y,b0:{...b}};ST.sel=i;g.setPointerCapture(e.pointerId);g.classList.add('on');gp.querySelector(`.ob-out[data-o="${i}"]`).classList.add('on')});
+ gp.addEventListener('pointermove',e=>{if(!og)return;const [x,y]=pos(e),b=P().objs[og.i],dx=x-og.sx,dy=y-og.sy;
+  if(og.k==='mv'){b.x=og.b0.x+dx;b.y=og.b0.y+dy}else{b.w=Math.max(.08,og.b0.w+dx);b.h=b.t==='_img'?b.w/b.ar:Math.max(.05,og.b0.h+dy*H/W)}
+  const el=$('objs').children[og.i];Object.assign(el.style,{left:b.x*W+'px',top:b.y*H+'px',width:b.w*W+'px',height:b.h*W+'px'});
+  const out=gp.querySelector(`.ob-out[data-o="${og.i}"]`);Object.assign(out.style,{left:b.x*W+'px',top:b.y*H+'px',width:b.w*W+'px',height:b.h*W+'px'});
+  if(og.k==='rs'){if(b.t==='_txt'){el.style.height='auto';b.h=el.offsetHeight/W}else if(b.t!=='_img'){const w=b.w*W,h=b.h*W;el.innerHTML=`<svg viewBox="0 0 ${w} ${h}">${bg(b.t,w,h)}</svg>`}}});
+ const oup=()=>{if(!og)return;og=null;save();redraw()};gp.addEventListener('pointerup',oup);gp.addEventListener('pointercancel',oup);}
+
+/* ---------- แผงควบคุม ---------- */
+const thumb=(k,a)=>{const w=320,h=Math.round(320/a);return `<svg viewBox="0 0 ${w} ${h}" style="aspect-ratio:${w}/${h}">${bg(k,w,h)}</svg>`};
+function renderUI(){const p=P();
+ $('paperLbl').textContent=(PAPERS.find(x=>x[0]===p.paper)||PAPERS[0])[1]+' · '+(LINES.find(x=>x[0]===p.bg)||LINES[0])[1];
+ $('paperChips').innerHTML=PAPERS.map(([k,l])=>`<button data-paper="${k}" class="${p.paper===k?'on':''}">${l}</button>`).join('');
+ $('lineChips').innerHTML=LINES.map(([k,l])=>`<button data-line="${k}" class="${p.bg===k?'on':''}">${l}</button>`).join('');
+ $('insTabs').innerHTML=INS.map(([l],i)=>`<button data-itab="${i}" class="${ST.itab===i?'on':''}">${l}</button>`).join('');
+ $('insList').innerHTML=INS[ST.itab][1].map(([k,l,a])=>`<button data-ins="${k}" data-ar="${a}">${thumb(k,Math.max(1,Math.min(a,2)))}${l}</button>`).join('');
+ $('stTabs').innerHTML=STAMPS.map(([l],i)=>`<button data-tab="${i}" class="${ST.tab===i?'on':''}">${l}</button>`).join('');
+ $('stamps').innerHTML=STAMPS[ST.tab][1].map(([c,k])=>`<button data-stamp="${c}" data-k="${k}" class="${k==='e'||c.length>1?'u':''}" style="color:${COL[k]||'inherit'};${k==='e'?'font-size:20px':''}">${MARK.test(c)?'◌'+c:c}</button>`).join('');
+ $('stNote').innerHTML=(ST.tab<3?'<b style="color:#1f5fd6">พยัญชนะ</b> · <b style="color:#e0312f">สระ</b> · <b style="color:#14a050">วรรณยุกต์</b> — วางสระ/วรรณยุกต์ทับพยัญชนะได้พอดี':ST.tab<5?'<b style="color:#e0312f">vowels a e i o u</b> · <b style="color:#1f5fd6">consonants</b>':ST.tab<7?'<b style="color:#1f5fd6">ตัวเลข</b> · <b style="color:#e0312f">เครื่องหมาย</b>':'ลากภาพไปใส่ในกล่องของสิ่งที่แทรก เช่น วัฏจักร ห่วงโซ่อาหาร')+' · ลากชิ้นไปที่ 🗑️ เพื่อลบ';
+ document.querySelectorAll('[data-psz]').forEach(b=>b.classList.toggle('on',+b.dataset.psz===ST.psz));$('faintBtn').classList.toggle('on',ST.faint);
+ $('tools').innerHTML=`<small>ปากกา</small>${Object.entries(COL).map(([k,c])=>`<button class="pen ${ST.tool==='pen'&&ST.pen===k?'on':''}" data-pen="${k}" style="background:${c}" aria-label="ปากกา${{c:'น้ำเงิน',v:'แดง',t:'เขียว',k:'ดำ'}[k]}"></button>`).join('')}<small>ขนาด</small>${[3,6,12].map(s=>`<button class="tb ${ST.size===s?'on':''}" data-size="${s}" aria-label="ขนาดเส้น ${s}"><i style="width:${s+3}px;height:${s+3}px"></i></button>`).join('')}<small>เครื่องมือ</small><button class="tb ${ST.tool==='erase'?'on':''}" data-act="erase" aria-label="ยางลบ">🧽</button><button class="tb" data-act="undo" aria-label="ย้อนกลับ">↶</button><button class="tb" data-act="redo" aria-label="ทำซ้ำ">↷</button><button class="tb" data-act="clear" aria-label="ล้างหน้า">🗑️</button>`;
+ $('pages').innerHTML=ST.pages.map((_,i)=>`<button data-page="${i}" class="${i===ST.cur?'on':''}">${i===ST.cur?'หน้า ':''}${i+1}</button>`).join('')+`<button data-act="addpage" aria-label="เพิ่มหน้า">＋</button>${ST.pages.length>1?'<button data-act="delpage" aria-label="ลบหน้านี้">✕</button>':''}`;
+ $('tChips').innerHTML=[[30,'30 วิ'],[60,'1 นาที'],[120,'2'],[180,'3'],[300,'5 นาที']].map(([s,l])=>`<button data-time="${s}">${l}</button>`).join('')+`<button data-time="0">หยุด</button>`;}
+function addStamp(ch,k){const p=P(),n=p.pieces.length;p.pieces.push({ch,k,x:.06+(n%8)*.11,y:.14+Math.floor(n/8)%5*.17,s:ST.psz,f:ST.faint&&k!=='e'?1:0});p.undo.push('p');ST.redo=[];save();redraw();}
+function insert(k,a){const p=P(),n=p.objs.length;let w=.5,h=w/a;if(h*W>.7*H){h=.7*H/W;w=h*a}p.objs.push({t:k,x:Math.min(.45,.06+n*.04),y:Math.min(.25,.08+n*.04),w,h});ST.sel=p.objs.length-1;save();redraw();toast('แทรกแล้ว · ปุ่มย้าย/ขยาย/ลบจะซ่อนเอง ชี้หรือแตะชิ้นงานเพื่อให้ขึ้นมา');}
+let tEnd=0,tId=0;function timer(s){clearInterval(tId);const el=$('timer');el.classList.remove('end');if(!s){el.textContent='--:--';return}tEnd=Date.now()+s*1000;const tick=()=>{const l=Math.max(0,Math.ceil((tEnd-Date.now())/1000));el.textContent=`${String(Math.floor(l/60)).padStart(2,'0')}:${String(l%60).padStart(2,'0')}`;if(!l){clearInterval(tId);el.textContent='หมดเวลา!';el.classList.add('end');beep()}};tick();tId=setInterval(tick,250);}
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)();[0,.25,.5].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g).connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+.18)})}catch(e){}}
+const flash=id=>{const el=$(id);el.scrollIntoView({block:'nearest',behavior:'smooth'});el.animate([{boxShadow:'0 0 0 3px #7c5cf0'},{boxShadow:'0 0 0 3px transparent'}],{duration:1400})};
+document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;const d=b.dataset;const p=P();
+ if(d.go){location.hash=d.go;return}
+ if(d.paper){p.paper=d.paper;const ar=PAPERS.find(x=>x[0]===d.paper)[2];p.objs.forEach(o=>{const bot=o.y+o.h*ar;if(bot>.98){const k=Math.max(.2,(.98-o.y)/(o.h*ar));o.w*=k;o.h*=k;if(o.y+o.h*ar>.98)o.y=Math.max(.02,.98-o.h*ar)}if(o.x+o.w>.98)o.x=Math.max(.02,.98-o.w)});save();renderUI();layout();return}
+ if(d.line){p.bg=d.line;save();renderUI();layout();return}
+ if(d.itab){ST.itab=+d.itab;renderUI();return}
+ if(d.ins){insert(d.ins,+d.ar);return}
+ if(d.tab){ST.tab=+d.tab;renderUI();return}
+ if(d.stamp){addStamp(d.stamp,d.k);return}
+ if(d.psz){ST.psz=+d.psz;renderUI();return}
+ if(b.id==='faintBtn'){ST.faint=!ST.faint;renderUI();toast(ST.faint?'ตัวที่วางต่อจากนี้จะเป็นตัวจาง ให้นักเรียนเขียนตาม':'กลับเป็นตัวปกติ');return}
+ if(d.pen){ST.pen=d.pen;ST.tool='pen';renderUI();return}
+ if(d.size){ST.size=+d.size;renderUI();return}
+ if(d.page){ST.cur=+d.page;ST.sel=-1;ST.csel=-1;save();renderUI();layout();return}
+ if(d.time!==undefined){timer(+d.time);return}
+ if(b.id==='paperBtn'){flash('cPaper');return}
+ if(b.id==='insBtn'){flash('cIns');return}
+ if(b.id==='memberBtn'){location.hash='home';return}
+ if(d.txfs){document.querySelectorAll('[data-txfs]').forEach(x=>x.classList.toggle('on',x===b));return}
+ if(d.txc){document.querySelectorAll('[data-txc]').forEach(x=>x.classList.toggle('on',x===b));return}
+ switch(d.act){
+  case 'txt':editText(-1);break;
+  case 'txok':commitText();break;
+  case 'img':$('imgIn').click();break;
+  case 'cover':addCover();break;
+  case 'shade':toggleShade();break;
+  case 'foldbar':document.body.classList.toggle('fb');uiSave();requestAnimationFrame(layout);break;
+  case 'foldside':document.body.classList.toggle('fs');uiSave();requestAnimationFrame(layout);break;
+  case 'erase':ST.tool=ST.tool==='erase'?'pen':'erase';renderUI();break;
+  case 'undo':{const u=p.undo.pop();if(u==='s')ST.redo.push(['s',p.strokes.pop()]);else if(u==='p')ST.redo.push(['p',p.pieces.pop()]);save();redraw();break}
+  case 'redo':{const r=ST.redo.pop();if(r){(r[0]==='s'?p.strokes:p.pieces).push(r[1]);p.undo.push(r[0]);save();redraw()}break}
+  case 'clear':dlg(`<h3 style="margin:0 0 6px">ล้างหน้านี้?</h3><p style="margin:0;color:var(--mut)">เส้น ตัวอักษร และสิ่งที่แทรกในหน้านี้จะหายทั้งหมด</p><div class="row"><button class="pb" data-act="clearok">ล้างหน้า</button><button class="pill" data-x>ยกเลิก</button></div>`);break;
+  case 'clearok':p.strokes=[];p.pieces=[];p.objs=[];p.covers=[];p.shade=null;p.undo=[];ST.redo=[];save();redraw();$('dlg').classList.remove('on');break;
+  case 'addpage':{const q=newPage();q.paper=p.paper;q.bg=p.bg;ST.pages.push(q);ST.cur=ST.pages.length-1;save();renderUI();layout();break}
+  case 'delpage':dlg(`<h3 style="margin:0 0 6px">ลบหน้า ${ST.cur+1}?</h3><div class="row"><button class="pb" data-act="delok">ลบหน้า</button><button class="pill" data-x>ยกเลิก</button></div>`);break;
+  case 'delok':ST.pages.splice(ST.cur,1);ST.cur=Math.max(0,ST.cur-1);save();renderUI();layout();$('dlg').classList.remove('on');break;
+  case 'timer':flash('timer');break;
+  case 'png':toast('ในเว็บจริง: ดาวน์โหลดหน้านี้เป็นรูป PNG ขนาดตรงกับกระดาษ (ไม่มีปุ่ม ✥ ◢ ✕ ติดไป)');break;
+  case 'print':toast('ในเว็บจริง: พิมพ์หน้านี้ขนาด '+(PAPERS.find(x=>x[0]===p.paper)||PAPERS[0])[1]);break;
+  case 'full':focusMode(!document.body.classList.contains('focus'));break;
+  case 'unfull':focusMode(false);break;
+ }});
+/* ---------- ข้อความ · รูป · ปิดคำตอบ · ม่าน (รุ่น 4) ---------- */
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function editText(i){ST.txEdit=i;const b=i>=0?P().objs[i]:{txt:'',fs:.05,c:'k'};
+ dlg(`<h3 style="margin:0 0 8px">${i>=0?'แก้ข้อความ':'พิมพ์ข้อความลงกระดาน'}</h3><textarea id="txIn" rows="4" style="width:100%;font:700 22px Sarabun,Tahoma,sans-serif;border:1px solid var(--bd);border-radius:10px;padding:8px;background:var(--card);color:var(--ink);resize:vertical" placeholder="เช่น ข้อ 1) 25 + 17 = ?">${esc(b.txt)}</textarea>
+ <div class="lbl" style="text-align:left">ขนาด</div><div class="chips" style="justify-content:center">${[['.035','เล็ก'],['.05','กลาง'],['.07','ใหญ่'],['.1','ใหญ่มาก']].map(([v,l])=>`<button data-txfs="${v}" class="${+v===+b.fs?'on':''}">${l}</button>`).join('')}</div>
+ <div class="lbl" style="text-align:left">สี</div><div class="chips" style="justify-content:center">${Object.entries(COL).map(([k,c])=>`<button data-txc="${k}" class="${k===b.c?'on':''}"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${c};vertical-align:-2px;box-shadow:0 0 0 2px #fff"></span> ${{c:'น้ำเงิน',v:'แดง',t:'เขียว',k:'ดำ'}[k]}</button>`).join('')}</div>
+ <div class="row"><button class="pb" data-act="txok">ตกลง</button><button class="pill" data-x>ยกเลิก</button></div>${i>=0?'<p class="note">ลบข้อความทั้งหมดแล้วกดตกลง = ลบกล่องนี้</p>':''}`);
+ setTimeout(()=>{const t=$('txIn');if(t){t.focus();t.selectionStart=t.value.length}},60)}
+function commitText(){const v=$('txIn').value.replace(/\s+$/,'');const fb=document.querySelector('[data-txfs].on'),cb=document.querySelector('[data-txc].on');const fs=fb?+fb.dataset.txfs:.05,c=cb?cb.dataset.txc:'k',p=P();
+ if(ST.txEdit>=0){const b=p.objs[ST.txEdit];if(!v)p.objs.splice(ST.txEdit,1);else Object.assign(b,{txt:v,fs,c})}
+ else if(v){const n=p.objs.filter(o=>o.t==='_txt').length,longest=Math.max(...v.split('\n').map(l=>l.length));const tw=Math.min(.9,Math.max(.2,longest*fs*.6+.03));p.objs.push({t:'_txt',txt:v,fs,c,x:Math.min(.6,(1-tw)/2+(n%4)*.03),y:Math.min(.75,.38+(n%4)*.05),w:tw,h:.1});ST.sel=p.objs.length-1;toast('วางข้อความแล้ว · ลาก ✥ ย้าย ◢ ปรับความกว้าง ✎ แก้')}
+ $('dlg').classList.remove('on');save();redraw()}
+function insertImage(file){if(!file||!/^image\//.test(file.type))return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=1400,k=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);const src=cv.toDataURL('image/jpeg',.85),ar=cv.width/cv.height,p=P();let w=.55;if(w/ar*W>.85*H)w=.85*H/W*ar;p.objs.push({t:'_img',src,ar,x:(1-w)/2,y:.05,w,h:w/ar});ST.sel=p.objs.length-1;save();redraw();toast('แทรกรูปแล้ว · วาดทับได้เลย · ลาก ✥ ย้าย ◢ ย่อขยาย')};im.src=r.result};r.readAsDataURL(file)}
+function addCover(){const p=P(),n=p.covers.length;p.covers.push({x:Math.min(.6,.35+n*.04),y:Math.min(.7,.35+n*.06),w:.28,h:.16});save();drawCov();toast('ลาก ✥ ไปวางทับคำตอบ · แตะฝาเพื่อเปิด/ปิด')}
+function toggleShade(){const p=P();p.shade=p.shade==null?.3:null;save();drawCov();if(p.shade!=null)toast('ลากแถบสีม่วงลงเพื่อเปิดทีละส่วน')}
+function drawCov(){const p=P();$('cov').innerHTML=p.covers.map((v,i)=>`<div class="cv${v.o?' open':''}${i===ST.csel?' sel':''}" data-c="${i}" style="left:${v.x*W}px;top:${v.y*H}px;width:${v.w*W}px;height:${v.h*H}px"><span>${v.o?'':'❓ แตะเพื่อเปิด'}</span><i class="cg mv" data-cg="mv" title="ย้าย">✥</i><i class="cg rs" data-cg="rs" title="ย่อ/ขยาย">◢</i><i class="cg dx" data-cg="dx" title="เอาฝาออก">✕</i></div>`).join('')+(p.shade!=null?`<div class="shade" style="top:${p.shade*H}px"><b class="sh" data-cg="sh">⇕ ลากลงเพื่อเปิด</b><i class="cg dx" data-cg="shx" title="เอาม่านออก">✕</i></div>`:'')}
+{const c=$('cov');let dr=null;const pos=e=>{const r=$('paper').getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+ c.addEventListener('pointerdown',e=>{const cg=e.target.closest('[data-cg]'),cv=e.target.closest('.cv'),p=P();e.preventDefault();const [x,y]=pos(e);
+  if(cg&&cg.dataset.cg==='shx'){p.shade=null;save();drawCov();return}
+  if(cg&&cg.dataset.cg==='dx'&&cv){p.covers.splice(+cv.dataset.c,1);save();drawCov();return}
+  if(cg&&cg.dataset.cg==='sh'){dr={k:'sh',el:c.querySelector('.shade')};cg.setPointerCapture(e.pointerId);return}
+  if(cv){const i=+cv.dataset.c;dr={k:cg?cg.dataset.cg:'tap',i,el:cv,sx:x,sy:y,v0:{...p.covers[i]}};cv.setPointerCapture(e.pointerId)}});
+ c.addEventListener('pointermove',e=>{if(!dr)return;const [x,y]=pos(e),p=P();
+  if(dr.k==='sh'){p.shade=Math.max(0,Math.min(.99,y));dr.el.style.top=p.shade*H+'px';return}
+  const v=p.covers[dr.i],dx=x-dr.sx,dy=y-dr.sy;
+  if(dr.k==='mv'){v.x=dr.v0.x+dx;v.y=dr.v0.y+dy}else if(dr.k==='rs'){v.w=Math.max(.05,dr.v0.w+dx);v.h=Math.max(.04,dr.v0.h+dy)}else return;
+  Object.assign(dr.el.style,{left:v.x*W+'px',top:v.y*H+'px',width:v.w*W+'px',height:v.h*H+'px'})});
+ const up=()=>{if(!dr)return;const p=P();if(dr.k==='tap'){const v=p.covers[dr.i];v.o=!v.o;ST.csel=dr.i}if(dr.k==='sh'&&p.shade>=.97)p.shade=null;dr=null;save();drawCov()};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);}
+$('imgIn').addEventListener('change',e=>{insertImage(e.target.files[0]);e.target.value=''});
+document.addEventListener('paste',e=>{if($('vBoard').classList.contains('hide'))return;if(e.target&&e.target.closest&&e.target.closest('textarea,input'))return;const it=[...((e.clipboardData&&e.clipboardData.items)||[])].find(x=>x.type.startsWith('image/'));if(it){e.preventDefault();insertImage(it.getAsFile())}});
+$('desk').addEventListener('dragover',e=>e.preventDefault());$('desk').addEventListener('drop',e=>{e.preventDefault();insertImage([...e.dataTransfer.files].find(f=>f.type.startsWith('image/')))});
+var HOV=-1;ST.sel=-1;ST.csel=-1;
+function hitObj(x,y,m){const px=x*W,py=y*H,o=P().objs;for(let i=o.length-1;i>=0;i--){const b=o[i],bx=b.x*W,by=b.y*H,bw=b.w*W,bh=b.h*W;if(px>=bx-m&&px<=bx+bw+m&&py>=by-m&&py<=by+bh+m)return i}return -1}
+function applyGrips(){document.querySelectorAll('#grips [data-o]').forEach(e=>{const i=+e.dataset.o;e.classList.toggle('vis',i===HOV||i===ST.sel)})}
+$('paper').addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons)return;const r=$('paper').getBoundingClientRect(),h=hitObj((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,22);if(h!==HOV){HOV=h;applyGrips()}});
+$('paper').addEventListener('pointerleave',()=>{if(HOV>=0){HOV=-1;applyGrips()}});
+let fsReal=false;
+function focusMode(on){document.body.classList.toggle('focus',on);try{if(on&&!document.fullscreenElement&&document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().then(()=>{fsReal=true}).catch(()=>{})}if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}if(!on)fsReal=false;requestAnimationFrame(layout);if(on)toast('กระดานเต็มจอ · กด Esc หรือ ✕ มุมขวาบนเพื่อออก')}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&fsReal){fsReal=false;document.body.classList.remove('focus');requestAnimationFrame(layout)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('focus')&&!$('dlg').classList.contains('on'))focusMode(false)});
+setInterval(()=>{if(document.body.classList.contains('focus'))$('ftm').textContent='⏱️ '+$('timer').textContent},300);
+function uiLbl(){const B=document.body.classList;$('foldBar').textContent=B.contains('fb')?'☰ แสดงปุ่ม':'⌃';$('foldBar').title=B.contains('fb')?'แสดงปุ่มด้านบน':'ซ่อนปุ่มด้านบน';$('foldSide').textContent=B.contains('fs')?'◧ แสดงแผง':'⇥';$('foldSide').title=B.contains('fs')?'แสดงแผงด้านขวา':'ซ่อนแผงด้านขวา'}
+function uiSave(){const B=document.body.classList;try{localStorage.setItem('ka-wb-ui',JSON.stringify({fb:B.contains('fb'),fs:B.contains('fs')}))}catch(e){}uiLbl()}
+try{const u=JSON.parse(localStorage.getItem('ka-wb-ui')||'{}');document.body.classList.toggle('fb',!!u.fb);document.body.classList.toggle('fs',!!u.fs)}catch(e){}uiLbl();
+/* ---------- หน้า ---------- */
+function route(){const h=location.hash.slice(1)||'board';[['home','vHome','nHome'],['board','vBoard','nBoard'],['guest','vGuest','nGuest']].forEach(([k,v,n])=>{$(v).classList.toggle('hide',k!==h);$(n).classList.toggle('on',k===h)});
+ if(h==='board'){renderUI();requestAnimationFrame(layout)}
+ if(h==='guest'){const g=$('gshot'),w=g.clientWidth||480,hh=w/1.6;g.innerHTML=`<svg viewBox="0 0 ${w} ${hh}" width="100%" height="100%">${bg('th4',w,hh)}<text x="${w*.06}" y="${hh*.25}" font-size="${w*.1}" font-family="Sarabun,Tahoma" font-weight="700"><tspan fill="#1f5fd6">ม</tspan><tspan fill="#e0312f">า</tspan><tspan dx="${w*.04}" fill="#1f5fd6">ม</tspan><tspan fill="#e0312f">ี</tspan><tspan dx="${w*.04}" fill="#e0312f">โ</tspan><tspan fill="#1f5fd6">ม</tspan></text><text x="${w*.06}" y="${hh*.62}" font-size="${w*.1}" font-family="Arial" font-weight="700"><tspan fill="#1f5fd6">c</tspan><tspan fill="#e0312f">a</tspan><tspan fill="#1f5fd6">t</tspan></text></svg>`}}
+addEventListener('hashchange',route);addEventListener('resize',()=>{if(!$('vBoard').classList.contains('hide'))layout()});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(!$('vBoard').classList.contains('hide'))redraw()});
+route();
+}
+</script>
+</body>
+</html>

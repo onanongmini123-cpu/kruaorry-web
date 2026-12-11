@@ -46,7 +46,14 @@ export type AnalyticsEventName =
   | "homework_create"
   | "homework_open"
   | "homework_submit"
-  | "library_live";
+  | "library_live"
+  // ไวท์บอร์ดครู (/whiteboard): never the board's content, only what kind of thing happened.
+  | "wb_open"
+  | "wb_insert"
+  | "wb_pages"
+  | "wb_export"
+  | "wb_fullscreen"
+  | "wb_guest_signup_click";
 
 export type AnalyticsValue = string | number | boolean;
 export type AnalyticsProperties = Record<string, AnalyticsValue>;
@@ -79,6 +86,12 @@ export const ALLOWED_PROPERTIES = new Set([
   "filters_count",
   "authenticated",
   "lang",
+  // whiteboard: device (desktop | mobile), kind (template id, text, image, cover, shade, letter),
+  // pages (how many pages a board has), type (png | print)
+  "device",
+  "kind",
+  "pages",
+  "type",
 ]);
 
 const MAX_STRING = 80;

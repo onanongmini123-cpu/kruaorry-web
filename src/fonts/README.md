@@ -7,6 +7,7 @@ never has to download anything from Google Fonts.
 |---|---|---|---|
 | Anuphan (variable, weights 500–700) | headings (`--font-display`) | `anuphan-thai-variable.woff2`, `anuphan-latin-variable.woff2` | SIL Open Font License 1.1 — `licenses/OFL-Anuphan.txt` (Copyright 2019 The Anuphan Project Authors) |
 | IBM Plex Sans Thai (400, 500, 600) | body text (`--font-body`) | `ibm-plex-sans-thai-{thai,latin}-{400,500,600}.woff2` | SIL Open Font License 1.1 — `licenses/OFL-IBM-Plex-Sans-Thai.txt` (Copyright © 2017 IBM Corp.) |
+| Sarabun (700) | the whiteboard's writing (`/whiteboard`, loaded in `src/app/whiteboard/font.ts`) | `sarabun-{thai,latin}-700.woff2` | SIL Open Font License 1.1 — `licenses/OFL-Sarabun.txt` (Copyright 2018 The Sarabun Project Authors) |
 | IBM Plex Mono (400, 500) | reference codes, numbers (`--font-mono`) | `ibm-plex-mono-latin-{400,500}.woff2` | SIL Open Font License 1.1 — `licenses/OFL-IBM-Plex-Mono.txt` (Copyright © 2017 IBM Corp.) |
 
 Source: the woff2 files Google Fonts serves for these families (the `thai` and `latin`
