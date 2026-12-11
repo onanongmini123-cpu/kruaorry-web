@@ -659,6 +659,14 @@ export class WhiteboardEngine {
     this.goTo(this.state.pages.length - 1);
   }
 
+  /** Adds pages after the existing ones (nothing is replaced) and shows the first of them. */
+  appendPages(pages: Page[]): void {
+    if (!pages.length) return;
+    const first = this.state.pages.length;
+    this.state.pages.push(...pages);
+    this.goTo(first);
+  }
+
   deletePage(): void {
     if (this.state.pages.length <= 1) return;
     this.state.pages.splice(this.state.cur, 1);

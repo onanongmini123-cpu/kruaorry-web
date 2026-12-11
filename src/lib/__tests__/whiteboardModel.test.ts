@@ -16,7 +16,7 @@ import {
   toShares,
   type BoardObj,
 } from "../whiteboard/model";
-import { seedBoard } from "../whiteboard/seed";
+import { firstBoard, seedBoard } from "../whiteboard/seed";
 import { EXPORT_SIZES, exportAspect, exportFileName, printPageSize, wrapLines } from "../whiteboard/export";
 import { TEMPLATE_IDS, TEMPLATE_TABS, drawTemplate, templateSvg } from "../whiteboard/templates";
 import { WHITEBOARD_TEXT } from "../whiteboard/text";
@@ -118,6 +118,25 @@ describe("placing new things", () => {
     const tall = placeImage("abcdef12", 0.5, 1600, 900);
     expect(tall.h).toBeCloseTo(tall.w / 0.5);
     expect(tall.h * 1600).toBeLessThanOrEqual(0.85 * 900 + 0.001);
+  });
+});
+
+describe("first open", () => {
+  it("is one blank page: full screen 16:9 with Thai handwriting lines", () => {
+    const board = firstBoard();
+    expect(board.pages).toHaveLength(1);
+    expect(board.cur).toBe(0);
+    expect(board.pages[0]).toEqual(newPage("wide", "th4"));
+    expect(parseBoardState(JSON.parse(JSON.stringify(board)))).toEqual(board);
+  });
+
+  it("gives fresh sample pages each time, so adding them never shares objects with a board", () => {
+    const a = seedBoard("th").pages;
+    const b = seedBoard("th").pages;
+    expect(a).toHaveLength(3);
+    expect(a).toEqual(b);
+    expect(a[0]).not.toBe(b[0]);
+    expect(a[0].pieces).not.toBe(b[0].pieces);
   });
 });
 

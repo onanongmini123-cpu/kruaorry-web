@@ -71,6 +71,14 @@ const inkPixels = (page) => page.evaluate(() => {
   for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n += 1;
   return n;
 });
+/** Opens the test board and adds the sample pages (a first visit starts on one blank page). */
+async function openWithExamples(page) {
+  await page.goto(`${BASE}/whiteboard?wbdemo=1`);
+  await page.waitForSelector(".wb-paper");
+  await page.getByRole("button", { name: "✨ ดูตัวอย่าง" }).click();
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(400);
+}
 const paperBox = (page) => page.locator(".wb-paper").boundingBox();
 
 async function openBoard(browser, viewport, { hasTouch = false, colorScheme = "light" } = {}) {
@@ -95,12 +103,21 @@ async function fullRun(browser, label, viewport, hasTouch) {
   await page.goto(`${BASE}/whiteboard?wbdemo=1`);
   await page.waitForSelector(".wb-paper");
   await page.waitForTimeout(800);
-  check(`${label}: three sample pages`, (await stored(page))?.pages.length === 3);
+  let st = await stored(page);
+  check(`${label}: first open is one blank page`, st?.pages.length === 1 && st.pages[0].paper === "wide" && st.pages[0].bg === "th4"
+    && !st.pages[0].strokes.length && !st.pages[0].objs.length && !st.pages[0].pieces.length);
+  check(`${label}: welcome shows on the first open`, await page.getByText("ลองเขียนได้เลย").isVisible());
+  await shot(page, `${label}-first-open`);
+  await page.getByRole("button", { name: "✨ ดูตัวอย่าง" }).click();
+  st = await stored(page);
+  check(`${label}: examples add 3 pages after the blank one`, st.pages.length === 4 && st.cur === 1 && st.pages[1].pieces.length === 6
+    && !st.pages[0].objs.length && !st.pages[0].pieces.length);
+  check(`${label}: examples close the welcome`, (await page.getByText("ลองเขียนได้เลย").count()) === 0);
   await shot(page, `${label}-board`);
 
   await page.getByRole("button", { name: "เพิ่มหน้า" }).click();
-  let st = await stored(page);
-  check(`${label}: add a page`, st.pages.length === 4 && st.cur === 3);
+  st = await stored(page);
+  check(`${label}: add a page`, st.pages.length === 5 && st.cur === 4);
   await page.getByRole("button", { name: "ไม่มีเส้น" }).click();
 
   let b = await paperBox(page);
@@ -127,7 +144,7 @@ async function fullRun(browser, label, viewport, hasTouch) {
   await page.waitForTimeout(900);
   b = await paperBox(page);
   st = await stored(page);
-  let obj = st.pages[3].objs[0];
+  let obj = st.pages[4].objs[0];
   check(`${label}: insert a template`, obj?.t === "clock");
   const mv = page.locator(".wb-gr--mv").first();
   check(`${label}: a new item is selected`, await mv.evaluate((el) => getComputedStyle(el).opacity === "1"));
@@ -137,36 +154,36 @@ async function fullRun(browser, label, viewport, hasTouch) {
   await page.mouse.move(mb.x + 60, mb.y + 30, { steps: 5 });
   await page.mouse.up();
   st = await stored(page);
-  check(`${label}: move a template`, st.pages[3].objs[0].x > obj.x);
-  obj = st.pages[3].objs[0];
+  check(`${label}: move a template`, st.pages[4].objs[0].x > obj.x);
+  obj = st.pages[4].objs[0];
   const rs = await page.locator(".wb-gr--rs").first().boundingBox();
   await page.mouse.move(rs.x + rs.width / 2, rs.y + rs.height / 2);
   await page.mouse.down();
   await page.mouse.move(rs.x + 50, rs.y + 50, { steps: 5 });
   await page.mouse.up();
   st = await stored(page);
-  check(`${label}: resize a template`, st.pages[3].objs[0].w > obj.w);
+  check(`${label}: resize a template`, st.pages[4].objs[0].w > obj.w);
   await page.mouse.click(b.x + b.width * 0.95, b.y + b.height * 0.95);
-  const o = (await stored(page)).pages[3].objs[0];
-  const strokes = (await stored(page)).pages[3].strokes.length;
+  const o = (await stored(page)).pages[4].objs[0];
+  const strokes = (await stored(page)).pages[4].strokes.length;
   await page.mouse.click(b.x + b.width * (o.x + o.w / 2), b.y + b.height * o.y + (b.width * o.h) / 2);
   st = await stored(page);
-  check(`${label}: a tap selects without a dot`, st.pages[3].strokes.length === strokes && (await page.locator(".wb-gr--mv.is-visible").count()) === 1);
+  check(`${label}: a tap selects without a dot`, st.pages[4].strokes.length === strokes && (await page.locator(".wb-gr--mv.is-visible").count()) === 1);
 
   await page.getByRole("button", { name: "ข้อความ", exact: true }).first().click();
   await page.locator(".wb-dlg__text").fill("ข้อ 1) 25 + 17 = ?");
   await page.getByRole("dialog").getByRole("button", { name: "ใหญ่", exact: true }).click();
   await page.getByRole("button", { name: "ตกลง" }).click();
   st = await stored(page);
-  check(`${label}: add text`, st.pages[3].objs.some((x) => x.t === "_txt" && x.fs === 0.07));
+  check(`${label}: add text`, st.pages[4].objs.some((x) => x.t === "_txt" && x.fs === 0.07));
   await page.locator(".wb-gr--ed").first().click({ force: true });
   await page.locator(".wb-dlg__text").fill("แก้แล้ว");
   await page.getByRole("button", { name: "ตกลง" }).click();
-  check(`${label}: edit text`, (await stored(page)).pages[3].objs.some((x) => x.txt === "แก้แล้ว"));
+  check(`${label}: edit text`, (await stored(page)).pages[4].objs.some((x) => x.txt === "แก้แล้ว"));
   await page.locator(".wb-gr--ed").first().click({ force: true });
   await page.locator(".wb-dlg__text").fill("");
   await page.getByRole("button", { name: "ตกลง" }).click();
-  check(`${label}: empty text deletes the box`, !(await stored(page)).pages[3].objs.some((x) => x.t === "_txt"));
+  check(`${label}: empty text deletes the box`, !(await stored(page)).pages[4].objs.some((x) => x.t === "_txt"));
 
   await page.evaluate((b64) => {
     const file = new File([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], "a.png", { type: "image/png" });
@@ -176,7 +193,7 @@ async function fullRun(browser, label, viewport, hasTouch) {
   }, PNG);
   await page.waitForTimeout(1200);
   st = await stored(page);
-  check(`${label}: picture by pasting`, st.pages[3].objs.filter((x) => x.t === "_img").length === 1);
+  check(`${label}: picture by pasting`, st.pages[4].objs.filter((x) => x.t === "_img").length === 1);
   await page.evaluate((b64) => {
     const file = new File([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], "b.png", { type: "image/png" });
     const dt = new DataTransfer();
@@ -187,15 +204,15 @@ async function fullRun(browser, label, viewport, hasTouch) {
   }, PNG);
   await page.waitForTimeout(1200);
   st = await stored(page);
-  check(`${label}: picture by dropping`, st.pages[3].objs.filter((x) => x.t === "_img").length === 2);
+  check(`${label}: picture by dropping`, st.pages[4].objs.filter((x) => x.t === "_img").length === 2);
   check(`${label}: pictures stay out of localStorage`, !JSON.stringify(st).includes("data:image"));
 
   await page.getByRole("button", { name: "ปิดคำตอบ", exact: true }).first().click({ force: true });
   const cv = await page.locator(".wb-cv").first().boundingBox();
   await page.mouse.click(cv.x + cv.width / 2, cv.y + cv.height / 2);
-  check(`${label}: tap a cover to open`, (await stored(page)).pages[3].covers[0].o === true);
+  check(`${label}: tap a cover to open`, (await stored(page)).pages[4].covers[0].o === true);
   await page.mouse.click(cv.x + cv.width / 2, cv.y + cv.height / 2);
-  check(`${label}: tap again to close`, !(await stored(page)).pages[3].covers[0].o);
+  check(`${label}: tap again to close`, !(await stored(page)).pages[4].covers[0].o);
 
   await page.getByRole("button", { name: "ม่าน", exact: true }).first().click({ force: true });
   const sh = await page.locator(".wb-sh").boundingBox();
@@ -203,24 +220,24 @@ async function fullRun(browser, label, viewport, hasTouch) {
   await page.mouse.down();
   await page.mouse.move(sh.x + sh.width / 2, sh.y + b.height * 0.3, { steps: 5 });
   await page.mouse.up();
-  check(`${label}: drag the shade down`, (await stored(page)).pages[3].shade > 0.4);
+  check(`${label}: drag the shade down`, (await stored(page)).pages[4].shade > 0.4);
   const sh2 = await page.locator(".wb-sh").boundingBox();
   await page.mouse.move(sh2.x + sh2.width / 2, sh2.y + sh2.height / 2);
   await page.mouse.down();
   await page.mouse.move(sh2.x + sh2.width / 2, b.y + b.height + 200, { steps: 5 });
   await page.mouse.up();
-  check(`${label}: drag the shade off`, (await stored(page)).pages[3].shade === null);
+  check(`${label}: drag the shade off`, (await stored(page)).pages[4].shade === null);
 
   await page.locator(".wb-stamps button").first().click();
-  check(`${label}: place a letter`, (await stored(page)).pages[3].pieces.length === 1);
+  check(`${label}: place a letter`, (await stored(page)).pages[4].pieces.length === 1);
 
   await page.getByRole("button", { name: "A4 แนวตั้ง" }).click();
   await page.waitForTimeout(300);
   const b2 = await paperBox(page);
-  check(`${label}: change the paper`, (await stored(page)).pages[3].paper === "a4p" && b2.height > b2.width);
+  check(`${label}: change the paper`, (await stored(page)).pages[4].paper === "a4p" && b2.height > b2.width);
   await page.getByRole("button", { name: "หน้า 1", exact: true }).click();
   check(`${label}: change the page`, (await stored(page)).cur === 0);
-  await page.getByRole("button", { name: "หน้า 4", exact: true }).click();
+  await page.getByRole("button", { name: "หน้า 5", exact: true }).click();
   await page.getByRole("button", { name: "ปิดคำตอบ", exact: true }).first().click({ force: true });
   await page.waitForTimeout(300);
 
@@ -261,7 +278,8 @@ async function fullRun(browser, label, viewport, hasTouch) {
   await page.waitForSelector(".wb-paper");
   await page.waitForTimeout(1200);
   const after = await stored(page);
-  check(`${label}: survives a refresh`, after.pages.length === 4 && after.pages[3].objs.length === before.pages[3].objs.length);
+  check(`${label}: survives a refresh`, after.pages.length === 5 && after.pages[4].objs.length === before.pages[4].objs.length);
+  check(`${label}: welcome only once`, (await page.getByText("ลองเขียนได้เลย").count()) === 0);
   check(`${label}: pictures come back`, (await page.locator(".wb-obj--img img").count()) === 2);
 
   await page.goto(`${BASE}/en/whiteboard`);
@@ -274,9 +292,7 @@ async function fullRun(browser, label, viewport, hasTouch) {
 /** Every Thai vowel and tone mark, at every size: its canvas never cuts it, and it has ink. */
 async function marksRun(browser) {
   const { context, page } = await openBoard(browser, { width: 1366, height: 800 });
-  await page.goto(`${BASE}/whiteboard?wbdemo=1`);
-  await page.waitForSelector(".wb-paper");
-  await page.evaluate(() => document.fonts.ready);
+  await openWithExamples(page);
   // Letters keep line-height 1 (the font shorthand would reset it), so "มี" on page 1 lines up.
   const letters = await page.locator(".wb-pcs .wb-pc:not(:has(canvas))").evaluateAll((els) =>
     els.map((el) => [getComputedStyle(el).lineHeight, getComputedStyle(el).fontSize]));
@@ -320,9 +336,7 @@ async function marksRun(browser) {
 /** 1470 × 800 in light and dark: one-row top bar, readable headings, the Vercel Toolbar kept clear. */
 async function wideRun(browser, scheme) {
   const { context, page, errors } = await openBoard(browser, { width: 1470, height: 800 }, { colorScheme: scheme });
-  await page.goto(`${BASE}/whiteboard?wbdemo=1`);
-  await page.waitForSelector(".wb-paper");
-  await page.evaluate(() => document.fonts.ready);
+  await openWithExamples(page);
   await page.waitForTimeout(600);
   const row = await page.evaluate(() => {
     const mid = (el) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
@@ -392,10 +406,8 @@ async function wideRun(browser, scheme) {
     const bottom = Math.max(...pcs.map((r) => r.bottom)) + 20;
     const zoom = await browser.newContext({ viewport: { width: 1470, height: 800 }, deviceScaleFactor: 3 });
     const zp = await zoom.newPage();
-    await zp.goto(`${BASE}/whiteboard?wbdemo=1`);
-    await zp.waitForSelector(".wb-paper");
-    await zp.evaluate(() => document.fonts.ready);
-    await zp.waitForTimeout(800);
+    await openWithExamples(zp);
+    await zp.waitForTimeout(400);
     await shot(zp, "zoom-mii", { clip: { x: left, y: top, width: right - left, height: bottom - top } });
     await zoom.close();
   }
@@ -403,10 +415,39 @@ async function wideRun(browser, scheme) {
   await context.close();
 }
 
+/** A member who already has a board: it comes back exactly as saved, with no welcome. */
+async function existingRun(browser) {
+  const { context, page, errors } = await openBoard(browser, { width: 1366, height: 800 });
+  const mine = {
+    v: 1,
+    cur: 1,
+    pages: [
+      { paper: "a4p", bg: "grid", strokes: [{ c: "v", w: 6, p: [[0.1, 0.1], [0.5, 0.5]] }], objs: [{ t: "_txt", txt: "งานของครู", fs: 0.05, c: "k", x: 0.1, y: 0.1, w: 0.5, h: 0.1 }], pieces: [], covers: [], shade: null, undo: [] },
+      { paper: "wide", bg: "blank", strokes: [], objs: [], pieces: [{ ch: "ก", k: "c", x: 0.2, y: 0.2, s: 0.1 }], covers: [], shade: null, undo: [] },
+    ],
+  };
+  await page.goto(`${BASE}/whiteboard`);
+  await page.evaluate((board) => localStorage.setItem("ka-wb-v1:demo", JSON.stringify(board)), mine);
+  await page.goto(`${BASE}/whiteboard?wbdemo=1`);
+  await page.waitForSelector(".wb-paper");
+  await page.waitForTimeout(600);
+  let st = await stored(page);
+  check("existing member: board unchanged", st.pages.length === 2 && st.cur === 1 && st.pages[0].paper === "a4p" && st.pages[0].strokes.length === 1
+    && st.pages[0].objs[0]?.txt === "งานของครู" && st.pages[1].pieces[0]?.ch === "ก", JSON.stringify(st).slice(0, 300));
+  check("existing member: no welcome", (await page.getByText("ลองเขียนได้เลย").count()) === 0);
+  await page.getByRole("button", { name: "✨ ดูตัวอย่าง" }).click();
+  st = await stored(page);
+  check("existing member: examples go after their pages", st.pages.length === 5 && st.cur === 2 && st.pages[0].objs[0]?.txt === "งานของครู"
+    && st.pages[1].pieces[0]?.ch === "ก" && st.pages[2].pieces.length === 6);
+  check("existing member: no console errors", errors.length === 0, errors.join(" | "));
+  await context.close();
+}
+
 const browser = await chromium.launch();
 try {
   await fullRun(browser, "desktop", { width: 1366, height: 800 }, false);
   await fullRun(browser, "mobile", { width: 390, height: 844 }, true);
+  await existingRun(browser);
   await marksRun(browser);
   await wideRun(browser, "light");
   await wideRun(browser, "dark");
