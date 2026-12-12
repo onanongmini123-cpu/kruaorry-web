@@ -78,7 +78,7 @@ export function SchoolStepsFlow() {
 export function SchoolStepsDetail() {
   const segment = useSchoolSegment();
   return (
-    <section aria-labelledby="school-d-steps">
+    <section aria-labelledby="school-d-steps" className="print-keep">
       <h3 id="school-d-steps">{schoolStepsDetailTitle(segment)}</h3>
       <ol className="kru-school-list kru-school-list--num">
         {schoolSteps(segment).map((step) => <li key={step.short}>{step.detail}</li>)}

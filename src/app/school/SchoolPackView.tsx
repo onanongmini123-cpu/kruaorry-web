@@ -95,14 +95,14 @@ export function SchoolPackView({ pilotOpen, qrSvg }: { pilotOpen: boolean; qrSvg
         </section>
 
         {/* จอ 2: ได้อะไร */}
-        <section className="kru-school-section" aria-labelledby="school-benefits">
+        <section className="kru-school-section kru-school-benefits" aria-labelledby="school-benefits">
           <h2 id="school-benefits">{T.benefitsTitle}</h2>
           <p className="kru-school-hint kru-school-noprint">{T.previewHint}</p>
           <FeaturePreview />
         </section>
 
         {/* จอ 3: ขั้นตอน */}
-        <section className="kru-school-section" aria-labelledby="school-steps">
+        <section className="kru-school-section kru-school-steps" aria-labelledby="school-steps">
           <h2 id="school-steps">{T.stepsTitle}</h2>
           <SegmentChips />
           <SchoolStepsFlow />
@@ -118,7 +118,7 @@ export function SchoolPackView({ pilotOpen, qrSvg }: { pilotOpen: boolean; qrSvg
         <details className="kru-school-details" id="school-details">
           <summary>{T.detailsTitle}</summary>
           <div className="kru-school-details__body">
-            <section aria-labelledby="school-d-benefits">
+            <section aria-labelledby="school-d-benefits" className="print-keep">
               <h3 id="school-d-benefits">{T.benefitsDetailTitle}</h3>
               <ul className="kru-school-list">
                 {T.benefits.map((item) => <li key={item.title}><strong>{item.title}</strong> · {item.detail}</li>)}
@@ -128,41 +128,41 @@ export function SchoolPackView({ pilotOpen, qrSvg }: { pilotOpen: boolean; qrSvg
             <PriceTable pilotOpen={pilotOpen} id="school-d-average" className="kru-school-average--screen" />
 
             <SchoolStepsDetail />
+            {/* paper: "จ่ายเองไปแล้ว?" sits on page 1 so page 2 keeps room for the FAQ and the contact box */}
+            <PaidSection id="school-p-paid" className="kru-school-print-only kru-school-paid--print" />
 
-            <section aria-labelledby="school-d-docs" className="kru-school-page2">
+            <section aria-labelledby="school-d-docs" className="print-keep kru-school-page2">
               <h3 id="school-d-docs">{T.documentsTitle}</h3>
               <p>{T.documents.join(" · ")}</p>
               <p className="kru-school-note">{T.documentsIssuer}</p>
             </section>
 
-            <section aria-labelledby="school-d-conditions">
+            <section aria-labelledby="school-d-conditions" className="print-keep">
               <h3 id="school-d-conditions">{T.conditionsTitle}</h3>
               <ul className="kru-school-list">
                 {T.conditions.map((line) => <li key={line}>{line}</li>)}
               </ul>
             </section>
 
-            <section aria-labelledby="school-d-paid">
-              <h3 id="school-d-paid">{T.paidTitle}</h3>
-              <p>{T.paidBody} <Link href="/membership" className="kru-school-noprint">ดูแพ็กรายคน →</Link></p>
-            </section>
+            <PaidSection id="school-d-paid" className="kru-school-paid--screen" />
 
-            <section aria-labelledby="school-d-faq">
-              <h3 id="school-d-faq">{T.faqTitle}</h3>
+            <section aria-labelledby="school-d-faq" className="kru-school-faq-section">
+              {/* the heading travels with the first question on paper (Safari ignores break-after on headings) */}
+              <div className="print-keep">
+                <h3 id="school-d-faq">{T.faqTitle}</h3>
+                <dl className="kru-school-faq">
+                  <FaqItem item={T.faq[0]} />
+                </dl>
+              </div>
               <dl className="kru-school-faq">
-                {T.faq.map((item) => (
-                  <div key={item.q}>
-                    <dt>{item.q}</dt>
-                    <dd>{item.a}</dd>
-                  </div>
-                ))}
+                {T.faq.slice(1).map((item) => <FaqItem key={item.q} item={item} />)}
               </dl>
               <p className="kru-school-noprint">
                 <LineButton href={lineOaMessageUrl(QUESTION_MESSAGE)} placement="faq" className="kru-school-line--text">{T.faqMore}</LineButton>
               </p>
             </section>
 
-            <section aria-labelledby="school-contact" className="kru-school-contact">
+            <section aria-labelledby="school-contact" className="print-keep kru-school-contact">
               <div>
                 <h3 id="school-contact">{T.contactTitle}</h3>
                 <p>{T.contactName}<br />LINE OA: {SCHOOL_LINE_ID}<br />{SCHOOL_EMAIL} · kruaorry.com/school</p>
@@ -190,7 +190,7 @@ export function SchoolPackView({ pilotOpen, qrSvg }: { pilotOpen: boolean; qrSvg
 /** ราคาเฉลี่ยต่อคน: heading + table + notes as one block (kept together on paper). */
 function PriceTable({ pilotOpen, id, className }: { pilotOpen: boolean; id: string; className: string }) {
   return (
-    <section aria-labelledby={id} className={`kru-school-average ${className}`}>
+    <section aria-labelledby={id} className={`print-keep kru-school-average ${className}`}>
       <h3 id={id}>{T.averageTitle}</h3>
       <table className="kru-school-table">
         <thead>
@@ -214,6 +214,24 @@ function PriceTable({ pilotOpen, id, className }: { pilotOpen: boolean; id: stri
       </table>
       <p className="kru-school-note">{SCHOOL_PRICE_NOTE}</p>
       {pilotOpen && <p className="kru-school-note">{T.pilotRule}</p>}
+    </section>
+  );
+}
+
+function FaqItem({ item }: { item: { q: string; a: string } }) {
+  return (
+    <div className="print-keep">
+      <dt>{item.q}</dt>
+      <dd>{item.a}</dd>
+    </div>
+  );
+}
+
+function PaidSection({ id, className }: { id: string; className: string }) {
+  return (
+    <section aria-labelledby={id} className={`print-keep ${className}`}>
+      <h3 id={id}>{T.paidTitle}</h3>
+      <p>{T.paidBody} <Link href="/membership" className="kru-school-noprint">ดูแพ็กรายคน →</Link></p>
     </section>
   );
 }

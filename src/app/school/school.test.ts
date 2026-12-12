@@ -50,6 +50,12 @@ const root = join(__dirname, "..", "..", "..");
 const read = (path: string) => readFileSync(join(root, path), "utf8");
 
 const render = (pilotOpen: boolean) => renderToStaticMarkup(React.createElement(SchoolPackView, { pilotOpen, qrSvg: "<svg data-qr></svg>" }));
+/** The selector list of the rule in @media print that sets display: none !important. */
+const printHidden = (css: string) => {
+  const print = css.slice(css.indexOf("@media print"));
+  const end = print.indexOf("{ display: none !important; }");
+  return print.slice(print.lastIndexOf("}", end) + 1, end);
+};
 const decode = (html: string) => html.replace(/&amp;/g, "&").replace(/&quot;/g, "\"").replace(/&#x27;/g, "'");
 const hrefs = (html: string) => [...html.matchAll(/href="([^"]*)"/g)].map((m) => decode(m[1]));
 /** Each link's address and the events it reports (read before un-escaping the attributes). */
@@ -193,15 +199,45 @@ describe("the /school page", () => {
     const css = read("src/app/school/school.css");
     const print = css.slice(css.indexOf("@media print"));
     expect(print).toContain("@page { size: A4 portrait; margin: 12mm 12mm 14mm; }");
-    expect(print).toMatch(/h2, \.kru-school h3 \{ break-after: avoid;/);
-    expect(print).toMatch(/\.kru-school-average \{ break-inside: avoid;/);
     expect(print).toContain(".kru-school-table thead { display: table-header-group; }");
-    expect(print).toMatch(/\.kru-school-faq \{ grid-template-columns: 1fr;/);
-    expect(print).toMatch(/\.kru-school-faq > div \{ break-inside: avoid;/);
-    expect(print).toMatch(/\.kru-school-contact \{[^}]*break-inside: avoid;/);
     expect(print).toContain("orphans: 3; widows: 3;");
     expect(print).toContain("width: 28mm; height: 28mm;");
-    expect(print).toMatch(/\.kru-school-page2 \{ break-before: page;/);
+    expect(print).toMatch(/\.kru-school-page2 \{ break-before: page; page-break-before: always; \}/);
+    // Safari: break-inside works on plain blocks only, and break-after on headings is ignored
+    expect(print).toContain(".print-keep { display: block; break-inside: avoid; page-break-inside: avoid; }");
+    expect(print).toMatch(/\.kru-school, \.kru-school-details, \.kru-school-details__body, \.kru-school-faq, \.kru-school-faq > div \{ display: block !important; \}/);
+  });
+
+  it("on paper every heading sits inside one .print-keep wrapper with its content", () => {
+    const html = render(true);
+    // the nearest element above the heading that carries print-keep must be inside the heading's own section
+    const keep = (id: string) => {
+      const h = html.indexOf(`id="${id}"`);
+      const section = html.lastIndexOf("<section", h);
+      const at = html.lastIndexOf("print-keep", h);
+      return at > section ? "print-keep" : html.slice(section, html.indexOf(">", section));
+    };
+    for (const id of ["school-p-average", "school-d-benefits", "school-d-steps", "school-d-docs", "school-d-conditions", "school-d-paid", "school-contact", "school-d-faq"]) {
+      expect(keep(id), id).toContain("print-keep");
+    }
+    // the FAQ heading travels with the first question; every question with its answer
+    const faq = html.slice(html.indexOf('id="school-d-faq"'), html.indexOf('id="school-contact"'));
+    expect(faq.match(/<div class="print-keep"><dt>/g)).toHaveLength(SCHOOL_TEXT.faq.length);
+    expect(html.indexOf("<dt>", html.indexOf('id="school-d-faq"'))).toBeLessThan(html.indexOf("</div>", html.indexOf('id="school-d-faq"')));
+  });
+
+  it("hides the icon grid, the step icons, the chips and the principal part on paper by their own classes", () => {
+    const html = render(true);
+    const hidden = printHidden(read("src/app/school/school.css"));
+    for (const cls of ["kru-school-icons", "kru-school-flow", "kru-school-segments", "kru-school-benefits", "kru-school-steps", "kru-school-sticky", "kru-school-preview", "kru-school-plans"]) {
+      expect(hidden, cls).toContain(`.${cls}`);
+    }
+    expect(hidden).toContain(".kru-school button");
+    expect(html).toMatch(/class="kru-school-section kru-school-benefits"/);
+    expect(html).toMatch(/class="kru-school-section kru-school-steps"/);
+    expect(html).toMatch(/<ul class="kru-school-icons"/);
+    expect(html).toMatch(/<ol class="kru-school-flow"/);
+    expect(html).toMatch(/class="kru-school-section kru-school-noprint" aria-labelledby="school-principal"/);
   });
 
   it("opens the accordion for printing and hides the buttons on paper", () => {
@@ -334,7 +370,7 @@ describe("the /school page", () => {
   it("hides the preview on paper and the sticky LINE bar while a preview is open", () => {
     const css = read("src/app/school/school.css");
     expect(css).toContain("html.kru-school-preview-open .kru-school-sticky { display: none; }");
-    expect(css.slice(css.indexOf("@media print"))).toContain(".kru-school-preview { display: none !important; }");
+    expect(printHidden(css)).toContain(".kru-school-preview");
   });
 
   it("describes the four plans as offers in THB from the site's Organization", () => {

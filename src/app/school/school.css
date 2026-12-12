@@ -148,56 +148,54 @@ html.kru-school-preview-open .kru-school-sticky { display: none; }
 }
 
 /* the A4 sheet for the principal: at most 2 A4 pages, nothing cut across a page.
-   page 1 = heading, price table, what teachers get, steps · page 2 = documents, conditions, FAQ, contact + QR */
+   page 1 = heading, price table, what teachers get, steps · page 2 = documents, conditions, FAQ, contact + QR.
+   Safari (WebKit) ignores break-after on headings and break-inside on flex/grid children, so on paper every
+   container is a plain block and each heading sits with its content inside one .print-keep wrapper. */
 @media print {
   @page { size: A4 portrait; margin: 12mm 12mm 14mm; }
   html, body { background: #fff !important; }
-  .kru-school-noprint, .kru-school-sticky, .kru-school-line, .kru-school-print, .kru-school-pair { display: none !important; }
+  /* not on paper: the screen-only parts, named by their own classes */
+  .kru-school-noprint, .kru-school-sticky, .kru-school-line, .kru-school-print, .kru-school-pair,
+  .kru-school-plans, .kru-school-benefits, .kru-school-steps, .kru-school-icons, .kru-school-flow,
+  .kru-school-segments, .kru-school-hint, .kru-school-preview, .kru-school-average--screen, .kru-school-paid--screen,
+  .kru-school button { display: none !important; }
   .kru-school-print-only { display: block; }
-  .kru-school { max-width: none; padding: 0; gap: 4mm; font-size: 10.5pt; }
+  .kru-school, .kru-school-details, .kru-school-details__body, .kru-school-faq, .kru-school-faq > div { display: block !important; }
+  .kru-school { max-width: none; padding: 0; font-size: 10.5pt; }
+  .kru-school > * + *, .kru-school-details__body > * + * { margin-top: 5mm; }
+  .print-keep { display: block; break-inside: avoid; page-break-inside: avoid; }
   .kru-school h2, .kru-school h3 { break-after: avoid; page-break-after: avoid; }
   .kru-school p, .kru-school li, .kru-school dd { orphans: 3; widows: 3; }
-  .kru-school-hero { padding: 10px 16px; gap: 4px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .kru-school-hero { display: block; padding: 10px 16px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .kru-school-hero h1 { font-size: 19pt; margin: 2px 0; }
   .kru-school-lead { font-size: 12pt; margin: 0; }
   .kru-school-brand { margin: 0; font-size: 9pt; color: #ece7ff; }
-  .kru-school-chips { margin-top: 4px; }
-  .kru-school-chips li, .kru-school-icons button { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .kru-school-section h2 { font-size: 13pt; margin-bottom: 4px; }
-  /* the price table moves up under the heading; the on-screen price list and the table's place in the details are left out */
-  .kru-school-plans, .kru-school-average--screen { display: none !important; }
-  .kru-school-average { break-inside: avoid; page-break-inside: avoid; }
+  .kru-school-chips { margin-top: 4px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .kru-school-chips li { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  /* the price table comes right after the heading (its own print-only copy) */
   .kru-school-average h3 { margin: 0 0 4px; font-size: 13pt; color: var(--purple-800); }
   .kru-school-table { font-size: 10.5pt; }
   .kru-school-table thead { display: table-header-group; }
   .kru-school-table tr { break-inside: avoid; page-break-inside: avoid; }
   .kru-school-table th, .kru-school-table td { padding: 4px 6px; }
-  .kru-school-icons { grid-template-columns: repeat(6, 1fr); gap: 6px; }
-  .kru-school-icons button, .kru-school-flow li { min-height: 0; padding: 5px 2px; font-size: 9.5pt; }
-  .kru-school-icons button::after, .kru-school-hint, .kru-school-preview { display: none !important; }
-  .kru-school-icons button { border-color: transparent !important; outline: none !important; transform: none !important; }
-  .kru-school-icons button span, .kru-school-flow li span { font-size: 15pt; }
-  .kru-school-flow { grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  .kru-school-flow[data-count="3"] { grid-template-columns: repeat(3, 1fr); }
-  .kru-school-flow li + li::after { display: none; }
-  .kru-school-section { break-inside: avoid; page-break-inside: avoid; }
   /* open the accordion even if the print started without beforeprint */
   .kru-school-details { border: 0; }
   .kru-school-details > summary { display: none; }
   .kru-school-details::details-content { content-visibility: visible; display: block; }
-  .kru-school-details__body { padding: 0; gap: 3mm; }
-  .kru-school-details__body h3 { font-size: 12pt; margin-bottom: 3px; }
-  .kru-school-details__body section { break-inside: avoid; page-break-inside: avoid; }
+  .kru-school-details__body { padding: 0; }
+  .kru-school-details__body h3 { font-size: 12pt; margin: 0 0 3px; }
   .kru-school-page2 { break-before: page; page-break-before: always; }
-  .kru-school-list, .kru-school-faq { gap: 1px; font-size: 10.5pt; line-height: 1.4; }
+  .kru-school-list { display: block; margin: 0; font-size: 10.5pt; line-height: 1.4; }
   .kru-school-list li { break-inside: avoid; page-break-inside: avoid; }
-  /* FAQ: one column on paper, each question kept with its answer; the section itself may run on */
-  .kru-school-details__body section:has(.kru-school-faq) { break-inside: auto; page-break-inside: auto; }
-  .kru-school-faq { grid-template-columns: 1fr; row-gap: 3px; }
-  .kru-school-faq dd { line-height: 1.4; }
-  .kru-school-faq > div { break-inside: avoid; page-break-inside: avoid; }
+  .kru-school-list li + li { margin-top: 1px; }
+  /* FAQ: one column of blocks, each question kept with its answer */
+  .kru-school-faq { margin: 0; font-size: 10.5pt; line-height: 1.35; }
+  .kru-school-faq > div { margin-top: 2mm; }
+  /* question and answer run on one line on paper ("question · answer") */
+  .kru-school-faq dt, .kru-school-faq dd { display: inline; margin: 0; }
+  .kru-school-faq dt::after { content: " · "; font-weight: 400; }
   .kru-school-note { font-size: 9.5pt; }
-  .kru-school-contact { grid-template-columns: 1fr auto; align-items: center; padding: 8px 14px; break-inside: avoid; page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .kru-school-contact { display: flex !important; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 14px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .kru-school-qr { padding: 0; background: none; font-size: 9pt; }
   .kru-school-qr span, .kru-school-qr svg { width: 28mm; height: 28mm; }
 }
