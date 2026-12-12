@@ -93,6 +93,13 @@ html.kru-school-preview-open .kru-school-sticky { display: none; }
 .kru-school-flow li { position: relative; counter-increment: flow; display: grid; justify-items: center; gap: 2px; padding: var(--sp-3) 4px; border: 1px solid var(--border-subtle); border-radius: var(--r-md); background: var(--surface-card); text-align: center; font-size: var(--fs-14); font-weight: var(--fw-semibold); color: var(--text-strong); line-height: 1.3; }
 .kru-school-flow li::before { content: counter(flow); position: absolute; top: 6px; left: 8px; font-size: var(--fs-12); color: var(--purple-700); font-weight: var(--fw-bold); }
 
+/* รอบ 5: who is buying (รัฐ / เอกชน / กวดวิชา): one row of chips above the steps */
+.kru-school-segments { display: flex; gap: 6px; margin: 0 0 var(--sp-3); overflow-x: auto; scrollbar-width: none; }
+.kru-school-segment { flex: 1 0 auto; min-height: 40px; padding: 0 12px; border: 1.5px solid var(--purple-500); border-radius: var(--r-pill); background: var(--white, #fff); color: var(--purple-700); font: inherit; font-size: var(--fs-14); font-weight: var(--fw-semibold); white-space: nowrap; cursor: pointer; }
+.kru-school-segment[aria-pressed="true"] { border-color: var(--purple-800); background: var(--purple-800); color: #fff; }
+.kru-school-segment:focus-visible { outline: 3px solid var(--purple-600); outline-offset: 2px; }
+.kru-school-flow[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
 /* จอ 3: principal buttons */
 .kru-school-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
 .kru-school-pair > * { min-height: 48px; padding: 8px 10px; font-size: var(--fs-15); }
@@ -121,6 +128,8 @@ html.kru-school-preview-open .kru-school-sticky { display: none; }
 
 @media (min-width: 640px) {
   .kru-school-flow { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-5); }
+  .kru-school-flow[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kru-school-segments { max-width: 560px; }
   .kru-school-flow li + li::after { content: "→"; position: absolute; left: calc(-1 * var(--sp-5)); top: 50%; width: var(--sp-5); transform: translateY(-50%); text-align: center; color: var(--purple-600); font-weight: var(--fw-bold); }
   .kru-school-pair { max-width: 560px; }
 }
@@ -169,21 +178,23 @@ html.kru-school-preview-open .kru-school-sticky { display: none; }
   .kru-school-icons button { border-color: transparent !important; outline: none !important; transform: none !important; }
   .kru-school-icons button span, .kru-school-flow li span { font-size: 15pt; }
   .kru-school-flow { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .kru-school-flow[data-count="3"] { grid-template-columns: repeat(3, 1fr); }
   .kru-school-flow li + li::after { display: none; }
   .kru-school-section { break-inside: avoid; page-break-inside: avoid; }
   /* open the accordion even if the print started without beforeprint */
   .kru-school-details { border: 0; }
   .kru-school-details > summary { display: none; }
   .kru-school-details::details-content { content-visibility: visible; display: block; }
-  .kru-school-details__body { padding: 0; gap: 4mm; }
+  .kru-school-details__body { padding: 0; gap: 3mm; }
   .kru-school-details__body h3 { font-size: 12pt; margin-bottom: 3px; }
   .kru-school-details__body section { break-inside: avoid; page-break-inside: avoid; }
   .kru-school-page2 { break-before: page; page-break-before: always; }
-  .kru-school-list, .kru-school-faq { gap: 2px; font-size: 10.5pt; line-height: 1.45; }
+  .kru-school-list, .kru-school-faq { gap: 1px; font-size: 10.5pt; line-height: 1.4; }
   .kru-school-list li { break-inside: avoid; page-break-inside: avoid; }
   /* FAQ: one column on paper, each question kept with its answer; the section itself may run on */
   .kru-school-details__body section:has(.kru-school-faq) { break-inside: auto; page-break-inside: auto; }
-  .kru-school-faq { grid-template-columns: 1fr; row-gap: 4px; }
+  .kru-school-faq { grid-template-columns: 1fr; row-gap: 3px; }
+  .kru-school-faq dd { line-height: 1.4; }
   .kru-school-faq > div { break-inside: avoid; page-break-inside: avoid; }
   .kru-school-note { font-size: 9.5pt; }
   .kru-school-contact { grid-template-columns: 1fr auto; align-items: center; padding: 8px 14px; break-inside: avoid; page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }

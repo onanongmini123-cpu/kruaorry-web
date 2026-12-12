@@ -30,6 +30,13 @@ import {
   SCHOOL_TEXT,
   featurePreviewSrc,
   schoolMailto,
+  SCHOOL_SEGMENTS,
+  fillQuoteFields,
+  fillQuoteHref,
+  parseSchoolSegment,
+  schoolSteps,
+  segmentQuoteHref,
+  segmentQuoteMessage,
 } from "@/lib/schoolPack";
 import { SOCIAL_LINKS } from "@/lib/socialLinks";
 import { sanitizeProperties } from "@/lib/analytics";
@@ -403,5 +410,67 @@ describe("school-pack card numbers (from schoolPack.ts)", () => {
     expect(jsx).not.toMatch(/\b(338|499|699|4,?990|6,?990|2,?000|5[12])\b/);
     expect(card).toContain('trackEvent("school_cta_click", { placement })');
     expect(sanitizeProperties({ placement: "membership_wizard" })).toEqual({ placement: "membership_wizard" });
+  });
+});
+
+describe("/school รอบ 5: โรงเรียนรัฐ / เอกชน / สถาบันกวดวิชา", () => {
+  it("reads ?type= and falls back to โรงเรียนรัฐ", () => {
+    expect(parseSchoolSegment("")).toBe("public");
+    expect(parseSchoolSegment("?type=private")).toBe("private");
+    expect(parseSchoolSegment("?type=tutor&x=1")).toBe("tutor");
+    expect(parseSchoolSegment("?type=bogus")).toBe("public");
+    expect(SCHOOL_SEGMENTS.map((s) => s.label)).toEqual(["โรงเรียนรัฐ", "โรงเรียนเอกชน", "สถาบันกวดวิชา"]);
+  });
+
+  it("รัฐ keeps the 4 steps; เอกชน and กวดวิชา get the 3 prepaid steps", () => {
+    expect(schoolSteps("public").map((s) => s.short)).toEqual(["ใบเสนอราคา", "ใบสั่งซื้อ", "เปิดสิทธิ์ 2 วัน", "ชำระภายใน 30 วัน"]);
+    for (const seg of ["private", "tutor"] as const) {
+      expect(schoolSteps(seg).map((s) => s.short)).toEqual(["ใบเสนอราคา", "โอนเงิน", "เปิดสิทธิ์ภายใน 1 วันทำการ"]);
+    }
+  });
+
+  it("changes the quote message per chip and still fills the member's school", () => {
+    expect(segmentQuoteMessage(QUOTE_MESSAGE, "public")).toBe(QUOTE_MESSAGE);
+    const priv = segmentQuoteMessage(QUOTE_MESSAGE, "private");
+    expect(priv.split("\n")[0]).toBe("ขอใบเสนอราคาแพ็กโรงเรียน KruAorry (โรงเรียนเอกชน)");
+    expect(priv.split("\n").slice(1).join("\n")).toBe(QUOTE_MESSAGE.split("\n").slice(1).join("\n"));
+    const tutor = segmentQuoteMessage(QUOTE_MESSAGE, "tutor");
+    expect(tutor).toContain("\nชื่อสถาบัน:\n");
+    expect(tutor).toContain("\nจำนวนติวเตอร์:");
+    expect(tutor).not.toContain("ชื่อโรงเรียน:");
+    const plan = segmentQuoteMessage(planQuoteMessage(SCHOOL_PLANS[0], "pilot", true), "private");
+    expect(plan.split("\n")[0]).toMatch(/\(โรงเรียนเอกชน\)$/);
+    expect(segmentQuoteMessage(QUESTION_MESSAGE, "tutor")).toBe(QUESTION_MESSAGE);
+    const school = { name: "สถาบันทดสอบ", province: "เลย" };
+    expect(fillQuoteFields(tutor, school)).toContain("ชื่อสถาบัน: สถาบันทดสอบ\nจังหวัด: เลย\nจำนวนติวเตอร์:");
+    expect(fillQuoteFields(priv, school)).toContain("ชื่อโรงเรียน: สถาบันทดสอบ\nจังหวัด: เลย");
+    const href = segmentQuoteHref(lineOaMessageUrl(QUOTE_MESSAGE), "tutor");
+    expect(href).toBe(lineOaMessageUrl(tutor));
+    expect(fillQuoteHref(href, school)).toBe(lineOaMessageUrl(fillQuoteFields(tutor, school)));
+    expect(segmentQuoteHref(lineShareUrl(QUOTE_MESSAGE), "tutor")).toBe(lineShareUrl(QUOTE_MESSAGE));
+  });
+
+  it("starts on โรงเรียนรัฐ with three chips above the steps, hidden on paper", () => {
+    const html = render(true);
+    const chips = html.slice(html.indexOf("kru-school-segments"), html.indexOf("</div>", html.indexOf("kru-school-segments")));
+    expect(html.slice(html.lastIndexOf("<div", html.indexOf("kru-school-segments")), html.indexOf("kru-school-segments") + 40)).toContain("kru-school-noprint");
+    expect(chips.match(/aria-pressed="true"/g)).toHaveLength(1);
+    expect(chips).toMatch(/aria-pressed="true"[^>]*>โรงเรียนรัฐ</);
+    expect(html.indexOf("kru-school-segments")).toBeGreaterThan(html.indexOf('id="school-steps"'));
+    expect(textOf(html)).toContain("ชำระภายใน 30 วัน");
+    // every LINE click carries the segment
+    for (const link of lineLinks(html)) expect(link.events[0].properties.segment).toBe("public");
+    expect(hrefs(html).some((h) => h.startsWith("tel:"))).toBe(false);
+  });
+
+  it("adds the two FAQ items and reports the chip with school_segment_select", () => {
+    const html = textOf(render(true));
+    expect(html).toContain("โรงเรียนเอกชน / สถาบันกวดวิชาซื้อได้ไหม");
+    expect(html).toContain("ได้ ราคาเดียวกัน โอนแล้วเปิดสิทธิ์ภายใน 1 วันทำการ");
+    expect(html).toContain("สถาบันกวดวิชานำใบงานไปทำชีทได้ไหม");
+    expect(html).toContain("ห้ามลบโลโก้ KruAorry");
+    expect(sanitizeProperties({ segment: "tutor" })).toEqual({ segment: "tutor" });
+    const source = read("src/app/school/SchoolSegment.tsx");
+    expect(source).toContain('trackEvent("school_segment_select", { segment: next })');
   });
 });

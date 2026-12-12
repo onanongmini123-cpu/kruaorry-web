@@ -22,6 +22,7 @@ import {
 import { FeaturePreview } from "./FeaturePreview";
 import { LineButton } from "./LineButton";
 import { QuoteFillProvider } from "./QuoteFill";
+import { SchoolSegmentProvider, SchoolStepsDetail, SchoolStepsFlow, SegmentChips } from "./SchoolSegment";
 import { PrincipalShare, PrintButton, PrintOpensDetails } from "./SchoolClient";
 
 /**
@@ -40,6 +41,7 @@ export function SchoolPackView({ pilotOpen, qrSvg }: { pilotOpen: boolean; qrSvg
   );
   return (
     <QuoteFillProvider>
+      <SchoolSegmentProvider>
       <div className="kru-school-noprint">
         <PublicTopBar actionHref="/membership" actionLabel="สมัครสมาชิก" />
       </div>
@@ -102,11 +104,8 @@ export function SchoolPackView({ pilotOpen, qrSvg }: { pilotOpen: boolean; qrSvg
         {/* จอ 3: ขั้นตอน */}
         <section className="kru-school-section" aria-labelledby="school-steps">
           <h2 id="school-steps">{T.stepsTitle}</h2>
-          <ol className="kru-school-flow">
-            {T.steps.map((step) => (
-              <li key={step.short}><span aria-hidden="true">{step.icon}</span>{step.short}</li>
-            ))}
-          </ol>
+          <SegmentChips />
+          <SchoolStepsFlow />
         </section>
 
         {/* จอ 3: ส่ง ผอ. */}
@@ -128,12 +127,7 @@ export function SchoolPackView({ pilotOpen, qrSvg }: { pilotOpen: boolean; qrSvg
 
             <PriceTable pilotOpen={pilotOpen} id="school-d-average" className="kru-school-average--screen" />
 
-            <section aria-labelledby="school-d-steps">
-              <h3 id="school-d-steps">{T.stepsDetailTitle}</h3>
-              <ol className="kru-school-list kru-school-list--num">
-                {T.steps.map((step) => <li key={step.short}>{step.detail}</li>)}
-              </ol>
-            </section>
+            <SchoolStepsDetail />
 
             <section aria-labelledby="school-d-docs" className="kru-school-page2">
               <h3 id="school-d-docs">{T.documentsTitle}</h3>
@@ -188,6 +182,7 @@ export function SchoolPackView({ pilotOpen, qrSvg }: { pilotOpen: boolean; qrSvg
       <div className="kru-school-sticky kru-school-noprint">
         <LineButton href={quoteUrl} placement="sticky" className="kru-school-line--block">{T.sticky}</LineButton>
       </div>
+      </SchoolSegmentProvider>
     </QuoteFillProvider>
   );
 }
