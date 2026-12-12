@@ -31,6 +31,7 @@ const STATIC_PAGES = [
   "https://kruaorry.com/teach/onet-p6",
   "https://kruaorry.com/whiteboard",
   "https://kruaorry.com/en/whiteboard",
+  "https://kruaorry.com/school",
   "https://kruaorry.com/terms",
   "https://kruaorry.com/en/terms",
   "https://kruaorry.com/privacy",
@@ -38,6 +39,13 @@ const STATIC_PAGES = [
 ];
 
 describe("sitemap", () => {
+  it("lists the school pack page in Thai only, monthly at priority 0.7", async () => {
+    vi.mocked(loadPublicResources).mockResolvedValue({ status: "ready", resources: [] });
+    const entry = (await sitemap()).find((item) => item.url === "https://kruaorry.com/school");
+    expect(entry).toMatchObject({ changeFrequency: "monthly", priority: 0.7 });
+    expect(entry?.alternates).toBeUndefined();
+  });
+
   it("lists the readable address of a resource that has a slug and the UUID address of one that has none", async () => {
     vi.mocked(loadPublicResources).mockResolvedValue({
       status: "ready",

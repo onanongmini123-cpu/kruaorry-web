@@ -142,6 +142,8 @@ export function PricingSection({ plans, loaded, founder, membershipUnavailable =
             )}
           </div>
 
+          <p className="kru-pricing__school"><Link href="/school">สำหรับโรงเรียน: แพ็กโรงเรียน →</Link></p>
+
           {founderPlan && founder && (
             <aside className="kru-pricing__founder" aria-label={`ข้อเสนอเปิดตัว ${founderPlan.name}`}>
               <div>
