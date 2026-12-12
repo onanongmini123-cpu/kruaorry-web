@@ -12,6 +12,8 @@ export const SCHOOL_PILOT_OPEN = true;
 /** The last day of the pilot price (shown as "31 มี.ค. 2570"). */
 export const SCHOOL_PILOT_UNTIL = "2027-03-31";
 export const SCHOOL_PILOT_UNTIL_LABEL = "31 มี.ค. 2570";
+/** The short form for the hero badge (รอบ 2: "ราคานำร่อง ถึง 31 มี.ค. 70"). */
+export const SCHOOL_PILOT_UNTIL_SHORT = "31 มี.ค. 70";
 export const SCHOOL_PILOT_RULE = `3 โรงเรียนแรก หรือถึง ${SCHOOL_PILOT_UNTIL_LABEL}`;
 
 /** One teacher buying Teacher Pro alone (the existing plan; not changed here). */
@@ -26,16 +28,18 @@ export interface SchoolPlan {
   /** Seats; null = every teacher in the school. */
   seats: number | null;
   name: string;
+  /** The row label in the price list ("ครู ≤10 คน"). */
+  short: string;
   regular: number;
   pilot: number;
   badge?: string;
 }
 
 export const SCHOOL_PLANS: readonly SchoolPlan[] = [
-  { id: "s10", seats: 10, name: "ครูไม่เกิน 10 คน", regular: 6900, pilot: 4990 },
-  { id: "s25", seats: 25, name: "ครูไม่เกิน 25 คน", regular: 12900, pilot: 9900, badge: "แนะนำสำหรับโรงเรียนขนาดกลาง" },
-  { id: "s50", seats: 50, name: "ครูไม่เกิน 50 คน", regular: 19900, pilot: 16900 },
-  { id: "unlimited", seats: null, name: "ไม่จำกัดจำนวนครู", regular: 29900, pilot: 24900 },
+  { id: "s10", seats: 10, name: "ครูไม่เกิน 10 คน", short: "ครู ≤10 คน", regular: 6900, pilot: 4990 },
+  { id: "s25", seats: 25, name: "ครูไม่เกิน 25 คน", short: "ครู ≤25 คน", regular: 12900, pilot: 9900, badge: "ยอดนิยม" },
+  { id: "s50", seats: 50, name: "ครูไม่เกิน 50 คน", short: "ครู ≤50 คน", regular: 19900, pilot: 16900 },
+  { id: "unlimited", seats: null, name: "ไม่จำกัดจำนวนครู", short: "ไม่จำกัด", regular: 29900, pilot: 24900 },
 ];
 
 export type PriceKind = "pilot" | "regular";
@@ -70,6 +74,14 @@ export function perTeacherRange(kind: PriceKind, pilotOpen = SCHOOL_PILOT_OPEN):
 export function defaultPriceKind(pilotOpen = SCHOOL_PILOT_OPEN): PriceKind {
   return pilotOpen ? "pilot" : "regular";
 }
+
+/** The cheapest price on show: "เริ่ม 4,990 บาท/ปี" in the hero. */
+export function startingPrice(pilotOpen = SCHOOL_PILOT_OPEN): number {
+  return Math.min(...SCHOOL_PLANS.map((plan) => planPrice(plan, "pilot", pilotOpen)));
+}
+
+/** The one short line under the price list (รอบ 2); the full SCHOOL_PRICE_NOTE sits in the details. */
+export const SCHOOL_PRICE_NOTE_SHORT = `รายคน ${TEACHER_PRO_SINGLE_PRICE} บาท/ปี · ยืนราคา 30 วัน`;
 
 export const SCHOOL_PRICE_NOTE = `สมัครรายคน ${TEACHER_PRO_SINGLE_PRICE} บาท/คน/ปี · ราคาสุทธิ ไม่ต้องบวก VAT · ใบเสนอราคายืนราคา 30 วัน`;
 
@@ -116,53 +128,56 @@ export function schoolMailto(): string {
 /** Where a LINE button sits (reported with school_line_click). */
 export type LinePlacement = "hero" | "plan_card" | "faq" | "sticky" | "share_principal" | "add_friend" | "contact";
 
+/** "ราคานำร่อง ถึง 31 มี.ค. 70" */
+const PILOT_BADGE = `ราคานำร่อง ถึง ${SCHOOL_PILOT_UNTIL_SHORT}`;
+
 /* ---------- words on the page ---------- */
 
 export const SCHOOL_TEXT = {
   pageTitle: "แพ็กโรงเรียน Teacher Pro | KruAorry",
   pageDescription: "ให้ครูทั้งโรงเรียนใช้เกม สื่อการสอน และเครื่องมือห้องเรียน Pro ของ KruAorry ได้ทั้งปีในราคาเดียว ใช้ก่อนจ่ายทีหลังตามขั้นตอนพัสดุ ขอใบเสนอราคาทาง LINE",
-  pilotBadge: `ราคานำร่อง ${SCHOOL_PILOT_RULE}`,
-  heading: "ให้ครูทั้งโรงเรียนใช้ KruAorry ในราคาเดียว",
-  lead: "เกม สื่อการสอน และเครื่องมือห้องเรียน Pro ครบทุกอย่าง ใช้ได้ทั้งปี ครูไม่ต้องจ่ายเอง โรงเรียนได้เอกสารจัดซื้อครบ",
+  pilotBadge: PILOT_BADGE,
+  /** The full pilot rule, in the details and on paper. */
+  pilotRule: `ราคานำร่อง: ${SCHOOL_PILOT_RULE} (แล้วแต่อย่างใดถึงก่อน)`,
+  heading: "ครูทั้งโรงเรียน ใช้ Pro ทั้งปี",
+  /** "เริ่ม 4,990 บาท/ปี · ไม่ต้องบวก VAT" */
+  lead: (price: number) => `เริ่ม ${formatBaht(price)} บาท/ปี · ไม่ต้องบวก VAT`,
   heroLine: "ทัก LINE ขอใบเสนอราคา",
-  qrCaption: "สแกนเพื่อทัก LINE ครูอรรี่",
-  print: "พิมพ์ / บันทึกเป็น PDF ส่ง ผอ.",
+  qrCaption: "สแกนเพื่อทัก LINE",
+  print: "PDF ส่ง ผอ.",
   email: "ส่งอีเมล",
-  highlights: [
-    { big: "12 เดือน", small: "ใช้ได้ทั้งปี" },
-    { big: "2 วันทำการ", small: "เปิดสิทธิ์ให้ครู" },
-    { big: "อนุบาล–ม.6", small: "ทุกระดับชั้น" },
-  ],
-  benefitsTitle: "ครูทุกคนในแพ็กได้",
+  highlights: ["12 เดือน", "2 วันทำการ", "อนุบาล–ม.6"],
+  plansTitle: "ราคาต่อปี (บาท)",
+  planButton: "ขอใบเสนอราคา",
+  benefitsTitle: "ครูทุกคนได้",
   benefits: [
-    { title: "เกมและสื่อ Pro ทั้งหมด", detail: "เปิดสอนบนจอ และดาวน์โหลดได้" },
-    { title: "สร้างเกมเองไม่จำกัด", detail: "ใส่คำถาม รูป และเสียงของครูเอง" },
-    { title: "เกมแข่งสดในห้องเรียน", detail: "นักเรียนเล่นพร้อมกันสูงสุด 60 คน" },
-    { title: "การบ้านออนไลน์", detail: "เปิดพร้อมกันไม่จำกัด งานละ 200 คน" },
-    { title: "แบ่งปันในโรงเรียน", detail: "คัดลอกเกมของเพื่อนครูไปแก้ใช้ต่อ" },
-    { title: "ไวท์บอร์ดครู", detail: "เขียนสอนหน้าห้อง ใส่รูป ตารางหลักเลข ฯลฯ" },
+    { icon: "🎮", short: "เกม+สื่อ Pro", title: "เกมและสื่อ Pro ทั้งหมด", detail: "เปิดสอนบนจอ และดาวน์โหลดได้" },
+    { icon: "✏️", short: "สร้างเกมเอง", title: "สร้างเกมเองไม่จำกัด", detail: "ใส่คำถาม รูป และเสียงของครูเอง" },
+    { icon: "🏁", short: "เกมแข่งสด", title: "เกมแข่งสดในห้องเรียน", detail: "นักเรียนเล่นพร้อมกันสูงสุด 60 คน" },
+    { icon: "📝", short: "การบ้านออนไลน์", title: "การบ้านออนไลน์", detail: "เปิดพร้อมกันไม่จำกัด งานละ 200 คน" },
+    { icon: "🤝", short: "แบ่งปันในโรงเรียน", title: "แบ่งปันในโรงเรียน", detail: "คัดลอกเกมของเพื่อนครูไปแก้ใช้ต่อ" },
+    { icon: "🖍️", short: "ไวท์บอร์ดครู", title: "ไวท์บอร์ดครู", detail: "เขียนสอนหน้าห้อง ใส่รูป ตารางหลักเลข ฯลฯ" },
   ],
-  plansTitle: "เลือกแพ็กตามจำนวนครู",
-  plansLead: "ราคาต่อปี เป็นเงินบาท",
-  kindLabel: { pilot: "ราคานำร่อง", regular: "ราคาปกติ" } as Record<PriceKind, string>,
-  perYear: "บาท/ปี",
-  planButton: "ขอใบเสนอราคาแพ็กนี้",
-  tableHead: { plan: "จำนวนครู", regular: "ราคาปกติ", pilot: "ราคานำร่อง", each: "เฉลี่ยต่อครู" },
-  stepsTitle: "ใช้ก่อน จ่ายทีหลัง ตามขั้นตอนพัสดุ",
+  stepsTitle: "ขั้นตอนจัดซื้อ",
   steps: [
-    "ขอใบเสนอราคา (ยืนราคา 30 วัน) ได้ภายใน 1 วันทำการ",
-    "โรงเรียนออกใบสั่งซื้อ พร้อมรายชื่ออีเมลครู (ครูสมัครบัญชีฟรีก่อน)",
-    "เปิดสิทธิ์ให้ครูภายใน 2 วันทำการ ใช้ได้ทันที",
-    "ตรวจรับแล้วชำระภายใน 30 วัน รับใบเสร็จในนามร้าน",
+    { icon: "📄", short: "ใบเสนอราคา", detail: "ขอใบเสนอราคา (ยืนราคา 30 วัน) ได้ภายใน 1 วันทำการ" },
+    { icon: "🧾", short: "ใบสั่งซื้อ", detail: "โรงเรียนออกใบสั่งซื้อ พร้อมรายชื่ออีเมลครู (ครูสมัครบัญชีฟรีก่อน)" },
+    { icon: "🔓", short: "เปิดสิทธิ์ 2 วัน", detail: "เปิดสิทธิ์ให้ครูภายใน 2 วันทำการ ใช้ได้ทันที" },
+    { icon: "💳", short: "ชำระภายใน 30 วัน", detail: "ตรวจรับแล้วชำระภายใน 30 วัน รับใบเสร็จในนามร้าน" },
   ],
+  principalTitle: "คุณครูอยากให้โรงเรียนใช้?",
+  copy: "คัดลอกข้อความส่ง ผอ.",
+  copied: "คัดลอกแล้ว ✓",
+  shareLine: "ส่งให้ ผอ.",
+  /** The one accordion at the end, closed at first, opened for printing. */
+  detailsTitle: "รายละเอียด & คำถามที่พบบ่อย",
+  benefitsDetailTitle: "สิ่งที่ครูได้",
+  averageTitle: "ราคาเฉลี่ยต่อคน",
+  tableHead: { plan: "จำนวนครู", regular: "ราคาปกติ", pilot: "ราคานำร่อง", each: "เฉลี่ยต่อครู/ปี" },
+  stepsDetailTitle: "ขั้นตอนโดยละเอียด (ใช้ก่อน จ่ายทีหลัง)",
   documentsTitle: "เอกสารที่ออกให้",
   documents: ["ใบเสนอราคา", "ใบส่งของ/ใบแจ้งหนี้", "ใบเสร็จรับเงิน", "สำเนาทะเบียนพาณิชย์"],
   documentsIssuer: "ในนาม \"ใบงานและสื่อการสอน by ครูอรรี่\" / Kru Aorry Education",
-  principalTitle: "คุณครูอยากให้โรงเรียนใช้?",
-  principalLead: "คัดลอกข้อความนี้ส่งให้ ผอ. หรือฝ่ายวิชาการได้เลย",
-  copy: "คัดลอกข้อความส่ง ผอ.",
-  copied: "คัดลอกแล้ว ✓",
-  shareLine: "ส่งข้อความนี้ทาง LINE",
   paidTitle: "จ่าย Teacher Pro เองไปแล้ว?",
   paidBody: "เมื่อโรงเรียนซื้อแพ็ก บัญชีของคุณครูจะย้ายเข้าแพ็กโรงเรียน และต่อเวลาที่เหลือให้ ไม่เสียสิทธิ์ที่จ่ายไปแล้ว",
   conditionsTitle: "เงื่อนไขแพ็ก",
@@ -186,8 +201,8 @@ export const SCHOOL_TEXT = {
   ],
   faqMore: "มีคำถามอื่น ถามครูอรรี่ทาง LINE",
   contactTitle: "ติดต่อขอใบเสนอราคา",
-  contactLead: "ทัก LINE ได้คำตอบเร็วที่สุด หรือส่งอีเมลมาก็ได้ค่ะ",
   contactName: "ครูอรรี่ · KruAorry Education",
+  addFriend: `เพิ่มเพื่อน LINE ${SCHOOL_LINE_ID}`,
   sticky: "ทัก LINE ขอใบเสนอราคา",
 } as const;
 

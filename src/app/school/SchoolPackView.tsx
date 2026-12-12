@@ -1,26 +1,32 @@
 import Link from "next/link";
 import { PublicTopBar } from "@/components/PublicTopBar";
-import { LineAddFriendCard } from "@/app/membership/LineAddFriendCard";
 import {
   QUESTION_MESSAGE,
   QUOTE_MESSAGE,
   SCHOOL_EMAIL,
   SCHOOL_LINE_ID,
+  SCHOOL_LINE_URL,
   SCHOOL_PLANS,
   SCHOOL_PRICE_NOTE,
+  SCHOOL_PRICE_NOTE_SHORT,
   SCHOOL_TEXT as T,
   formatBaht,
   lineOaMessageUrl,
-  perTeacher,
+  perTeacherLabel,
+  planPrice,
+  planQuoteMessage,
   principalMessage,
   schoolMailto,
+  startingPrice,
 } from "@/lib/schoolPack";
 import { LineButton } from "./LineButton";
-import { PlanCards, PrincipalMessage, PrintButton } from "./SchoolClient";
+import { PrincipalShare, PrintButton, PrintOpensDetails } from "./SchoolClient";
 
 /**
- * แพ็กโรงเรียน (/school). Everything shown comes from src/lib/schoolPack.ts. Contact: LINE, then
- * email; no phone number anywhere. `qrSvg` is the LINE QR code drawn at build time (no outside service).
+ * แพ็กโรงเรียน (/school), รอบ 2: short on screen (hero, price list, benefits, steps, the principal
+ * buttons), with every detail in ONE closed accordion at the end that opens for printing. Everything
+ * shown comes from src/lib/schoolPack.ts. Contact: LINE, then email; no phone number anywhere.
+ * `qrSvg` is the LINE QR code drawn at build time (no outside service).
  */
 export function SchoolPackView({ pilotOpen, qrSvg }: { pilotOpen: boolean; qrSvg: string }) {
   const quoteUrl = lineOaMessageUrl(QUOTE_MESSAGE);
@@ -35,140 +41,169 @@ export function SchoolPackView({ pilotOpen, qrSvg }: { pilotOpen: boolean; qrSvg
       <div className="kru-school-noprint">
         <PublicTopBar actionHref="/membership" actionLabel="สมัครสมาชิก" />
       </div>
+      <PrintOpensDetails />
       <main className="kru-school">
-        {/* 1. หัวหน้า */}
+        {/* จอ 1: hero */}
         <section className="kru-school-hero">
           <div className="kru-school-hero__copy">
             <p className="kru-school-print-only kru-school-brand">KruAorry Education · KruAorry.com</p>
             {pilotOpen && <span className="kru-school-pilot">{T.pilotBadge}</span>}
             <h1>{T.heading}</h1>
-            <p className="kru-school-lead">{T.lead}</p>
+            <p className="kru-school-lead">{T.lead(startingPrice(pilotOpen))}</p>
             <div className="kru-school-actions kru-school-noprint">
               <LineButton href={quoteUrl} placement="hero" className="kru-school-line--lg">{T.heroLine}</LineButton>
               <PrintButton />
             </div>
+            <ul className="kru-school-chips">
+              {T.highlights.map((chip) => <li key={chip}>{chip}</li>)}
+            </ul>
           </div>
           <div className="kru-school-hero__qr kru-school-noprint">{qr}</div>
-          <ul className="kru-school-highlights">
-            {T.highlights.map((item) => (
-              <li key={item.big}><strong>{item.big}</strong><span>{item.small}</span></li>
-            ))}
-          </ul>
         </section>
 
-        {/* 2. ครูทุกคนในแพ็กได้ */}
-        <section className="kru-school-section" aria-labelledby="school-benefits">
-          <h2 id="school-benefits">{T.benefitsTitle}</h2>
-          <ul className="kru-school-benefits">
-            {T.benefits.map((item) => (
-              <li key={item.title}><strong>{item.title}</strong><span>{item.detail}</span></li>
-            ))}
-          </ul>
-          <p className="kru-school-more kru-school-noprint">
-            ดูตัวอย่างได้ที่ <Link href="/games">เกมจากเพื่อนครู</Link> · <Link href="/resources">คลังสื่อ</Link> · <Link href="/whiteboard">ไวท์บอร์ดครู</Link>
-          </p>
-        </section>
-
-        {/* 3. เลือกแพ็กตามจำนวนครู */}
+        {/* จอ 2: ราคา */}
         <section className="kru-school-section" aria-labelledby="school-plans">
           <h2 id="school-plans">{T.plansTitle}</h2>
-          <p className="kru-school-sub">{T.plansLead}</p>
-          <div className="kru-school-noprint"><PlanCards pilotOpen={pilotOpen} /></div>
-          {/* The paper copy shows every price at once, like the A4 sheet. */}
-          <table className="kru-school-table kru-school-print-only">
-            <thead>
-              <tr>
-                <th scope="col">{T.tableHead.plan}</th>
-                <th scope="col">{T.tableHead.regular}</th>
-                {pilotOpen && <th scope="col">{T.tableHead.pilot}</th>}
-                <th scope="col">{T.tableHead.each}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {SCHOOL_PLANS.map((plan) => {
-                const price = pilotOpen ? plan.pilot : plan.regular;
-                const each = perTeacher(plan, price);
-                return (
-                  <tr key={plan.id}>
-                    <th scope="row">{plan.name}</th>
-                    <td>{pilotOpen ? <s>{formatBaht(plan.regular)}</s> : formatBaht(plan.regular)}</td>
-                    {pilotOpen && <td><strong>{formatBaht(plan.pilot)}</strong></td>}
-                    <td>{each === null ? "ครูทุกคนในโรงเรียน" : formatBaht(each)}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-          <p className="kru-school-note">{SCHOOL_PRICE_NOTE}</p>
-          {pilotOpen && <p className="kru-school-note">{T.pilotBadge} (แล้วแต่อย่างใดถึงก่อน)</p>}
+          <ul className="kru-school-prices">
+            {SCHOOL_PLANS.map((plan) => {
+              const price = planPrice(plan, "pilot", pilotOpen);
+              return (
+                <li key={plan.id} className={plan.badge ? "is-featured" : undefined}>
+                  <span className="kru-school-prices__name">
+                    {plan.short}
+                    {plan.badge && <em>{plan.badge}</em>}
+                  </span>
+                  <span className="kru-school-prices__price">
+                    {pilotOpen && <s aria-label={`ราคาปกติ ${formatBaht(plan.regular)} บาท`}>{formatBaht(plan.regular)}</s>}
+                    <strong>{formatBaht(price)}</strong>
+                  </span>
+                  <LineButton href={lineOaMessageUrl(planQuoteMessage(plan, "pilot", pilotOpen))} placement="plan_card" plan={plan.id} className="kru-school-line--sm kru-school-noprint">
+                    <span className="kru-school-sr">{T.planButton} แพ็ก{plan.name}</span>
+                  </LineButton>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="kru-school-note">{SCHOOL_PRICE_NOTE_SHORT}</p>
         </section>
 
-        {/* 4. ใช้ก่อน จ่ายทีหลัง */}
-        <section className="kru-school-section" aria-labelledby="school-steps">
-          <h2 id="school-steps">{T.stepsTitle}</h2>
-          <ol className="kru-school-steps">
-            {T.steps.map((step) => <li key={step}>{step}</li>)}
-          </ol>
-          <h3 className="kru-school-h3">{T.documentsTitle}</h3>
-          <p className="kru-school-docs">{T.documents.join(" · ")}</p>
-          <p className="kru-school-sub">{T.documentsIssuer}</p>
-        </section>
-
-        {/* 5. คุณครูอยากให้โรงเรียนใช้? */}
-        <section className="kru-school-section kru-school-noprint" aria-labelledby="school-principal">
-          <h2 id="school-principal">{T.principalTitle}</h2>
-          <div className="kru-school-principal">
-            <div className="kru-school-principal__box">
-              <p className="kru-school-sub">{T.principalLead}</p>
-              <PrincipalMessage message={principalMessage(pilotOpen)} />
-            </div>
-            <aside className="kru-school-paid">
-              <strong>{T.paidTitle}</strong>
-              <p>{T.paidBody}</p>
-              <Link href="/membership">ดูแพ็กรายคน →</Link>
-            </aside>
-          </div>
-        </section>
-
-        {/* 6. เงื่อนไขแพ็ก */}
-        <section className="kru-school-section" aria-labelledby="school-conditions">
-          <h2 id="school-conditions">{T.conditionsTitle}</h2>
-          <ul className="kru-school-list">
-            {T.conditions.map((line) => <li key={line}>{line}</li>)}
+        {/* จอ 2: ได้อะไร */}
+        <section className="kru-school-section" aria-labelledby="school-benefits">
+          <h2 id="school-benefits">{T.benefitsTitle}</h2>
+          <ul className="kru-school-icons">
+            {T.benefits.map((item) => (
+              <li key={item.short}><span aria-hidden="true">{item.icon}</span>{item.short}</li>
+            ))}
           </ul>
         </section>
-        {/* 7. คำถามที่พบบ่อย */}
-        <section className="kru-school-section kru-school-noprint" aria-labelledby="school-faq">
-          <h2 id="school-faq">{T.faqTitle}</h2>
-          <div className="kru-school-faq">
-            {T.faq.map((item) => (
-              <details key={item.q}>
-                <summary>{item.q}</summary>
-                <p>{item.a}</p>
-              </details>
+
+        {/* จอ 3: ขั้นตอน */}
+        <section className="kru-school-section" aria-labelledby="school-steps">
+          <h2 id="school-steps">{T.stepsTitle}</h2>
+          <ol className="kru-school-flow">
+            {T.steps.map((step) => (
+              <li key={step.short}><span aria-hidden="true">{step.icon}</span>{step.short}</li>
             ))}
-          </div>
-          <p className="kru-school-faq__more">
-            <LineButton href={lineOaMessageUrl(QUESTION_MESSAGE)} placement="faq" className="kru-school-line--text">{T.faqMore}</LineButton>
-          </p>
+          </ol>
         </section>
 
-        {/* 8. ติดต่อขอใบเสนอราคา */}
-        <section className="kru-school-section kru-school-contact" aria-labelledby="school-contact">
-          <div>
-            <h2 id="school-contact">{T.contactTitle}</h2>
-            <p className="kru-school-sub kru-school-noprint">{T.contactLead}</p>
-            <p className="kru-school-print-only">{T.contactName}<br />LINE OA: {SCHOOL_LINE_ID}<br />{SCHOOL_EMAIL} · kruaorry.com/school</p>
-            <div className="kru-school-actions kru-school-noprint">
-              <LineButton href={quoteUrl} placement="contact" className="kru-school-line--lg">{T.heroLine}</LineButton>
-              <a className="kru-btn kru-btn--secondary" href={schoolMailto()}>✉️ {T.email} {SCHOOL_EMAIL}</a>
-            </div>
-          </div>
-          <div className="kru-school-contact__qr kru-school-print-only">{qr}</div>
+        {/* จอ 3: ส่ง ผอ. */}
+        <section className="kru-school-section kru-school-noprint" aria-labelledby="school-principal">
+          <h2 id="school-principal">{T.principalTitle}</h2>
+          <PrincipalShare message={principalMessage(pilotOpen)} />
         </section>
-        <div className="kru-school-noprint kru-school-addfriend">
-          <LineAddFriendCard lang="th" track={{ name: "school_line_click", properties: { placement: "add_friend" } }} />
-        </div>
+
+        {/* ท้ายหน้า: accordion เดียว ปิดไว้ (เปิดเองตอนพิมพ์) */}
+        <details className="kru-school-details" id="school-details">
+          <summary>{T.detailsTitle}</summary>
+          <div className="kru-school-details__body">
+            <section aria-labelledby="school-d-benefits">
+              <h3 id="school-d-benefits">{T.benefitsDetailTitle}</h3>
+              <ul className="kru-school-list">
+                {T.benefits.map((item) => <li key={item.title}><strong>{item.title}</strong> · {item.detail}</li>)}
+              </ul>
+            </section>
+
+            <section aria-labelledby="school-d-average">
+              <h3 id="school-d-average">{T.averageTitle}</h3>
+              <table className="kru-school-table">
+                <thead>
+                  <tr>
+                    <th scope="col">{T.tableHead.plan}</th>
+                    <th scope="col">{T.tableHead.regular}</th>
+                    {pilotOpen && <th scope="col">{T.tableHead.pilot}</th>}
+                    <th scope="col">{T.tableHead.each}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {SCHOOL_PLANS.map((plan) => (
+                    <tr key={plan.id}>
+                      <th scope="row">{plan.name}</th>
+                      <td>{formatBaht(plan.regular)}</td>
+                      {pilotOpen && <td><strong>{formatBaht(plan.pilot)}</strong></td>}
+                      <td>{perTeacherLabel(plan, planPrice(plan, "pilot", pilotOpen))}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="kru-school-note">{SCHOOL_PRICE_NOTE}</p>
+              {pilotOpen && <p className="kru-school-note">{T.pilotRule}</p>}
+            </section>
+
+            <section aria-labelledby="school-d-steps">
+              <h3 id="school-d-steps">{T.stepsDetailTitle}</h3>
+              <ol className="kru-school-list kru-school-list--num">
+                {T.steps.map((step) => <li key={step.short}>{step.detail}</li>)}
+              </ol>
+            </section>
+
+            <section aria-labelledby="school-d-docs">
+              <h3 id="school-d-docs">{T.documentsTitle}</h3>
+              <p>{T.documents.join(" · ")}</p>
+              <p className="kru-school-note">{T.documentsIssuer}</p>
+            </section>
+
+            <section aria-labelledby="school-d-conditions">
+              <h3 id="school-d-conditions">{T.conditionsTitle}</h3>
+              <ul className="kru-school-list">
+                {T.conditions.map((line) => <li key={line}>{line}</li>)}
+              </ul>
+            </section>
+
+            <section aria-labelledby="school-d-paid">
+              <h3 id="school-d-paid">{T.paidTitle}</h3>
+              <p>{T.paidBody} <Link href="/membership" className="kru-school-noprint">ดูแพ็กรายคน →</Link></p>
+            </section>
+
+            <section aria-labelledby="school-d-faq">
+              <h3 id="school-d-faq">{T.faqTitle}</h3>
+              <dl className="kru-school-faq">
+                {T.faq.map((item) => (
+                  <div key={item.q}>
+                    <dt>{item.q}</dt>
+                    <dd>{item.a}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="kru-school-noprint">
+                <LineButton href={lineOaMessageUrl(QUESTION_MESSAGE)} placement="faq" className="kru-school-line--text">{T.faqMore}</LineButton>
+              </p>
+            </section>
+
+            <section aria-labelledby="school-contact" className="kru-school-contact">
+              <div>
+                <h3 id="school-contact">{T.contactTitle}</h3>
+                <p>{T.contactName}<br />LINE OA: {SCHOOL_LINE_ID}<br />{SCHOOL_EMAIL} · kruaorry.com/school</p>
+                <div className="kru-school-actions kru-school-noprint">
+                  <LineButton href={quoteUrl} placement="contact">{T.heroLine}</LineButton>
+                  <LineButton href={SCHOOL_LINE_URL} placement="add_friend" className="kru-school-line--text">{T.addFriend}</LineButton>
+                  <a href={schoolMailto()}>✉️ {T.email} {SCHOOL_EMAIL}</a>
+                </div>
+              </div>
+              <div className="kru-school-print-only">{qr}</div>
+            </section>
+          </div>
+        </details>
       </main>
 
       {/* แถบติดล่างจอบนมือถือ */}

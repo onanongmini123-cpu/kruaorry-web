@@ -1,14 +1,15 @@
-/* แพ็กโรงเรียน /school: mobile first; brand purple; LINE green #06C755 for every LINE button. */
+/* แพ็กโรงเรียน /school (รอบ 2: short): mobile first; brand purple; LINE green #06C755 for every LINE button. */
 .kru-school {
-  max-width: 1080px;
+  max-width: 960px;
   margin: 0 auto;
-  padding: var(--sp-5) var(--sp-4) calc(var(--sp-10) + 72px);
+  padding: var(--sp-4) var(--sp-4) calc(var(--sp-8) + 72px);
   display: grid;
-  gap: var(--sp-8);
+  gap: var(--sp-6);
   color: var(--text-body);
 }
 .kru-school h1, .kru-school h2, .kru-school h3 { color: var(--text-strong); }
 .kru-school-print-only { display: none; }
+.kru-school-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 /* LINE buttons */
 .kru-school-line { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: var(--tap-min, 44px); padding: 10px 18px; border-radius: var(--r-button, 12px); background: #06c755; color: #fff; font-weight: var(--fw-bold); text-decoration: none; line-height: 1.3; }
@@ -17,132 +18,129 @@
 .kru-school-line__logo { flex: none; padding: 2px 6px; border-radius: 6px; background: #fff; color: #06c755; font-size: 11px; font-weight: 800; letter-spacing: 0.02em; }
 .kru-school-line--lg { min-height: 52px; padding: 12px 22px; font-size: var(--fs-18); }
 .kru-school-line--block { display: flex; width: 100%; }
+.kru-school-line--sm { min-width: 52px; padding: 8px 10px; gap: 0; }
 .kru-school-line--text { background: none; color: #047a35; padding: 6px 0; }
 .kru-school-line--text:hover { background: none; color: #035d29; text-decoration: underline; }
 .kru-school-line--text .kru-school-line__logo { background: #06c755; color: #fff; }
 
 .kru-school-actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; }
 
-/* 1. hero */
-.kru-school-hero { display: grid; gap: var(--sp-5); padding: var(--sp-6) var(--sp-5); border-radius: var(--r-2xl, 24px); background: linear-gradient(135deg, var(--purple-700), var(--purple-500)); color: #fff; }
-.kru-school-hero h1 { color: #fff; font-size: clamp(1.7rem, 6vw, 2.6rem); line-height: 1.25; margin: var(--sp-3) 0 var(--sp-3); }
-.kru-school-lead { margin: 0 0 var(--sp-5); font-size: var(--fs-18); line-height: 1.6; color: #f3f0ff; }
-.kru-school-pilot { display: inline-block; padding: 6px 14px; border-radius: var(--r-pill); background: #ffc94a; color: #3d2a00; font-weight: var(--fw-bold); font-size: var(--fs-14); }
-.kru-school-hero .kru-btn--secondary { background: #fff; color: var(--purple-800); border-color: #fff; }
+/* จอ 1: hero */
+.kru-school-hero { display: grid; gap: var(--sp-4); padding: var(--sp-5) var(--sp-4); border-radius: var(--r-2xl, 24px); background: linear-gradient(135deg, var(--purple-700), var(--purple-500)); color: #fff; }
+.kru-school-hero h1 { color: #fff; font-size: clamp(1.65rem, 7vw, 2.5rem); line-height: 1.25; margin: var(--sp-3) 0 var(--sp-2); }
+.kru-school-lead { margin: 0 0 var(--sp-4); font-size: var(--fs-18); font-weight: var(--fw-semibold); color: #f3f0ff; }
+.kru-school-pilot { display: inline-block; padding: 4px 12px; border-radius: var(--r-pill); background: #ffc94a; color: #3d2a00; font-weight: var(--fw-bold); font-size: var(--fs-14); }
+.kru-school-print { min-height: var(--tap-min, 44px); padding: 0 4px; border: 0; background: none; color: #fff; font: inherit; font-weight: var(--fw-semibold); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.kru-school-print:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.kru-school-chips { list-style: none; margin: var(--sp-4) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.kru-school-chips li { padding: 4px 12px; border-radius: var(--r-pill); background: rgba(255, 255, 255, 0.16); color: #fff; font-size: var(--fs-14); font-weight: var(--fw-semibold); white-space: nowrap; }
 .kru-school-hero__qr { display: none; }
-.kru-school-qr { margin: 0; display: grid; justify-items: center; gap: 8px; padding: var(--sp-3); background: #fff; border-radius: var(--r-lg, 16px); color: var(--text-body); text-align: center; font-size: var(--fs-14); }
-.kru-school-qr span, .kru-school-qr svg { display: block; width: 148px; height: 148px; }
-.kru-school-highlights { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.kru-school-highlights li { display: grid; gap: 2px; padding: var(--sp-3); border-radius: var(--r-md); background: rgba(255, 255, 255, 0.14); text-align: center; }
-.kru-school-highlights strong { font-size: var(--fs-16); color: #fff; white-space: nowrap; }
-.kru-school-highlights span { font-size: var(--fs-13); color: #ece7ff; }
+.kru-school-qr { margin: 0; display: grid; justify-items: center; gap: 6px; padding: var(--sp-3); background: #fff; border-radius: var(--r-lg, 16px); color: var(--text-body); text-align: center; font-size: var(--fs-14); }
+.kru-school-qr span, .kru-school-qr svg { display: block; width: 140px; height: 140px; }
 
 /* sections */
-.kru-school-section h2 { font-size: var(--fs-24); margin: 0 0 var(--sp-2); color: var(--purple-800); }
-.kru-school-h3 { font-size: var(--fs-18); margin: var(--sp-5) 0 var(--sp-2); }
-.kru-school-sub { margin: 0 0 var(--sp-4); color: var(--text-muted); font-size: var(--fs-15); }
-.kru-school-note { margin: var(--sp-3) 0 0; color: var(--text-muted); font-size: var(--fs-14); }
-.kru-school-more { margin: var(--sp-3) 0 0; font-size: var(--fs-15); }
+.kru-school-section h2 { font-size: var(--fs-20); margin: 0 0 var(--sp-3); color: var(--purple-800); }
+.kru-school-note { margin: var(--sp-2) 0 0; color: var(--text-muted); font-size: var(--fs-14); }
 
-/* 2. benefits */
-.kru-school-benefits { list-style: none; margin: var(--sp-4) 0 0; padding: 0; display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
-.kru-school-benefits li { display: grid; gap: 4px; padding: var(--sp-4); border-radius: var(--r-lg, 16px); background: var(--purple-50); }
-.kru-school-benefits strong { font-size: var(--fs-16); color: var(--text-strong); }
-.kru-school-benefits span { font-size: var(--fs-14); color: var(--text-muted); }
+/* จอ 2: price list, one compact row per plan */
+.kru-school-prices { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+.kru-school-prices li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--sp-3); min-height: 56px; max-height: 64px; padding: 6px 6px 6px var(--sp-4); border: 1px solid var(--border-subtle); border-radius: var(--r-md); background: var(--surface-card); }
+.kru-school-prices li.is-featured { border: 2px solid var(--purple-600); }
+.kru-school-prices__name { display: grid; font-weight: var(--fw-semibold); color: var(--text-strong); white-space: nowrap; }
+.kru-school-prices__name em { font-style: normal; font-size: var(--fs-12); color: var(--purple-700); font-weight: var(--fw-bold); }
+.kru-school-prices__price { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.kru-school-prices__price s { color: var(--text-muted); font-size: var(--fs-14); }
+.kru-school-prices__price strong { font-size: var(--fs-24); color: var(--purple-800); }
 
-/* 3. plans */
-.kru-school-switch { display: inline-flex; gap: 4px; padding: 4px; margin-bottom: var(--sp-4); border-radius: var(--r-pill); background: var(--surface-sunken); }
-.kru-school-switch button { min-height: 40px; padding: 0 18px; border: 0; border-radius: var(--r-pill); background: none; font: inherit; font-weight: var(--fw-semibold); color: var(--text-muted); cursor: pointer; }
-.kru-school-switch button.is-on { background: var(--purple-700); color: #fff; }
-.kru-school-plans { display: grid; gap: var(--sp-4); grid-template-columns: minmax(0, 1fr); }
-.kru-school-plan { position: relative; display: grid; gap: var(--sp-2); align-content: start; padding: var(--sp-5) var(--sp-4) var(--sp-4); border: 2px solid var(--border-subtle); border-radius: var(--r-lg, 16px); background: var(--surface-card); min-width: 0; }
-.kru-school-plan.is-featured { border-color: var(--purple-600); box-shadow: var(--shadow-md); }
-.kru-school-plan__badge { justify-self: start; padding: 4px 10px; border-radius: var(--r-pill); background: var(--purple-700); color: #fff; font-size: var(--fs-13); font-weight: var(--fw-semibold); }
-.kru-school-plan h3 { margin: 0; font-size: var(--fs-18); }
-.kru-school-plan__price { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
-.kru-school-plan__price s { color: var(--text-muted); font-size: var(--fs-16); }
-.kru-school-plan__price strong { font-size: var(--fs-30); color: var(--purple-800); line-height: 1.1; }
-.kru-school-plan__price span { color: var(--text-muted); font-size: var(--fs-14); }
-.kru-school-plan__tag { margin: 0; justify-self: start; padding: 2px 8px; border-radius: var(--r-pill); background: #fff3cf; color: #6b4a00; font-size: var(--fs-13); font-weight: var(--fw-semibold); }
-.kru-school-plan__each { margin: 0 0 var(--sp-2); color: var(--text-body); font-size: var(--fs-15); }
-.kru-school-plan .kru-school-line { margin-top: auto; padding: 10px 12px; gap: 8px; font-size: var(--fs-15); }
-.kru-school-plan .kru-school-line > span:last-child { white-space: nowrap; }
+/* จอ 2: benefits as a 3×2 icon grid */
+.kru-school-icons { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); }
+.kru-school-icons li { display: grid; justify-items: center; gap: 2px; padding: var(--sp-3) 4px; border-radius: var(--r-md); background: var(--purple-50); text-align: center; font-size: var(--fs-14); font-weight: var(--fw-semibold); color: var(--text-strong); line-height: 1.3; }
+.kru-school-icons li span, .kru-school-flow li span { font-size: 26px; line-height: 1.2; }
 
-/* 4. steps */
-.kru-school-steps { list-style: none; counter-reset: step; margin: var(--sp-4) 0 0; padding: 0; display: grid; gap: var(--sp-3); }
-.kru-school-steps li { counter-increment: step; display: grid; grid-template-columns: 32px 1fr; gap: var(--sp-3); align-items: start; font-size: var(--fs-16); line-height: 1.5; }
-.kru-school-steps li::before { content: counter(step); width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--purple-700); color: #fff; font-weight: var(--fw-bold); }
-.kru-school-docs { margin: 0 0 4px; font-weight: var(--fw-semibold); }
+/* จอ 3: steps as a flow; 2×2 on phones, one row with arrows when wider */
+.kru-school-flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); counter-reset: flow; }
+.kru-school-flow li { position: relative; counter-increment: flow; display: grid; justify-items: center; gap: 2px; padding: var(--sp-3) 4px; border: 1px solid var(--border-subtle); border-radius: var(--r-md); background: var(--surface-card); text-align: center; font-size: var(--fs-14); font-weight: var(--fw-semibold); color: var(--text-strong); line-height: 1.3; }
+.kru-school-flow li::before { content: counter(flow); position: absolute; top: 6px; left: 8px; font-size: var(--fs-12); color: var(--purple-700); font-weight: var(--fw-bold); }
 
-/* 5. principal */
-.kru-school-principal { display: grid; gap: var(--sp-4); }
-.kru-school-principal__box { padding: var(--sp-4); border-radius: var(--r-lg, 16px); border: 1px solid var(--border-subtle); background: var(--surface-card); }
-.kru-school-principal__text { margin: 0 0 var(--sp-4); padding: var(--sp-4); border-radius: var(--r-md); background: var(--surface-sunken); white-space: pre-line; line-height: 1.7; font-size: var(--fs-15); }
-.kru-school-paid { padding: var(--sp-4); border-radius: var(--r-lg, 16px); background: #fff6df; display: grid; gap: var(--sp-2); align-content: start; }
-.kru-school-paid strong { font-size: var(--fs-18); color: var(--text-strong); }
-.kru-school-paid p { margin: 0; line-height: 1.6; }
+/* จอ 3: principal buttons */
+.kru-school-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
+.kru-school-pair > * { min-height: 48px; padding: 8px 10px; font-size: var(--fs-15); }
 
-/* 6. conditions */
-.kru-school-list { list-style: disc; margin: var(--sp-3) 0 0; padding-left: 1.3em; display: grid; gap: var(--sp-2); line-height: 1.6; }
-
-/* 7. FAQ */
-.kru-school-faq { display: grid; gap: var(--sp-2); margin-top: var(--sp-3); }
-.kru-school-faq details { border: 1px solid var(--border-subtle); border-radius: var(--r-md); background: var(--surface-card); }
-.kru-school-faq summary { min-height: var(--tap-min, 44px); display: flex; align-items: center; padding: var(--sp-3) var(--sp-4); font-weight: var(--fw-semibold); cursor: pointer; }
-.kru-school-faq details p { margin: 0; padding: 0 var(--sp-4) var(--sp-4); line-height: 1.6; }
-.kru-school-faq__more { margin: var(--sp-3) 0 0; }
-
-/* 8. contact */
-.kru-school-contact { display: grid; gap: var(--sp-4); padding: var(--sp-5); border-radius: var(--r-2xl, 24px); background: var(--purple-50); }
-.kru-school-contact .kru-school-actions .kru-btn { min-height: 52px; }
+/* the one accordion at the end */
+.kru-school-details { border: 1px solid var(--border-subtle); border-radius: var(--r-lg, 16px); background: var(--surface-card); }
+.kru-school-details > summary { min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); list-style: none; padding: var(--sp-3) var(--sp-4); font-weight: var(--fw-bold); color: var(--purple-800); cursor: pointer; }
+.kru-school-details > summary::-webkit-details-marker { display: none; }
+.kru-school-details > summary::after { content: "▾"; font-size: 20px; transition: transform 0.2s; }
+.kru-school-details[open] > summary::after { transform: rotate(180deg); }
+.kru-school-details__body { display: grid; gap: var(--sp-5); padding: 0 var(--sp-4) var(--sp-5); }
+.kru-school-details__body h3 { margin: 0 0 var(--sp-2); font-size: var(--fs-18); }
+.kru-school-details__body p { margin: 0; line-height: 1.6; }
+.kru-school-list { list-style: disc; margin: 0; padding-left: 1.3em; display: grid; gap: 4px; line-height: 1.6; }
+.kru-school-list--num { list-style: decimal; }
+.kru-school-table { width: 100%; border-collapse: collapse; font-size: var(--fs-14); }
+.kru-school-table th, .kru-school-table td { padding: 6px 6px; border-bottom: 1px solid var(--border-subtle); text-align: right; }
+.kru-school-table th:first-child { text-align: left; }
+.kru-school-faq { margin: 0; display: grid; gap: var(--sp-3); }
+.kru-school-faq dt { font-weight: var(--fw-semibold); color: var(--text-strong); }
+.kru-school-faq dd { margin: 0; line-height: 1.6; }
+.kru-school-contact { display: grid; gap: var(--sp-3); padding: var(--sp-4); border-radius: var(--r-lg, 16px); background: var(--purple-50); }
 
 /* sticky LINE bar on phones */
 .kru-school-sticky { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, 0.96); border-top: 1px solid var(--border-subtle); box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08); }
 
 @media (min-width: 640px) {
-  .kru-school-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .kru-school-principal { grid-template-columns: 2fr 1fr; }
+  .kru-school-flow { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-5); }
+  .kru-school-flow li + li::after { content: "→"; position: absolute; left: calc(-1 * var(--sp-5)); top: 50%; width: var(--sp-5); transform: translateY(-50%); text-align: center; color: var(--purple-600); font-weight: var(--fw-bold); }
+  .kru-school-pair { max-width: 560px; }
+}
+
+/* QR only where a second device can scan it (never on the phone itself) */
+@media (min-width: 768px) {
+  .kru-school-hero { grid-template-columns: 1fr auto; align-items: center; padding: var(--sp-7); }
+  .kru-school-hero__qr { display: block; }
+  .kru-school-prices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (min-width: 900px) {
-  .kru-school { padding: var(--sp-7) var(--sp-5) var(--sp-10); }
-  .kru-school-hero { grid-template-columns: 1fr auto; align-items: center; padding: var(--sp-8); }
-  .kru-school-hero__qr { display: block; }
-  .kru-school-highlights strong { font-size: var(--fs-18); }
-  .kru-school-benefits { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .kru-school-highlights { grid-column: 1 / -1; }
-  .kru-school-plans { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .kru-school { padding: var(--sp-6) var(--sp-5) var(--sp-10); }
+  .kru-school-icons { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .kru-school-sticky { display: none; }
 }
 
-/* the A4 sheet for the principal */
+/* the A4 sheet for the principal: every detail open, no buttons */
 @media print {
   @page { size: A4; margin: 12mm; }
   html, body { background: #fff !important; }
-  .kru-school-noprint, .kru-school-faq, .kru-school-switch, .kru-school-sticky { display: none !important; }
+  .kru-school-noprint, .kru-school-sticky, .kru-school-line, .kru-school-print, .kru-school-pair { display: none !important; }
   .kru-school-print-only { display: block; }
-  table.kru-school-print-only { display: table; }
-  .kru-school { max-width: none; padding: 0; gap: 14px; font-size: 11pt; }
-  .kru-school-hero { padding: 14px 18px; gap: 8px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .kru-school { max-width: none; padding: 0; gap: 12px; font-size: 10.5pt; }
+  .kru-school-hero { padding: 12px 16px; gap: 6px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .kru-school-hero h1 { font-size: 20pt; margin: 4px 0; }
-  .kru-school-lead { font-size: 11pt; margin: 0; }
+  .kru-school-lead { font-size: 12pt; margin: 0; }
   .kru-school-brand { margin: 0; font-size: 9pt; color: #ece7ff; }
-  .kru-school-section h2 { font-size: 14pt; margin-bottom: 6px; }
-  .kru-school-sub, .kru-school-note { font-size: 9.5pt; margin: 0 0 4px; }
-  .kru-school-benefits { grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 4px; }
-  .kru-school-benefits li { padding: 6px 10px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .kru-school-benefits strong { font-size: 10.5pt; }
-  .kru-school-benefits span { font-size: 9pt; }
-  .kru-school-table { width: 100%; border-collapse: collapse; font-size: 10.5pt; }
-  .kru-school-table th, .kru-school-table td { padding: 5px 8px; border-bottom: 1px solid #ddd; text-align: right; }
-  .kru-school-table th:first-child { text-align: left; }
-  .kru-school-steps { gap: 4px; margin-top: 4px; }
-  .kru-school-steps li { font-size: 10.5pt; grid-template-columns: 22px 1fr; }
-  .kru-school-steps li::before { width: 22px; height: 22px; font-size: 9pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .kru-school-h3 { font-size: 11pt; margin: 8px 0 2px; }
-  .kru-school-list { gap: 2px; font-size: 10.5pt; }
-  .kru-school-contact { grid-template-columns: 1fr auto; align-items: center; padding: 12px 16px; break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .kru-school-chips { margin-top: 6px; }
+  .kru-school-chips li, .kru-school-icons li { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .kru-school-section h2 { font-size: 13pt; margin-bottom: 6px; }
+  .kru-school-prices { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .kru-school-prices li { min-height: 0; padding: 6px 10px; grid-template-columns: 1fr auto; }
+  .kru-school-icons { grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .kru-school-icons li, .kru-school-flow li { padding: 6px 2px; font-size: 9.5pt; }
+  .kru-school-icons li span, .kru-school-flow li span { font-size: 16pt; }
+  .kru-school-flow { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .kru-school-flow li + li::after { display: none; }
+  /* open the accordion even if the print started without beforeprint */
+  .kru-school-details { border: 0; }
+  .kru-school-details > summary { display: none; }
+  .kru-school-details::details-content { content-visibility: visible; display: block; }
+  .kru-school-details__body { padding: 0; gap: 10px; }
+  .kru-school-details__body h3 { font-size: 12pt; margin-bottom: 4px; }
+  .kru-school-details__body section { break-inside: avoid; }
+  .kru-school-list, .kru-school-faq { gap: 2px; font-size: 10pt; line-height: 1.45; }
+  .kru-school-faq { grid-template-columns: 1fr 1fr; column-gap: 16px; row-gap: 6px; }
+  .kru-school-table { font-size: 10pt; }
+  .kru-school-note { font-size: 9.5pt; }
+  .kru-school-contact { grid-template-columns: 1fr auto; align-items: center; padding: 10px 14px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .kru-school-qr { padding: 0; background: none; font-size: 9pt; }
-  .kru-school-qr span, .kru-school-qr svg { width: 110px; height: 110px; }
+  .kru-school-qr span, .kru-school-qr svg { width: 100px; height: 100px; }
   .kru-school-section { break-inside: avoid; }
 }

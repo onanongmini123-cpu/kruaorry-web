@@ -126,19 +126,65 @@ describe("the /school page", () => {
     expect(metadata.openGraph).toMatchObject({ locale: "th_TH", url: "/school" });
   });
 
-  it("shows the pilot badge, the switch and the pilot prices while the pilot is open", () => {
+  it("shows the short hero and both prices side by side while the pilot is open", () => {
     const html = render(true);
+    const text = textOf(html);
     expect(SCHOOL_PILOT_OPEN).toBe(true);
-    expect(html).toContain("ราคานำร่อง 3 โรงเรียนแรก หรือถึง 31 มี.ค. 2570");
-    expect(html).toContain("role=\"radiogroup\"");
-    expect(html).toContain("4,990");
-    expect(textOf(html)).toContain("เฉลี่ยคนละ 499 บาท/ปี");
+    expect(text).toContain("ราคานำร่อง ถึง 31 มี.ค. 70");
+    expect(text).toContain("ครูทั้งโรงเรียน ใช้ Pro ทั้งปี");
+    expect(text).toContain("เริ่ม 4,990 บาท/ปี · ไม่ต้องบวก VAT");
+    expect(text).toContain("รายคน 699 บาท/ปี · ยืนราคา 30 วัน");
+    // no price switch any more: the regular price is struck through next to the pilot price
+    expect(html).not.toContain("role=\"radiogroup\"");
+    for (const plan of SCHOOL_PLANS) expect(html).toMatch(new RegExp(`<s[^>]*>${plan.regular.toLocaleString("en-US")}</s><strong>${plan.pilot.toLocaleString("en-US")}</strong>`));
+    expect(text).toContain("ยอดนิยม");
   });
 
-  it("drops every pilot price, the badge and the switch when the pilot is closed", () => {
+  it("keeps every detail, but only inside the one accordion, closed at first", () => {
+    const html = render(true);
+    const at = html.indexOf("<details");
+    expect(html.match(/<details/g)).toHaveLength(1);
+    expect(html.slice(at, html.indexOf(">", at))).not.toContain(" open");
+    const before = textOf(html.slice(0, at));
+    const inside = textOf(html.slice(at));
+    expect(inside).toContain("รายละเอียด & คำถามที่พบบ่อย");
+    for (const line of [
+      "เฉลี่ยคนละ 499 บาท/ปี", "เฉลี่ยคนละ 396 บาท/ปี", "เฉลี่ยคนละ 338 บาท/ปี",
+      "สมัครรายคน 699 บาท/คน/ปี · ราคาสุทธิ ไม่ต้องบวก VAT · ใบเสนอราคายืนราคา 30 วัน",
+      "3 โรงเรียนแรก หรือถึง 31 มี.ค. 2570",
+      "ใบเสร็จรับเงิน", "ใบงานและสื่อการสอน by ครูอรรี่",
+      "หมดอายุแล้วไม่ต่อ บัญชีกลับเป็นสมาชิกฟรี ผลงานไม่หาย",
+      "จ่าย Teacher Pro เองไปแล้ว?",
+      "หักภาษี ณ ที่จ่ายได้ไหม", "นักเรียนเล่นพร้อมกันสูงสุด 60 คน",
+    ]) {
+      expect(inside, line).toContain(line);
+      expect(before, line).not.toContain(line);
+    }
+    // the screens above the accordion: short names only, no per-teacher average, no long text
+    expect(before).not.toContain("เฉลี่ยคนละ");
+    expect(before).not.toContain("ดูตัวอย่างได้ที่");
+    expect(before).not.toContain("เรียน ท่าน ผอ.");
+    for (const short of ["เกม+สื่อ Pro", "สร้างเกมเอง", "เกมแข่งสด", "การบ้านออนไลน์", "แบ่งปันในโรงเรียน", "ไวท์บอร์ดครู", "ใบสั่งซื้อ", "เปิดสิทธิ์ 2 วัน", "ชำระภายใน 30 วัน", "ขั้นตอนจัดซื้อ"]) {
+      expect(before, short).toContain(short);
+    }
+  });
+
+  it("opens the accordion for printing and hides the buttons on paper", () => {
+    const client = read("src/app/school/SchoolClient.tsx");
+    expect(client).toContain("\"beforeprint\"");
+    expect(client).toMatch(/openAllDetails\(\); window\.print\(\)/);
+    const css = read("src/app/school/school.css");
+    const print = css.slice(css.indexOf("@media print"));
+    expect(print).toContain("::details-content");
+    expect(print).toMatch(/\.kru-school-sticky[^{]*\{ display: none !important; \}/);
+    expect(print).toContain(".kru-school-line");
+  });
+
+  it("drops every pilot price, the badge and the strike-through when the pilot is closed", () => {
     const html = render(false);
     expect(html).not.toContain("ราคานำร่อง");
-    expect(html).not.toContain("role=\"radiogroup\"");
+    expect(html).not.toContain("<s ");
+    expect(textOf(html)).toContain("เริ่ม 6,900 บาท/ปี · ไม่ต้องบวก VAT");
     for (const plan of SCHOOL_PLANS) {
       expect(hasPrice(html, plan.pilot), String(plan.pilot)).toBe(false);
       expect(hasPrice(html, plan.regular), String(plan.regular)).toBe(true);
@@ -173,7 +219,6 @@ describe("the /school page", () => {
       const html = render(pilotOpen);
       for (const href of hrefs(html)) {
         const ok = /^https:\/\/line\.me\/R\/(oaMessage\/@202btsbl\/\?text=|share\?text=|ti\/p\/@202btsbl$)/.test(href)
-          || href.startsWith("https://lin.ee/")
           || href.startsWith("mailto:hello@kruaorry.com")
           || ["/", "/games", "/whiteboard", "/membership", "/resources"].includes(href);
         expect(ok, href).toBe(true);
