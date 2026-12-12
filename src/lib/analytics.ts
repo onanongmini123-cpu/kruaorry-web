@@ -60,6 +60,8 @@ export type AnalyticsEventName =
   | "school_feature_preview"
   // การ์ดแพ็กโรงเรียนใต้ Teacher Pro: placement pricing | membership_wizard
   | "school_cta_click"
+  // /school รอบ 5: which kind of buyer a teacher picked (segment public | private | tutor)
+  | "school_segment_select"
   // การ์ดถามโรงเรียนในพื้นที่สมาชิก: only that it was shown / saved / put off — never the school.
   | "school_prompt_shown"
   | "school_prompt_saved"
@@ -122,6 +124,8 @@ export const ALLOWED_PROPERTIES = new Set([
   // school pack previews (รอบ 3): feature (games | create | live | homework | share | whiteboard);
   // a preview's LINE button reports placement preview_<feature>
   "feature",
+  // school pack รอบ 5: segment (public | private | tutor) on school_segment_select and every school_line_click
+  "segment",
 ]);
 
 const MAX_STRING = 80;

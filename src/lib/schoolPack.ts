@@ -157,7 +157,7 @@ export function planQuoteMessage(plan: SchoolPlan, kind: PriceKind, pilotOpen = 
 export function fillQuoteFields(message: string, school: { name: string; province: string } | null): string {
   if (!school?.name) return message;
   const clean = (v: string) => v.replace(/\s+/g, " ").trim();
-  let out = message.replace(/^ชื่อโรงเรียน:$/m, `ชื่อโรงเรียน: ${clean(school.name)}`);
+  let out = message.replace(/^(ชื่อโรงเรียน|ชื่อสถาบัน):$/m, (_, label: string) => `${label}: ${clean(school.name)}`);
   if (school.province) out = out.replace(/^จังหวัด:$/m, `จังหวัด: ${clean(school.province)}`);
   return out;
 }
@@ -173,8 +173,70 @@ export function fillQuoteHref(href: string, school: { name: string; province: st
   } catch {
     return href;
   }
-  if (!/^ชื่อโรงเรียน:$/m.test(text)) return href;
+  if (!/^(ชื่อโรงเรียน|ชื่อสถาบัน):$/m.test(text)) return href;
   return lineOaMessageUrl(fillQuoteFields(text, school));
+}
+
+/* ---------- รอบ 5: who is buying (โรงเรียนรัฐ / โรงเรียนเอกชน / สถาบันกวดวิชา) ---------- */
+
+/** Same prices for all three; only the buying steps and the quote message differ. รัฐ is the default. */
+export type SchoolSegment = "public" | "private" | "tutor";
+export const SCHOOL_SEGMENTS: readonly { id: SchoolSegment; label: string }[] = [
+  { id: "public", label: "โรงเรียนรัฐ" },
+  { id: "private", label: "โรงเรียนเอกชน" },
+  { id: "tutor", label: "สถาบันกวดวิชา" },
+];
+export const DEFAULT_SCHOOL_SEGMENT: SchoolSegment = "public";
+
+/** `?type=private` / `?type=tutor` pick that chip; anything else is โรงเรียนรัฐ. */
+export function parseSchoolSegment(search: string | null | undefined): SchoolSegment {
+  const type = new URLSearchParams(search ?? "").get("type");
+  return type === "private" || type === "tutor" ? type : DEFAULT_SCHOOL_SEGMENT;
+}
+
+/** The address for a segment: /school, /school?type=private, /school?type=tutor. */
+export function schoolSegmentPath(segment: SchoolSegment): string {
+  return segment === DEFAULT_SCHOOL_SEGMENT ? SCHOOL_PATH : `${SCHOOL_PATH}?type=${segment}`;
+}
+
+type SchoolStep = { icon: string; short: string; detail: string };
+
+const PREPAID_STEPS: readonly SchoolStep[] = [
+  { icon: "📄", short: "ใบเสนอราคา", detail: "ขอใบเสนอราคา (ยืนราคา 30 วัน) ได้ภายใน 1 วันทำการ" },
+  { icon: "🏦", short: "โอนเงิน", detail: "โอนเงินตามใบเสนอราคา พร้อมส่งรายชื่ออีเมลครู (ครูสมัครบัญชีฟรีก่อน)" },
+  { icon: "🔓", short: "เปิดสิทธิ์ภายใน 1 วันทำการ", detail: "เปิดสิทธิ์ให้ครูภายใน 1 วันทำการหลังได้รับเงิน รับใบเสร็จในนามร้าน" },
+];
+
+/** The buying steps for a segment (รัฐ: the 4 steps, ใช้ก่อน จ่ายทีหลัง · เอกชน/กวดวิชา: 3 steps, โอนแล้วเปิดสิทธิ์). */
+export function schoolSteps(segment: SchoolSegment): readonly SchoolStep[] {
+  return segment === "public" ? SCHOOL_TEXT.steps : PREPAID_STEPS;
+}
+
+export function schoolStepsDetailTitle(segment: SchoolSegment): string {
+  return segment === "public" ? SCHOOL_TEXT.stepsDetailTitle : "ขั้นตอนโดยละเอียด (โอนแล้วเปิดสิทธิ์)";
+}
+
+/**
+ * The quote message for a segment. เอกชน: "(โรงเรียนเอกชน)" at the end of the first line.
+ * กวดวิชา: "ชื่อสถาบัน:" and "จำนวนติวเตอร์:". Messages without the quote fields stay as they are.
+ */
+export function segmentQuoteMessage(message: string, segment: SchoolSegment): string {
+  if (segment === "public" || !/^ชื่อโรงเรียน:$/m.test(message)) return message;
+  if (segment === "private") return message.replace(/^([^\n]*)/, "$1 (โรงเรียนเอกชน)");
+  return message.replace(/^ชื่อโรงเรียน:$/m, "ชื่อสถาบัน:").replace(/^จำนวนครู:$/m, "จำนวนติวเตอร์:");
+}
+
+/** segmentQuoteMessage for a LINE OA link; other links are returned as they are. */
+export function segmentQuoteHref(href: string, segment: SchoolSegment): string {
+  if (segment === "public" || !href.startsWith(OA_MESSAGE_PREFIX)) return href;
+  let text: string;
+  try {
+    text = decodeURIComponent(href.slice(OA_MESSAGE_PREFIX.length));
+  } catch {
+    return href;
+  }
+  const next = segmentQuoteMessage(text, segment);
+  return next === text ? href : lineOaMessageUrl(next);
 }
 
 export const SCHOOL_MAIL_SUBJECT = "ขอใบเสนอราคาแพ็กโรงเรียน KruAorry";
@@ -269,6 +331,8 @@ export const SCHOOL_TEXT = {
     { q: "หักภาษี ณ ที่จ่ายได้ไหม", a: "ได้ ยอดตั้งแต่ 10,000 บาทหัก 1% และออกหนังสือรับรองในนามผู้ประกอบการ" },
     { q: "ครูที่จ่ายรายคนแล้วเสียเปรียบไหม", a: "ไม่เสียเปรียบ ย้ายเข้าแพ็กโรงเรียนได้ และต่อเวลาที่เหลือให้" },
     { q: "ลองก่อนได้ไหม", a: "ได้ ครูแต่ละคนทดลอง Teacher Pro ฟรี 7 วัน ไม่ตัดเงินอัตโนมัติ" },
+    { q: "โรงเรียนเอกชน / สถาบันกวดวิชาซื้อได้ไหม", a: "ได้ ราคาเดียวกัน โอนแล้วเปิดสิทธิ์ภายใน 1 วันทำการ" },
+    { q: "สถาบันกวดวิชานำใบงานไปทำชีทได้ไหม", a: "ใช้สอนและแจกนักเรียนของสถาบันได้ · ห้ามขายแยก ห้ามรวมเล่มขาย ห้ามลบโลโก้ KruAorry · ห้ามส่งต่อนอกสถาบัน" },
   ],
   faqMore: "มีคำถามอื่น ถามครูอรรี่ทาง LINE",
   contactTitle: "ติดต่อขอใบเสนอราคา",

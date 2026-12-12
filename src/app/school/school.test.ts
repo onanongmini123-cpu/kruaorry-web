@@ -30,6 +30,13 @@ import {
   SCHOOL_TEXT,
   featurePreviewSrc,
   schoolMailto,
+  SCHOOL_SEGMENTS,
+  fillQuoteFields,
+  fillQuoteHref,
+  parseSchoolSegment,
+  schoolSteps,
+  segmentQuoteHref,
+  segmentQuoteMessage,
 } from "@/lib/schoolPack";
 import { SOCIAL_LINKS } from "@/lib/socialLinks";
 import { sanitizeProperties } from "@/lib/analytics";
@@ -43,6 +50,12 @@ const root = join(__dirname, "..", "..", "..");
 const read = (path: string) => readFileSync(join(root, path), "utf8");
 
 const render = (pilotOpen: boolean) => renderToStaticMarkup(React.createElement(SchoolPackView, { pilotOpen, qrSvg: "<svg data-qr></svg>" }));
+/** The selector list of the rule in @media print that sets display: none !important. */
+const printHidden = (css: string) => {
+  const print = css.slice(css.indexOf("@media print"));
+  const end = print.indexOf("{ display: none !important; }");
+  return print.slice(print.lastIndexOf("}", end) + 1, end);
+};
 const decode = (html: string) => html.replace(/&amp;/g, "&").replace(/&quot;/g, "\"").replace(/&#x27;/g, "'");
 const hrefs = (html: string) => [...html.matchAll(/href="([^"]*)"/g)].map((m) => decode(m[1]));
 /** Each link's address and the events it reports (read before un-escaping the attributes). */
@@ -149,7 +162,8 @@ describe("the /school page", () => {
     const at = html.indexOf("<details");
     expect(html.match(/<details/g)).toHaveLength(1);
     expect(html.slice(at, html.indexOf(">", at))).not.toContain(" open");
-    const before = textOf(html.slice(0, at));
+    // the paper-only price table (hidden on screen) is checked in its own test below
+    const before = textOf(html.slice(0, at).replace(/<section[^>]*kru-school-average--print[\s\S]*?<\/section>/, ""));
     const inside = textOf(html.slice(at));
     expect(inside).toContain("รายละเอียด & คำถามที่พบบ่อย");
     for (const line of [
@@ -171,6 +185,59 @@ describe("the /school page", () => {
     for (const short of ["เกม+สื่อ Pro", "สร้างเกมเอง", "เกมแข่งสด", "การบ้านออนไลน์", "แบ่งปันในโรงเรียน", "ไวท์บอร์ดครู", "ใบสั่งซื้อ", "เปิดสิทธิ์ 2 วัน", "ชำระภายใน 30 วัน", "ขั้นตอนจัดซื้อ"]) {
       expect(before, short).toContain(short);
     }
+  });
+
+  it("on paper: the whole price table comes right after the heading, kept on one page, in at most 2 A4 pages", () => {
+    const html = render(true);
+    const printTable = html.indexOf("kru-school-average--print");
+    expect(printTable).toBeGreaterThan(html.indexOf("<h1"));
+    expect(printTable).toBeLessThan(html.indexOf('id="school-plans"'));
+    const copy = html.slice(printTable, html.indexOf("</section>", printTable));
+    expect(html.slice(html.lastIndexOf("<section", printTable), printTable)).toContain("kru-school-print-only");
+    for (const plan of SCHOOL_PLANS) expect(hasPrice(copy, plan.pilot), String(plan.pilot)).toBe(true);
+    expect(textOf(copy)).toContain("ใบเสนอราคายืนราคา 30 วัน");
+    const css = read("src/app/school/school.css");
+    const print = css.slice(css.indexOf("@media print"));
+    expect(print).toContain("@page { size: A4 portrait; margin: 12mm 12mm 14mm; }");
+    expect(print).toContain(".kru-school-table thead { display: table-header-group; }");
+    expect(print).toContain("orphans: 3; widows: 3;");
+    expect(print).toContain("width: 28mm; height: 28mm;");
+    expect(print).toMatch(/\.kru-school-page2 \{ break-before: page; page-break-before: always; \}/);
+    // Safari: break-inside works on plain blocks only, and break-after on headings is ignored
+    expect(print).toContain(".print-keep { display: block; break-inside: avoid; page-break-inside: avoid; }");
+    expect(print).toMatch(/\.kru-school, \.kru-school-details, \.kru-school-details__body, \.kru-school-faq, \.kru-school-faq > div \{ display: block !important; \}/);
+  });
+
+  it("on paper every heading sits inside one .print-keep wrapper with its content", () => {
+    const html = render(true);
+    // the nearest element above the heading that carries print-keep must be inside the heading's own section
+    const keep = (id: string) => {
+      const h = html.indexOf(`id="${id}"`);
+      const section = html.lastIndexOf("<section", h);
+      const at = html.lastIndexOf("print-keep", h);
+      return at > section ? "print-keep" : html.slice(section, html.indexOf(">", section));
+    };
+    for (const id of ["school-p-average", "school-d-benefits", "school-d-steps", "school-d-docs", "school-d-conditions", "school-d-paid", "school-contact", "school-d-faq"]) {
+      expect(keep(id), id).toContain("print-keep");
+    }
+    // the FAQ heading travels with the first question; every question with its answer
+    const faq = html.slice(html.indexOf('id="school-d-faq"'), html.indexOf('id="school-contact"'));
+    expect(faq.match(/<div class="print-keep"><dt>/g)).toHaveLength(SCHOOL_TEXT.faq.length);
+    expect(html.indexOf("<dt>", html.indexOf('id="school-d-faq"'))).toBeLessThan(html.indexOf("</div>", html.indexOf('id="school-d-faq"')));
+  });
+
+  it("hides the icon grid, the step icons, the chips and the principal part on paper by their own classes", () => {
+    const html = render(true);
+    const hidden = printHidden(read("src/app/school/school.css"));
+    for (const cls of ["kru-school-icons", "kru-school-flow", "kru-school-segments", "kru-school-benefits", "kru-school-steps", "kru-school-sticky", "kru-school-preview", "kru-school-plans"]) {
+      expect(hidden, cls).toContain(`.${cls}`);
+    }
+    expect(hidden).toContain(".kru-school button");
+    expect(html).toMatch(/class="kru-school-section kru-school-benefits"/);
+    expect(html).toMatch(/class="kru-school-section kru-school-steps"/);
+    expect(html).toMatch(/<ul class="kru-school-icons"/);
+    expect(html).toMatch(/<ol class="kru-school-flow"/);
+    expect(html).toMatch(/class="kru-school-section kru-school-noprint" aria-labelledby="school-principal"/);
   });
 
   it("opens the accordion for printing and hides the buttons on paper", () => {
@@ -303,7 +370,7 @@ describe("the /school page", () => {
   it("hides the preview on paper and the sticky LINE bar while a preview is open", () => {
     const css = read("src/app/school/school.css");
     expect(css).toContain("html.kru-school-preview-open .kru-school-sticky { display: none; }");
-    expect(css.slice(css.indexOf("@media print"))).toContain(".kru-school-preview { display: none !important; }");
+    expect(printHidden(css)).toContain(".kru-school-preview");
   });
 
   it("describes the four plans as offers in THB from the site's Organization", () => {
@@ -379,5 +446,67 @@ describe("school-pack card numbers (from schoolPack.ts)", () => {
     expect(jsx).not.toMatch(/\b(338|499|699|4,?990|6,?990|2,?000|5[12])\b/);
     expect(card).toContain('trackEvent("school_cta_click", { placement })');
     expect(sanitizeProperties({ placement: "membership_wizard" })).toEqual({ placement: "membership_wizard" });
+  });
+});
+
+describe("/school รอบ 5: โรงเรียนรัฐ / เอกชน / สถาบันกวดวิชา", () => {
+  it("reads ?type= and falls back to โรงเรียนรัฐ", () => {
+    expect(parseSchoolSegment("")).toBe("public");
+    expect(parseSchoolSegment("?type=private")).toBe("private");
+    expect(parseSchoolSegment("?type=tutor&x=1")).toBe("tutor");
+    expect(parseSchoolSegment("?type=bogus")).toBe("public");
+    expect(SCHOOL_SEGMENTS.map((s) => s.label)).toEqual(["โรงเรียนรัฐ", "โรงเรียนเอกชน", "สถาบันกวดวิชา"]);
+  });
+
+  it("รัฐ keeps the 4 steps; เอกชน and กวดวิชา get the 3 prepaid steps", () => {
+    expect(schoolSteps("public").map((s) => s.short)).toEqual(["ใบเสนอราคา", "ใบสั่งซื้อ", "เปิดสิทธิ์ 2 วัน", "ชำระภายใน 30 วัน"]);
+    for (const seg of ["private", "tutor"] as const) {
+      expect(schoolSteps(seg).map((s) => s.short)).toEqual(["ใบเสนอราคา", "โอนเงิน", "เปิดสิทธิ์ภายใน 1 วันทำการ"]);
+    }
+  });
+
+  it("changes the quote message per chip and still fills the member's school", () => {
+    expect(segmentQuoteMessage(QUOTE_MESSAGE, "public")).toBe(QUOTE_MESSAGE);
+    const priv = segmentQuoteMessage(QUOTE_MESSAGE, "private");
+    expect(priv.split("\n")[0]).toBe("ขอใบเสนอราคาแพ็กโรงเรียน KruAorry (โรงเรียนเอกชน)");
+    expect(priv.split("\n").slice(1).join("\n")).toBe(QUOTE_MESSAGE.split("\n").slice(1).join("\n"));
+    const tutor = segmentQuoteMessage(QUOTE_MESSAGE, "tutor");
+    expect(tutor).toContain("\nชื่อสถาบัน:\n");
+    expect(tutor).toContain("\nจำนวนติวเตอร์:");
+    expect(tutor).not.toContain("ชื่อโรงเรียน:");
+    const plan = segmentQuoteMessage(planQuoteMessage(SCHOOL_PLANS[0], "pilot", true), "private");
+    expect(plan.split("\n")[0]).toMatch(/\(โรงเรียนเอกชน\)$/);
+    expect(segmentQuoteMessage(QUESTION_MESSAGE, "tutor")).toBe(QUESTION_MESSAGE);
+    const school = { name: "สถาบันทดสอบ", province: "เลย" };
+    expect(fillQuoteFields(tutor, school)).toContain("ชื่อสถาบัน: สถาบันทดสอบ\nจังหวัด: เลย\nจำนวนติวเตอร์:");
+    expect(fillQuoteFields(priv, school)).toContain("ชื่อโรงเรียน: สถาบันทดสอบ\nจังหวัด: เลย");
+    const href = segmentQuoteHref(lineOaMessageUrl(QUOTE_MESSAGE), "tutor");
+    expect(href).toBe(lineOaMessageUrl(tutor));
+    expect(fillQuoteHref(href, school)).toBe(lineOaMessageUrl(fillQuoteFields(tutor, school)));
+    expect(segmentQuoteHref(lineShareUrl(QUOTE_MESSAGE), "tutor")).toBe(lineShareUrl(QUOTE_MESSAGE));
+  });
+
+  it("starts on โรงเรียนรัฐ with three chips above the steps, hidden on paper", () => {
+    const html = render(true);
+    const chips = html.slice(html.indexOf("kru-school-segments"), html.indexOf("</div>", html.indexOf("kru-school-segments")));
+    expect(html.slice(html.lastIndexOf("<div", html.indexOf("kru-school-segments")), html.indexOf("kru-school-segments") + 40)).toContain("kru-school-noprint");
+    expect(chips.match(/aria-pressed="true"/g)).toHaveLength(1);
+    expect(chips).toMatch(/aria-pressed="true"[^>]*>โรงเรียนรัฐ</);
+    expect(html.indexOf("kru-school-segments")).toBeGreaterThan(html.indexOf('id="school-steps"'));
+    expect(textOf(html)).toContain("ชำระภายใน 30 วัน");
+    // every LINE click carries the segment
+    for (const link of lineLinks(html)) expect(link.events[0].properties.segment).toBe("public");
+    expect(hrefs(html).some((h) => h.startsWith("tel:"))).toBe(false);
+  });
+
+  it("adds the two FAQ items and reports the chip with school_segment_select", () => {
+    const html = textOf(render(true));
+    expect(html).toContain("โรงเรียนเอกชน / สถาบันกวดวิชาซื้อได้ไหม");
+    expect(html).toContain("ได้ ราคาเดียวกัน โอนแล้วเปิดสิทธิ์ภายใน 1 วันทำการ");
+    expect(html).toContain("สถาบันกวดวิชานำใบงานไปทำชีทได้ไหม");
+    expect(html).toContain("ห้ามลบโลโก้ KruAorry");
+    expect(sanitizeProperties({ segment: "tutor" })).toEqual({ segment: "tutor" });
+    const source = read("src/app/school/SchoolSegment.tsx");
+    expect(source).toContain('trackEvent("school_segment_select", { segment: next })');
   });
 });
