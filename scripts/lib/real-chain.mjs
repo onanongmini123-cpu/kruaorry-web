@@ -5,6 +5,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
+import { pg_trgm } from "@electric-sql/pglite/contrib/pg_trgm";
 
 const MIGRATIONS = new URL("../../supabase/migrations/", import.meta.url);
 const ROLLBACKS = new URL("../../supabase/rollbacks/", import.meta.url);
@@ -96,7 +97,7 @@ const BOOTSTRAP = `
 
 /** A database with Supabase's roles and `auth`/`storage` stand-ins, no migrations yet. */
 export async function emptyDb(options = {}) {
-  const db = new PGlite({ extensions: { pgcrypto }, ...options });
+  const db = new PGlite({ extensions: { pgcrypto, pg_trgm }, ...options });
   if (!options.loadDataDir) await db.exec(BOOTSTRAP);
   return db;
 }

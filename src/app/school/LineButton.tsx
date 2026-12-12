@@ -1,8 +1,15 @@
+"use client";
+
 import type { ReactNode } from "react";
 import { TrackedAnchor } from "@/components/analytics/TrackedAnchor";
-import type { LinePlacement, SchoolPlanId } from "@/lib/schoolPack";
+import { fillQuoteHref, type LinePlacement, type SchoolPlanId } from "@/lib/schoolPack";
+import { useQuoteSchool } from "./QuoteFill";
 
-/** Every LINE link on /school: LINE green, opens LINE, reports school_line_click with where it sat. */
+/**
+ * Every LINE link on /school: LINE green, opens LINE, reports school_line_click with where it sat.
+ * A quote message gets the member's own school filled in when known (see QuoteFill); the school is
+ * never part of the event.
+ */
 export function LineButton({ href, placement, plan, className = "", children }: {
   href: string;
   placement: LinePlacement;
@@ -10,9 +17,10 @@ export function LineButton({ href, placement, plan, className = "", children }: 
   className?: string;
   children: ReactNode;
 }) {
+  const school = useQuoteSchool();
   return (
     <TrackedAnchor
-      href={href}
+      href={fillQuoteHref(href, school)}
       target="_blank"
       rel="noopener noreferrer"
       className={`kru-school-line ${className}`.trim()}

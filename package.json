@@ -38,7 +38,8 @@
     "test:live-quiz-sql": "node scripts/test-live-quiz-sql.mjs && node scripts/test-live-quiz-share-sql.mjs && node scripts/test-live-quiz-library-sql.mjs && node scripts/test-live-quiz-library-previews-sql.mjs && node scripts/test-live-quiz-homework-sql.mjs && node scripts/test-live-quiz-library-live-sql.mjs && node scripts/test-live-quiz-pictures-sql.mjs && node scripts/test-live-quiz-sounds-sql.mjs && node scripts/test-live-quiz-library-lang-sql.mjs && node scripts/test-live-quiz-owner-sets-sql.mjs",
     "test:086-sql": "node scripts/test-086-random-reference-codes-sql.mjs",
     "test:088-sql": "node scripts/test-088-resource-use-sql.mjs",
-    "test:089-sql": "node scripts/test-089-line-alert-url-sql.mjs"
+    "test:089-sql": "node scripts/test-089-line-alert-url-sql.mjs",
+    "test:091-sql": "node scripts/test-091-member-school-sql.mjs"
   },
   "dependencies": {
     "@breezystack/lamejs": "1.2.7",

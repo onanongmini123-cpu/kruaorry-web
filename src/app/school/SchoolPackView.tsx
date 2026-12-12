@@ -21,6 +21,7 @@ import {
 } from "@/lib/schoolPack";
 import { FeaturePreview } from "./FeaturePreview";
 import { LineButton } from "./LineButton";
+import { QuoteFillProvider } from "./QuoteFill";
 import { PrincipalShare, PrintButton, PrintOpensDetails } from "./SchoolClient";
 
 /**
@@ -38,7 +39,7 @@ export function SchoolPackView({ pilotOpen, qrSvg }: { pilotOpen: boolean; qrSvg
     </figure>
   );
   return (
-    <>
+    <QuoteFillProvider>
       <div className="kru-school-noprint">
         <PublicTopBar actionHref="/membership" actionLabel="สมัครสมาชิก" />
       </div>
@@ -208,6 +209,6 @@ export function SchoolPackView({ pilotOpen, qrSvg }: { pilotOpen: boolean; qrSvg
       <div className="kru-school-sticky kru-school-noprint">
         <LineButton href={quoteUrl} placement="sticky" className="kru-school-line--block">{T.sticky}</LineButton>
       </div>
-    </>
+    </QuoteFillProvider>
   );
 }
