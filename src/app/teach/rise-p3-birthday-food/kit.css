@@ -1,0 +1,134 @@
+/* ชุดพร้อมสอนรายหน่วย ป.3 Birthday food — sits on the ชุดพร้อมสอน look (../[slug]/teach.css). */
+
+.kru-kit { --kit-pu: #6d4fd6; --kit-pu9: #3b2a85; --kit-pu1: #f1ecff; --kit-ye: #ffd84d; --kit-ye1: #fff3c4; --kit-line: #efe6d6; --kit-muted: #655e78; --kit-ok: #1f9d63; --kit-no: #d6455d; }
+.kru-kit [lang="en"] { font-weight: 600; }
+
+.kru-kit__hero { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 24px; align-items: center; background: #fff; border: 1px solid var(--kit-line); border-radius: 24px; padding: 28px; }
+.kru-kit__hero > div { display: grid; gap: 10px; }
+.kru-kit__hero h1 { margin: 0; font-size: clamp(30px, 4.6vw, 46px); line-height: 1.1; color: var(--kit-pu9); }
+.kru-kit__facts { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 4px 0 0; padding: 0; list-style: none; font-weight: 600; }
+.kru-kit__facts li::before { content: "●"; color: var(--kit-pu); margin-right: 6px; font-size: 10px; vertical-align: middle; }
+.kru-kit__cake { aspect-ratio: 1; max-width: 300px; width: 100%; justify-self: center; border-radius: 50%; background: radial-gradient(circle at 50% 60%, var(--kit-ye) 0 46%, transparent 47%), var(--kit-pu1); display: grid; place-items: center; font-size: clamp(90px, 15vw, 140px); position: relative; }
+.kru-kit__cake span { position: absolute; font-size: 40px; }
+@media (max-width: 720px) { .kru-kit__hero { grid-template-columns: 1fr; padding: 20px; } .kru-kit__cake { max-width: 190px; font-size: 90px; } .kru-kit__cake span { font-size: 28px; } }
+
+.kru-kit__start { display: flex; flex-wrap: wrap; gap: 10px; }
+.kru-kit__lessons { display: grid; gap: 10px; }
+.kru-kit__lessons h2 { margin: 0; font-size: 20px; color: var(--kit-pu9); }
+.kru-kit__chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 10px; scroll-snap-type: x mandatory; }
+.kru-kit__chip { flex: none; scroll-snap-align: start; text-align: left; border: 1.5px solid var(--kit-line); background: #fff; border-radius: 16px; padding: 8px 14px; min-height: 56px; width: 190px; cursor: pointer; }
+.kru-kit__chip small { display: block; color: var(--kit-muted); font-size: 13px; }
+.kru-kit__chip b { display: block; font-size: 15px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kru-kit__chip[aria-pressed="true"] { border-color: var(--kit-pu); background: var(--kit-pu1); box-shadow: 0 0 0 2px var(--kit-pu) inset; }
+
+.kru-kit__panel { background: #fff; border: 1px solid var(--kit-line); border-radius: 24px; overflow: hidden; scroll-margin-top: 80px; }
+.kru-kit__ph { padding: 18px 22px 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; align-items: end; }
+.kru-kit__ph h2 { margin: 0; font-size: clamp(22px, 3vw, 28px); line-height: 1.2; color: var(--kit-pu9); }
+.kru-kit__ph p { margin: 2px 0 0; color: var(--kit-muted); font-size: 14px; }
+.kru-kit__badge { font-size: 13px; padding: 2px 10px; border-radius: 999px; background: var(--kit-pu1); color: var(--kit-pu9); font-weight: 600; }
+.kru-kit__tabs { display: flex; gap: 4px; overflow-x: auto; padding: 14px 16px 0; border-bottom: 1px solid var(--kit-line); }
+.kru-kit__tab { flex: none; border: 0; background: transparent; padding: 10px 16px; min-height: 44px; border-radius: 12px 12px 0 0; font-weight: 600; color: var(--kit-muted); border-bottom: 3px solid transparent; cursor: pointer; }
+.kru-kit__tab[aria-selected="true"] { color: var(--kit-pu9); border-bottom-color: var(--kit-pu); background: var(--kit-pu1); }
+.kru-kit__body { padding: 22px; }
+.kru-kit__note { font-size: 13px; color: var(--kit-muted); margin: 14px 0 0; }
+.kru-kit button { font: inherit; }
+
+.kru-kit__bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; align-items: center; }
+.kru-kit__bar .kru-kit__note { margin: 0; }
+.kru-kit__cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.kru-kit__fc { border: 1.5px solid var(--kit-line); border-radius: 18px; background: #fffaf3; min-height: 170px; padding: 12px; display: grid; place-items: center; text-align: center; gap: 4px; cursor: pointer; transition: transform 0.15s; }
+.kru-kit__fc:hover { transform: translateY(-2px); border-color: var(--kit-pu); }
+.kru-kit__fc.is-flip { background: var(--kit-ye1); border-color: var(--kit-ye); }
+.kru-kit__pic { font-size: 52px; line-height: 1.1; }
+.kru-kit__pic.is-text { font-size: 32px; font-weight: 700; color: var(--kit-pu); }
+.kru-kit__pic.is-big { font-size: clamp(70px, 12vw, 120px); }
+.kru-kit__w { font-size: 21px; }
+.kru-kit__th { color: var(--kit-muted); min-height: 1.6em; }
+.kru-kit__lang { margin-top: 20px; display: grid; gap: 8px; }
+.kru-kit__lang > div { padding: 12px 16px; border-radius: 14px; background: var(--kit-pu1); display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+.kru-kit__say { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--kit-pu); color: #fff; font-size: 18px; cursor: pointer; }
+
+.kru-kit__modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.kru-kit__mode { border: 1.5px solid var(--kit-line); background: #fffaf3; border-radius: 18px; padding: 14px; text-align: left; min-height: 88px; cursor: pointer; }
+.kru-kit__mode b { display: block; font-size: 17px; }
+.kru-kit__mode small { color: var(--kit-muted); }
+.kru-kit__mode[aria-pressed="true"] { border-color: var(--kit-pu); background: var(--kit-pu1); }
+.kru-kit__stage { border-radius: 20px; background: #2d2163; color: #fff; padding: 22px; min-height: 360px; display: grid; gap: 16px; align-content: start; }
+.kru-kit__score { display: flex; gap: 10px; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+.kru-kit__team { display: flex; gap: 8px; align-items: center; background: #ffffff1a; border-radius: 999px; padding: 4px 6px 4px 14px; font-weight: 600; }
+.kru-kit__team button { border: 0; width: 36px; height: 36px; border-radius: 50%; background: var(--kit-ye); color: #3b2d00; font-weight: 700; cursor: pointer; }
+.kru-kit__q { text-align: center; font-size: clamp(22px, 3.4vw, 32px); margin: 0; }
+.kru-kit__opts, .kru-kit__match { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.kru-kit__opt { border: 0; border-radius: 16px; min-height: 76px; background: #fff; color: #1f1a33; font-size: clamp(20px, 2.6vw, 28px); padding: 8px; cursor: pointer; }
+.kru-kit__opt.is-pic { font-size: 48px; }
+.kru-kit__optText { font-size: 30px; font-weight: 700; }
+.kru-kit__opt.is-ok { background: var(--kit-ok); color: #fff; }
+.kru-kit__opt.is-no { background: var(--kit-no); color: #fff; opacity: 0.8; }
+.kru-kit__match .kru-kit__opt { min-height: 60px; font-size: 20px; }
+.kru-kit__opt.is-sel { outline: 4px solid var(--kit-ye); }
+.kru-kit__opt.is-done { visibility: hidden; }
+.kru-kit__next { justify-self: center; }
+
+.kru-kit__deck { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 760px) { .kru-kit__deck { grid-template-columns: 1fr; } }
+.kru-kit__thumbs { display: grid; gap: 8px; max-height: 420px; overflow: auto; }
+.kru-kit__thumbs button { border: 1.5px solid var(--kit-line); border-radius: 12px; background: #fffaf3; text-align: left; padding: 8px 12px; min-height: 44px; cursor: pointer; }
+.kru-kit__thumbs button[aria-current="true"] { border-color: var(--kit-pu); background: var(--kit-pu1); }
+.kru-kit__slide { aspect-ratio: 16 / 9; border-radius: 18px; background: linear-gradient(160deg, #fffaf3 0 60%, #ffe9a8); color: #1f1a33; display: grid; place-items: center; text-align: center; padding: 4%; position: relative; overflow: hidden; container-type: inline-size; }
+.kru-kit__slide h3 { margin: 0; font-size: 6.5cqi; line-height: 1.1; color: var(--kit-pu9); }
+.kru-kit__slide p { margin: 1.5cqi 0 0; font-size: 2.8cqi; color: #4d4565; }
+.kru-kit__slide .kru-kit__pic { font-size: 16cqi; line-height: 1; }
+.kru-kit__slide .kru-kit__pic.is-text { font-size: 12cqi; }
+.kru-kit__slideW { font-size: 8cqi; color: var(--kit-pu9); }
+.kru-kit__slideRow { font-size: 9cqi; margin-top: 2cqi; display: flex; flex-wrap: wrap; justify-content: center; gap: 1cqi 2cqi; }
+.kru-kit__slideTag { color: var(--kit-pu); }
+.kru-kit__dlg { display: grid; gap: 1.4cqi; text-align: left; font-size: 3.6cqi; margin-top: 2cqi; }
+.kru-kit__dlg div { background: #fff; border-radius: 2cqi; padding: 1.2cqi 2.4cqi; box-shadow: 0 1px 0 #0001; }
+.kru-kit__pg { position: absolute; right: 2.4cqi; bottom: 1.6cqi; font-size: 2cqi; color: #8a83a0; }
+.kru-kit__rev { border: 0; background: var(--kit-pu); color: #fff; border-radius: 999px; font-size: 2.4cqi; padding: 0.8cqi 2.4cqi; margin-top: 1.5cqi; cursor: pointer; }
+.kru-kit__dctl { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+.kru-kit__full { position: fixed; inset: 0; z-index: 50; background: #000; display: grid; place-items: center; padding: 10px; }
+.kru-kit__full .kru-kit__slide { width: min(100%, calc((100vh - 20px) * 16 / 9)); border-radius: 0; }
+.kru-kit__x { position: fixed; top: 10px; right: 10px; z-index: 51; }
+
+.kru-kit__locked { position: absolute; inset: 0; background: #fffaf3e6; display: grid; place-items: center; align-content: center; gap: 10px; padding: 20px; text-align: center; color: #1f1a33; backdrop-filter: blur(3px); font-size: 15px; }
+.kru-kit__locked b { font-size: 19px; }
+.kru-kit__lockIcon { font-size: 34px; }
+.kru-kit__lockActions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.kru-kit__lock { font-size: 13px; padding: 2px 10px; border-radius: 999px; background: var(--kit-ye1); color: #6b5100; font-weight: 600; white-space: nowrap; }
+
+.kru-kit__sheets { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 18px; align-items: start; }
+@media (max-width: 760px) { .kru-kit__sheets { grid-template-columns: 1fr; } }
+.kru-kit__slist { display: grid; gap: 8px; }
+.kru-kit__srow { display: flex; justify-content: space-between; gap: 10px; align-items: center; border: 1.5px solid var(--kit-line); border-radius: 14px; padding: 10px 14px; background: #fffaf3; }
+.kru-kit__srow.is-cur { border-color: var(--kit-pu); background: var(--kit-pu1); }
+.kru-kit__paper { background: #fff; color: #1f1a33; border-radius: 8px; box-shadow: 0 6px 24px #0002; padding: 22px; position: relative; font-size: 14px; overflow: hidden; min-height: 360px; }
+.kru-kit__paper h4 { margin: 0; text-align: center; background: var(--kit-ye); border-radius: 8px; padding: 6px; font-size: 16px; }
+.kru-kit__paper p { margin: 8px 0 0; }
+.kru-kit__wb { border: 1.5px dashed var(--kit-pu); border-radius: 8px; padding: 6px 10px; margin: 10px 0; text-align: center; }
+.kru-kit__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; }
+.kru-kit__grid > div { border: 1.5px solid #1e2a5a; border-radius: 6px; padding: 6px 2px; }
+.kru-kit__grid .kru-kit__pic { font-size: 30px; }
+.kru-kit__grid .kru-kit__pic.is-text { font-size: 20px; }
+.kru-kit__grid small { display: block; font-size: 12px; border-top: 1px dotted #999; margin-top: 4px; min-height: 18px; }
+.kru-kit__paper.is-ans small { color: var(--kit-no); font-weight: 700; }
+
+.kru-kit__obj { margin-top: 20px; padding: 14px 18px; border-radius: 16px; background: var(--kit-ye1); }
+.kru-kit__obj h3 { margin: 0 0 4px; font-size: 16px; }
+.kru-kit__obj ul { margin: 0; padding-left: 1.2em; list-style: disc; }
+
+.kru-kit__plan { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.kru-kit__plan h2 { grid-column: 1 / -1; margin: 0; font-size: 20px; color: var(--kit-pu9); }
+.kru-kit__plan div { background: #fff; border: 1px solid var(--kit-line); border-radius: 18px; padding: 16px; }
+.kru-kit__plan b { display: block; color: var(--kit-pu9); font-size: 17px; margin-bottom: 4px; }
+.kru-kit__plan p { margin: 0; color: var(--kit-muted); font-size: 15px; }
+
+@media (prefers-reduced-motion: reduce) { .kru-kit__fc { transition: none; } }
+
+/* พิมพ์ใบงาน: only the worksheet paper. */
+@media print {
+  .kru-kit .kru-topbar, .kru-kit .kru-teach__back, .kru-kit__hero, .kru-kit__start, .kru-kit__lessons, .kru-kit__ph, .kru-kit__tabs, .kru-kit__slist, .kru-kit__dctl, .kru-kit__plan, .kru-kit > main > .kru-kit__note { display: none !important; }
+  .kru-kit, .kru-kit__panel { background: #fff; border: 0; }
+  .kru-kit__sheets { grid-template-columns: 1fr; }
+  .kru-kit__paper { box-shadow: none; font-size: 16px; }
+}
