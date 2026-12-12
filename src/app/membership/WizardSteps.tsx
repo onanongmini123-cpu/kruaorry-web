@@ -10,6 +10,7 @@ import { membershipApplicationPlanLabel } from "@/lib/membershipCopy";
 import { membershipDate, membershipText, resolvedStatusWords, startHint } from "@/lib/membershipText";
 import type { SiteLang } from "@/lib/siteLang";
 import { LINE_OA_URL } from "@/lib/config";
+import { SchoolPackCard } from "@/components/SchoolPackCard";
 import { ReferenceLine, TransferAmount, TransferMethods } from "./PaymentFlow";
 
 /** The application fields the steps need. */
@@ -158,7 +159,7 @@ export function PlanStep({
       </div>
 
       {lang === "th" ? (
-        <Link href="/school" className="kru-school-link">สำหรับโรงเรียน: แพ็กโรงเรียน →</Link>
+        <SchoolPackCard placement="membership_wizard" />
       ) : null}
 
       {billing ? (
@@ -217,7 +218,6 @@ export function PlanStep({
         .kru-card-plan__text small { color: var(--text-muted); font-size: var(--fs-13); }
         .kru-card-plan em { flex: 0 0 auto; font-style: normal; font-size: var(--fs-13); font-weight: var(--fw-semibold); padding: 4px 10px; border-radius: var(--r-pill); background: var(--surface-card); color: var(--text-muted); }
         .kru-card-plan em.kru-card-plan__badge { background: var(--status-warning-bg); color: var(--status-warning-fg); }
-        .kru-school-link { justify-self: start; font-size: var(--fs-14); font-weight: var(--fw-semibold); color: var(--text-link); }
         .kru-trial { display: grid; gap: var(--sp-2); padding-top: var(--sp-2); border-top: 1px dashed var(--border-subtle); }
         .kru-billing { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
         .kru-billing__option { min-height: 56px; padding: var(--sp-2) var(--sp-3); display: grid; gap: 2px; text-align: left; border: 2px solid var(--border-subtle); border-radius: var(--r-md); background: var(--surface-card); color: var(--text-body); font: inherit; cursor: pointer; }

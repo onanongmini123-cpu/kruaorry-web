@@ -56,7 +56,9 @@ export type AnalyticsEventName =
   | "wb_guest_signup_click"
   // แพ็กโรงเรียน (/school): which LINE button was used, never what was typed.
   | "school_line_click"
-  | "school_feature_preview";
+  | "school_feature_preview"
+  // การ์ดแพ็กโรงเรียนใต้ Teacher Pro: placement pricing | membership_wizard
+  | "school_cta_click";
 
 export type AnalyticsValue = string | number | boolean;
 export type AnalyticsProperties = Record<string, AnalyticsValue>;
@@ -95,6 +97,7 @@ export const ALLOWED_PROPERTIES = new Set([
   "kind",
   "pages",
   "type",
+  // school pack card (school_cta_click): placement pricing | membership_wizard
   // school pack: placement (hero | plan_card | faq | sticky | share_principal | add_friend | contact), plan (s10 | s25 | s50 | unlimited)
   "placement",
   "plan",
