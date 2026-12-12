@@ -274,4 +274,3 @@ LINE hand-off described above still works and behaves as before.
   (`source = 'admin'`). It never cancels or edits an existing paid subscription
   except extending `current_period_end`, skips accounts that hold a Founder
   subscription, and never touches `founder_status` / `founder_price_lock`.
-
