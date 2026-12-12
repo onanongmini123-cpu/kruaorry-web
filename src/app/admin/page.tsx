@@ -314,6 +314,9 @@ export default function AdminConsolePage() {
   const [requests, setRequests] = useState<AdminRequest[]>([]);
   const [upgradeRequests, setUpgradeRequests] = useState<AdminUpgradeRequest[]>([]);
   const [upgradeSearch, setUpgradeSearch] = useState("");
+  // 093: slips members uploaded on the website, per pending application (best effort: the RPC may not exist yet).
+  const [webSlips, setWebSlips] = useState<Record<string, { attempts: number; lastUploadedAt: string | null; lastPath: string | null }>>({});
+  const [openingSlipId, setOpeningSlipId] = useState<string | null>(null);
   const [plans, setPlans] = useState<AdminPlanRow[]>([]);
   const [resourcePlanAccess, setResourcePlanAccess] = useState<Map<string, string[]>>(new Map());
   const [featuredIds, setFeaturedIds] = useState<string[]>([]);
@@ -1800,13 +1803,49 @@ export default function AdminConsolePage() {
     }
   };
 
+  const webSlipRequestKey = upgradeRequests.filter((request) => request.status === "pending").map((request) => request.id).join(",");
+  useEffect(() => {
+    if (!webSlipRequestKey) return;
+    let cancelled = false;
+    void supabase.rpc("admin_membership_web_slips", { p_request_ids: webSlipRequestKey.split(",") }).then(({ data, error }) => {
+      if (cancelled || error || !Array.isArray(data)) return;
+      const next: Record<string, { attempts: number; lastUploadedAt: string | null; lastPath: string | null }> = {};
+      for (const row of data as { request_id: string; attempts: number; last_uploaded_at: string | null; last_path: string | null }[]) {
+        next[row.request_id] = { attempts: row.attempts, lastUploadedAt: row.last_uploaded_at, lastPath: row.last_path };
+      }
+      setWebSlips(next);
+    });
+    return () => { cancelled = true; };
+  }, [supabase, webSlipRequestKey]);
+
+  // Signed URL for 60 seconds. The tab is opened first (a popup after an await is blocked on iPhone).
+  const handleViewWebSlip = async (requestId: string, path: string | null) => {
+    if (!path || openingSlipId) return;
+    setOpeningSlipId(requestId);
+    const tab = window.open("", "_blank");
+    if (tab) tab.opener = null;
+    try {
+      const { data, error } = await supabase.storage.from("membership-slips").createSignedUrl(path, 60);
+      if (error || !data?.signedUrl) {
+        tab?.close();
+        window.alert("เปิดสลิปไม่สำเร็จ ลองใหม่อีกครั้ง");
+      } else if (tab) {
+        tab.location.href = data.signedUrl;
+      } else {
+        window.location.href = data.signedUrl;
+      }
+    } finally {
+      setOpeningSlipId(null);
+    }
+  };
+
   const handleApproveUpgrade = (request: AdminUpgradeRequest) => {
     if (!membershipMutationsReady) {
       window.alert(membershipMaintenanceMessage);
       return;
     }
     if (!request.line_slip_received_at) {
-      window.alert("ยังไม่ได้บันทึกรับสลิปจาก LINE สำหรับใบสมัครนี้");
+      window.alert("ยังไม่ได้บันทึกรับสลิป (LINE/เว็บ) สำหรับใบสมัครนี้");
       return;
     }
     const amountThb = Number(request.quoted_amount_thb);
@@ -1828,7 +1867,7 @@ export default function AdminConsolePage() {
       return;
     }
     const action = `slip:${request.id}`;
-    if (queueRefreshError || paymentTarget || !window.confirm(`ยืนยันว่าได้รับสลิปของ ${request.reference_code} ใน LINE แล้ว?`) || !beginPendingAction(action)) return;
+    if (queueRefreshError || paymentTarget || !window.confirm(`ยืนยันว่าได้รับและตรวจสลิปของ ${request.reference_code} แล้ว (LINE หรือเว็บ)?`) || !beginPendingAction(action)) return;
     try {
       const latest = await refreshAndMatchQueueRow("upgrades", request, sameAdminUpgradeVersion);
       if (!latest) return;
@@ -2910,8 +2949,8 @@ export default function AdminConsolePage() {
                           <div style={{ fontWeight: "var(--fw-semibold)" }}>{r.profiles?.full_name || r.profiles?.email || "(ไม่พบข้อมูลผู้ใช้)"}</div>
                           <div className="kru-admin-resource-badges">
                             {isActionableUpgradeRequest(r) && <Badge tone="brand">ใหม่</Badge>}
-                            <Badge tone={r.status === "approved" ? "success" : r.status === "declined" ? "neutral" : r.line_slip_received_at ? "info" : "warning"}>
-                              {adminMembershipApplicationStatusLabel(r.status, r.resolution_reason_code, r.line_slip_received_at)}
+                            <Badge tone={r.status === "approved" ? "success" : r.status === "declined" ? "neutral" : r.line_slip_received_at || webSlips[r.id] ? "info" : "warning"}>
+                              {adminMembershipApplicationStatusLabel(r.status, r.resolution_reason_code, r.line_slip_received_at, webSlips[r.id]?.lastUploadedAt ?? null)}
                             </Badge>
                           </div>
                         </div>
@@ -2921,7 +2960,18 @@ export default function AdminConsolePage() {
                         <dl className="kru-admin-payment-summary">
                           <div><dt>เลขอ้างอิงใบสมัคร</dt><dd className="kru-admin-reference">{r.reference_code || "—"}</dd></div>
                           <div><dt>ยอดตามใบสมัคร</dt><dd>{Number(r.quoted_amount_thb).toLocaleString("th-TH")} บาท{r.billing_interval === "month" ? " · รายเดือน" : ""}</dd></div>
-                          <div><dt>ทีมงานบันทึกรับสลิปจาก LINE</dt><dd>{r.line_slip_received_at ? new Date(r.line_slip_received_at).toLocaleString("th-TH") : "ยังไม่บันทึก"}</dd></div>
+                          {r.status === "pending" && webSlips[r.id] ? (
+                            <div>
+                              <dt>สลิปบนเว็บ</dt>
+                              <dd>
+                                ส่งเมื่อ {webSlips[r.id].lastUploadedAt ? new Date(webSlips[r.id].lastUploadedAt as string).toLocaleString("th-TH") : "—"} (ครั้งที่ {webSlips[r.id].attempts})
+                                {webSlips[r.id].lastPath ? (
+                                  <> · <Button size="sm" variant="soft" icon={Eye} loading={openingSlipId === r.id} onClick={() => void handleViewWebSlip(r.id, webSlips[r.id].lastPath)}>ดูสลิป</Button></>
+                                ) : " · ไฟล์ถูกลบแล้ว"}
+                              </dd>
+                            </div>
+                          ) : null}
+                          <div><dt>บันทึกรับสลิปแล้ว (LINE/เว็บ)</dt><dd>{r.line_slip_received_at ? new Date(r.line_slip_received_at).toLocaleString("th-TH") : "ยังไม่บันทึก"}</dd></div>
                           {r.payment_reported_at && !r.line_slip_received_at && (
                             <div><dt>สถานะแจ้งชำระจากระบบเดิม</dt><dd>{new Date(r.payment_reported_at).toLocaleString("th-TH")} · ยังไม่ถือว่าทีมงานรับสลิป</dd></div>
                           )}
@@ -2940,7 +2990,7 @@ export default function AdminConsolePage() {
                             </Button>
                           ) : (
                             <Button size="sm" variant="soft" icon={MessageCircle} disabled={!membershipMutationsReady || lineSlipWorkflowReadiness !== "ready" || mutationBusy || queueRefreshError !== null} loading={pendingAction === `slip:${r.id}`} onClick={() => void handleRecordLineSlip(r)}>
-                              บันทึกรับสลิปจาก LINE
+                              บันทึกรับสลิป (LINE/เว็บ)
                             </Button>
                           )}
                           <Button size="sm" variant="ghost" icon={X} disabled={!membershipMutationsReady || mutationBusy || queueRefreshError !== null} onClick={() => handleDeclineUpgrade(r)}>

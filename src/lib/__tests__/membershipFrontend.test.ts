@@ -50,7 +50,7 @@ describe("canonical manual membership flow", () => {
     expect(membership).toContain("lineSlipReceivedAt");
     expect(wizardSteps).toContain("ทีมงานบันทึกสลิปจาก LINE");
     expect(wizardSteps).toContain("ระบบมีสถานะแจ้งชำระเดิม");
-    expect(wizardSteps).toContain("เว็บไม่เก็บรูปสลิป ส่งทาง LINE ที่เดียว");
+    expect(wizardSteps).toContain("slipPrivacy");
     expect(membership).not.toContain("reportMembershipPayment");
     expect(membership).not.toContain("ฉันส่งเลขอ้างอิงและหลักฐานแล้ว");
     expect(membership).toContain("pendingFounderUnavailable");

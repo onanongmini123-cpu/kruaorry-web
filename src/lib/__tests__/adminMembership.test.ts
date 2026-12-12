@@ -21,8 +21,9 @@ describe("admin membership application status", () => {
 
   it("preserves approved and pending workflow labels", () => {
     expect(adminMembershipApplicationStatusLabel("approved", "payment_confirmed", null)).toBe("อนุมัติแล้ว");
-    expect(adminMembershipApplicationStatusLabel("pending", null, null)).toBe("รอรับสลิปทาง LINE");
-    expect(adminMembershipApplicationStatusLabel("pending", null, "2026-10-01T00:00:00Z")).toBe("รับสลิปทาง LINE แล้ว · รอตรวจยอด");
+    expect(adminMembershipApplicationStatusLabel("pending", null, null)).toBe("รอรับสลิป");
+    expect(adminMembershipApplicationStatusLabel("pending", null, "2026-10-01T00:00:00Z")).toBe("บันทึกรับสลิปแล้ว (LINE/เว็บ) · รอตรวจยอด");
+    expect(adminMembershipApplicationStatusLabel("pending", null, null, "2026-10-01T00:00:00Z")).toBe("ส่งสลิปบนเว็บแล้ว รอตรวจ");
   });
 });
 

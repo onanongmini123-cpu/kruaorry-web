@@ -12,7 +12,7 @@ import { MembershipStepper, PaymentDetailsView } from "./PaymentFlow";
 import { resolvePaymentView, type BankPayment, type MethodState, type QrPayment } from "@/lib/paymentMethods";
 import {
   ApplicationHistory, ApprovedPanel, PendingSummary, PlanStep, RejectedPanel, SlipStep, TransferStep, WaitingStep,
-  type PlanCardView,
+  type PlanCardView, type WebSlipView,
 } from "./WizardSteps";
 
 const noop = () => {};
@@ -169,19 +169,18 @@ describe("step 2: transfer", () => {
   });
 });
 
-describe("step 3: send the slip on LINE", () => {
+describe("step 3: send the slip (LINE half)", () => {
   const slip = (oaId: string | undefined, over: Record<string, unknown> = {}) => {
     const action = lineSlipAction(oaId, { planName: "Teacher Pro", referenceCode: "KA-00000005", amountThb: 599 });
     return h(el(SlipStep, { href: action.href, copyFirst: action.copyFirst, feedback: null, fallbackMessage: null, onOpenLine: noop, onSent: noop, onBack: noop, focusHeading: false, ...over }));
   };
 
-  it("heading, the one-line explanation, main button, 'ฉันส่งสลิปใน LINE แล้ว', one privacy line and the small back button", () => {
+  it("without the web upload: heading, the two LINE buttons, one privacy line and the small back button", () => {
     const text = textOf(slip("@abc1234d"));
-    expect(text).toContain("ส่งสลิปทาง LINE");
-    expect(text).toContain("กดปุ่มด้านล่าง แชตจะเปิดพร้อมข้อความ แนบรูปสลิปแล้วกดส่ง");
+    expect(text).toContain("ส่งสลิป");
     expect(text).toContain("เปิด LINE ส่งสลิป");
     expect(text).toContain("ฉันส่งสลิปใน LINE แล้ว");
-    expect(count(text, "เว็บไม่เก็บรูปสลิป ส่งทาง LINE ที่เดียว")).toBe(1);
+    expect(count(text, "ใช้ตรวจการโอนเท่านั้น · ลบอัตโนมัติใน 30 วัน")).toBe(1);
     expect(text).toContain("ย้อนกลับไปดูเลขบัญชี");
   });
 
@@ -214,7 +213,7 @@ describe("step 4: waiting", () => {
     const text = textOf(html);
     expect(html).toContain("⏳");
     expect(text).toContain("รอครูอรรี่ตรวจสลิป");
-    expect(text).toContain("ถ้าส่งสลิปใน LINE แล้ว ครูอรรี่จะตรวจสอบภายใน 1 วันทำการ หน้านี้จะอัปเดตเอง");
+    expect(text).toContain("ครูอรรี่จะตรวจสอบภายใน 1 วันทำการ หน้านี้จะอัปเดตเอง");
     expect(count(text, "KA-00000005")).toBe(1);
     expect(text).toContain("ยังไม่ได้แนบสลิปในแชต? กลับไปส่ง");
   });
@@ -322,7 +321,7 @@ describe("each fact appears at most once on any screen", () => {
     it(`${name}`, () => {
       const text = textOf(html);
       expect(count(text, /จำกัด\s*100/), "จำกัด 100").toBeLessThanOrEqual(1);
-      expect(count(text, /ไม่เก็บ(รูป)?สลิป/), "ไม่เก็บสลิป").toBeLessThanOrEqual(1);
+      expect(count(text, /ลบอัตโนมัติใน 30 วัน/), "ไม่เก็บสลิป").toBeLessThanOrEqual(1);
       expect(count(text, ACCOUNT), "เลขบัญชี").toBeLessThanOrEqual(1);
       expect(count(text, START_HINT), "สิทธิ์เริ่มใช้ได้หลังครูอรรี่ตรวจยอดเงินแล้ว").toBeLessThanOrEqual(1);
       expect(count(text, "ยังไม่จองสิทธิ์"), "ยังไม่จองสิทธิ์").toBe(0);
@@ -332,10 +331,10 @@ describe("each fact appears at most once on any screen", () => {
     });
   }
 
-  it("the one fixed facts are said somewhere: 'เว็บไม่เก็บรูปสลิป' on step 3 only, the account only on step 2", () => {
-    expect(count(textOf(screens["step 3, with LINE OA ID"]), /ไม่เก็บ(รูป)?สลิป/)).toBe(1);
+  it("the one fixed facts are said somewhere: the slip-storage line on step 3 only, the account only on step 2", () => {
+    expect(count(textOf(screens["step 3, with LINE OA ID"]), /ลบอัตโนมัติใน 30 วัน/)).toBe(1);
     for (const name of ["step 1, signed in", "step 2, QR + account", "step 4, waiting", "approved"]) {
-      expect(count(textOf(screens[name]), /ไม่เก็บ(รูป)?สลิป/), name).toBe(0);
+      expect(count(textOf(screens[name]), /ลบอัตโนมัติใน 30 วัน/), name).toBe(0);
     }
     expect(count(textOf(screens["step 2, QR + account"]), ACCOUNT)).toBe(1);
     for (const name of ["step 1, signed in", "step 3, with LINE OA ID", "step 4, waiting"]) expect(count(textOf(screens[name]), ACCOUNT), name).toBe(0);
@@ -353,10 +352,85 @@ describe("page sources: removed boxes stay removed, wording is said once", () =>
     }
   });
 
-  it("'เว็บไม่เก็บรูปสลิป' and 'ยังไม่จองสิทธิ์' wording: one place / none", () => {
-    expect(count(sources + copyLibs, "ไม่เก็บรูปสลิป")).toBe(1);
-    expect(count(sources + copyLibs, "ไม่เก็บสลิปบนเว็บไซต์")).toBe(0);
+  it("the slip-storage line and 'ยังไม่จองสิทธิ์' wording: one place / none", () => {
+    expect(count(sources + copyLibs, "ลบอัตโนมัติใน 30 วัน")).toBe(1);
+    expect(count(sources + copyLibs, "เว็บไม่เก็บรูปสลิป")).toBe(0);
     expect(count(sources + copyLibs, "ยังไม่จองสิทธิ์")).toBe(0);
     expect(count(sources + copyLibs, START_HINT)).toBe(1);
+  });
+});
+
+describe("step 3: send the slip (web upload)", () => {
+  const web = (over: Record<string, unknown> = {}): WebSlipView => ({ phase: "idle", previewUrl: null, error: null, onPick: noop, onSubmit: noop, onClear: noop, ...over } as WebSlipView);
+  const slipWeb = (view: Record<string, unknown>) => h(el(SlipStep, {
+    href: "https://line.me/R/oaMessage/@abc1234d/?x", copyFirst: false, feedback: null, fallbackMessage: null,
+    onOpenLine: noop, onSent: noop, onBack: noop, focusHeading: false, web: web(view),
+  }));
+
+  it("nothing chosen: heading, 'เลือกรูปสลิป' as a plain file input (no capture), 'หรือส่งทาง LINE', privacy line; the LINE buttons are folded", () => {
+    const html = slipWeb({});
+    const text = textOf(html);
+    expect(text).toContain("ส่งสลิป");
+    expect(text).toContain("📎 เลือกรูปสลิป");
+    expect(html).toMatch(/<input[^>]*type="file"[^>]*accept="image\/\*"/);
+    expect(html).not.toContain("capture");
+    expect(text).toContain("หรือส่งทาง LINE");
+    expect(text).not.toContain("เปิด LINE ส่งสลิป");
+    expect(text).not.toContain("ฉันส่งสลิปใน LINE แล้ว");
+    expect(count(text, "ใช้ตรวจการโอนเท่านั้น · ลบอัตโนมัติใน 30 วัน")).toBe(1);
+  });
+
+  it("picture chosen: preview (max 240px), 'ส่งสลิป' button and 'เปลี่ยนรูป'", () => {
+    const html = slipWeb({ phase: "selected", previewUrl: "blob:x" });
+    const text = textOf(html);
+    expect(html).toContain('src="blob:x"');
+    expect(html).toContain("max-height: 240px");
+    expect(text).toContain("เปลี่ยนรูป");
+    expect(text).not.toContain("📎 เลือกรูปสลิป");
+    expect(html).toMatch(/<button[^>]*>(?:<[^>]*>)*ส่งสลิป/);
+  });
+
+  it("sending: the button is busy and the change link is gone", () => {
+    const html = slipWeb({ phase: "sending", previewUrl: "blob:x" });
+    expect(html).toContain('aria-busy="true"');
+    expect(textOf(html)).not.toContain("เปลี่ยนรูป");
+  });
+
+  it("done: says the slip was sent", () => {
+    expect(textOf(slipWeb({ phase: "done" }))).toContain("ส่งสลิปแล้ว ✓");
+  });
+
+  it("error: short message, retry button, picture kept and the LINE buttons stay", () => {
+    const html = slipWeb({ phase: "error", error: "network", previewUrl: "blob:x" });
+    const text = textOf(html);
+    expect(text).toContain("ส่งไม่สำเร็จ ลองอีกครั้ง หรือส่งทาง LINE");
+    expect(text).toContain("ลองอีกครั้ง");
+    expect(text).toContain("เปิด LINE ส่งสลิป");
+    expect(text).toContain("ฉันส่งสลิปใน LINE แล้ว");
+  });
+
+  it("the three other error messages", () => {
+    expect(textOf(slipWeb({ phase: "error", error: "open" }))).toContain("เปิดรูปนี้ไม่ได้ ลองแคปหน้าจอสลิปแล้วเลือกใหม่ หรือส่งทาง LINE");
+    const limit = textOf(slipWeb({ phase: "error", error: "limit" }));
+    expect(limit).toContain("ส่งครบ 3 ครั้งแล้ว ทัก LINE @202btsbl ได้เลยค่ะ");
+    expect(limit).not.toContain("📎 เลือกรูปสลิป");
+    expect(textOf(slipWeb({ phase: "error", error: "closed" }))).toContain("คำขอนี้ปิดแล้ว");
+  });
+
+  it("English wording exists for every state", () => {
+    const en = (view: Record<string, unknown>) => textOf(h(el(SlipStep, {
+      href: "https://line.me/x", copyFirst: false, feedback: null, fallbackMessage: null, onOpenLine: noop, onSent: noop, onBack: noop, focusHeading: false, lang: "en", web: web(view),
+    })));
+    expect(en({})).toContain("Choose slip picture");
+    expect(en({})).toContain("Used only to check the transfer · deleted automatically after 30 days");
+    expect(en({ phase: "selected", previewUrl: "blob:x" })).toContain("Send slip");
+    expect(en({ phase: "error", error: "open" })).toContain("open this picture");
+    expect(en({ phase: "error", error: "limit" })).toContain("sent 3 slips");
+  });
+
+  it("step 4 says the web slip arrived, in both languages, without promising a new time", () => {
+    const wait = (lang: "th" | "en") => textOf(h(el(WaitingStep, { referenceCode: "KA-00000005", referenceCopied: false, slipReceivedAt: null, webSlipAt: "2026-12-12T03:00:00Z", legacyReportedAt: null, onCopyReference: noop, onBackToSlip: noop, focusHeading: false, lang })));
+    expect(wait("th")).toMatch(/ได้รับสลิปแล้ว เมื่อ .* ✓ ครูอรรี่จะตรวจภายใน 1 วันทำการ/);
+    expect(wait("en")).toContain("Slip received on");
   });
 });

@@ -97,6 +97,23 @@ async function buildMessage(event: string, id: string): Promise<string | null> {
     const head = event === "new_request" ? "🔔 คำขอสมัครสมาชิกใหม่" : "💰 ลูกค้าแจ้งโอนเงินแล้ว รอตรวจสลิป";
     return `${head}\nชื่อ: ${name}\nแผน: ${plan} ${baht(r.quoted_amount_thb)}\nรหัสคำขอ: ${r.reference_code ?? "-"}\nเปิดหลังบ้าน: ${SITE}/admin`;
   }
+  if (event === "web_slip_uploaded") {
+    // 093: id = membership_web_slips.id · ครั้งแรกของยอดนั้น · อ่านจากฐานเอง ไม่เชื่อ body
+    const { data: slip } = await supabase
+      .from("membership_web_slips")
+      .select("id,request_id,user_id,plan_id,quoted_amount_thb,uploaded_at,attempt_no")
+      .eq("id", id)
+      .maybeSingle();
+    if (!slip || slip.attempt_no !== 1 || !isFresh(slip.uploaded_at)) return null;
+    const { data: req } = await supabase
+      .from("upgrade_requests")
+      .select("status,reference_code")
+      .eq("id", slip.request_id)
+      .maybeSingle();
+    if (!req || req.status !== "pending") return null;
+    const [name, plan] = await Promise.all([memberName(slip.user_id), planName(slip.plan_id)]);
+    return `📎 ลูกค้าอัปโหลดสลิปบนเว็บ รอตรวจ\nชื่อ: ${name}\nแผน: ${plan} ${baht(slip.quoted_amount_thb)}\nรหัสคำขอ: ${req.reference_code ?? "-"}\nเปิดหลังบ้าน: ${SITE}/admin`;
+  }
   if (event === "issue_report") {
     const { data: rep } = await supabase
       .from("resource_issue_reports")
@@ -123,7 +140,7 @@ Deno.serve(async (req) => {
   const uuidOk = /^[0-9a-f-]{36}$/i.test(id);
   // ไม่มี event "test" สาธารณะแล้ว (6 ธ.ค. 2569 — Codex พบว่าคนนอกเปลี่ยน id ยิงข้อความทดสอบรัว ๆ ได้)
   // event ที่รับมีแต่เหตุการณ์จริงที่อ่านซ้ำจากฐาน และต้องเกิดไม่เกิน 15 นาที
-  if (!["new_request", "payment_reported", "issue_report", "request_approved"].includes(event)) {
+  if (!["new_request", "payment_reported", "issue_report", "request_approved", "web_slip_uploaded"].includes(event)) {
     return new Response("unknown event", { status: 400 });
   }
   if (!uuidOk) return new Response("bad id", { status: 400 });

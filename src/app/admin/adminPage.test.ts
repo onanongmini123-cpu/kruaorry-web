@@ -152,7 +152,7 @@ describe("responsive admin console contracts", () => {
     expect(pageSource).toContain("filteredUpgradeRequests.map");
     expect(pageSource).toContain("payment_reported_at");
     expect(pageSource).toContain("resolution_reason_code");
-    expect(pageSource).toContain("adminMembershipApplicationStatusLabel(r.status, r.resolution_reason_code, r.line_slip_received_at)");
+    expect(pageSource).toContain("adminMembershipApplicationStatusLabel(r.status, r.resolution_reason_code, r.line_slip_received_at, webSlips[r.id]?.lastUploadedAt ?? null)");
     expect(pageSource).toContain("const loadUpgradeRequests = async (signal: AbortSignal)");
     expect(pageSource).toContain("profiles!upgrade_requests_user_id_fkey(full_name, email)");
     expect(pageSource).toContain("profiles!resource_reviews_user_id_fkey(full_name, email)");
