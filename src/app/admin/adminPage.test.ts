@@ -18,7 +18,7 @@ describe("responsive admin console contracts", () => {
     expect(pageSource).toContain("groups={navGroups}");
     expect(pageSource).toContain('key: "moderation"');
     expect(pageSource).toContain('key: "benefits"');
-    expect(pageSource).toContain("isOwner ? [...baseNavItems, libraryNavItem, OWNER_FINANCE_NAV_ITEM, OWNER_NAV_ITEM] : [...baseNavItems, libraryNavItem]");
+    expect(pageSource).toContain("isOwner ? [...baseNavItems, libraryNavItem, OWNER_FINANCE_NAV_ITEM, MEMBER_SCHOOLS_NAV_ITEM, OWNER_NAV_ITEM] : [...baseNavItems, libraryNavItem]");
   });
 
   it("uses authoritative admin-only action counts and marks new work first", () => {

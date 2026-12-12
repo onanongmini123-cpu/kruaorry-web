@@ -28,6 +28,8 @@ type Props = {
   signingOut: boolean;
   passwordAuthEmail: string | null;
   membershipSummary?: ReactNode;
+  /** "โรงเรียนของฉัน" (Thai member area only). */
+  schoolSection?: ReactNode;
   /** "en" on the English member area (/en/app, เว็บ 2 ภาษา). */
   lang?: "th" | "en";
 };
@@ -91,7 +93,7 @@ const SETTINGS_EN: typeof SETTINGS_TH = {
 type Words = Record<"th" | "en", string>;
 const words = (pick: (d: typeof SETTINGS_TH) => string): Words => ({ th: pick(SETTINGS_TH), en: pick(SETTINGS_EN) });
 
-export function ProfileSettings({ supabase, profile, onUpdated, onSignOut, signingOut, passwordAuthEmail, membershipSummary, lang = "th" }: Props) {
+export function ProfileSettings({ supabase, profile, onUpdated, onSignOut, signingOut, passwordAuthEmail, membershipSummary, schoolSection, lang = "th" }: Props) {
   const en = lang === "en";
   const T = en ? SETTINGS_EN : SETTINGS_TH;
   const inputRef = useRef<HTMLInputElement>(null);
@@ -268,6 +270,7 @@ export function ProfileSettings({ supabase, profile, onUpdated, onSignOut, signi
       {passwordAuthEmail && (
         <ChangePasswordCard lang={lang} supabase={supabase} email={passwordAuthEmail} disabled={busy || signingOut || Boolean(cropFile)} />
       )}
+      {schoolSection}
       {error && <p role="alert" aria-live="assertive" className="kru-profile-settings__error">{error[lang]}</p>}
       {message && <p role="status" aria-live="polite" className="kru-profile-settings__success">{message[lang]}</p>}
 

@@ -1,0 +1,25 @@
+.kru-school-form { display: grid; gap: var(--sp-5); min-width: 0; }
+.kru-school-form__field-label { display: block; margin-bottom: var(--sp-2); font-size: var(--fs-14); font-weight: 600; color: var(--text-strong); }
+.kru-school-form__search, .kru-school-form__custom { display: grid; gap: var(--sp-3); min-width: 0; }
+.kru-school-form__results { list-style: none; margin: 0; padding: var(--sp-1); max-height: 260px; overflow-y: auto; border: 1px solid var(--border-default); border-radius: var(--r-md); background: var(--surface-raised, var(--surface-card)); }
+.kru-school-form__results button { display: block; width: 100%; padding: var(--sp-3); border: 0; border-radius: var(--r-sm); background: transparent; color: var(--text-body); font: inherit; font-size: var(--fs-15); text-align: left; cursor: pointer; line-height: 1.45; }
+.kru-school-form__results button:hover, .kru-school-form__results button:focus-visible { background: var(--brand-soft); color: var(--text-strong); }
+.kru-school-form__empty { padding: var(--sp-3); color: var(--text-muted); font-size: var(--fs-14); }
+.kru-school-form__link { justify-self: start; padding: var(--sp-1) 0; border: 0; background: none; color: var(--text-link); font: inherit; font-size: var(--fs-14); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.kru-school-form__link:disabled { opacity: .6; cursor: default; }
+.kru-school-form__chosen-box { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-3); padding: var(--sp-3) var(--sp-4); border: 1px solid var(--border-brand); border-radius: var(--r-md); background: var(--surface-brand-wash); }
+.kru-school-form__chosen-box strong { color: var(--text-strong); }
+.kru-school-form__chosen-box span { color: var(--text-muted); font-size: var(--fs-14); }
+.kru-school-form__change { margin-left: auto; display: inline-flex; align-items: center; gap: var(--sp-1); min-height: 36px; padding: 0 var(--sp-3); border: 1px solid var(--border-default); border-radius: var(--r-pill); background: var(--surface-card); color: var(--text-body); font: inherit; font-size: var(--fs-14); cursor: pointer; }
+.kru-school-form__levels { margin: 0; padding: 0; border: 0; min-width: 0; }
+.kru-school-form__chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.kru-school-form__chip { min-height: 40px; min-width: 52px; padding: 0 var(--sp-3); border: 1px solid var(--border-default); border-radius: var(--r-pill); background: var(--surface-card); color: var(--text-body); font: inherit; font-size: var(--fs-14); cursor: pointer; }
+.kru-school-form__chip[aria-pressed="true"] { border-color: var(--brand); background: var(--brand); color: var(--text-on-brand); font-weight: 600; }
+.kru-school-form__chip:focus-visible, .kru-school-form__change:focus-visible, .kru-school-form__link:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.kru-school-form__error { padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md); background: var(--status-danger-bg); color: var(--status-danger-fg); font-size: var(--fs-14); }
+.kru-school-form__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
+.kru-school-form__note { color: var(--text-muted); font-size: var(--fs-13); line-height: 1.55; }
+@media (max-width: 560px) {
+  .kru-school-form__actions { display: grid; }
+  .kru-school-form__actions .kru-btn { width: 100%; justify-content: center; }
+}

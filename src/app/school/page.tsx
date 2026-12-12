@@ -7,7 +7,8 @@ import "./school.css";
 
 /*
  * แพ็กโรงเรียน Teacher Pro (รอบ 1, 12 ธ.ค. 2569). Thai only. Built once and served as a static file:
- * no session check, no database, no API (Vercel CPU). Prices and words: src/lib/schoolPack.ts.
+ * no session check, no database, no API on the server (Vercel CPU). Prices and words: src/lib/schoolPack.ts.
+ * Only the browser of a signed-in member asks Supabase for their own school (QuoteFill.tsx).
  */
 export const dynamic = "force-static";
 

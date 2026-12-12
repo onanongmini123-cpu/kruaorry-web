@@ -10,6 +10,7 @@ import { MemberAccountStatus } from "@/components/MemberAccountStatus";
 import { MemberContactMenu } from "@/components/MemberContactMenu";
 import { ProfileAvatar } from "@/components/ProfileAvatar";
 import { ProfileSettings } from "@/components/ProfileSettings";
+import { MySchoolSection, SchoolPromptCard } from "@/components/MemberSchool";
 import { ResourceFeedback } from "@/components/ResourceFeedback";
 import { PublicResourceCover } from "@/app/resources/PublicResourceCover";
 import { Button, FilterSheet, Input, SearchField, SideNav, ResourceCard, EmptyState, Badge, type SideNavGroup } from "@/components/ui";
@@ -665,6 +666,7 @@ export function MemberArea({ lang: routeLang = "th" }: { lang?: "th" | "en" }) {
                     <BrandLogo href={en ? "/en" : "/"} mascotSize="clamp(96px, 24vw, 144px)" layout="stacked" className="kru-member-hero__logo" />
                   </div>
                 </section>
+                {!en && profile && <SchoolPromptCard supabase={supabase} userId={profile.id} />}
                 <div className="kru-member-section-heading">
                   <div>
                     <span>{t.home.latestEyebrow}</span>
@@ -927,6 +929,7 @@ export function MemberArea({ lang: routeLang = "th" }: { lang?: "th" | "en" }) {
                 onSignOut={() => void handleSignOut()}
                 signingOut={signingOut}
                 passwordAuthEmail={passwordAuthEmail}
+                schoolSection={en ? undefined : <MySchoolSection supabase={supabase} />}
                 membershipSummary={(
                   <MemberAccountStatus
                     lang={lang}

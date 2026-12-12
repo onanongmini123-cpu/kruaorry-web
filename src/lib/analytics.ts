@@ -1,4 +1,5 @@
 import { track as trackVercel } from "@vercel/analytics";
+import { markSiteUsed } from "@/lib/memberSchool";
 
 /**
  * One place that product code reports what visitors do. Nothing here knows
@@ -56,7 +57,24 @@ export type AnalyticsEventName =
   | "wb_guest_signup_click"
   // แพ็กโรงเรียน (/school): which LINE button was used, never what was typed.
   | "school_line_click"
-  | "school_feature_preview";
+  | "school_feature_preview"
+  // การ์ดถามโรงเรียนในพื้นที่สมาชิก: only that it was shown / saved / put off — never the school.
+  | "school_prompt_shown"
+  | "school_prompt_saved"
+  | "school_prompt_dismissed";
+
+/**
+ * Events that prove a teacher really used something (played, opened,
+ * downloaded). The first one on a device lets the member-area school card
+ * appear; nothing about the event itself is stored.
+ */
+export const SITE_USE_EVENTS: ReadonlySet<AnalyticsEventName> = new Set<AnalyticsEventName>([
+  "resource_start",
+  "outbound_game_open",
+  "download",
+  "teaching_set_play",
+  "library_live",
+]);
 
 export type AnalyticsValue = string | number | boolean;
 export type AnalyticsProperties = Record<string, AnalyticsValue>;
@@ -174,6 +192,7 @@ const pageProviders: AnalyticsProvider[] = [
 /** Report something that happened. Never throws and never blocks the page. */
 export function trackEvent(name: AnalyticsEventName, properties?: Record<string, unknown>): void {
   if (typeof window === "undefined") return;
+  if (SITE_USE_EVENTS.has(name)) markSiteUsed();
   const event: AnalyticsEvent = { name, properties: sanitizeProperties(properties) };
   for (const provider of [...pageProviders, ...providers]) {
     try {

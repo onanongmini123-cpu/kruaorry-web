@@ -4,7 +4,7 @@ import { refreshPublicPages } from "@/lib/refreshPublicPages";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import * as tus from "tus-js-client";
-import { LayoutDashboard, FolderCog, MessageSquareText, MessageCircle, Users, LogOut, FolderOpen, Plus, Trash2, Pencil, Wallet, Check, X, History, Eye, ShieldCheck, Star, ChevronUp, ChevronDown, EyeOff, Flag, ListChecks, Search, RefreshCw, Clipboard, Gamepad2 } from "lucide-react";
+import { LayoutDashboard, FolderCog, MessageSquareText, MessageCircle, Users, LogOut, FolderOpen, Plus, Trash2, Pencil, Wallet, Check, X, History, Eye, ShieldCheck, Star, ChevronUp, ChevronDown, EyeOff, Flag, ListChecks, Search, RefreshCw, Clipboard, Gamepad2, School } from "lucide-react";
 import { Mascot } from "@/components/Mascot";
 import { Button, Input, Select, Badge, StatTile, SideNav, EmptyState, SearchField, type SideNavGroup } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
@@ -264,6 +264,7 @@ const BASE_NAV_ITEMS: SideNavGroup["items"] = [
 const OWNER_NAV_ITEM = { key: "audit", label: "ประวัติการแก้ไข", icon: History };
 const LIBRARY_NAV_ITEM = { key: "games-library", label: "เกมจากเพื่อนครู", icon: Gamepad2 };
 const OWNER_FINANCE_NAV_ITEM = { key: "owner-finance", label: "บัญชีและเป้าหมาย", icon: Wallet };
+const MEMBER_SCHOOLS_NAV_ITEM = { key: "member-schools", label: "โรงเรียนของสมาชิก", icon: School };
 
 const REQUEST_LABEL: Record<AdminRequest["status"], string> = { pending: "รอพิจารณา", in_progress: "กำลังผลิต", done: "เสร็จแล้ว" };
 const REQUEST_TONE: Record<AdminRequest["status"], "warning" | "info" | "success"> = { pending: "warning", in_progress: "info", done: "success" };
@@ -1035,6 +1036,10 @@ export default function AdminConsolePage() {
     }
     if (key === "owner-finance" && viewerRole === "owner") {
       router.push("/admin/owner-finance");
+      return;
+    }
+    if (key === "member-schools" && viewerRole === "owner") {
+      router.push("/admin/member-schools");
       return;
     }
     if (key === "games-library") {
@@ -2070,7 +2075,7 @@ export default function AdminConsolePage() {
   };
   const baseNavItems = BASE_NAV_ITEMS.map((item) => ({ ...item, badge: navBadgeByKey[item.key as View] }));
   const libraryNavItem = { ...LIBRARY_NAV_ITEM, badge: libraryCount };
-  const navGroups: SideNavGroup[] = [{ items: isOwner ? [...baseNavItems, libraryNavItem, OWNER_FINANCE_NAV_ITEM, OWNER_NAV_ITEM] : [...baseNavItems, libraryNavItem] }];
+  const navGroups: SideNavGroup[] = [{ items: isOwner ? [...baseNavItems, libraryNavItem, OWNER_FINANCE_NAV_ITEM, MEMBER_SCHOOLS_NAV_ITEM, OWNER_NAV_ITEM] : [...baseNavItems, libraryNavItem] }];
   const planNameById = new Map(plans.map((plan) => [plan.id, plan.name]));
 
   const uploadStatusFor = (target: UploadTarget) => (uploadStatus.phase !== "idle" && uploadStatus.target === target ? uploadStatus : null);

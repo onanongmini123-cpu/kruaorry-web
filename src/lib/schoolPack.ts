@@ -118,6 +118,33 @@ export function planQuoteMessage(plan: SchoolPlan, kind: PriceKind, pilotOpen = 
   return `ขอใบเสนอราคา แพ็ก${plan.name} (${pilot ? "ราคานำร่อง" : "ราคาปกติ"} ${formatBaht(planPrice(plan, kind, pilotOpen))} บาท)\n${QUOTE_FIELDS}`;
 }
 
+/**
+ * A signed-in member who saved their school gets "ชื่อโรงเรียน:" and "จังหวัด:" filled in the
+ * quote message (รอบ โรงเรียนของสมาชิก). Only empty field lines are filled; nothing else changes.
+ */
+export function fillQuoteFields(message: string, school: { name: string; province: string } | null): string {
+  if (!school?.name) return message;
+  const clean = (v: string) => v.replace(/\s+/g, " ").trim();
+  let out = message.replace(/^ชื่อโรงเรียน:$/m, `ชื่อโรงเรียน: ${clean(school.name)}`);
+  if (school.province) out = out.replace(/^จังหวัด:$/m, `จังหวัด: ${clean(school.province)}`);
+  return out;
+}
+
+const OA_MESSAGE_PREFIX = `https://line.me/R/oaMessage/${SCHOOL_LINE_ID}/?text=`;
+
+/** Same as fillQuoteFields, for a LINE OA link built with lineOaMessageUrl. Other links are returned as they are. */
+export function fillQuoteHref(href: string, school: { name: string; province: string } | null): string {
+  if (!school?.name || !href.startsWith(OA_MESSAGE_PREFIX)) return href;
+  let text: string;
+  try {
+    text = decodeURIComponent(href.slice(OA_MESSAGE_PREFIX.length));
+  } catch {
+    return href;
+  }
+  if (!/^ชื่อโรงเรียน:$/m.test(text)) return href;
+  return lineOaMessageUrl(fillQuoteFields(text, school));
+}
+
 export const SCHOOL_MAIL_SUBJECT = "ขอใบเสนอราคาแพ็กโรงเรียน KruAorry";
 export const SCHOOL_MAIL_BODY = "ชื่อโรงเรียน:\nจังหวัด:\nจำนวนครู:\nชื่อผู้ติดต่อ:\nเบอร์โทร:\n";
 
