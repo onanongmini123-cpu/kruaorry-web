@@ -67,7 +67,8 @@ describe("step 1: choose a plan", () => {
     expect(text).toContain("299 บาท ปีแรก");
     expect(text).toContain("(ปีต่อไป 599)");
     expect(text).toContain("จำกัด 100 บัญชีแรก");
-    expect(text).not.toMatch(/เหลือ/);
+    // the Founder seats badge ("เหลืออีก N ที่"); "เฉลี่ยเหลือคนละ" on the school-pack card is fine
+    expect(text).not.toMatch(/เหลืออีก \d+ ที่/);
     expect(text).toContain("Teacher Pro");
     expect(text).toContain("699 บาท/ปี");
     expect(text).toContain("หรือ 79 บาท/เดือน");
@@ -94,7 +95,7 @@ describe("step 1: choose a plan", () => {
   it("Founder full: the card is grey, says 'เต็มแล้ว' and cannot be chosen; Teacher Pro stays selectable", () => {
     const html = planStep({ cards: [card({ id: "founder", unavailableLabel: "เต็มแล้ว" }), card({ id: "teacher", selected: true })] });
     expect(textOf(html)).toContain("เต็มแล้ว");
-    expect(textOf(html)).not.toContain("เหลือ");
+    expect(textOf(html)).not.toContain("เหลืออีก");
     const [founder, teacher] = html.split("</button>");
     expect(founder).toContain("Founder 100");
     expect(founder).toMatch(/\sdisabled/);

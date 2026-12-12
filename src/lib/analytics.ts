@@ -58,6 +58,8 @@ export type AnalyticsEventName =
   // แพ็กโรงเรียน (/school): which LINE button was used, never what was typed.
   | "school_line_click"
   | "school_feature_preview"
+  // การ์ดแพ็กโรงเรียนใต้ Teacher Pro: placement pricing | membership_wizard
+  | "school_cta_click"
   // การ์ดถามโรงเรียนในพื้นที่สมาชิก: only that it was shown / saved / put off — never the school.
   | "school_prompt_shown"
   | "school_prompt_saved"
@@ -113,6 +115,7 @@ export const ALLOWED_PROPERTIES = new Set([
   "kind",
   "pages",
   "type",
+  // school pack card (school_cta_click): placement pricing | membership_wizard
   // school pack: placement (hero | plan_card | faq | sticky | share_principal | add_friend | contact), plan (s10 | s25 | s50 | unlimited)
   "placement",
   "plan",

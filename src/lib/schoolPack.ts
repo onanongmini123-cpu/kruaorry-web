@@ -80,6 +80,38 @@ export function startingPrice(pilotOpen = SCHOOL_PILOT_OPEN): number {
   return Math.min(...SCHOOL_PLANS.map((plan) => planPrice(plan, "pilot", pilotOpen)));
 }
 
+/**
+ * The numbers on the school-pack card under Teacher Pro (pricing + membership wizard). Everything is
+ * worked out from SCHOOL_PLANS and TEACHER_PRO_SINGLE_PRICE, on the prices on show now: pilot while
+ * SCHOOL_PILOT_OPEN, regular after. Per-teacher prices and the saving are rounded DOWN, so the card
+ * never claims more than a full pack gives.
+ */
+export interface SchoolPackSavings {
+  kind: PriceKind;
+  single: number;
+  minEach: number;
+  maxEach: number;
+  maxSavingPercent: number;
+  example: { teachers: number; singleTotal: number; pack: number; save: number };
+}
+
+export function schoolPackSavings(pilotOpen = SCHOOL_PILOT_OPEN, single = TEACHER_PRO_SINGLE_PRICE): SchoolPackSavings {
+  const kind = defaultPriceKind(pilotOpen);
+  const seated = SCHOOL_PLANS.filter((plan): plan is SchoolPlan & { seats: number } => plan.seats !== null);
+  const each = seated.map((plan) => Math.floor(planPrice(plan, kind, pilotOpen) / plan.seats));
+  const minEach = Math.min(...each);
+  const smallest = seated.reduce((a, b) => (b.seats < a.seats ? b : a));
+  const pack = planPrice(smallest, kind, pilotOpen);
+  return {
+    kind,
+    single,
+    minEach,
+    maxEach: Math.max(...each),
+    maxSavingPercent: Math.floor(((single - minEach) * 100) / single),
+    example: { teachers: smallest.seats, singleTotal: smallest.seats * single, pack, save: smallest.seats * single - pack },
+  };
+}
+
 /** The one short line under the price list (รอบ 2); the full SCHOOL_PRICE_NOTE sits in the details. */
 export const SCHOOL_PRICE_NOTE_SHORT = `รายคน ${TEACHER_PRO_SINGLE_PRICE} บาท/ปี · ยืนราคา 30 วัน`;
 
