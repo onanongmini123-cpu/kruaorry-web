@@ -35,10 +35,11 @@ import { type MembershipBillingInterval } from "@/lib/membershipPlanCopy";
 import { resolveWizardStep, shouldShowMembershipStepper, type WizardStep } from "@/lib/membershipSteps";
 import { isTestCleanupReason, membershipApplicationPlanLabel } from "@/lib/membershipCopy";
 import { readSlipSent, writeSlipSent } from "@/lib/slipSentMark";
+import { classifySlipFailure, fetchMyWebSlipStatus, uploadMembershipSlip, type WebSlipStatus } from "@/lib/membershipSlip";
 import { resolveMembershipBodyMode } from "@/lib/membershipBodyMode";
 import { MembershipStepper } from "./PaymentFlow";
 import { LineAddFriendCard } from "./LineAddFriendCard";
-import { ApplicationHistory, ApprovedPanel, PendingSummary, PlanStep, RejectedPanel, SlipStep, TransferStep, WaitingStep, type PlanCardView } from "./WizardSteps";
+import { ApplicationHistory, ApprovedPanel, PendingSummary, PlanStep, RejectedPanel, SlipStep, TransferStep, WaitingStep, type PlanCardView, type WebSlipView } from "./WizardSteps";
 import { trackEvent } from "@/lib/analytics";
 import {
   convertFounderApplicationToTeacher,
@@ -178,6 +179,11 @@ function MembershipContent() {
   const [slipFeedback, setSlipFeedback] = useState<Words | null>(null);
   // The LINE message could not be copied: show it to copy by hand (in the language on screen).
   const [slipFallback, setSlipFallback] = useState(false);
+  // Web slip upload (093): the status the server holds for the current application and the local picture.
+  const [webSlipStatus, setWebSlipStatus] = useState<{ requestId: string; status: WebSlipStatus } | null>(null);
+  const [webSlip, setWebSlip] = useState<{ requestId: string; file: File | null; previewUrl: string | null; phase: WebSlipView["phase"]; error: WebSlipView["error"] }>(
+    { requestId: "", file: null, previewUrl: null, phase: "idle", error: null },
+  );
   const [focusStepHeading, setFocusStepHeading] = useState(false);
   const [sawPendingApplication, setSawPendingApplication] = useState(false);
   const [stepScope, setStepScope] = useState<string | null | undefined>(undefined);
@@ -316,8 +322,14 @@ function MembershipContent() {
     setSlipFallback(false);
     setSlipMark(trackedReference ? { referenceCode: trackedReference, sent: readSlipSent(trackedReference) } : null);
   }
-  const slipMarkReady = trackedReference === null || slipMark?.referenceCode === trackedReference;
+  // The server's count of web slips for the current amount decides step 4 after a reload, so wait for it too.
+  const webSlipReady = pendingApplication === null || webSlipStatus?.requestId === pendingApplication.id;
+  const slipMarkReady = (trackedReference === null || slipMark?.referenceCode === trackedReference) && webSlipReady;
+  const pendingRequestId = pendingApplication?.id ?? null;
+  const webSlipAttempts = pendingRequestId && webSlipStatus?.requestId === pendingRequestId ? webSlipStatus.status.attempts : 0;
+  const webSlipAt = pendingRequestId && webSlipStatus?.requestId === pendingRequestId && webSlipAttempts > 0 ? webSlipStatus.status.lastUploadedAt : null;
   const slipSent = Boolean(pendingApplication?.lineSlipReceivedAt)
+    || webSlipAttempts > 0
     || (slipMark?.referenceCode === pendingReference && slipMark.sent);
   // The member sent a slip for an application that was then declined: tell them, once.
   const rejectedNotice = latestApplication !== null
@@ -759,6 +771,49 @@ function MembershipContent() {
     setFocusStepHeading(true);
   };
 
+  useEffect(() => {
+    if (!pendingRequestId) return;
+    let cancelled = false;
+    void fetchMyWebSlipStatus(supabase, pendingRequestId).then((status) => {
+      if (!cancelled) setWebSlipStatus({ requestId: pendingRequestId, status: status ?? { attempts: 0, lastUploadedAt: null } });
+    });
+    return () => { cancelled = true; };
+  }, [pendingRequestId, supabase]);
+
+  // Release the local preview picture when it is replaced or the page closes.
+  const previewUrl = webSlip.previewUrl;
+  useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
+
+  const handlePickSlip = (file: File) => {
+    if (!pendingRequestId) return;
+    trackEvent("slip_upload_select", { plan_id: pendingApplication?.planId ?? "" });
+    setWebSlip({ requestId: pendingRequestId, file, previewUrl: URL.createObjectURL(file), phase: "selected", error: null });
+  };
+  const handleClearSlip = () => setWebSlip({ requestId: "", file: null, previewUrl: null, phase: "idle", error: null });
+  const handleSubmitSlip = async () => {
+    if (!pendingApplication || !userId || !webSlip.file || webSlip.phase === "sending") return;
+    const requestId = pendingApplication.id;
+    const file = webSlip.file;
+    setWebSlip((current) => ({ ...current, phase: "sending", error: null }));
+    try {
+      const uploaded = await uploadMembershipSlip(supabase, { userId, requestId, file });
+      trackEvent("slip_upload_success", { plan_id: pendingApplication.planId });
+      setWebSlipStatus((current) => ({
+        requestId,
+        status: { attempts: (current?.requestId === requestId ? current.status.attempts : 0) + 1, lastUploadedAt: uploaded.uploadedAt },
+      }));
+      setWebSlip({ requestId, file: null, previewUrl: null, phase: "done", error: null });
+      goToStep(4);
+    } catch (failure) {
+      const reason = classifySlipFailure(failure);
+      trackEvent("slip_upload_error", { reason });
+      setWebSlip((current) => ({ ...current, phase: "error", error: reason }));
+      if (reason === "limit") void fetchMyWebSlipStatus(supabase, requestId).then((status) => {
+        if (status) setWebSlipStatus({ requestId, status });
+      });
+    }
+  };
+
   // "ส่งสลิปแล้ว": remember it for this reference in this browser (no database write).
   const handleSlipSent = () => {
     if (!pendingApplication) return;
@@ -790,6 +845,7 @@ function MembershipContent() {
     setError(null);
     setSlipFallback(false);
     trackEvent("payment_submit", { plan_id: pendingApplication.planId, stage: "line_opened" });
+    trackEvent("slip_line_fallback", { plan_id: pendingApplication.planId });
     if (!slipAction.copyFirst) {
       setSlipFeedback(both((words) => words.lineOpenedWithMessage));
       return;
@@ -1043,12 +1099,21 @@ function MembershipContent() {
               onBack={() => goToStep(2)}
               focusHeading={focusStepHeading}
               lang={lang}
+              web={{
+                phase: webSlip.requestId === latestApplication.id ? webSlip.phase : "idle",
+                previewUrl: webSlip.requestId === latestApplication.id ? webSlip.previewUrl : null,
+                error: webSlip.requestId === latestApplication.id ? webSlip.error : (webSlipAttempts >= 3 ? "limit" : null),
+                onPick: handlePickSlip,
+                onSubmit: () => void handleSubmitSlip(),
+                onClear: handleClearSlip,
+              }}
             />
           ) : bodyMode === "pending" && latestApplication && wizardStep === 4 ? (
             <WaitingStep
               referenceCode={latestApplication.referenceCode}
               referenceCopied={copied === latestApplication.referenceCode}
               slipReceivedAt={latestApplication.lineSlipReceivedAt}
+              webSlipAt={webSlipAt}
               legacyReportedAt={latestApplication.lineSlipReceivedAt ? null : latestApplication.paymentReportedAt}
               onCopyReference={(referenceCode) => void handleCopyReference(referenceCode)}
               onBackToSlip={handleBackToSlip}

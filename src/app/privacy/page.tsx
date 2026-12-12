@@ -17,7 +17,7 @@ export default function PrivacyPage() {
         <span style={{ fontFamily: "var(--font-display)", fontWeight: "var(--fw-bold)" }}>KruAorry</span>
       </Link>
       <h1 style={{ marginTop: "var(--sp-7)", fontSize: "var(--fs-30)" }}>นโยบายความเป็นส่วนตัว</h1>
-      <p style={{ marginTop: "var(--sp-3)", color: "var(--text-muted)" }}>ปรับปรุงล่าสุด: พฤศจิกายน 2569</p>
+      <p style={{ marginTop: "var(--sp-3)", color: "var(--text-muted)" }}>ปรับปรุงล่าสุด: ธันวาคม 2569</p>
 
       <div style={{ marginTop: "var(--sp-7)", display: "grid", gap: "var(--sp-6)", fontSize: "var(--fs-16)", lineHeight: "var(--lh-loose)" }}>
         <section>
@@ -38,7 +38,7 @@ export default function PrivacyPage() {
         <section>
           <h2 style={{ fontSize: "var(--fs-20)", marginBottom: 8 }}>การชำระเงิน</h2>
           <p>
-            KruAorry ไม่เก็บข้อมูลบัตรเครดิต เลขบัญชีธนาคาร หรือไฟล์สลิปบนเว็บไซต์ หลักฐานการชำระส่งผ่าน <a href={LINE_OA_URL} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">LINE Official Account</a> โดยตรงกับทีมงาน
+            KruAorry ไม่เก็บข้อมูลบัตรเครดิตหรือเลขบัญชีธนาคารของคุณ หลักฐานการชำระส่งได้สองทาง คืออัปโหลดรูปสลิปในหน้าสมัครสมาชิก (ดูหัวข้อ “รูปสลิปที่อัปโหลด”) หรือส่งผ่าน <a href={LINE_OA_URL} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">LINE Official Account</a> โดยตรงกับทีมงาน
           </p>
           <p style={{ marginTop: 8 }}>
             ในระบบสมาชิก เราเก็บเฉพาะเลขอ้างอิงใบสมัคร แพ็กที่สมัคร ยอดเงิน สถานะ วันเวลารับชำระ เลขอ้างอิงการชำระ และบันทึกว่าผู้ดูแลคนใดยืนยันรายการ เพื่อออกสิทธิ์สมาชิก ป้องกันการยืนยันซ้ำ และตรวจสอบย้อนหลัง
@@ -46,8 +46,22 @@ export default function PrivacyPage() {
         </section>
 
         <section>
+          <h2 style={{ fontSize: "var(--fs-20)", marginBottom: 8 }}>รูปสลิปที่อัปโหลด</h2>
+          <p>
+            หากคุณอัปโหลดสลิปในหน้าสมัครสมาชิก รูปจะถูกย่อและเก็บแบบส่วนตัว ใช้ตรวจการชำระเงินเท่านั้น เห็นได้เฉพาะผู้ดูแลเว็บ และลบอัตโนมัติภายใน 30 วันหลังตรวจเสร็จ
+          </p>
+        </section>
+
+        <section>
+          <h2 style={{ fontSize: "var(--fs-20)", marginBottom: 8 }}>อีเมลแนะนำการใช้งาน</h2>
+          <p>
+            นอกจากอีเมลที่เกี่ยวกับบัญชีและการสมัครของคุณ เราอาจส่งอีเมลแนะนำการใช้งาน เช่น วิธีเริ่มใช้ช่วงทดลอง หรือเตือนเมื่อสิทธิ์ทดลองใกล้หมด คุณยกเลิกรับอีเมลแนะนำได้จากลิงก์ท้ายอีเมลทุกฉบับ
+          </p>
+        </section>
+
+        <section>
           <h2 style={{ fontSize: "var(--fs-20)", marginBottom: 8 }}>ผู้ให้บริการที่เราใช้</h2>
-          <p>เราใช้ Supabase สำหรับจัดเก็บข้อมูลบัญชีและฐานข้อมูล และ Vercel สำหรับโฮสต์เว็บไซต์ ทั้งสองผู้ให้บริการมีมาตรการรักษาความปลอดภัยของตนเอง</p>
+          <p>เราใช้ Supabase สำหรับจัดเก็บข้อมูลบัญชีและฐานข้อมูล Vercel สำหรับโฮสต์เว็บไซต์ และ Resend สำหรับส่งอีเมล ทุกผู้ให้บริการมีมาตรการรักษาความปลอดภัยของตนเอง</p>
         </section>
 
         <section>

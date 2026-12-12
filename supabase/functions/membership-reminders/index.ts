@@ -100,6 +100,14 @@ function makeDeps(known: Map<string, KnownRow>): ReminderDeps {
         supabase.from("profiles").select("full_name,email").eq("id", sub.user_id).maybeSingle(),
         supabase.from("plans").select("name,renewal_price_amount_thb").eq("id", sub.plan_id).maybeSingle(),
       ]);
+      // Trial reminders quote the Teacher Pro prices from the plans table (read failure = the older wording).
+      let trialPrices: { monthly: number; yearly: number } | null = null;
+      if (sub.source === "trial") {
+        const { data: teacher } = await supabase.from("plans").select("monthly_price_amount_thb,price_amount_thb").eq("id", "teacher").maybeSingle();
+        if (teacher?.monthly_price_amount_thb && teacher?.price_amount_thb) {
+          trialPrices = { monthly: teacher.monthly_price_amount_thb, yearly: teacher.price_amount_thb };
+        }
+      }
       let lineUserId: string | null = null;
       if (sub.approved_from_request_id) {
         const r = await supabase.from("line_customer_links").select("line_user_id")
@@ -112,6 +120,7 @@ function makeDeps(known: Map<string, KnownRow>): ReminderDeps {
         lineUserId,
         planName: plan?.name ?? sub.plan_id,
         renewalPrice: plan?.renewal_price_amount_thb ?? null,
+        trialPrices,
       };
     },
     emailEnabled: Boolean(Deno.env.get("RESEND_API_KEY")),

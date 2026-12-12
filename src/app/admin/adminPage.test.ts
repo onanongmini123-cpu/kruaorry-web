@@ -18,7 +18,7 @@ describe("responsive admin console contracts", () => {
     expect(pageSource).toContain("groups={navGroups}");
     expect(pageSource).toContain('key: "moderation"');
     expect(pageSource).toContain('key: "benefits"');
-    expect(pageSource).toContain("isOwner ? [...baseNavItems, libraryNavItem, OWNER_FINANCE_NAV_ITEM, MEMBER_SCHOOLS_NAV_ITEM, OWNER_NAV_ITEM] : [...baseNavItems, libraryNavItem]");
+    expect(pageSource).toContain("isOwner ? [...baseNavItems, libraryNavItem, OWNER_FINANCE_NAV_ITEM, MEMBER_SCHOOLS_NAV_ITEM, EMAILS_NAV_ITEM, GRANTS_NAV_ITEM, OWNER_NAV_ITEM] : [...baseNavItems, libraryNavItem]");
   });
 
   it("uses authoritative admin-only action counts and marks new work first", () => {
@@ -152,7 +152,7 @@ describe("responsive admin console contracts", () => {
     expect(pageSource).toContain("filteredUpgradeRequests.map");
     expect(pageSource).toContain("payment_reported_at");
     expect(pageSource).toContain("resolution_reason_code");
-    expect(pageSource).toContain("adminMembershipApplicationStatusLabel(r.status, r.resolution_reason_code, r.line_slip_received_at)");
+    expect(pageSource).toContain("adminMembershipApplicationStatusLabel(r.status, r.resolution_reason_code, r.line_slip_received_at, webSlips[r.id]?.lastUploadedAt ?? null)");
     expect(pageSource).toContain("const loadUpgradeRequests = async (signal: AbortSignal)");
     expect(pageSource).toContain("profiles!upgrade_requests_user_id_fkey(full_name, email)");
     expect(pageSource).toContain("profiles!resource_reviews_user_id_fkey(full_name, email)");

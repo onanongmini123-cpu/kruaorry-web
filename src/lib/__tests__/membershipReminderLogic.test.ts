@@ -8,6 +8,7 @@ import {
   ownerSummaryLines,
   processReminder,
   reasonLabel,
+  reminderText,
   type Channel,
   type ClaimState,
   type Contact,
@@ -279,5 +280,34 @@ describe("schedule: a failed first send still gets a retry before the trial ends
         expect(firstRow.completed, `${interval} ${new Date(end).toISOString()}`).toBe(true);
       }
     }
+  });
+});
+
+describe("reminderText: trial wording (round 6)", () => {
+  const base = { isTrial: true, daysLeft: 1, until: "13 ธันวาคม 2569", planName: "Teacher Pro", renewalPrice: null, site: "https://kruaorry.com" };
+
+  it("uses the Teacher Pro prices read from the plans table", () => {
+    const r = reminderText({ ...base, trialPrices: { monthly: 89, yearly: 799 } });
+    expect(r.subject).toBe("สิทธิ์ทดลอง Teacher Pro ใกล้หมดแล้วค่ะ");
+    expect(r.body).toBe([
+      "⏰ สิทธิ์ทดลอง Teacher Pro ของคุณครูจะหมดในอีก 1 วัน (13 ธันวาคม 2569)",
+      "ใช้ต่อได้: รายเดือน 89 บาท หรือรายปี 799 บาท",
+      "สมัครต่อ: https://kruaorry.com/membership",
+      "ไม่ตัดเงินอัตโนมัติ เกมและผลงานที่สร้างไว้ยังอยู่ครบค่ะ 💜",
+    ].join("\n"));
+  });
+
+  it("falls back to the older wording when the price cannot be read", () => {
+    for (const trialPrices of [undefined, null, { monthly: 0, yearly: 699 }]) {
+      const r = reminderText({ ...base, trialPrices });
+      expect(r.subject).toBe("ทดลองใช้ KruAorry ใกล้หมดแล้ว");
+      expect(r.body).toContain("ทดลองใช้ KruAorry จะหมดในอีก 1 วัน");
+    }
+  });
+
+  it("paid memberships keep their wording", () => {
+    const r = reminderText({ ...base, isTrial: false, renewalPrice: 699, trialPrices: { monthly: 79, yearly: 699 } });
+    expect(r.subject).toBe("สิทธิ์ Teacher Pro ใกล้หมดอายุ");
+    expect(r.body).toContain("ต่ออายุ 699 บาท");
   });
 });

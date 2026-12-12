@@ -34,6 +34,7 @@ export function adminMembershipApplicationStatusLabel(
   status: "pending" | "approved" | "declined",
   resolutionReasonCode: string | null,
   lineSlipReceivedAt: string | null,
+  webSlipAt: string | null = null,
 ): string {
   if (status === "approved") return "อนุมัติแล้ว";
   if (status === "declined") {
@@ -41,7 +42,8 @@ export function adminMembershipApplicationStatusLabel(
       ? "ยกเลิกรายการทดสอบ"
       : "ปฏิเสธแล้ว";
   }
-  return lineSlipReceivedAt ? "รับสลิปทาง LINE แล้ว · รอตรวจยอด" : "รอรับสลิปทาง LINE";
+  if (lineSlipReceivedAt) return "บันทึกรับสลิปแล้ว (LINE/เว็บ) · รอตรวจยอด";
+  return webSlipAt ? "ส่งสลิปบนเว็บแล้ว รอตรวจ" : "รอรับสลิป";
 }
 
 const STATUS_PRIORITY: Record<AdminSubscription["status"], number> = {

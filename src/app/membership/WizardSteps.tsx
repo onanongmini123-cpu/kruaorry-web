@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft, Check } from "lucide-react";
 import { Badge, Button } from "@/components/ui";
@@ -328,6 +328,17 @@ function LegacyReportNote({ reportedAt, lang = "th" }: { reportedAt: string | nu
 
 /* ------------------------------------------------------------------ step 3 */
 
+/** What the web-upload half of step 3 shows (state lives in the page; null = the LINE-only layout). */
+export interface WebSlipView {
+  /** idle: nothing chosen · selected: picture chosen · sending: upload running · done: sent · error: see `error`. */
+  phase: "idle" | "selected" | "sending" | "done" | "error";
+  previewUrl: string | null;
+  error: "open" | "network" | "limit" | "closed" | null;
+  onPick: (file: File) => void;
+  onSubmit: () => void;
+  onClear: () => void;
+}
+
 export function SlipStep({
   href,
   copyFirst,
@@ -338,6 +349,7 @@ export function SlipStep({
   onBack,
   focusHeading,
   lang = "th",
+  web = null,
 }: {
   href: string;
   copyFirst: boolean;
@@ -350,34 +362,94 @@ export function SlipStep({
   onBack: () => void;
   focusHeading: boolean;
   lang?: SiteLang;
+  web?: WebSlipView | null;
 }) {
   const t = membershipText(lang);
+  const [lineOpen, setLineOpen] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const showLine = web === null || lineOpen || web.phase === "error";
+  const errorText = web?.error === "open" ? t.slipOpenError
+    : web?.error === "limit" ? t.slipLimitError
+    : web?.error === "closed" ? t.slipClosedError
+    : web?.error === "network" ? t.slipNetworkError
+    : null;
+  const busy = web?.phase === "sending";
+  const hasPicture = web !== null && (web.phase === "selected" || web.phase === "sending" || (web.phase === "error" && web.previewUrl !== null));
   return (
     <StepFrame
       title={t.slipTitle}
-      lead={t.slipLead}
+      lead={web ? t.slipLead : undefined}
       focusHeading={focusHeading}
     >
-      <StepActions>
-        <a
-          className="kru-btn kru-btn--primary kru-btn--lg kru-btn--block"
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          referrerPolicy="no-referrer"
-          onClick={onOpenLine}
-          aria-describedby="kru-slip-feedback"
-          data-copy-first={copyFirst ? "true" : "false"}
-        >
-          {t.openLine}
-        </a>
-        <Button type="button" variant="secondary" size="lg" block onClick={onSent}>{t.slipSent}</Button>
-      </StepActions>
-      <p id="kru-slip-feedback" role="status" className="kru-slip__feedback">{feedback ?? ""}</p>
-      {fallbackMessage ? <output className="kru-slip__fallback">{fallbackMessage}</output> : null}
+      {web ? (
+        <div className="kru-slip__web">
+          <input
+            ref={input}
+            id="kru-slip-file"
+            className="kru-slip__file"
+            type="file"
+            accept="image/*"
+            disabled={busy || web.error === "limit"}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (file) web.onPick(file);
+            }}
+          />
+          {hasPicture && web.previewUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- a local blob: preview of the chosen picture
+            <img className="kru-slip__preview" src={web.previewUrl} alt={t.slipPreviewAlt} />
+          ) : null}
+          {web.phase === "done" ? (
+            <p role="status" className="kru-slip__done">{t.slipDone}</p>
+          ) : hasPicture ? (
+            <>
+              <Button type="button" variant="primary" size="lg" block loading={busy} onClick={web.onSubmit}>
+                {busy ? t.sendingSlip : web.phase === "error" ? t.retry : t.sendSlip}
+              </Button>
+              {!busy ? (
+                <label className="kru-slip__change" htmlFor="kru-slip-file">{t.changeSlip}</label>
+              ) : null}
+            </>
+          ) : web.error === "limit" || web.error === "closed" ? null : (
+            <label className="kru-btn kru-btn--primary kru-btn--lg kru-btn--block kru-slip__pick" htmlFor="kru-slip-file">{t.pickSlip}</label>
+          )}
+          {errorText ? <p role="alert" className="kru-slip__error">{errorText}</p> : null}
+          {!lineOpen && web.phase !== "error" ? (
+            <button type="button" className="kru-slip__linkbtn" onClick={() => setLineOpen(true)} disabled={busy}>{t.orLine}</button>
+          ) : null}
+        </div>
+      ) : null}
+      {showLine ? (
+        <StepActions>
+          <a
+            className="kru-btn kru-btn--secondary kru-btn--lg kru-btn--block"
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            referrerPolicy="no-referrer"
+            onClick={onOpenLine}
+            aria-describedby="kru-slip-feedback"
+            data-copy-first={copyFirst ? "true" : "false"}
+          >
+            {t.openLine}
+          </a>
+          <Button type="button" variant="secondary" size="lg" block onClick={onSent}>{t.slipSent}</Button>
+        </StepActions>
+      ) : null}
+      {showLine ? <p id="kru-slip-feedback" role="status" className="kru-slip__feedback">{feedback ?? ""}</p> : null}
+      {showLine && fallbackMessage ? <output className="kru-slip__fallback">{fallbackMessage}</output> : null}
       <p className="kru-slip__privacy">{t.slipPrivacy}</p>
       <TextAction onClick={onBack} backArrow>{t.backToAccount}</TextAction>
       <style jsx>{`
+        .kru-slip__web { display: grid; gap: var(--sp-3); justify-items: stretch; }
+        .kru-slip__file { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
+        .kru-slip__pick { cursor: pointer; text-align: center; }
+        .kru-slip__preview { display: block; width: 100%; max-height: 240px; object-fit: contain; border-radius: var(--r-md); border: 1px solid var(--border-subtle); background: var(--surface-sunken); }
+        .kru-slip__change { display: block; text-align: center; padding: var(--sp-3); min-height: 44px; box-sizing: border-box; color: var(--text-muted); text-decoration: underline; cursor: pointer; }
+        .kru-slip__linkbtn { min-height: 44px; border: 0; background: none; color: var(--text-strong); font: inherit; font-weight: var(--fw-semibold); text-decoration: underline; cursor: pointer; }
+        .kru-slip__done { margin: 0; padding: var(--sp-4); text-align: center; border-radius: var(--r-md); background: var(--status-success-bg, var(--surface-sunken)); color: var(--status-success-fg); font-weight: var(--fw-semibold); }
+        .kru-slip__error { margin: 0; color: var(--status-danger-fg, #b42318); text-align: center; overflow-wrap: anywhere; }
         .kru-slip__feedback { margin: 0; min-height: 1.5em; color: var(--status-success-fg); font-weight: var(--fw-semibold); overflow-wrap: anywhere; text-align: center; }
         .kru-slip__feedback:empty { min-height: 0; }
         .kru-slip__fallback { display: block; padding: var(--sp-4); border: 1px solid var(--border-subtle); border-radius: var(--r-md); background: var(--surface-sunken); color: var(--text-strong); font-weight: var(--fw-semibold); overflow-wrap: anywhere; user-select: all; }
@@ -393,6 +465,7 @@ export function WaitingStep({
   referenceCode,
   referenceCopied,
   slipReceivedAt,
+  webSlipAt = null,
   legacyReportedAt,
   onCopyReference,
   onBackToSlip,
@@ -402,6 +475,8 @@ export function WaitingStep({
   referenceCode: string;
   referenceCopied: boolean;
   slipReceivedAt: string | null;
+  /** When the member's web slip for the current amount arrived (null = none). */
+  webSlipAt?: string | null;
   legacyReportedAt: string | null;
   onCopyReference: (referenceCode: string) => void;
   onBackToSlip: () => void;
@@ -412,6 +487,9 @@ export function WaitingStep({
   return (
     <StepFrame title={t.waitTitle} lead={t.waitLead} focusHeading={focusHeading}>
       <div className="kru-wait__icon" aria-hidden="true">⏳</div>
+      {webSlipAt ? (
+        <p role="status" className="kru-wait__received">{t.webSlipReceived(membershipDate(webSlipAt, lang))}</p>
+      ) : null}
       {slipReceivedAt ? (
         <p role="status" className="kru-wait__received">{t.slipReceived(membershipDate(slipReceivedAt, lang))}</p>
       ) : null}
