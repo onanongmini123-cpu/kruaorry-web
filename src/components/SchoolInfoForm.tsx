@@ -8,7 +8,6 @@ import { Button, Input, Select } from "@/components/ui";
 import {
   JOB_ROLES,
   SCHOOL_SEARCH_MIN_CHARS,
-  TEACHING_LEVELS,
   THAI_PROVINCES,
   normalizeSchoolQuery,
   saveMySchoolInfo,
@@ -20,6 +19,7 @@ import {
   type SchoolSearchResult,
 } from "@/lib/memberSchool";
 import { friendlyErrorMessage } from "@/lib/userMessages";
+import { TeachingLevelPicker } from "./TeachingLevelPicker";
 import "./SchoolInfoForm.css";
 
 export const SCHOOL_PRIVACY_NOTE = "ใช้เพื่อแนะนำสื่อและแพ็กโรงเรียนเท่านั้น ไม่เปิดเผยต่อผู้อื่น แก้หรือลบได้ที่หน้าโปรไฟล์";
@@ -73,9 +73,6 @@ export function SchoolInfoForm({ supabase, initial, showJobRole = false, onSaved
     }, 250);
     return () => window.clearTimeout(timer);
   }, [q, longEnough, selected, custom, supabase]);
-
-  const toggleLevel = (level: string) =>
-    setLevels((current) => (current.includes(level) ? current.filter((l) => l !== level) : [...current, level]));
 
   const choose = (school: SchoolSearchResult) => {
     setSelected(school);
@@ -172,16 +169,7 @@ export function SchoolInfoForm({ supabase, initial, showJobRole = false, onSaved
         </div>
       )}
 
-      <fieldset className="kru-school-form__levels" disabled={busy}>
-        <legend className="kru-school-form__field-label">สอนชั้น (เลือกได้หลายชั้น)</legend>
-        <div className="kru-school-form__chips">
-          {TEACHING_LEVELS.map((level) => (
-            <button key={level} type="button" className="kru-school-form__chip" aria-pressed={levels.includes(level)} onClick={() => toggleLevel(level)}>
-              {level}
-            </button>
-          ))}
-        </div>
-      </fieldset>
+      <TeachingLevelPicker value={levels} onChange={setLevels} disabled={busy} />
 
       {showJobRole && (
         <Select
