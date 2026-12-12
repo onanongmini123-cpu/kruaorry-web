@@ -63,8 +63,11 @@ export function SchoolPackView({ pilotOpen, qrSvg }: { pilotOpen: boolean; qrSvg
           <div className="kru-school-hero__qr kru-school-noprint">{qr}</div>
         </section>
 
+        {/* กระดาษ: ตารางราคาทั้งก้อนต่อจากหัวเรื่องทันที (ผอ. เห็นราคาก่อน) · ไม่แสดงบนจอ */}
+        <PriceTable pilotOpen={pilotOpen} id="school-p-average" className="kru-school-print-only kru-school-average--print" />
+
         {/* จอ 2: ราคา */}
-        <section className="kru-school-section" aria-labelledby="school-plans">
+        <section className="kru-school-section kru-school-plans" aria-labelledby="school-plans">
           <h2 id="school-plans">{T.plansTitle}</h2>
           <ul className="kru-school-prices">
             {SCHOOL_PLANS.map((plan) => {
@@ -123,31 +126,7 @@ export function SchoolPackView({ pilotOpen, qrSvg }: { pilotOpen: boolean; qrSvg
               </ul>
             </section>
 
-            <section aria-labelledby="school-d-average">
-              <h3 id="school-d-average">{T.averageTitle}</h3>
-              <table className="kru-school-table">
-                <thead>
-                  <tr>
-                    <th scope="col">{T.tableHead.plan}</th>
-                    <th scope="col">{T.tableHead.regular}</th>
-                    {pilotOpen && <th scope="col">{T.tableHead.pilot}</th>}
-                    <th scope="col">{T.tableHead.each}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {SCHOOL_PLANS.map((plan) => (
-                    <tr key={plan.id}>
-                      <th scope="row">{plan.name}</th>
-                      <td>{formatBaht(plan.regular)}</td>
-                      {pilotOpen && <td><strong>{formatBaht(plan.pilot)}</strong></td>}
-                      <td>{perTeacherLabel(plan, planPrice(plan, "pilot", pilotOpen))}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <p className="kru-school-note">{SCHOOL_PRICE_NOTE}</p>
-              {pilotOpen && <p className="kru-school-note">{T.pilotRule}</p>}
-            </section>
+            <PriceTable pilotOpen={pilotOpen} id="school-d-average" className="kru-school-average--screen" />
 
             <section aria-labelledby="school-d-steps">
               <h3 id="school-d-steps">{T.stepsDetailTitle}</h3>
@@ -156,7 +135,7 @@ export function SchoolPackView({ pilotOpen, qrSvg }: { pilotOpen: boolean; qrSvg
               </ol>
             </section>
 
-            <section aria-labelledby="school-d-docs">
+            <section aria-labelledby="school-d-docs" className="kru-school-page2">
               <h3 id="school-d-docs">{T.documentsTitle}</h3>
               <p>{T.documents.join(" · ")}</p>
               <p className="kru-school-note">{T.documentsIssuer}</p>
@@ -210,5 +189,36 @@ export function SchoolPackView({ pilotOpen, qrSvg }: { pilotOpen: boolean; qrSvg
         <LineButton href={quoteUrl} placement="sticky" className="kru-school-line--block">{T.sticky}</LineButton>
       </div>
     </QuoteFillProvider>
+  );
+}
+
+/** ราคาเฉลี่ยต่อคน: heading + table + notes as one block (kept together on paper). */
+function PriceTable({ pilotOpen, id, className }: { pilotOpen: boolean; id: string; className: string }) {
+  return (
+    <section aria-labelledby={id} className={`kru-school-average ${className}`}>
+      <h3 id={id}>{T.averageTitle}</h3>
+      <table className="kru-school-table">
+        <thead>
+          <tr>
+            <th scope="col">{T.tableHead.plan}</th>
+            <th scope="col">{T.tableHead.regular}</th>
+            {pilotOpen && <th scope="col">{T.tableHead.pilot}</th>}
+            <th scope="col">{T.tableHead.each}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {SCHOOL_PLANS.map((plan) => (
+            <tr key={plan.id}>
+              <th scope="row">{plan.name}</th>
+              <td>{formatBaht(plan.regular)}</td>
+              {pilotOpen && <td><strong>{formatBaht(plan.pilot)}</strong></td>}
+              <td>{perTeacherLabel(plan, planPrice(plan, "pilot", pilotOpen))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="kru-school-note">{SCHOOL_PRICE_NOTE}</p>
+      {pilotOpen && <p className="kru-school-note">{T.pilotRule}</p>}
+    </section>
   );
 }

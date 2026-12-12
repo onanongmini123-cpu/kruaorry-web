@@ -149,7 +149,8 @@ describe("the /school page", () => {
     const at = html.indexOf("<details");
     expect(html.match(/<details/g)).toHaveLength(1);
     expect(html.slice(at, html.indexOf(">", at))).not.toContain(" open");
-    const before = textOf(html.slice(0, at));
+    // the paper-only price table (hidden on screen) is checked in its own test below
+    const before = textOf(html.slice(0, at).replace(/<section[^>]*kru-school-average--print[\s\S]*?<\/section>/, ""));
     const inside = textOf(html.slice(at));
     expect(inside).toContain("รายละเอียด & คำถามที่พบบ่อย");
     for (const line of [
@@ -171,6 +172,29 @@ describe("the /school page", () => {
     for (const short of ["เกม+สื่อ Pro", "สร้างเกมเอง", "เกมแข่งสด", "การบ้านออนไลน์", "แบ่งปันในโรงเรียน", "ไวท์บอร์ดครู", "ใบสั่งซื้อ", "เปิดสิทธิ์ 2 วัน", "ชำระภายใน 30 วัน", "ขั้นตอนจัดซื้อ"]) {
       expect(before, short).toContain(short);
     }
+  });
+
+  it("on paper: the whole price table comes right after the heading, kept on one page, in at most 2 A4 pages", () => {
+    const html = render(true);
+    const printTable = html.indexOf("kru-school-average--print");
+    expect(printTable).toBeGreaterThan(html.indexOf("<h1"));
+    expect(printTable).toBeLessThan(html.indexOf('id="school-plans"'));
+    const copy = html.slice(printTable, html.indexOf("</section>", printTable));
+    expect(html.slice(html.lastIndexOf("<section", printTable), printTable)).toContain("kru-school-print-only");
+    for (const plan of SCHOOL_PLANS) expect(hasPrice(copy, plan.pilot), String(plan.pilot)).toBe(true);
+    expect(textOf(copy)).toContain("ใบเสนอราคายืนราคา 30 วัน");
+    const css = read("src/app/school/school.css");
+    const print = css.slice(css.indexOf("@media print"));
+    expect(print).toContain("@page { size: A4 portrait; margin: 12mm 12mm 14mm; }");
+    expect(print).toMatch(/h2, \.kru-school h3 \{ break-after: avoid;/);
+    expect(print).toMatch(/\.kru-school-average \{ break-inside: avoid;/);
+    expect(print).toContain(".kru-school-table thead { display: table-header-group; }");
+    expect(print).toMatch(/\.kru-school-faq \{ grid-template-columns: 1fr;/);
+    expect(print).toMatch(/\.kru-school-faq > div \{ break-inside: avoid;/);
+    expect(print).toMatch(/\.kru-school-contact \{[^}]*break-inside: avoid;/);
+    expect(print).toContain("orphans: 3; widows: 3;");
+    expect(print).toContain("width: 28mm; height: 28mm;");
+    expect(print).toMatch(/\.kru-school-page2 \{ break-before: page;/);
   });
 
   it("opens the accordion for printing and hides the buttons on paper", () => {
