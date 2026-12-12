@@ -40,7 +40,13 @@ export type ClaimState = { line_sent_at: string | null; email_sent_at: string | 
 
 export type ReminderKey = { subscriptionId: string; threshold: number; periodEnd: string };
 
-export type Contact = { name: string | null; email: string | null; lineUserId: string | null; planName: string; renewalPrice: number | null };
+export type TrialPrices = { monthly: number; yearly: number };
+
+export type Contact = {
+  name: string | null; email: string | null; lineUserId: string | null; planName: string; renewalPrice: number | null;
+  /** Teacher Pro prices read from the plans table (trial reminder only). null / missing = use the older wording. */
+  trialPrices?: TrialPrices | null;
+};
 
 export type KnownRow = { completed: boolean; attempts: number; nextAttemptAt: string | null; claimedUntil: string | null };
 
@@ -117,8 +123,19 @@ export type ReminderOutcome =
   | { status: "not_claimed" }
   | { status: "done"; completed: boolean; sentNow: Channel[]; sentEver: Channel[]; pending: Channel[]; note: string | null };
 
-export function reminderText(input: { isTrial: boolean; daysLeft: number; until: string; planName: string; renewalPrice: number | null; site: string }): { subject: string; body: string } {
-  const { isTrial, daysLeft, until, planName, renewalPrice, site } = input;
+export function reminderText(input: { isTrial: boolean; daysLeft: number; until: string; planName: string; renewalPrice: number | null; site: string; trialPrices?: TrialPrices | null }): { subject: string; body: string } {
+  const { isTrial, daysLeft, until, planName, renewalPrice, site, trialPrices } = input;
+  if (isTrial && trialPrices && trialPrices.monthly > 0 && trialPrices.yearly > 0) {
+    return {
+      subject: "สิทธิ์ทดลอง Teacher Pro ใกล้หมดแล้วค่ะ",
+      body: [
+        `⏰ สิทธิ์ทดลอง Teacher Pro ของคุณครูจะหมดในอีก ${daysLeft} วัน (${until})`,
+        `ใช้ต่อได้: รายเดือน ${trialPrices.monthly.toLocaleString("en-US")} บาท หรือรายปี ${trialPrices.yearly.toLocaleString("en-US")} บาท`,
+        `สมัครต่อ: ${site}/membership`,
+        "ไม่ตัดเงินอัตโนมัติ เกมและผลงานที่สร้างไว้ยังอยู่ครบค่ะ 💜",
+      ].join("\n"),
+    };
+  }
   if (isTrial) {
     return {
       subject: "ทดลองใช้ KruAorry ใกล้หมดแล้ว",
@@ -169,7 +186,7 @@ export async function processReminder(
   const notes = [...reasons];
   try {
     const { subject, body } = reminderText({
-      isTrial, daysLeft, until: format.until(sub.current_period_end), planName: contact.planName, renewalPrice: contact.renewalPrice, site: format.site,
+      isTrial, daysLeft, until: format.until(sub.current_period_end), planName: contact.planName, renewalPrice: contact.renewalPrice, site: format.site, trialPrices: contact.trialPrices ?? null,
     });
     if (usable.includes("line") && !state.line_sent_at) {
       if (await deps.sendLine(contact.lineUserId as string, body, idempotencyKey(key, "line"))) {
