@@ -10,27 +10,74 @@ import type { SupabaseClient } from "@supabase/supabase-js";
  * working and the card simply never shows.
  */
 
-export const TEACHING_LEVELS = [
-  "อนุบาล",
-  "ป.1",
-  "ป.2",
-  "ป.3",
-  "ป.4",
-  "ป.5",
-  "ป.6",
-  "ม.1",
-  "ม.2",
-  "ม.3",
-  "ม.4",
-  "ม.5",
-  "ม.6",
+/**
+ * The one list of ชั้นที่สอน. Migration 092's check constraint is built from
+ * this same list (`teachingLevelsSqlArray`), and a test keeps the two equal.
+ */
+export const TEACHING_LEVEL_GROUPS = [
+  { id: "early", label: "ปฐมวัย", levels: ["อนุบาล 1", "อนุบาล 2", "อนุบาล 3"] },
+  { id: "primary", label: "ประถม", levels: ["ป.1", "ป.2", "ป.3", "ป.4", "ป.5", "ป.6"] },
+  { id: "lower", label: "มัธยมต้น", levels: ["ม.1", "ม.2", "ม.3"] },
+  { id: "upper", label: "มัธยมปลาย", levels: ["ม.4", "ม.5", "ม.6"] },
+  { id: "vocational", label: "อาชีวะ", levels: ["ปวช.1", "ปวช.2", "ปวช.3", "ปวส.1", "ปวส.2"] },
+  { id: "other", label: "อื่น ๆ", levels: ["กศน.", "การศึกษาพิเศษ", "อุดมศึกษา", "กวดวิชา/ติวเตอร์"] },
 ] as const;
-export type TeachingLevel = (typeof TEACHING_LEVELS)[number];
+export type TeachingLevelGroup = (typeof TEACHING_LEVEL_GROUPS)[number];
+
+/** Every level a teacher can tick today. */
+export const TEACHING_LEVELS: readonly string[] = TEACHING_LEVEL_GROUPS.flatMap((g) => g.levels);
+
+/**
+ * Saved before 092 ("อนุบาล" without a year). Kept as it is — we do not know
+ * which year the teacher meant — and shown in ปฐมวัย as "อนุบาล (เดิม)".
+ */
+export const LEGACY_TEACHING_LEVELS = [{ value: "อนุบาล", label: "อนุบาล (เดิม)", group: "early" }] as const;
+
+/** What the database accepts: today's list plus the legacy values. */
+export const ALLOWED_TEACHING_LEVELS: readonly string[] = [...TEACHING_LEVELS, ...LEGACY_TEACHING_LEVELS.map((l) => l.value)];
+
+/** `array['อนุบาล 1', …]::text[]` for the 092 check constraint. */
+export function teachingLevelsSqlArray(levels: readonly string[] = ALLOWED_TEACHING_LEVELS): string {
+  return `array[${levels.map((l) => `'${l.replace(/'/g, "''")}'`).join(",")}]::text[]`;
+}
+
+/** Legacy values a group shows as extra chips (only when the member has them saved). */
+export function legacyLevelsFor(groupId: string, saved: readonly string[]) {
+  return LEGACY_TEACHING_LEVELS.filter((l) => l.group === groupId && saved.includes(l.value));
+}
+
+/** Short text on a closed group: "" · "ทั้งหมด" · "ป.3, ป.4" · "อนุบาล (เดิม)". */
+export function teachingGroupSummary(group: Pick<TeachingLevelGroup, "id" | "levels">, selected: readonly string[]): string {
+  const picked = group.levels.filter((l) => selected.includes(l));
+  const legacy = LEGACY_TEACHING_LEVELS.filter((l) => l.group === group.id && selected.includes(l.value)).map((l) => l.label);
+  if (picked.length === group.levels.length && group.levels.length > 1) return ["ทั้งหมด", ...legacy].join(", ");
+  return [...legacy, ...picked].join(", ");
+}
+
+/** Groups opened when the form loads: those with something already ticked. */
+export function initiallyOpenGroups(selected: readonly string[]): string[] {
+  return TEACHING_LEVEL_GROUPS.filter(
+    (g) => g.levels.some((l) => selected.includes(l)) || LEGACY_TEACHING_LEVELS.some((l) => l.group === g.id && selected.includes(l.value)),
+  ).map((g) => g.id);
+}
+
+/** "เลือกทั้งหมด" adds the group's levels; "ล้าง" removes them (and its legacy values). */
+export function toggleTeachingGroup(groupId: string, selected: readonly string[]): string[] {
+  const group = TEACHING_LEVEL_GROUPS.find((g) => g.id === groupId);
+  if (!group) return [...selected];
+  const all = group.levels.every((l) => selected.includes(l));
+  if (all) {
+    const drop = new Set<string>([...group.levels, ...LEGACY_TEACHING_LEVELS.filter((l) => l.group === groupId).map((l) => l.value)]);
+    return selected.filter((l) => !drop.has(l));
+  }
+  return [...selected, ...group.levels.filter((l) => !selected.includes(l))];
+}
 
 export const JOB_ROLES = [
   { value: "teacher", label: "ครู" },
   { value: "director", label: "ผอ." },
   { value: "academic", label: "ฝ่ายวิชาการ" },
+  { value: "tutor", label: "ติวเตอร์/ครูสอนพิเศษ" },
   { value: "other", label: "อื่น ๆ" },
 ] as const;
 export type JobRole = (typeof JOB_ROLES)[number]["value"];

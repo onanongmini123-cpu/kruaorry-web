@@ -39,7 +39,8 @@
     "test:086-sql": "node scripts/test-086-random-reference-codes-sql.mjs",
     "test:088-sql": "node scripts/test-088-resource-use-sql.mjs",
     "test:089-sql": "node scripts/test-089-line-alert-url-sql.mjs",
-    "test:091-sql": "node scripts/test-091-member-school-sql.mjs"
+    "test:091-sql": "node scripts/test-091-member-school-sql.mjs",
+    "test:092-sql": "node scripts/test-092-teaching-levels-sql.mjs"
   },
   "dependencies": {
     "@breezystack/lamejs": "1.2.7",

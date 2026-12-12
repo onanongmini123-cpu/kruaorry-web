@@ -6,6 +6,14 @@ import {
   SITE_USED_KEY,
   THAI_PROVINCES,
   TEACHING_LEVELS,
+  TEACHING_LEVEL_GROUPS,
+  ALLOWED_TEACHING_LEVELS,
+  JOB_ROLES,
+  initiallyOpenGroups,
+  legacyLevelsFor,
+  teachingGroupSummary,
+  teachingLevelsSqlArray,
+  toggleTeachingGroup,
   filterMemberSchools,
   likePattern,
   memberSchoolsCsv,
@@ -160,10 +168,74 @@ describe("school search", () => {
     expect(schoolInputError({ ...base, schoolId: "s1" })).toBeNull();
   });
 
-  it("lists 77 provinces and the 13 levels the database accepts", () => {
+  it("lists 77 provinces", () => {
     expect(new Set(THAI_PROVINCES).size).toBe(77);
-    const migration = read("supabase/migrations/20261212030000_091_member_school_info.sql");
-    for (const level of TEACHING_LEVELS) expect(migration).toContain(`'${level}'`);
+  });
+});
+
+describe("teaching levels (092)", () => {
+  const migration = read("supabase/migrations/20261212050000_092_teaching_level_groups.sql");
+  const rollback = read("supabase/rollbacks/20261212050000_092_teaching_level_groups.rollback.sql");
+  const verify = read("supabase/verification/092-verify.sql");
+
+  it("has the six groups and 24 choices, no duplicates", () => {
+    expect(TEACHING_LEVEL_GROUPS.map((g) => g.label)).toEqual(["ปฐมวัย", "ประถม", "มัธยมต้น", "มัธยมปลาย", "อาชีวะ", "อื่น ๆ"]);
+    expect(TEACHING_LEVELS).toHaveLength(24);
+    expect(new Set(ALLOWED_TEACHING_LEVELS).size).toBe(25);
+    expect(ALLOWED_TEACHING_LEVELS).toContain("อนุบาล");
+  });
+
+  it("the migration and verify file use exactly the code's list", () => {
+    expect(migration).toContain(teachingLevelsSqlArray());
+    expect(migration).toContain(`cardinality(teaching_levels) <= ${ALLOWED_TEACHING_LEVELS.length}`);
+    expect(verify).toContain(teachingLevelsSqlArray());
+    const roles = JOB_ROLES.map((r) => `'${r.value}'`).join(", ");
+    expect(migration).toContain(`job_role in (${roles})`);
+    for (const r of JOB_ROLES) expect(migration).toContain(`'${r.value}'`);
+  });
+
+  it("rollback restores the 091 list (13) and roles", () => {
+    const old = "array['อนุบาล','ป.1','ป.2','ป.3','ป.4','ป.5','ป.6','ม.1','ม.2','ม.3','ม.4','ม.5','ม.6']::text[]";
+    expect(rollback).toContain(old);
+    expect(rollback).toContain("cardinality(teaching_levels) <= 13");
+    expect(rollback).toContain("job_role = 'other' where job_role = 'tutor'");
+  });
+
+  it("does not touch the 091 functions", () => {
+    expect(migration).not.toMatch(/create (or replace )?function/i);
+  });
+
+  it("summarises a closed group", () => {
+    const primary = TEACHING_LEVEL_GROUPS[1];
+    const early = TEACHING_LEVEL_GROUPS[0];
+    expect(teachingGroupSummary(primary, [])).toBe("");
+    expect(teachingGroupSummary(primary, ["ป.4", "ป.3", "ม.1"])).toBe("ป.3, ป.4");
+    expect(teachingGroupSummary(primary, [...primary.levels])).toBe("ทั้งหมด");
+    expect(teachingGroupSummary(early, ["อนุบาล"])).toBe("อนุบาล (เดิม)");
+    expect(teachingGroupSummary(early, ["อนุบาล", "อนุบาล 2"])).toBe("อนุบาล (เดิม), อนุบาล 2");
+  });
+
+  it("opens groups that already have a choice", () => {
+    expect(initiallyOpenGroups([])).toEqual([]);
+    expect(initiallyOpenGroups(["ป.3", "ปวช.1"])).toEqual(["primary", "vocational"]);
+    expect(initiallyOpenGroups(["อนุบาล"])).toEqual(["early"]);
+  });
+
+  it("เลือกทั้งหมด / ล้าง works per group and keeps other groups", () => {
+    const all = toggleTeachingGroup("lower", ["ป.1", "ม.2"]);
+    expect(all.sort()).toEqual(["ป.1", "ม.1", "ม.2", "ม.3"].sort());
+    expect(toggleTeachingGroup("lower", all)).toEqual(["ป.1"]);
+    expect(toggleTeachingGroup("early", ["อนุบาล", "อนุบาล 1", "อนุบาล 2", "อนุบาล 3", "ป.1"])).toEqual(["ป.1"]);
+  });
+
+  it("shows the legacy chip only to members who have it", () => {
+    expect(legacyLevelsFor("early", [])).toEqual([]);
+    expect(legacyLevelsFor("early", ["อนุบาล"]).map((l) => l.label)).toEqual(["อนุบาล (เดิม)"]);
+    expect(legacyLevelsFor("primary", ["อนุบาล"])).toEqual([]);
+  });
+
+  it("parses the tutor role", () => {
+    expect(parseMySchoolInfo({ job_role: "tutor" })?.jobRole).toBe("tutor");
   });
 });
 
