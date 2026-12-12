@@ -27,6 +27,8 @@ import {
   planPrice,
   planQuoteMessage,
   principalMessage,
+  SCHOOL_TEXT,
+  featurePreviewSrc,
   schoolMailto,
 } from "@/lib/schoolPack";
 import { SOCIAL_LINKS } from "@/lib/socialLinks";
@@ -238,6 +240,68 @@ describe("the /school page", () => {
     expect(page).toContain(svg);
     expect(page).not.toMatch(/api\.qrserver|chart\.googleapis|quickchart/);
     expect(read("src/app/school/schoolSeo.ts")).toContain("QRCode.toString(SCHOOL_LINE_QR_URL");
+  });
+
+  it("makes each of the six icons a button that opens its preview (รอบ 3)", () => {
+    const html = render(true);
+    const ids = [...html.matchAll(/<button[^>]*data-feature="([^"]+)"/g)].map((m) => m[1]);
+    expect(ids).toEqual(["games", "create", "live", "homework", "share", "whiteboard"]);
+    expect(html.match(/aria-haspopup="dialog"/g)).toHaveLength(6);
+    expect(textOf(html)).toContain("แตะดูตัวอย่าง");
+    expect(html).toMatch(/<dialog[^>]*class="kru-school-preview/);
+    // the pictures load only once a preview is open: none in the page as first sent
+    expect(html).not.toContain("<img");
+    expect(html).not.toContain(".webp");
+  });
+
+  it("has a one-line preview for each feature, as approved", () => {
+    expect(SCHOOL_TEXT.benefits.map((b) => [b.id, b.preview])).toEqual([
+      ["games", "เปิดสอนบนจอได้ทันที ดาวน์โหลดได้"],
+      ["create", "ใส่คำถาม รูป เสียงของครูเอง"],
+      ["live", "นักเรียนเล่นพร้อมกันได้ 60 คน"],
+      ["homework", "สั่งงานไม่จำกัด งานละ 200 คน"],
+      ["share", "คัดลอกเกมเพื่อนครูไปแก้ใช้ต่อ"],
+      ["whiteboard", "เขียนสอนหน้าห้องได้ทุกวิชา"],
+    ]);
+    for (const b of SCHOOL_TEXT.benefits) expect(featurePreviewSrc(b.id)).toBe(`/school/preview-${b.id}.webp`);
+  });
+
+  it("ships a 1200×750 webp under 150KB for every preview", () => {
+    for (const b of SCHOOL_TEXT.benefits) {
+      const file = readFileSync(join(root, "public", featurePreviewSrc(b.id)));
+      expect(file.length, b.id).toBeLessThanOrEqual(150 * 1024);
+      expect(file.subarray(0, 4).toString("latin1")).toBe("RIFF");
+      expect(file.subarray(8, 16).toString("latin1")).toBe("WEBPVP8 ");
+      expect([file.readUInt16LE(26) & 0x3fff, file.readUInt16LE(28) & 0x3fff], b.id).toEqual([1200, 750]);
+    }
+  });
+
+  it("reports opening a preview and its LINE button with allowed properties only", () => {
+    expect(sanitizeProperties({ feature: "whiteboard" })).toEqual({ feature: "whiteboard" });
+    expect(sanitizeProperties({ placement: "preview_live" })).toEqual({ placement: "preview_live" });
+    const source = read("src/app/school/FeaturePreview.tsx");
+    expect(source).toContain("trackEvent(\"school_feature_preview\", { feature: FEATURES[i].id })");
+    expect(source).toContain("placement={`preview_${feature.id}`}");
+    expect(source).toContain("lineOaMessageUrl(QUOTE_MESSAGE)");
+    // a modal <dialog>: Esc, focus trap and screen readers come with showModal()
+    expect(source).toContain("showModal()");
+    // no link to any game: the preview has one button only (LINE)
+    expect(source).not.toMatch(/href=["{`][^"}`]*(\/games\/|\/play|\/s\/)/);
+  });
+
+  it("never links to a game or shows an email in the page (only the school contact address)", () => {
+    for (const pilotOpen of [true, false]) {
+      const html = render(pilotOpen);
+      expect(html).not.toMatch(/\/games\/[A-Za-z0-9]|\/play\b|\/s\/[A-Za-z0-9]/);
+      const emails = [...decode(html).matchAll(/[\w.+-]+@[\w-]+\.[\w.]+/g)].map((m) => m[0]);
+      expect(new Set(emails)).toEqual(new Set(["hello@kruaorry.com"]));
+    }
+  });
+
+  it("hides the preview on paper and the sticky LINE bar while a preview is open", () => {
+    const css = read("src/app/school/school.css");
+    expect(css).toContain("html.kru-school-preview-open .kru-school-sticky { display: none; }");
+    expect(css.slice(css.indexOf("@media print"))).toContain(".kru-school-preview { display: none !important; }");
   });
 
   it("describes the four plans as offers in THB from the site's Organization", () => {

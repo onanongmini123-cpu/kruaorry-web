@@ -19,6 +19,7 @@ import {
   schoolMailto,
   startingPrice,
 } from "@/lib/schoolPack";
+import { FeaturePreview } from "./FeaturePreview";
 import { LineButton } from "./LineButton";
 import { PrincipalShare, PrintButton, PrintOpensDetails } from "./SchoolClient";
 
@@ -90,11 +91,8 @@ export function SchoolPackView({ pilotOpen, qrSvg }: { pilotOpen: boolean; qrSvg
         {/* จอ 2: ได้อะไร */}
         <section className="kru-school-section" aria-labelledby="school-benefits">
           <h2 id="school-benefits">{T.benefitsTitle}</h2>
-          <ul className="kru-school-icons">
-            {T.benefits.map((item) => (
-              <li key={item.short}><span aria-hidden="true">{item.icon}</span>{item.short}</li>
-            ))}
-          </ul>
+          <p className="kru-school-hint kru-school-noprint">{T.previewHint}</p>
+          <FeaturePreview />
         </section>
 
         {/* จอ 3: ขั้นตอน */}

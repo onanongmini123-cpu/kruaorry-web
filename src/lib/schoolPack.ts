@@ -125,8 +125,16 @@ export function schoolMailto(): string {
   return `mailto:${SCHOOL_EMAIL}?subject=${encodeURIComponent(SCHOOL_MAIL_SUBJECT)}&body=${encodeURIComponent(SCHOOL_MAIL_BODY)}`;
 }
 
-/** Where a LINE button sits (reported with school_line_click). */
-export type LinePlacement = "hero" | "plan_card" | "faq" | "sticky" | "share_principal" | "add_friend" | "contact";
+/** The six things a teacher gets; each icon opens a preview (รอบ 3). Reported as `feature`. */
+export type SchoolFeatureId = "games" | "create" | "live" | "homework" | "share" | "whiteboard";
+
+/** Where a LINE button sits (reported with school_line_click); `preview_<feature>` is the button in a preview. */
+export type LinePlacement = "hero" | "plan_card" | "faq" | "sticky" | "share_principal" | "add_friend" | "contact" | `preview_${SchoolFeatureId}`;
+
+/** The preview picture (public/school, 1200×750, a screenshot with made-up names only). */
+export function featurePreviewSrc(id: SchoolFeatureId): string {
+  return `/school/preview-${id}.webp`;
+}
 
 /** "ราคานำร่อง ถึง 31 มี.ค. 70" */
 const PILOT_BADGE = `ราคานำร่อง ถึง ${SCHOOL_PILOT_UNTIL_SHORT}`;
@@ -151,13 +159,17 @@ export const SCHOOL_TEXT = {
   planButton: "ขอใบเสนอราคา",
   benefitsTitle: "ครูทุกคนได้",
   benefits: [
-    { icon: "🎮", short: "เกม+สื่อ Pro", title: "เกมและสื่อ Pro ทั้งหมด", detail: "เปิดสอนบนจอ และดาวน์โหลดได้" },
-    { icon: "✏️", short: "สร้างเกมเอง", title: "สร้างเกมเองไม่จำกัด", detail: "ใส่คำถาม รูป และเสียงของครูเอง" },
-    { icon: "🏁", short: "เกมแข่งสด", title: "เกมแข่งสดในห้องเรียน", detail: "นักเรียนเล่นพร้อมกันสูงสุด 60 คน" },
-    { icon: "📝", short: "การบ้านออนไลน์", title: "การบ้านออนไลน์", detail: "เปิดพร้อมกันไม่จำกัด งานละ 200 คน" },
-    { icon: "🤝", short: "แบ่งปันในโรงเรียน", title: "แบ่งปันในโรงเรียน", detail: "คัดลอกเกมของเพื่อนครูไปแก้ใช้ต่อ" },
-    { icon: "🖍️", short: "ไวท์บอร์ดครู", title: "ไวท์บอร์ดครู", detail: "เขียนสอนหน้าห้อง ใส่รูป ตารางหลักเลข ฯลฯ" },
-  ],
+    { id: "games", icon: "🎮", short: "เกม+สื่อ Pro", title: "เกมและสื่อ Pro ทั้งหมด", detail: "เปิดสอนบนจอ และดาวน์โหลดได้", preview: "เปิดสอนบนจอได้ทันที ดาวน์โหลดได้" },
+    { id: "create", icon: "✏️", short: "สร้างเกมเอง", title: "สร้างเกมเองไม่จำกัด", detail: "ใส่คำถาม รูป และเสียงของครูเอง", preview: "ใส่คำถาม รูป เสียงของครูเอง" },
+    { id: "live", icon: "🏁", short: "เกมแข่งสด", title: "เกมแข่งสดในห้องเรียน", detail: "นักเรียนเล่นพร้อมกันสูงสุด 60 คน", preview: "นักเรียนเล่นพร้อมกันได้ 60 คน" },
+    { id: "homework", icon: "📝", short: "การบ้านออนไลน์", title: "การบ้านออนไลน์", detail: "เปิดพร้อมกันไม่จำกัด งานละ 200 คน", preview: "สั่งงานไม่จำกัด งานละ 200 คน" },
+    { id: "share", icon: "🤝", short: "แบ่งปันในโรงเรียน", title: "แบ่งปันในโรงเรียน", detail: "คัดลอกเกมของเพื่อนครูไปแก้ใช้ต่อ", preview: "คัดลอกเกมเพื่อนครูไปแก้ใช้ต่อ" },
+    { id: "whiteboard", icon: "🖍️", short: "ไวท์บอร์ดครู", title: "ไวท์บอร์ดครู", detail: "เขียนสอนหน้าห้อง ใส่รูป ตารางหลักเลข ฯลฯ", preview: "เขียนสอนหน้าห้องได้ทุกวิชา" },
+  ] as { id: SchoolFeatureId; icon: string; short: string; title: string; detail: string; preview: string }[],
+  previewHint: "แตะดูตัวอย่าง",
+  previewClose: "ปิด",
+  previewPrev: "ก่อนหน้า",
+  previewNext: "ถัดไป",
   stepsTitle: "ขั้นตอนจัดซื้อ",
   steps: [
     { icon: "📄", short: "ใบเสนอราคา", detail: "ขอใบเสนอราคา (ยืนราคา 30 วัน) ได้ภายใน 1 วันทำการ" },

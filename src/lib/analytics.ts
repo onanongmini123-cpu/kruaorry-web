@@ -55,7 +55,8 @@ export type AnalyticsEventName =
   | "wb_fullscreen"
   | "wb_guest_signup_click"
   // แพ็กโรงเรียน (/school): which LINE button was used, never what was typed.
-  | "school_line_click";
+  | "school_line_click"
+  | "school_feature_preview";
 
 export type AnalyticsValue = string | number | boolean;
 export type AnalyticsProperties = Record<string, AnalyticsValue>;
@@ -97,6 +98,9 @@ export const ALLOWED_PROPERTIES = new Set([
   // school pack: placement (hero | plan_card | faq | sticky | share_principal | add_friend | contact), plan (s10 | s25 | s50 | unlimited)
   "placement",
   "plan",
+  // school pack previews (รอบ 3): feature (games | create | live | homework | share | whiteboard);
+  // a preview's LINE button reports placement preview_<feature>
+  "feature",
 ]);
 
 const MAX_STRING = 80;

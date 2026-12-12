@@ -54,8 +54,39 @@
 
 /* จอ 2: benefits as a 3×2 icon grid */
 .kru-school-icons { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); }
-.kru-school-icons li { display: grid; justify-items: center; gap: 2px; padding: var(--sp-3) 4px; border-radius: var(--r-md); background: var(--purple-50); text-align: center; font-size: var(--fs-14); font-weight: var(--fw-semibold); color: var(--text-strong); line-height: 1.3; }
-.kru-school-icons li span, .kru-school-flow li span { font-size: 26px; line-height: 1.2; }
+.kru-school-icons li { display: grid; }
+/* รอบ 3: each icon is a button that opens its preview; the small dot says "tap me" */
+.kru-school-icons button { position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; width: 100%; min-height: 76px; padding: var(--sp-3) 4px; border: 1px solid transparent; border-radius: var(--r-md); background: var(--purple-50); text-align: center; font: inherit; font-size: var(--fs-14); font-weight: var(--fw-semibold); color: var(--text-strong); line-height: 1.3; cursor: pointer; transition: border-color 0.15s, transform 0.15s; }
+.kru-school-icons button::after { content: ""; position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--purple-600); box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.18); }
+.kru-school-icons button:hover { border-color: var(--purple-500); transform: translateY(-1px); }
+.kru-school-icons button:focus-visible { outline: 3px solid var(--purple-600); outline-offset: 2px; }
+.kru-school-icons button span, .kru-school-flow li span { font-size: 26px; line-height: 1.2; }
+.kru-school-section h2:has(+ .kru-school-hint) { margin-bottom: 2px; }
+.kru-school-hint { margin: 0 0 var(--sp-3); color: var(--text-muted); font-size: var(--fs-14); }
+
+/* the preview: bottom sheet on phones, a centred box from 768px */
+html.kru-school-preview-open { overflow: hidden; }
+html.kru-school-preview-open .kru-school-sticky { display: none; }
+.kru-school-preview { width: 100%; max-width: 100%; max-height: 85vh; margin: auto 0 0; padding: 0; border: 0; border-radius: 20px 20px 0 0; background: var(--surface-card, #fff); color: var(--text-body); overflow: auto; overscroll-behavior: contain; }
+.kru-school-preview[open] { animation: kru-school-sheet 0.22s ease-out; }
+.kru-school-preview::backdrop { background: rgba(20, 12, 48, 0.62); }
+.kru-school-preview__box { position: relative; display: grid; gap: var(--sp-2); padding: var(--sp-4) var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom)); }
+.kru-school-preview__close { position: absolute; top: calc(var(--sp-4) + 8px); right: calc(var(--sp-4) + 8px); z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.94); color: var(--text-strong); font-size: 20px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); cursor: pointer; }
+.kru-school-preview__media { position: relative; aspect-ratio: 16 / 10; border-radius: var(--r-md); overflow: hidden; background: var(--purple-50); }
+.kru-school-preview__media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.kru-school-preview__nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.92); color: var(--purple-800); font-size: 28px; line-height: 1; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); cursor: pointer; }
+.kru-school-preview__nav.is-prev { left: 8px; }
+.kru-school-preview__nav.is-next { right: 8px; }
+.kru-school-preview__close:focus-visible, .kru-school-preview__nav:focus-visible { outline: 3px solid var(--purple-600); outline-offset: 2px; }
+.kru-school-preview h3 { margin: var(--sp-2) 0 0; font-size: var(--fs-20); color: var(--text-strong); }
+.kru-school-preview p { margin: 0 0 var(--sp-2); color: var(--text-muted); }
+@keyframes kru-school-sheet { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .kru-school-preview[open] { animation: none; } }
+@media (min-width: 768px) {
+  .kru-school-preview { width: min(640px, calc(100% - 32px)); margin: auto; border-radius: var(--r-xl, 20px); }
+  .kru-school-preview__box { padding: var(--sp-5); }
+  .kru-school-preview__close { top: calc(var(--sp-5) + 8px); right: calc(var(--sp-5) + 8px); }
+}
 
 /* จอ 3: steps as a flow; 2×2 on phones, one row with arrows when wider */
 .kru-school-flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); counter-reset: flow; }
@@ -119,13 +150,15 @@
   .kru-school-lead { font-size: 12pt; margin: 0; }
   .kru-school-brand { margin: 0; font-size: 9pt; color: #ece7ff; }
   .kru-school-chips { margin-top: 6px; }
-  .kru-school-chips li, .kru-school-icons li { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .kru-school-chips li, .kru-school-icons button { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .kru-school-section h2 { font-size: 13pt; margin-bottom: 6px; }
   .kru-school-prices { grid-template-columns: repeat(2, 1fr); gap: 6px; }
   .kru-school-prices li { min-height: 0; padding: 6px 10px; grid-template-columns: 1fr auto; }
   .kru-school-icons { grid-template-columns: repeat(6, 1fr); gap: 6px; }
-  .kru-school-icons li, .kru-school-flow li { padding: 6px 2px; font-size: 9.5pt; }
-  .kru-school-icons li span, .kru-school-flow li span { font-size: 16pt; }
+  .kru-school-icons button, .kru-school-flow li { min-height: 0; padding: 6px 2px; font-size: 9.5pt; }
+  .kru-school-icons button::after, .kru-school-hint, .kru-school-preview { display: none !important; }
+  .kru-school-icons button { border-color: transparent !important; outline: none !important; transform: none !important; }
+  .kru-school-icons button span, .kru-school-flow li span { font-size: 16pt; }
   .kru-school-flow { grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .kru-school-flow li + li::after { display: none; }
   /* open the accordion even if the print started without beforeprint */
