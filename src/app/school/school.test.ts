@@ -1,0 +1,210 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+
+// TrackedAnchor reports events in the browser; here it shows them as attributes so they can be checked.
+vi.mock("@/components/analytics/TrackedAnchor", () => ({
+  TrackedAnchor: ({ events, children, ...anchor }: { events: { name: string; properties?: Record<string, unknown> }[]; children?: React.ReactNode }) =>
+    React.createElement("a", { ...anchor, "data-events": JSON.stringify(events) }, children),
+}));
+vi.mock("@/components/PublicTopBar", () => ({ PublicTopBar: () => null }));
+
+import {
+  QUESTION_MESSAGE,
+  QUOTE_MESSAGE,
+  SCHOOL_LINE_ID,
+  SCHOOL_LINE_QR_URL,
+  SCHOOL_PILOT_OPEN,
+  SCHOOL_PILOT_UNTIL,
+  SCHOOL_PLANS,
+  lineOaMessageUrl,
+  lineShareUrl,
+  perTeacher,
+  perTeacherLabel,
+  perTeacherRange,
+  planPrice,
+  planQuoteMessage,
+  principalMessage,
+  schoolMailto,
+} from "@/lib/schoolPack";
+import { SOCIAL_LINKS } from "@/lib/socialLinks";
+import { sanitizeProperties } from "@/lib/analytics";
+import { SchoolPackView } from "./SchoolPackView";
+import { schoolJsonLd, schoolQrSvg } from "./schoolSeo";
+import SchoolPage, { dynamic, metadata } from "./page";
+
+const root = join(__dirname, "..", "..", "..");
+const read = (path: string) => readFileSync(join(root, path), "utf8");
+
+const render = (pilotOpen: boolean) => renderToStaticMarkup(React.createElement(SchoolPackView, { pilotOpen, qrSvg: "<svg data-qr></svg>" }));
+const decode = (html: string) => html.replace(/&amp;/g, "&").replace(/&quot;/g, "\"").replace(/&#x27;/g, "'");
+const hrefs = (html: string) => [...html.matchAll(/href="([^"]*)"/g)].map((m) => decode(m[1]));
+/** Each link's address and the events it reports (read before un-escaping the attributes). */
+const lineLinks = (html: string) => [...html.matchAll(/<a\b[^>]*>/g)]
+  .map((m) => ({ href: decode(m[0].match(/href="([^"]*)"/)?.[1] ?? ""), events: JSON.parse(decode(m[0].match(/data-events="([^"]*)"/)?.[1] ?? "[]")) }))
+  .filter((link) => /^https:\/\/(line\.me|lin\.ee)\//.test(link.href));
+/** A whole price such as 9,900 (not the end of 19,900). */
+const hasPrice = (html: string, value: number) => new RegExp(`(?<![\\d,])${value.toLocaleString("en-US")}(?![\\d,])`).test(html);
+const textOf = (html: string) => decode(html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " "));
+
+describe("school pack prices (ครูอรรี่อนุมัติ 12 ธ.ค. 2569)", () => {
+  it("has the four plans with the approved prices", () => {
+    expect(SCHOOL_PLANS.map((p) => [p.name, p.seats, p.regular, p.pilot])).toEqual([
+      ["ครูไม่เกิน 10 คน", 10, 6900, 4990],
+      ["ครูไม่เกิน 25 คน", 25, 12900, 9900],
+      ["ครูไม่เกิน 50 คน", 50, 19900, 16900],
+      ["ไม่จำกัดจำนวนครู", null, 29900, 24900],
+    ]);
+    expect(SCHOOL_PLANS.find((p) => p.badge)?.name).toBe("ครูไม่เกิน 25 คน");
+    expect(SCHOOL_PILOT_UNTIL).toBe("2027-03-31");
+  });
+
+  it("works out the price per teacher, rounded to whole baht", () => {
+    expect(SCHOOL_PLANS.map((p) => perTeacher(p, p.pilot))).toEqual([499, 396, 338, null]);
+    expect(SCHOOL_PLANS.map((p) => perTeacher(p, p.regular))).toEqual([690, 516, 398, null]);
+    expect(perTeacherLabel(SCHOOL_PLANS[1], 9900)).toBe("เฉลี่ยคนละ 396 บาท/ปี");
+    expect(perTeacherLabel(SCHOOL_PLANS[3], 24900)).toBe("ครูทุกคนในโรงเรียน");
+    expect(perTeacherRange("pilot", true)).toBe("338–499");
+  });
+
+  it("never shows a pilot price once the pilot is closed", () => {
+    for (const plan of SCHOOL_PLANS) expect(planPrice(plan, "pilot", false)).toBe(plan.regular);
+    expect(principalMessage(false)).toContain("เฉลี่ยคนละ 398–690 บาท");
+  });
+});
+
+describe("LINE and email links", () => {
+  it("takes the LINE account from socialLinks.ts", () => {
+    expect(SOCIAL_LINKS.find((l) => l.network === "line")?.url).toBe("https://line.me/R/ti/p/@202btsbl");
+    expect(SCHOOL_LINE_ID).toBe("@202btsbl");
+    expect(SCHOOL_LINE_QR_URL).toBe("https://line.me/R/ti/p/@202btsbl");
+  });
+
+  it("types the quote message in LINE with Thai and new lines encoded", () => {
+    const url = lineOaMessageUrl(QUOTE_MESSAGE);
+    expect(url.startsWith("https://line.me/R/oaMessage/@202btsbl/?text=")).toBe(true);
+    expect(url).not.toMatch(/[\s฀-๿]/);
+    expect(url).toContain("%0A");
+    expect(decodeURIComponent(url.split("?text=")[1])).toBe("ขอใบเสนอราคาแพ็กโรงเรียน KruAorry\nชื่อโรงเรียน:\nจังหวัด:\nจำนวนครู:\nชื่อผู้ติดต่อ:");
+    expect(decodeURIComponent(lineOaMessageUrl(QUESTION_MESSAGE).split("?text=")[1])).toBe("สอบถามแพ็กโรงเรียน KruAorry");
+  });
+
+  it("names the plan and the price on show in a plan card's message", () => {
+    expect(planQuoteMessage(SCHOOL_PLANS[1], "pilot", true).split("\n")[0]).toBe("ขอใบเสนอราคา แพ็กครูไม่เกิน 25 คน (ราคานำร่อง 9,900 บาท)");
+    expect(planQuoteMessage(SCHOOL_PLANS[3], "regular", true).split("\n")[0]).toBe("ขอใบเสนอราคา แพ็กไม่จำกัดจำนวนครู (ราคาปกติ 29,900 บาท)");
+    expect(planQuoteMessage(SCHOOL_PLANS[0], "pilot", false).split("\n")[0]).toBe("ขอใบเสนอราคา แพ็กครูไม่เกิน 10 คน (ราคาปกติ 6,900 บาท)");
+    expect(planQuoteMessage(SCHOOL_PLANS[0], "pilot", true)).toContain("\nชื่อโรงเรียน:\nจังหวัด:\nจำนวนครู:\nชื่อผู้ติดต่อ:");
+  });
+
+  it("shares the principal message on LINE, encoded", () => {
+    const message = principalMessage(true);
+    expect(message).toContain("เฉลี่ยคนละ 338–499 บาท");
+    expect(message).toContain("kruaorry.com/school");
+    expect(message).toContain("LINE @202btsbl");
+    const url = lineShareUrl(message);
+    expect(url.startsWith("https://line.me/R/share?text=")).toBe(true);
+    expect(decodeURIComponent(url.split("?text=")[1])).toBe(message);
+  });
+
+  it("writes the email with an encoded Thai subject and body", () => {
+    const mail = schoolMailto();
+    expect(mail.startsWith("mailto:hello@kruaorry.com?subject=")).toBe(true);
+    expect(mail).not.toMatch(/[\s฀-๿]/);
+    const params = new URLSearchParams(mail.split("?")[1]);
+    expect(params.get("subject")).toBe("ขอใบเสนอราคาแพ็กโรงเรียน KruAorry");
+    expect(params.get("body")).toBe("ชื่อโรงเรียน:\nจังหวัด:\nจำนวนครู:\nชื่อผู้ติดต่อ:\nเบอร์โทร:\n");
+  });
+});
+
+describe("the /school page", () => {
+  it("is static, Thai, with its own canonical", () => {
+    expect(dynamic).toBe("force-static");
+    expect(metadata.title).toEqual({ absolute: "แพ็กโรงเรียน Teacher Pro | KruAorry" });
+    expect(metadata.alternates?.canonical).toBe("/school");
+    expect(metadata.openGraph).toMatchObject({ locale: "th_TH", url: "/school" });
+  });
+
+  it("shows the pilot badge, the switch and the pilot prices while the pilot is open", () => {
+    const html = render(true);
+    expect(SCHOOL_PILOT_OPEN).toBe(true);
+    expect(html).toContain("ราคานำร่อง 3 โรงเรียนแรก หรือถึง 31 มี.ค. 2570");
+    expect(html).toContain("role=\"radiogroup\"");
+    expect(html).toContain("4,990");
+    expect(textOf(html)).toContain("เฉลี่ยคนละ 499 บาท/ปี");
+  });
+
+  it("drops every pilot price, the badge and the switch when the pilot is closed", () => {
+    const html = render(false);
+    expect(html).not.toContain("ราคานำร่อง");
+    expect(html).not.toContain("role=\"radiogroup\"");
+    for (const plan of SCHOOL_PLANS) {
+      expect(hasPrice(html, plan.pilot), String(plan.pilot)).toBe(false);
+      expect(hasPrice(html, plan.regular), String(plan.regular)).toBe(true);
+    }
+  });
+
+  it("reports every LINE button with school_line_click and where it sits", () => {
+    const html = render(true);
+    const line = lineLinks(html);
+    expect(line.length).toBeGreaterThanOrEqual(SCHOOL_PLANS.length + 5);
+    for (const link of line) {
+      expect(link.events, link.href).toHaveLength(1);
+      expect(link.events[0].name).toBe("school_line_click");
+      expect(sanitizeProperties(link.events[0].properties)).toEqual(link.events[0].properties);
+    }
+    const props = line.map((link) => link.events[0].properties as { placement: string; plan?: string });
+    expect(new Set(props.map((p) => p.placement))).toEqual(new Set(["hero", "plan_card", "faq", "sticky", "share_principal", "add_friend", "contact"]));
+    expect(props.filter((p) => p.plan).map((p) => p.plan)).toEqual(["s10", "s25", "s50", "unlimited"]);
+  });
+
+  it("puts LINE before email and has no phone number or tel: link", () => {
+    const html = render(true);
+    const links = hrefs(html);
+    expect(links.some((h) => h.startsWith("tel:"))).toBe(false);
+    expect(textOf(html)).not.toMatch(/0\d{1,2}[-\s]?\d{3}[-\s]?\d{3,4}/);
+    const contact = html.slice(html.indexOf("school-contact"));
+    expect(contact.indexOf("line.me")).toBeLessThan(contact.indexOf("mailto:"));
+  });
+
+  it("links only to allowed pages: no Pro game, no 14-day trial, no 'รวม VAT'", () => {
+    for (const pilotOpen of [true, false]) {
+      const html = render(pilotOpen);
+      for (const href of hrefs(html)) {
+        const ok = /^https:\/\/line\.me\/R\/(oaMessage\/@202btsbl\/\?text=|share\?text=|ti\/p\/@202btsbl$)/.test(href)
+          || href.startsWith("https://lin.ee/")
+          || href.startsWith("mailto:hello@kruaorry.com")
+          || ["/", "/games", "/whiteboard", "/membership", "/resources"].includes(href);
+        expect(ok, href).toBe(true);
+      }
+      const text = textOf(html);
+      expect(text).not.toContain("14 วัน");
+      expect(text).not.toContain("รวม VAT");
+      expect(text).toContain("ไม่ต้องบวก VAT");
+      expect(text).toContain("7 วัน");
+    }
+  });
+
+  it("draws the QR code for the LINE account here, with no outside QR service", async () => {
+    const svg = await schoolQrSvg();
+    expect(svg.startsWith("<svg")).toBe(true);
+    const page = renderToStaticMarkup(await SchoolPage());
+    expect(page).toContain(svg);
+    expect(page).not.toMatch(/api\.qrserver|chart\.googleapis|quickchart/);
+    expect(read("src/app/school/schoolSeo.ts")).toContain("QRCode.toString(SCHOOL_LINE_QR_URL");
+  });
+
+  it("describes the four plans as offers in THB from the site's Organization", () => {
+    const data = schoolJsonLd(true) as { "@type": string; offers: { price: number; priceCurrency: string; seller: { "@id": string } }[] };
+    expect(data["@type"]).toBe("Product");
+    expect(data.offers.map((o) => o.price)).toEqual([4990, 9900, 16900, 24900]);
+    expect(data.offers.every((o) => o.priceCurrency === "THB" && o.seller["@id"] === "https://kruaorry.com/#organization")).toBe(true);
+    expect((schoolJsonLd(false) as typeof data).offers.map((o) => o.price)).toEqual([6900, 12900, 19900, 29900]);
+  });
+
+  it("has a text link to /school under the per-teacher plans (membership and home pricing)", () => {
+    expect(read("src/app/membership/WizardSteps.tsx")).toContain("<Link href=\"/school\" className=\"kru-school-link\">สำหรับโรงเรียน: แพ็กโรงเรียน →</Link>");
+    expect(read("src/app/landing/PricingSection.tsx")).toContain("<Link href=\"/school\">สำหรับโรงเรียน: แพ็กโรงเรียน →</Link>");
+  });
+});

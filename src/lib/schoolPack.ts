@@ -1,0 +1,200 @@
+import { SOCIAL_LINKS } from "@/lib/socialLinks";
+
+/*
+ * แพ็กโรงเรียน Teacher Pro (/school, รอบ 1, 12 ธ.ค. 2569). The ONE source for the page: prices,
+ * conditions, steps, FAQ and every LINE message. ครูอรรี่อนุมัติตัวเลขและข้อความแล้ว: change them
+ * here only, with her say-so. The page is static, so nothing here may be a number that changes daily.
+ * Contact is LINE first, email second; never a phone number.
+ */
+
+/** ราคานำร่องเปิดอยู่ไหม. ครูสั่งปิดเอง (no automatic date check: the page is built once). */
+export const SCHOOL_PILOT_OPEN = true;
+/** The last day of the pilot price (shown as "31 มี.ค. 2570"). */
+export const SCHOOL_PILOT_UNTIL = "2027-03-31";
+export const SCHOOL_PILOT_UNTIL_LABEL = "31 มี.ค. 2570";
+export const SCHOOL_PILOT_RULE = `3 โรงเรียนแรก หรือถึง ${SCHOOL_PILOT_UNTIL_LABEL}`;
+
+/** One teacher buying Teacher Pro alone (the existing plan; not changed here). */
+export const TEACHER_PRO_SINGLE_PRICE = 699;
+
+export const SCHOOL_PATH = "/school";
+
+export type SchoolPlanId = "s10" | "s25" | "s50" | "unlimited";
+
+export interface SchoolPlan {
+  id: SchoolPlanId;
+  /** Seats; null = every teacher in the school. */
+  seats: number | null;
+  name: string;
+  regular: number;
+  pilot: number;
+  badge?: string;
+}
+
+export const SCHOOL_PLANS: readonly SchoolPlan[] = [
+  { id: "s10", seats: 10, name: "ครูไม่เกิน 10 คน", regular: 6900, pilot: 4990 },
+  { id: "s25", seats: 25, name: "ครูไม่เกิน 25 คน", regular: 12900, pilot: 9900, badge: "แนะนำสำหรับโรงเรียนขนาดกลาง" },
+  { id: "s50", seats: 50, name: "ครูไม่เกิน 50 คน", regular: 19900, pilot: 16900 },
+  { id: "unlimited", seats: null, name: "ไม่จำกัดจำนวนครู", regular: 29900, pilot: 24900 },
+];
+
+export type PriceKind = "pilot" | "regular";
+
+/** The price shown for a plan: the pilot price only while the pilot is open. */
+export function planPrice(plan: SchoolPlan, kind: PriceKind, pilotOpen = SCHOOL_PILOT_OPEN): number {
+  return kind === "pilot" && pilotOpen ? plan.pilot : plan.regular;
+}
+
+/** Baht per teacher per year, rounded to whole baht; null for the unlimited plan. */
+export function perTeacher(plan: SchoolPlan, price: number): number | null {
+  return plan.seats ? Math.round(price / plan.seats) : null;
+}
+
+export function formatBaht(value: number): string {
+  return value.toLocaleString("en-US");
+}
+
+/** "เฉลี่ยคนละ 396 บาท/ปี" or, for the unlimited plan, "ครูทุกคนในโรงเรียน". */
+export function perTeacherLabel(plan: SchoolPlan, price: number): string {
+  const each = perTeacher(plan, price);
+  return each === null ? "ครูทุกคนในโรงเรียน" : `เฉลี่ยคนละ ${formatBaht(each)} บาท/ปี`;
+}
+
+/** "338–499": the cheapest and dearest per-teacher price of the plans with a seat count. */
+export function perTeacherRange(kind: PriceKind, pilotOpen = SCHOOL_PILOT_OPEN): string {
+  const values = SCHOOL_PLANS.map((plan) => perTeacher(plan, planPrice(plan, kind, pilotOpen))).filter((v): v is number => v !== null);
+  return `${formatBaht(Math.min(...values))}–${formatBaht(Math.max(...values))}`;
+}
+
+/** The price kind the page starts on. */
+export function defaultPriceKind(pilotOpen = SCHOOL_PILOT_OPEN): PriceKind {
+  return pilotOpen ? "pilot" : "regular";
+}
+
+export const SCHOOL_PRICE_NOTE = `สมัครรายคน ${TEACHER_PRO_SINGLE_PRICE} บาท/คน/ปี · ราคาสุทธิ ไม่ต้องบวก VAT · ใบเสนอราคายืนราคา 30 วัน`;
+
+/* ---------- LINE and email ---------- */
+
+const LINE_LINK = SOCIAL_LINKS.find((link) => link.network === "line");
+if (!LINE_LINK) throw new Error("socialLinks.ts has no LINE account");
+/** "https://line.me/R/ti/p/@202btsbl" (from socialLinks.ts, not typed again). */
+export const SCHOOL_LINE_URL = LINE_LINK.url;
+/** "@202btsbl" */
+export const SCHOOL_LINE_ID = SCHOOL_LINE_URL.slice(SCHOOL_LINE_URL.lastIndexOf("/") + 1);
+/** What the QR code opens: the LINE OA's add/chat page. */
+export const SCHOOL_LINE_QR_URL = SCHOOL_LINE_URL;
+export const SCHOOL_EMAIL = "hello@kruaorry.com";
+
+/** Opens a chat with the LINE OA with `text` already typed (the teacher still presses send). */
+export function lineOaMessageUrl(text: string): string {
+  return `https://line.me/R/oaMessage/${SCHOOL_LINE_ID}/?text=${encodeURIComponent(text)}`;
+}
+
+/** Opens LINE's "share to a friend or group" with `text` typed. */
+export function lineShareUrl(text: string): string {
+  return `https://line.me/R/share?text=${encodeURIComponent(text)}`;
+}
+
+const QUOTE_FIELDS = "ชื่อโรงเรียน:\nจังหวัด:\nจำนวนครู:\nชื่อผู้ติดต่อ:";
+
+export const QUOTE_MESSAGE = `ขอใบเสนอราคาแพ็กโรงเรียน KruAorry\n${QUOTE_FIELDS}`;
+export const QUESTION_MESSAGE = "สอบถามแพ็กโรงเรียน KruAorry";
+
+/** The message a plan card's button types, naming the plan and the price on screen. */
+export function planQuoteMessage(plan: SchoolPlan, kind: PriceKind, pilotOpen = SCHOOL_PILOT_OPEN): string {
+  const pilot = kind === "pilot" && pilotOpen;
+  return `ขอใบเสนอราคา แพ็ก${plan.name} (${pilot ? "ราคานำร่อง" : "ราคาปกติ"} ${formatBaht(planPrice(plan, kind, pilotOpen))} บาท)\n${QUOTE_FIELDS}`;
+}
+
+export const SCHOOL_MAIL_SUBJECT = "ขอใบเสนอราคาแพ็กโรงเรียน KruAorry";
+export const SCHOOL_MAIL_BODY = "ชื่อโรงเรียน:\nจังหวัด:\nจำนวนครู:\nชื่อผู้ติดต่อ:\nเบอร์โทร:\n";
+
+export function schoolMailto(): string {
+  return `mailto:${SCHOOL_EMAIL}?subject=${encodeURIComponent(SCHOOL_MAIL_SUBJECT)}&body=${encodeURIComponent(SCHOOL_MAIL_BODY)}`;
+}
+
+/** Where a LINE button sits (reported with school_line_click). */
+export type LinePlacement = "hero" | "plan_card" | "faq" | "sticky" | "share_principal" | "add_friend" | "contact";
+
+/* ---------- words on the page ---------- */
+
+export const SCHOOL_TEXT = {
+  pageTitle: "แพ็กโรงเรียน Teacher Pro | KruAorry",
+  pageDescription: "ให้ครูทั้งโรงเรียนใช้เกม สื่อการสอน และเครื่องมือห้องเรียน Pro ของ KruAorry ได้ทั้งปีในราคาเดียว ใช้ก่อนจ่ายทีหลังตามขั้นตอนพัสดุ ขอใบเสนอราคาทาง LINE",
+  pilotBadge: `ราคานำร่อง ${SCHOOL_PILOT_RULE}`,
+  heading: "ให้ครูทั้งโรงเรียนใช้ KruAorry ในราคาเดียว",
+  lead: "เกม สื่อการสอน และเครื่องมือห้องเรียน Pro ครบทุกอย่าง ใช้ได้ทั้งปี ครูไม่ต้องจ่ายเอง โรงเรียนได้เอกสารจัดซื้อครบ",
+  heroLine: "ทัก LINE ขอใบเสนอราคา",
+  qrCaption: "สแกนเพื่อทัก LINE ครูอรรี่",
+  print: "พิมพ์ / บันทึกเป็น PDF ส่ง ผอ.",
+  email: "ส่งอีเมล",
+  highlights: [
+    { big: "12 เดือน", small: "ใช้ได้ทั้งปี" },
+    { big: "2 วันทำการ", small: "เปิดสิทธิ์ให้ครู" },
+    { big: "อนุบาล–ม.6", small: "ทุกระดับชั้น" },
+  ],
+  benefitsTitle: "ครูทุกคนในแพ็กได้",
+  benefits: [
+    { title: "เกมและสื่อ Pro ทั้งหมด", detail: "เปิดสอนบนจอ และดาวน์โหลดได้" },
+    { title: "สร้างเกมเองไม่จำกัด", detail: "ใส่คำถาม รูป และเสียงของครูเอง" },
+    { title: "เกมแข่งสดในห้องเรียน", detail: "นักเรียนเล่นพร้อมกันสูงสุด 60 คน" },
+    { title: "การบ้านออนไลน์", detail: "เปิดพร้อมกันไม่จำกัด งานละ 200 คน" },
+    { title: "แบ่งปันในโรงเรียน", detail: "คัดลอกเกมของเพื่อนครูไปแก้ใช้ต่อ" },
+    { title: "ไวท์บอร์ดครู", detail: "เขียนสอนหน้าห้อง ใส่รูป ตารางหลักเลข ฯลฯ" },
+  ],
+  plansTitle: "เลือกแพ็กตามจำนวนครู",
+  plansLead: "ราคาต่อปี เป็นเงินบาท",
+  kindLabel: { pilot: "ราคานำร่อง", regular: "ราคาปกติ" } as Record<PriceKind, string>,
+  perYear: "บาท/ปี",
+  planButton: "ขอใบเสนอราคาแพ็กนี้",
+  tableHead: { plan: "จำนวนครู", regular: "ราคาปกติ", pilot: "ราคานำร่อง", each: "เฉลี่ยต่อครู" },
+  stepsTitle: "ใช้ก่อน จ่ายทีหลัง ตามขั้นตอนพัสดุ",
+  steps: [
+    "ขอใบเสนอราคา (ยืนราคา 30 วัน) ได้ภายใน 1 วันทำการ",
+    "โรงเรียนออกใบสั่งซื้อ พร้อมรายชื่ออีเมลครู (ครูสมัครบัญชีฟรีก่อน)",
+    "เปิดสิทธิ์ให้ครูภายใน 2 วันทำการ ใช้ได้ทันที",
+    "ตรวจรับแล้วชำระภายใน 30 วัน รับใบเสร็จในนามร้าน",
+  ],
+  documentsTitle: "เอกสารที่ออกให้",
+  documents: ["ใบเสนอราคา", "ใบส่งของ/ใบแจ้งหนี้", "ใบเสร็จรับเงิน", "สำเนาทะเบียนพาณิชย์"],
+  documentsIssuer: "ในนาม \"ใบงานและสื่อการสอน by ครูอรรี่\" / Kru Aorry Education",
+  principalTitle: "คุณครูอยากให้โรงเรียนใช้?",
+  principalLead: "คัดลอกข้อความนี้ส่งให้ ผอ. หรือฝ่ายวิชาการได้เลย",
+  copy: "คัดลอกข้อความส่ง ผอ.",
+  copied: "คัดลอกแล้ว ✓",
+  shareLine: "ส่งข้อความนี้ทาง LINE",
+  paidTitle: "จ่าย Teacher Pro เองไปแล้ว?",
+  paidBody: "เมื่อโรงเรียนซื้อแพ็ก บัญชีของคุณครูจะย้ายเข้าแพ็กโรงเรียน และต่อเวลาที่เหลือให้ ไม่เสียสิทธิ์ที่จ่ายไปแล้ว",
+  conditionsTitle: "เงื่อนไขแพ็ก",
+  conditions: [
+    "ครูทดลอง Teacher Pro ฟรี 7 วันได้ก่อนตัดสินใจ",
+    "ใช้งาน 12 เดือน นับจากวันเปิดสิทธิ์",
+    "ครูย้ายเข้า–ออก สลับชื่อได้ ไม่เกินจำนวนที่นั่ง",
+    "แพ็กไม่จำกัด ใช้ได้เฉพาะครูในโรงเรียนนั้น",
+    "ครูที่สมัครรายคนอยู่แล้ว ย้ายเข้าแพ็กได้ และต่อเวลาที่เหลือให้",
+    "หมดอายุแล้วไม่ต่อ บัญชีกลับเป็นสมาชิกฟรี ผลงานไม่หาย",
+  ],
+  faqTitle: "คำถามที่พบบ่อย",
+  faq: [
+    { q: "ต้องติดตั้งโปรแกรมไหม", a: "ไม่ต้อง ใช้ผ่านเบราว์เซอร์ได้ทั้งคอม แท็บเล็ต มือถือ และจอทีวีห้องเรียน" },
+    { q: "นักเรียนต้องมีบัญชีไหม", a: "ไม่ต้อง นักเรียนเข้าเกมแข่งสดด้วยรหัสห้องหรือสแกน QR" },
+    { q: "ใช้วิชาอะไรได้บ้าง", a: "หลายวิชา ตั้งแต่อนุบาลถึง ม.6 และมีชุดติว O-NET / NT / RT" },
+    { q: "จ่ายด้วยเงินงบประมาณได้ไหม", a: "ได้ มีเอกสารสำหรับงานพัสดุครบ" },
+    { q: "หักภาษี ณ ที่จ่ายได้ไหม", a: "ได้ ยอดตั้งแต่ 10,000 บาทหัก 1% และออกหนังสือรับรองในนามผู้ประกอบการ" },
+    { q: "ครูที่จ่ายรายคนแล้วเสียเปรียบไหม", a: "ไม่เสียเปรียบ ย้ายเข้าแพ็กโรงเรียนได้ และต่อเวลาที่เหลือให้" },
+    { q: "ลองก่อนได้ไหม", a: "ได้ ครูแต่ละคนทดลอง Teacher Pro ฟรี 7 วัน ไม่ตัดเงินอัตโนมัติ" },
+  ],
+  faqMore: "มีคำถามอื่น ถามครูอรรี่ทาง LINE",
+  contactTitle: "ติดต่อขอใบเสนอราคา",
+  contactLead: "ทัก LINE ได้คำตอบเร็วที่สุด หรือส่งอีเมลมาก็ได้ค่ะ",
+  contactName: "ครูอรรี่ · KruAorry Education",
+  sticky: "ทัก LINE ขอใบเสนอราคา",
+} as const;
+
+/** The ready-made message for the principal, with the per-teacher range from the prices above. */
+export function principalMessage(pilotOpen = SCHOOL_PILOT_OPEN): string {
+  return [
+    "เรียน ท่าน ผอ. ค่ะ/ครับ",
+    `ขอเสนอ KruAorry.com เว็บเกมและสื่อการสอนที่ครูใช้ในห้องเรียน มีแพ็กโรงเรียนให้ครูทุกคนใช้ได้ทั้งปี เฉลี่ยคนละ ${perTeacherRange(defaultPriceKind(pilotOpen), pilotOpen)} บาท ใช้ก่อนจ่ายทีหลังตามขั้นตอนพัสดุ รายละเอียดอยู่ที่ kruaorry.com/school สอบถาม/ขอใบเสนอราคาได้ที่ LINE ${SCHOOL_LINE_ID} ค่ะ/ครับ`,
+  ].join("\n");
+}

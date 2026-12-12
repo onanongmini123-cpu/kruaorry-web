@@ -243,3 +243,11 @@
     padding: var(--sp-4) var(--sp-5);
   }
 }
+
+/* A text link to the school pack (/school) under the per-teacher cards; the cards stay as they are. */
+.kru-pricing__school {
+  margin: var(--sp-4) 0 0;
+  text-align: center;
+  font-size: var(--fs-15);
+  font-weight: var(--fw-semibold);
+}

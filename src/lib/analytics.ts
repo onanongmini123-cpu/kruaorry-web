@@ -53,7 +53,9 @@ export type AnalyticsEventName =
   | "wb_pages"
   | "wb_export"
   | "wb_fullscreen"
-  | "wb_guest_signup_click";
+  | "wb_guest_signup_click"
+  // แพ็กโรงเรียน (/school): which LINE button was used, never what was typed.
+  | "school_line_click";
 
 export type AnalyticsValue = string | number | boolean;
 export type AnalyticsProperties = Record<string, AnalyticsValue>;
@@ -92,6 +94,9 @@ export const ALLOWED_PROPERTIES = new Set([
   "kind",
   "pages",
   "type",
+  // school pack: placement (hero | plan_card | faq | sticky | share_principal | add_friend | contact), plan (s10 | s25 | s50 | unlimited)
+  "placement",
+  "plan",
 ]);
 
 const MAX_STRING = 80;
