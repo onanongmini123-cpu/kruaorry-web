@@ -34,6 +34,8 @@ import {
 import { SOCIAL_LINKS } from "@/lib/socialLinks";
 import { sanitizeProperties } from "@/lib/analytics";
 import { SchoolPackView } from "./SchoolPackView";
+import { SchoolPackCard } from "@/components/SchoolPackCard";
+import { TEACHER_PRO_SINGLE_PRICE, schoolPackSavings } from "@/lib/schoolPack";
 import { schoolJsonLd, schoolQrSvg } from "./schoolSeo";
 import SchoolPage, { dynamic, metadata } from "./page";
 
@@ -312,8 +314,70 @@ describe("the /school page", () => {
     expect((schoolJsonLd(false) as typeof data).offers.map((o) => o.price)).toEqual([6900, 12900, 19900, 29900]);
   });
 
-  it("has a text link to /school under the per-teacher plans (membership and home pricing)", () => {
-    expect(read("src/app/membership/WizardSteps.tsx")).toContain("<Link href=\"/school\" className=\"kru-school-link\">สำหรับโรงเรียน: แพ็กโรงเรียน →</Link>");
-    expect(read("src/app/landing/PricingSection.tsx")).toContain("<Link href=\"/school\">สำหรับโรงเรียน: แพ็กโรงเรียน →</Link>");
+  it("shows the school-pack card right after Teacher Pro (home pricing and membership wizard)", () => {
+    const wizard = read("src/app/membership/WizardSteps.tsx");
+    const pricing = read("src/app/landing/PricingSection.tsx");
+    expect(wizard).toContain('<SchoolPackCard placement="membership_wizard" />');
+    expect(pricing).toContain('<SchoolPackCard placement="pricing" className="kru-pricing__school-card" />');
+    // straight after the Teacher Pro card, still inside the price grid
+    expect(pricing.indexOf("<SchoolPackCard")).toBeGreaterThan(pricing.indexOf('id="pricing-pro"'));
+    expect(pricing.indexOf("<SchoolPackCard")).toBeLessThan(pricing.indexOf("founderPlan && founder &&"));
+    // the old small text link is gone
+    expect(wizard + pricing).not.toContain("สำหรับโรงเรียน: แพ็กโรงเรียน →");
+    expect(read("src/app/landing/pricing.css")).toContain(".kru-pricing__school-card { grid-column: 2; }");
+  });
+});
+
+describe("school-pack card numbers (from schoolPack.ts)", () => {
+  const render = (pilotOpen: boolean) =>
+    renderToStaticMarkup(React.createElement(SchoolPackCard, { placement: "pricing", pilotOpen })).replace(/<!-- -->/g, "");
+
+  it("works the numbers out from the plans and the single Teacher Pro price", () => {
+    for (const pilotOpen of [true, false]) {
+      const kind = pilotOpen ? "pilot" : "regular";
+      const each = SCHOOL_PLANS.filter((p) => p.seats).map((p) => Math.floor(planPrice(p, kind, pilotOpen) / (p.seats as number)));
+      const s10 = SCHOOL_PLANS.find((p) => p.id === "s10")!;
+      const s = schoolPackSavings(pilotOpen);
+      expect(s.single).toBe(TEACHER_PRO_SINGLE_PRICE);
+      expect([s.minEach, s.maxEach]).toEqual([Math.min(...each), Math.max(...each)]);
+      expect(s.maxSavingPercent).toBe(Math.floor((1 - Math.min(...each) / TEACHER_PRO_SINGLE_PRICE) * 100));
+      expect(s.example).toEqual({ teachers: 10, singleTotal: 10 * TEACHER_PRO_SINGLE_PRICE, pack: planPrice(s10, kind, pilotOpen), save: 10 * TEACHER_PRO_SINGLE_PRICE - planPrice(s10, kind, pilotOpen) });
+    }
+  });
+
+  it("pilot prices: 338–499 a teacher, up to 51% off, 10 teachers 6,990 → 4,990", () => {
+    expect(schoolPackSavings(true)).toEqual({
+      kind: "pilot", single: 699, minEach: 338, maxEach: 499, maxSavingPercent: 51,
+      example: { teachers: 10, singleTotal: 6990, pack: 4990, save: 2000 },
+    });
+    const html = render(true);
+    expect(html).toContain("ประหยัดสูงสุด 51%");
+    expect(html).toContain("เฉลี่ยเหลือคนละ 338–499 บาท/ปี");
+    expect(html).toContain("จากปกติคนละ <s>699</s> บาท");
+    expect(html).toContain("ซื้อรายคน 6,990 → แพ็ก 4,990");
+    expect(html).toContain("ประหยัด 2,000 บาท");
+    expect(html).toContain("คิดเมื่อใช้ครบจำนวนที่นั่งในแพ็ก");
+    expect(html).toMatch(/<a [^>]*href="\/school"/);
+    expect(html).toContain('data-placement="pricing"');
+  });
+
+  it("after the pilot ends the card switches to regular prices by itself", () => {
+    expect(schoolPackSavings(false)).toEqual({
+      kind: "regular", single: 699, minEach: 398, maxEach: 690, maxSavingPercent: 43,
+      example: { teachers: 10, singleTotal: 6990, pack: 6900, save: 90 },
+    });
+    const html = render(false);
+    expect(html).toContain("ประหยัดสูงสุด 43%");
+    expect(html).toContain("เฉลี่ยเหลือคนละ 398–690 บาท/ปี");
+    expect(html).toContain("ซื้อรายคน 6,990 → แพ็ก 6,900");
+    expect(html).toContain("ประหยัด 90 บาท");
+  });
+
+  it("has no number typed in by hand and reports school_cta_click with its placement", () => {
+    const card = read("src/components/SchoolPackCard.tsx");
+    const jsx = card.slice(card.indexOf("return ("));
+    expect(jsx).not.toMatch(/\b(338|499|699|4,?990|6,?990|2,?000|5[12])\b/);
+    expect(card).toContain('trackEvent("school_cta_click", { placement })');
+    expect(sanitizeProperties({ placement: "membership_wizard" })).toEqual({ placement: "membership_wizard" });
   });
 });

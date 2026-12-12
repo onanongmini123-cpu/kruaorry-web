@@ -7,6 +7,7 @@ import { ACCESS_TIER_LABEL } from "@/lib/resourceAccess";
 import { proUpgradeHref } from "@/lib/upgradeFlow";
 import { FREE_SIGNUP_HREF } from "@/lib/authReturnPath";
 import { formatPlanBenefit } from "@/lib/planBenefitFormat";
+import { SchoolPackCard } from "@/components/SchoolPackCard";
 import "./pricing.css";
 
 export type PricingCta = "free_signup" | "upgrade" | "founder_offer";
@@ -140,9 +141,10 @@ export function PricingSection({ plans, loaded, founder, membershipUnavailable =
                 )}
               </article>
             )}
-          </div>
 
-          <p className="kru-pricing__school"><Link href="/school">สำหรับโรงเรียน: แพ็กโรงเรียน →</Link></p>
+            {/* แพ็กโรงเรียน: right after Teacher Pro, as wide as a price card (under Pro on desktop). */}
+            <SchoolPackCard placement="pricing" className="kru-pricing__school-card" />
+          </div>
 
           {founderPlan && founder && (
             <aside className="kru-pricing__founder" aria-label={`ข้อเสนอเปิดตัว ${founderPlan.name}`}>
