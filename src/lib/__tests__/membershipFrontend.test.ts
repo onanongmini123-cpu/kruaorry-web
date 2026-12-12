@@ -265,10 +265,13 @@ describe("canonical manual membership flow", () => {
     expect(admin).not.toContain('rpc("renew_subscription"');
   });
 
-  it("documents the first-year offer and accurately says slips are not stored on the website", () => {
+  it("documents the first-year offer and accurately says slips are kept privately and deleted after 30 days", () => {
     expect(terms).toContain("ราคา 299 บาทใช้สำหรับปีแรก");
     expect(terms).toContain("การต่ออายุปีถัดไปมีราคา 599 บาท/ปี");
-    expect(privacy).toContain("ไม่เก็บข้อมูลบัตรเครดิต เลขบัญชีธนาคาร หรือไฟล์สลิปบนเว็บไซต์");
+    expect(privacy).toContain("ไม่เก็บข้อมูลบัตรเครดิตหรือเลขบัญชีธนาคารของคุณ");
+    expect(privacy).toContain("ลบอัตโนมัติภายใน 30 วันหลังตรวจเสร็จ");
+    expect(privacy).toContain("ยกเลิกรับอีเมลแนะนำได้จากลิงก์ท้ายอีเมลทุกฉบับ");
+    expect(privacy).not.toContain("ไฟล์สลิปบนเว็บไซต์");
     expect(privacy).toContain("เลขอ้างอิงการชำระ");
   });
 });

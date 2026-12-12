@@ -13,7 +13,7 @@ const line = <a href={LINE_OA_URL} target="_blank" rel="noopener noreferrer" ref
 
 export default function EnglishPrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="Last updated: November 2026" thaiTitle="นโยบายความเป็นส่วนตัว">
+    <LegalPage title="Privacy Policy" updated="Last updated: December 2026" thaiTitle="นโยบายความเป็นส่วนตัว">
       <section>
         <h2 style={h2Style}>The data we keep</h2>
         <p>When you sign up, we keep your email and your name, to create your account and to contact you about your account.</p>
@@ -32,7 +32,7 @@ export default function EnglishPrivacyPage() {
       <section>
         <h2 style={h2Style}>Payments</h2>
         <p>
-          KruAorry does not keep credit card details, bank account numbers or payment slip files on the website. Proof of payment is sent directly to our team through {line}.
+          KruAorry does not keep your credit card details or bank account number. You can send proof of payment in two ways: upload a slip image on the membership page (see “Uploaded slip images” below), or send it directly to our team through {line}.
         </p>
         <p style={{ marginTop: 8 }}>
           In the membership system we keep only the application reference number, the plan applied for, the amount, the status, the date and time the payment was received, the payment reference, and a record of which administrator confirmed it, so that we can grant membership, prevent a payment from being confirmed twice, and check records later.
@@ -40,8 +40,18 @@ export default function EnglishPrivacyPage() {
       </section>
 
       <section>
+        <h2 style={h2Style}>Uploaded slip images</h2>
+        <p>If you upload a slip on the membership page, the image is resized and kept privately. It is used only to check the payment, can be seen only by the website administrators, and is deleted automatically within 30 days after the check is finished.</p>
+      </section>
+
+      <section>
+        <h2 style={h2Style}>Tips emails</h2>
+        <p>Besides emails about your account and your application, we may send emails with tips on using KruAorry, such as how to start the trial or a reminder when your trial is about to end. You can unsubscribe from tips emails with the link at the bottom of every one of them.</p>
+      </section>
+
+      <section>
         <h2 style={h2Style}>The providers we use</h2>
-        <p>We use Supabase to store account data and the database, and Vercel to host the website. Both providers have their own security measures.</p>
+        <p>We use Supabase to store account data and the database, Vercel to host the website, and Resend to send email. Every provider has its own security measures.</p>
       </section>
 
       <section>

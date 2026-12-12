@@ -61,8 +61,10 @@ activation, renewal, cancellation, expiry and Founder price-lock history.
 `membership_payment_confirmations` is the append-only operational audit for
 paid activations and renewals. It stores the amount, bank/payment reference,
 paid timestamp, confirming admin, idempotency key and result; it never stores
-a payment-slip image. Authenticated members cannot insert, update or delete
-these rows, and only admins may read them through RLS.
+a payment-slip image (slip images live separately in `membership_web_slips`
+and the private `membership-slips` bucket, see below). Authenticated members
+cannot insert, update or delete these rows, and only admins may read them
+through RLS.
 
 `membership_application_resolution_audit` is the separate append-only history
 of application outcomes. Payment-confirmed approvals use the reason code
@@ -235,3 +237,41 @@ feature catalogue without assigning it to any plan. The frontend may probe only
 that pre-existing `features.id` contract before readiness; it must not select
 the new payment/application columns or call the new mutation RPCs until the
 marker exists.
+
+## Web slip upload (migration 093, round 6)
+
+Step 3 of `/membership` lets a member upload a slip image from the browser; the
+LINE hand-off described above still works and behaves as before.
+
+- The browser resizes the image to JPEG (long side <= 1600px, quality ~0.8,
+  source <= 10 MB) and uploads it to the **private** bucket `membership-slips`
+  at `{user_id}/{request_id}/{uuid}.jpg`. The storage policy allows INSERT only,
+  only into the member's own folder for the member's own *pending* request.
+  Members cannot read, overwrite or delete slips; admins read them through a
+  60-second signed URL ("ดูสลิป" in `/admin`).
+- `submit_membership_web_slip(request_id, path)` records the attempt in
+  `membership_web_slips` (max 3 attempts per request, counted per plan and
+  amount, so a slip sent for an old amount does not count after a plan
+  conversion). It never writes `payment_reported_at` and never confirms or
+  grants anything: only `confirm_membership_payment` does.
+- The first slip of a request sends the owner a LINE alert (`web_slip_uploaded`).
+- Deletion: the `member-emails` Edge function (03:xx Bangkok) removes slip files
+  through the Storage API 30 days after the request is closed, and orphan
+  uploads (no recorded attempt) older than 24 hours, then calls
+  `mark_membership_slips_deleted`.
+- Privacy: `/privacy` (th and en) states that slips are private, used only to
+  check payment, visible only to site administrators and deleted within 30 days.
+
+## Member emails and bulk grants (migrations 094 and 095, round 6)
+
+- `member_email_outbox` queues every automatic email; the `member-emails` Edge
+  function sends them. `request_approved` and `grant_notice` are transactional
+  (always sent); the six lifecycle kinds are sent only when
+  `lifecycle_emails_enabled = 'true'`, between 08:00 and 20:59 Bangkok, at most
+  one per person per 24 hours. Members opt out of lifecycle emails with the
+  token link (`/email-preferences?token=`, one-click `POST /api/email/unsubscribe`).
+- `membership_grants` + `/admin/grants` (owner only) grant Teacher Pro in bulk
+  (`source = 'admin'`). It never cancels or edits an existing paid subscription
+  except extending `current_period_end`, skips accounts that hold a Founder
+  subscription, and never touches `founder_status` / `founder_price_lock`.
+
